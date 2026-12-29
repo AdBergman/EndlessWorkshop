@@ -7,13 +7,13 @@ import { units } from "@/game/answers/units";
 import type { EquipmentAnswer, Item } from "@/game/equipmentTypes";
 import type { Hero } from "@/game/heroTypes";
 import { forgetAll } from "@/game/load";
-import { saveAs } from "@/parts/saveAs";
+import { saveAs } from "@/game/saveAs";
 import HeroesPage from "./HeroesPage";
 import { invented } from "./invented";
 import { inventedItems } from "./inventedItems";
 import { knownItems, usualStart } from "./itemList";
 
-vi.mock("@/parts/saveAs");
+vi.mock("@/game/saveAs");
 
 // The page loads them once its list stands.
 beforeAll(() => Promise.all([import("./HeroDetails"), import("./ItemDetails")]));

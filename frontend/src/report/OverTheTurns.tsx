@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useAddress, useStep } from "@/app/useAddress";
+import { saveAs } from "@/game/saveAs";
 import { roundBetween } from "@/parts/chartScale";
 import { toCsv } from "@/parts/csv";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { Explained } from "@/parts/HowItWorks";
 import type { ChartLine } from "@/parts/LineChart";
-import { saveAs } from "@/parts/saveAs";
 import { Choice } from "@/parts/Toolbar";
 import { phone, useMedia } from "@/parts/useMedia";
 import { isWithoutCity, leadOf, linesOfAll, titles, valueInWords } from "./chartLines";

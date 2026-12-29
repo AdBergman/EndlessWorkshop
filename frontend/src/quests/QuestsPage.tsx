@@ -6,7 +6,7 @@ import { Answer, Loading } from "@/game/Answer";
 import { useAnswer, useExtra } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import type { QuestsAnswer } from "@/game/questTypes";
-import { TakeAlong } from "@/parts/TakeAlong";
+import { TakeAlong } from "@/game/TakeAlong";
 import { TitleLine } from "@/parts/TitleLine";
 import { useLater } from "@/parts/useLater";
 import { eventsAddress, storyAddress } from "./addresses";

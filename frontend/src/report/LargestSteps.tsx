@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { OpenedList, OpenedSection } from "@/parts/Opened";
+import { OpenedList, OpenedSection } from "@/game/Opened";
 import { roundInWords, titles } from "./chartLines";
 import type { Empire, Measure } from "./readReport";
 import styles from "./ReportPage.module.css";

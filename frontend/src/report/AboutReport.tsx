@@ -1,6 +1,6 @@
 import { NotKnown } from "@/game/NotKnown";
+import { Facts } from "@/game/Opened";
 import { Explained, Part } from "@/parts/HowItWorks";
-import { Facts } from "@/parts/Opened";
 import { Choice } from "@/parts/Toolbar";
 import { inWords, type EmpireName } from "./empires";
 import { itStays } from "./HowToGetOne";

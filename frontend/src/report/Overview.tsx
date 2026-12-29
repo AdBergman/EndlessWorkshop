@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useAddress, useStep } from "@/app/useAddress";
+import { Opened } from "@/game/Opened";
+import { TakeAlong } from "@/game/TakeAlong";
 import { DataTable } from "@/parts/DataTable";
-import { Opened } from "@/parts/Opened";
 import { sorted, sortingFrom } from "@/parts/sorted";
-import { TakeAlong } from "@/parts/TakeAlong";
 import { useOpenedAt } from "@/parts/useOpened";
 import { empireColumns, type EmpireRow } from "./empireColumns";
 import { EmpireDetails } from "./EmpireDetails";

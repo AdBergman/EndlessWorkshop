@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 import type { ThingAnswer } from "@/game/codexTypes";
 import { useExtraOrFailure } from "@/game/load";
+import { ForModders } from "@/game/Opened";
 import type { Ref, Text } from "@/game/types";
 import { Waiting } from "@/game/Waiting";
-import { ForModders } from "@/parts/Opened";
 import { Lore, WhatBelongsToIt, WhatItDoes, WhatItSays } from "./Entry";
 import { RowAbove } from "./rowAbove";
 import { useEntryLink } from "./useEntryLink";

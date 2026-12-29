@@ -1,9 +1,9 @@
-import { Loading } from "@/game/Answer";
-import { askedInWords } from "@/game/askedInWords";
-import type { FileValue, InTheFilesAnswer } from "@/game/codexTypes";
-import { useAnswer } from "@/game/load";
-import { NamesByKind } from "@/game/NamesByKind";
+import { Loading } from "./Answer";
+import { askedInWords } from "./askedInWords";
+import type { FileValue, InTheFilesAnswer } from "./codexTypes";
 import styles from "./FoldedValues.module.css";
+import { useAnswer } from "./load";
+import { NamesByKind } from "./NamesByKind";
 
 const operations: Record<FileValue["how"], string> = {
   adds: "add",

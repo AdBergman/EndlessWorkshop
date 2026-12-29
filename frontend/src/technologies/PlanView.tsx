@@ -6,6 +6,7 @@ import { MyGameButton } from "@/game/MyGameButton";
 import type { Named } from "@/game/named";
 import type { Plan } from "@/game/plan/keptPlans";
 import type { Plans } from "@/game/plan/usePlans";
+import type { TechnologyDetailsProps } from "@/game/technologies/TechnologyDetails";
 import type { MajorFaction } from "@/game/types";
 import type { Tab } from "@/parts/Tabs";
 import { phone, useMedia } from "@/parts/useMedia";
@@ -17,7 +18,6 @@ import { PlanFrame } from "./PlanFrame";
 import { readList } from "./planLists";
 import { PlanTable } from "./PlanTable";
 import styles from "./PlanView.module.css";
-import type { TechnologyDetailsProps } from "./TechnologyDetails";
 
 interface PlanViewProps {
   plans: Plans;

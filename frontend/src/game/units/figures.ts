@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import type { Unit } from "@/game/unitTypes";
-import { damage } from "@/game/unitWords";
-import { critical } from "./columns";
+import { critical, damage } from "@/game/unitWords";
 
 /** One of the numbers of a unit. */
 export interface Figure<U extends Unit = Unit> {

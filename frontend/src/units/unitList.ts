@@ -4,8 +4,8 @@ import { readEra } from "@/game/eras";
 import { isCalled, plain } from "@/game/oldNames";
 import { search, type SearchResult } from "@/game/sentences";
 import type { Ability, Ref } from "@/game/types";
+import { eraOf, type PathUnit } from "@/game/units/paths";
 import type { ClassBonus, Combat, Unit, UnitClass } from "@/game/unitTypes";
-import { eraOf, type PathUnit } from "./paths";
 import { withGained, type Gained } from "./veterancy";
 
 /** The filters that ask for a number. A unit whose value is not known never passes one. */

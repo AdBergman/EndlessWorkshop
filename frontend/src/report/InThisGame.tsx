@@ -1,4 +1,4 @@
-import { OpenedList, OpenedSection } from "@/parts/Opened";
+import { OpenedList, OpenedSection } from "@/game/Opened";
 import { EmpireLabel } from "./EmpireLabel";
 import type { EmpireName } from "./empires";
 import type { TechnologyRow } from "./researched";

@@ -9,7 +9,6 @@ import ewshop.atelier.QuestFlow.Version;
 import ewshop.atelier.QuestFlows.Quest;
 import ewshop.atelier.QuestRoads.Node;
 import ewshop.atelier.QuestRoads.Tale;
-import ewshop.atelier.TaskReader.Joined;
 import ewshop.core.Ref;
 import ewshop.core.Things;
 import ewshop.core.quest.Answer;
@@ -103,7 +102,7 @@ final class QuestReader {
     private ewshop.core.quest.Quest quest(Quest quest, Things things) {
         QuestFlow flow = quest.flow();
         List<String> whoGetsIt = factionsOf(quest);
-        List<List<Joined>> joined = quest.answers().map(answer -> tasks.read(quest, answer, roads::stop)).toList();
+        List<List<JoinedTask>> joined = quest.answers().map(answer -> tasks.read(quest, answer, roads::stop)).toList();
         boolean asks = flow.choices().size() > 1;
         return ewshop.core.quest.Quest.builder()
                 .ref(quest.ref())
@@ -131,14 +130,14 @@ final class QuestReader {
                 .or(() -> quests.pool(quest.path()).map(GROUPS::get));
     }
 
-    private Answer answer(Quest quest, int answer, List<Joined> joined) {
+    private Answer answer(Quest quest, int answer, List<JoinedTask> joined) {
         Optional<Outcomes> gives = TaskReader.givenByAll(joined);
-        return new Answer(quests.words(quest.path(), answer), joined.stream().map(Joined::task)
+        return new Answer(quests.words(quest.path(), answer), joined.stream().map(JoinedTask::task)
                 .map(task -> gives.isPresent() ? task.toBuilder().gives(Optional.empty()).build() : task).toList(),
-                TaskReader.areDecided(joined), gives);
+                WhenTasksCome.areDecided(joined), gives);
     }
 
-    private List<Talk> talks(Quest quest, int answer, List<Joined> joined) {
+    private List<Talk> talks(Quest quest, int answer, List<JoinedTask> joined) {
         var byDialogs = new LinkedHashMap<List<Optional<String>>, List<Integer>>();
         for (int task = 0; task < joined.size(); task++) {
             for (Version version : joined.get(task).all()) {

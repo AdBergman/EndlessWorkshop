@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { forgetFailed, load } from "@/game/load";
 import type { Named } from "@/game/named";
+import type { allFound } from "@/game/search/allFound";
 import type { SearchAnswer } from "@/game/types";
-import type { allFound } from "./allFound";
 
 /** A letter alone finds nothing, on the server too. */
 export const fewestLetters = 2;
@@ -15,7 +15,7 @@ interface Answered {
 }
 
 /** The pages of the site and all that they answer to are many words. They come when the search is opened, and not with every page. */
-const loadList = () => import("./allFound");
+const loadList = () => import("@/game/search/allFound");
 export const prepareSearch = () => void loadList().catch(() => undefined); // Whoever asks hears of it.
 
 export async function ask(question: string): Promise<Answered> {

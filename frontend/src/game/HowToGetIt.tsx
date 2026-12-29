@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { OpenedList } from "@/parts/Opened";
 import { forWhom, useFactions } from "./forWhom";
+import { OpenedList } from "./Opened";
 import { answerInWords, sourcesOf, wayOf } from "./sources";
 import { ThingLink } from "./ThingLink";
 import type { Ref, Source } from "./types";

@@ -6,14 +6,14 @@ import { load } from "@/game/load";
 import { plainText } from "@/game/plainText";
 import type { WorkedOut } from "@/game/plan/plan";
 import { firstPriceInWords } from "@/game/price";
+import { findBuilding } from "@/game/technologies/openedBuildings";
+import { kindsOfUnlock } from "@/game/technologies/words";
 import type { Technology } from "@/game/technologyTypes";
 import type { MajorFaction } from "@/game/types";
 import type { Unit, UnitsAnswer } from "@/game/unitTypes";
 import { toCsv, type CsvValue } from "@/parts/csv";
-import { findBuilding } from "./openedBuildings";
 import { openedBy, type PlanList } from "./planLists";
 import { knownColumn } from "./taken";
-import { kindsOfUnlock } from "./words";
 
 /*
  * The lists of a plan as files. Players have sheets that read them, so their names, headings and kinds of value stay as they

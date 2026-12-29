@@ -324,10 +324,11 @@ class GameFileTest {
         assertThat(game.leftOut()).hasSize(2);
     }
 
-    /** Thousands of conditions are read by the words that Atelier has for them. */
+    /** Thousands of conditions and lines are read by the words that Atelier has for them. */
     @ParameterizedTest
     @ValueSource(strings = {"with a mark the game does not name", "a trait the game does not name", "is done already", "which nothing in the game gives",
-            "the event picked", "you have less than 120 cities", "the owner is your empire"})
+            "the event picked", "you have less than 120 cities", "the owner is your empire", "the territory of the natural wonder the quest picks",
+            "the quest picks is", "Loses"})
     void aSentenceInOtherWordsIsReported(String sentence) {
         change("UPDATE derived_fields SET value = replace(value, ?, 'in other words')", sentence);
 

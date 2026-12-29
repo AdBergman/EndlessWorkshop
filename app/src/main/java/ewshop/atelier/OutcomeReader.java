@@ -1,13 +1,11 @@
 package ewshop.atelier;
 
 import static java.util.function.Predicate.not;
-import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
 import ewshop.atelier.Conditions.Condition;
 import ewshop.core.EffectLine;
-import ewshop.core.EffectLine.How;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
@@ -30,7 +28,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -105,7 +102,6 @@ final class OutcomeReader {
             "_AddResearch", "GameScience", "_AddFoodStock", "GameFood");
     private static final Map<String, Yield.Kind> YIELDS = Map.of("_AddOrRemoveMoney", Yield.Kind.DUST, "_AddOrRemoveInfluence",
             Yield.Kind.INFLUENCE, "_AddResearch", Yield.Kind.SCIENCE, "_AddFoodStock", Yield.Kind.FOOD);
-    private static final Map<String, Boolean> POLARITIES = Map.of("Bonus", true, "Malus", false);
     private static final Map<String, Boolean> OWNERS = Map.of("player", true, "enemy", false);
     private static final String WHOM_HE_PLAYS = "affinity";
     /** An event without a window: the game answers it by itself, so what it brings belongs to the answer that sets it off. */
@@ -113,22 +109,15 @@ final class OutcomeReader {
     /** Which units get an ability. The record is a class of units. */
     private static final String FOR_UNITS = "UnitClassFilter";
 
-    private static final Set<Sort> GAINS = Set.of(Sort.EQUIPMENT, Sort.TECHNOLOGY, Sort.UNLOCK, Sort.COUNCIL_SEAT, Sort.PACIFICATION, Sort.ARMY,
-            Sort.UNIT_JOINS, Sort.HERO_JOINS, Sort.HERO_LEVEL, Sort.NOTABLE_JOINS, Sort.VISION);
-    private static final Set<Sort> LOSSES = Set.of(Sort.ENEMY_ARMY, Sort.UNIT_DIES, Sort.NOTABLE_LOST, Sort.COUNCILOR_LOST, Sort.TILE_STERILE);
     /** What the game explains in a sentence where it has no lines for it. */
     private static final Set<Sort> EXPLAINED = Set.of(Sort.TRAIT, Sort.EQUIPMENT, Sort.TECHNOLOGY, Sort.UNLOCK);
     /** One army is what a player expects, so only another number is said. */
     private static final Set<Sort> ARMIES = Set.of(Sort.ARMY, Sort.ENEMY_ARMY, Sort.OTHER_ARMY);
-    /** Their amount says it. */
-    private static final Set<Sort> COUNTED = Set.of(Sort.AMOUNT, Sort.POPULATION, Sort.EXPERIENCE, Sort.HEALTH);
-    private static final Pattern MORE = Pattern.compile("\\+\\d|\\b(Gains|Adds)\\b");
-    private static final Pattern LESS = Pattern.compile("-\\d|\\b(Loses|Minimizes|cannot)\\b");
-    /** Of these less is better. */
-    private static final Pattern BURDEN = Pattern.compile("(?i)\\b(cost|upkeep|consumption|penalty|odds)\\b");
     private static final int LINES = 3;
     private static final String IS = "is ";
     private static final String AN_EMPIRE = "the empire the quest picks";
+    /** What a target begins with. Without it an answer does not say what goes with a Notable. */
+    static final List<String> SENTENCES = List.of(AN_EMPIRE, " the quest picks " + IS);
     /** Their lines say everything that they do. */
     private static final Set<Sort> ONLY_LINES = Set.of(Sort.STATUS, Sort.STATUS_ENDS, Sort.EMPIRE_EFFECT);
 
@@ -193,8 +182,6 @@ final class OutcomeReader {
 
     private record Behind(String path, String target) {}
 
-    private record Polarity(String polarity) {}
-
     private record Duration(@Nullable Integer turns, String mode) {}
 
     private record Change(String operation, BigDecimal value) {}
@@ -211,7 +198,7 @@ final class OutcomeReader {
     private final Map<String, EventFlow> events;
     private final Map<String, Map<String, String>> eventLinks;
     private final Map<String, String> behind;
-    private final Map<String, Polarity> polarities;
+    private final GainOrLoss gainOrLoss;
     private final Map<String, Duration> durations;
     private final Map<String, Change> changes;
     private final RuleTables rules;
@@ -234,7 +221,7 @@ final class OutcomeReader {
         eventLinks = export.links("narrativeEvent");
         bad = export.bad();
         behind = export.sql(BEHIND).query(Behind.class).stream().collect(toMap(Behind::path, Behind::target, (first, _) -> first));
-        polarities = export.field("statusPolarity", Polarity.class);
+        gainOrLoss = new GainOrLoss(export);
         durations = export.field("statusDuration", Duration.class);
         changes = export.field("costModifier", Change.class);
         rules = new RuleTables(export);
@@ -361,8 +348,8 @@ final class OutcomeReader {
                         .or(() -> Optional.ofNullable(REACHED.get(word))))
                 .turns(turns(sort, found))
                 .forGood(isForGood(sort, found) && !together.ended.containsAll(found.keys))
-                .gain(gain(sort, found, amount, does))
-                .mixed(does.stream().anyMatch(OutcomeReader::isGain) && does.stream().anyMatch(OutcomeReader::isLoss))
+                .gain(gainOrLoss.isGain(sort, found.records, amount, does))
+                .mixed(GainOrLoss.isMixed(does))
                 .does(first.stream().flatMap(List::stream).toList())
                 .moreLines(printed.size() - first.size())
                 .text(does.isEmpty() && EXPLAINED.contains(sort) ? textOf(things).or(() -> textOf(opens)) : Optional.empty())
@@ -414,12 +401,8 @@ final class OutcomeReader {
 
     /** What all lines are about. Empty as soon as one is about something else. */
     private static Set<Yield.Kind> yieldsOf(List<EffectLine> lines) {
-        List<Optional<EffectLine.Change>> all = changes(lines).toList();
+        List<Optional<EffectLine.Change>> all = lines.stream().filter(not(EffectLine::endsWithColon)).map(EffectLine::change).toList();
         return all.stream().allMatch(Optional::isPresent) ? all.stream().flatMap(change -> change.get().of().stream()).collect(toSet()) : Set.of();
-    }
-
-    private static Stream<Optional<EffectLine.Change>> changes(List<EffectLine> lines) {
-        return lines.stream().filter(not(EffectLine::endsWithColon)).map(EffectLine::change);
     }
 
     private List<String> whoDoesNotUse(Set<Yield.Kind> yields) {
@@ -486,7 +469,7 @@ final class OutcomeReader {
             List<EffectLine> line = lines.get(index);
             if (line.getFirst().endsWithColon()) {
                 heading = index;
-            } else if (index < LINES || line.stream().anyMatch(OutcomeReader::isLoss)) {
+            } else if (index < LINES || line.stream().anyMatch(GainOrLoss::isLoss)) {
                 shown.add(index);
                 if (heading >= 0 && line.getFirst().under()) {
                     shown.add(heading);
@@ -494,23 +477,6 @@ final class OutcomeReader {
             }
         }
         return shown.stream().map(lines::get).toList();
-    }
-
-    /** What a line does to a yield is known. For everything else, such as Might or Titanium, its words say it. */
-    private static boolean isLoss(EffectLine line) {
-        return line.change().map(change -> change.how() == How.TAKES).orElseGet(() -> says(isBurden(line) ? MORE : LESS, line));
-    }
-
-    private static boolean isGain(EffectLine line) {
-        return line.change().map(change -> change.how() != How.TAKES).orElseGet(() -> says(isBurden(line) ? LESS : MORE, line));
-    }
-
-    private static boolean isBurden(EffectLine line) {
-        return says(BURDEN, line);
-    }
-
-    private static boolean says(Pattern pattern, EffectLine line) {
-        return pattern.matcher(line.rightWords()).find();
     }
 
     private Optional<Thing> thingAt(@Nullable String path) {
@@ -571,43 +537,6 @@ final class OutcomeReader {
         }
         Duration own = durations.get(found.records.getFirst());
         return found.effect.turns() == null && (Boolean.TRUE.equals(found.effect.permanent()) || own != null && own.mode.equals("permanent"));
-    }
-
-    private Optional<Boolean> gain(Sort sort, Found found, Optional<Amount> amount, List<EffectLine> does) {
-        if (sort == Sort.NOTABLE_JOINS && takesOnly(does)) {
-            return Optional.of(false);
-        }
-        if (GAINS.contains(sort)) {
-            return Optional.of(true);
-        }
-        if (LOSSES.contains(sort)) {
-            return Optional.of(false);
-        }
-        if (COUNTED.contains(sort)) {
-            return amount.map(many -> !many.takesAway());
-        }
-        return switch (sort) {
-            case PRICE_CHANGE -> amount.map(Amount::takesAway);
-            case STATUS -> isGood(found.records.getFirst());
-            case STATUS_ENDS -> isGood(found.records.getFirst()).map(good -> !good);
-            case TRAIT, EMPIRE_EFFECT -> takesOnly(does) ? Optional.of(false) : isGood(does);
-            default -> Optional.empty();
-        };
-    }
-
-    private static boolean takesOnly(List<EffectLine> lines) {
-        List<EffectLine> saying = lines.stream().filter(not(EffectLine::endsWithColon)).toList();
-        return !saying.isEmpty() && saying.stream().allMatch(OutcomeReader::isLoss);
-    }
-
-    /** Only where all lines say the same. */
-    private static Optional<Boolean> isGood(List<EffectLine> lines) {
-        Set<Optional<Boolean>> found = changes(lines).map(change -> change.map(one -> one.how() != How.TAKES)).collect(toSet());
-        return found.size() == 1 ? found.iterator().next() : Optional.empty();
-    }
-
-    private Optional<Boolean> isGood(String status) {
-        return Optional.ofNullable(polarities.get(status)).map(polarity -> POLARITIES.get(polarity.polarity));
     }
 
     private OnlyIf onlyIf(Effect.OnlyIf condition, Set<String> given) {

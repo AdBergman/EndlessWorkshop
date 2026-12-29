@@ -1,13 +1,13 @@
 import type { Named } from "@/game/named";
 import { useExtra } from "@/game/load";
+import { Opened } from "@/game/Opened";
+import { hasMore, TechnologyDetails, type TechnologyDetailsProps } from "@/game/technologies/TechnologyDetails";
 import type { Technology } from "@/game/technologyTypes";
 import type { MajorFaction } from "@/game/types";
 import type { UnitsAnswer } from "@/game/unitTypes";
 import { WithoutRow } from "@/game/WithoutRow";
-import { Opened } from "@/parts/Opened";
 import type { Opened as OpenedThing } from "@/parts/useOpened";
 import { useHowResearchWorks } from "./HowResearchWorks";
-import { hasMore, TechnologyDetails, type TechnologyDetailsProps } from "./TechnologyDetails";
 
 interface OpenedTechnologyProps extends Pick<TechnologyDetailsProps, "technologies" | "cities" | "plan" | "said" | "note"> {
   opened: OpenedThing<Technology>;

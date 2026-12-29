@@ -1,6 +1,6 @@
 import type { TreatiesAnswer, Treaty } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
-import { ForModders, Facts, OpenedList, OpenedSection } from "@/parts/Opened";
+import { ForModders, Facts, OpenedList, OpenedSection } from "@/game/Opened";
 import { endsInWords, opinionsInWords, pricesInWords, tributeInWords, type PriceLine } from "./words";
 
 interface TreatyDetailsProps {

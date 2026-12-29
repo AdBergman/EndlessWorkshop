@@ -9,6 +9,7 @@ import type { Named } from "@/game/named";
 import { beginsLater, erasOf, nextEra, opensEras, type Step, type WorkedOut } from "@/game/plan/plan";
 import { warningInWords } from "@/game/plan/planWords";
 import type { OpenPlan } from "@/game/plan/usePlans";
+import type { TechnologyDetailsProps } from "@/game/technologies/TechnologyDetails";
 import type { MajorFaction } from "@/game/types";
 import type { UnitsAnswer } from "@/game/unitTypes";
 import { DataTable, type Column, type RowGroup } from "@/parts/DataTable";
@@ -25,7 +26,6 @@ import { PlanBeginning } from "./PlanBeginning";
 import { PlanEraHeading } from "./PlanEraHeading";
 import styles from "./PlanTable.module.css";
 import { Starting } from "./Starting";
-import type { TechnologyDetailsProps } from "./TechnologyDetails";
 
 const nothingPlanned = "nothing-planned";
 

@@ -1,8 +1,8 @@
 import { useAddress } from "@/app/useAddress";
 import type { SearchResult } from "@/game/sentences";
 import type { District } from "@/game/cityTypes";
+import { TakeAlong } from "@/game/TakeAlong";
 import { Notes } from "@/parts/HowItWorks";
-import { TakeAlong } from "@/parts/TakeAlong";
 import { Choice } from "@/parts/Toolbar";
 import { phone, useMedia } from "@/parts/useMedia";
 import { playerOf } from "@/game/buildings/forPlayer";

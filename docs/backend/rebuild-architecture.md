@@ -151,9 +151,9 @@ New pages are built beside the old ones, without stores, facades or a `features/
 | Folder in `frontend/src` | What is in it |
 | --- | --- |
 | `app` | The frame around every page, the menu, which page has which address (`pages.tsx`, `sections.ts`), where a thing opens (`addresses.ts`) |
-| `game` | The answers of the server: asking for them (`load.ts`), their types, and how a text, a price, a faction or a link looks everywhere |
-| `parts` | What is not about the game: table, filter bar, inspector, tabs, comparison, hint |
-| one folder per page (`units`, ...) | That page only. No page imports from another page |
+| `game` | The answers of the server: asking for them (`load.ts`), their types, and how a text, a price, a faction, a link or an opened row looks everywhere. What several pages show of units, technologies or the search has a folder in it |
+| `parts` | What is not about the game, and imports nothing of `game`: table, filter bar, tabs, chart, hint |
+| one folder per page (`units`, ...) | That page only. No page imports from another page: `src/tests/folders.test.ts` |
 
 - A page reads its answer with `use(load<UnitsAnswer>("/units"))`. What a reader has chosen is in the address, so that every view can be shared.
 - A page searches in its own answer with `search` from `game/sentences.ts`: in names, and in what the game says in one sentence.

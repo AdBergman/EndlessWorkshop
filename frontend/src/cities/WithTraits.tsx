@@ -1,8 +1,8 @@
 import { use } from "react";
 import type { District } from "@/game/cityTypes";
 import { EffectLines } from "@/game/GameText";
+import { OpenedSection } from "@/game/Opened";
 import type { MajorFaction } from "@/game/types";
-import { OpenedSection } from "@/parts/Opened";
 import { StandsAlone } from "@/parts/standsAlone";
 import { traitsFor } from "./cityList";
 import { traitsOfInWords } from "./words";

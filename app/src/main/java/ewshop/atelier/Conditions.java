@@ -43,7 +43,7 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
     private static final Set<String> ABOUT_THE_READER = Set.of("the empire is your empire", "the owner is your empire");
 
     /** What the rules here look for. */
-    private static final List<String> SENTENCES = Stream.of(List.of(ONLY_IF, MARK, NAMELESS_TRAIT, "the quest picks", "the event picked", "\"Have ",
+    static final List<String> SENTENCES = Stream.of(List.of(ONLY_IF, MARK, NAMELESS_TRAIT, "the quest picks", "the event picked", "\"Have ",
             "\"Do not have ", "\" is done already", "\" is not done yet", "less than", "at most", WITHOUT_USE), ALWAYS_SO, ABOUT_THE_READER)
             .flatMap(Collection::stream).toList();
 
@@ -136,12 +136,6 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
         boolean isBetweenTwoPicks() {
             return A_PICK.matcher(plain).results().count() > 1;
         }
-    }
-
-    /** These sentences are Atelier's. If it says one in other words, many conditions are read wrongly, and nothing else would tell. */
-    static void reportLostSentences(Export export) {
-        SENTENCES.stream().filter(sentence -> !export.says(sentence)).forEach(sentence -> export.bad().report(
-                "The game data file says nowhere in a quest or an event: " + sentence.strip() + ". Has Atelier other words for it?"));
     }
 
     Conditions flatMap(Function<Condition, Stream<Condition>> change) {

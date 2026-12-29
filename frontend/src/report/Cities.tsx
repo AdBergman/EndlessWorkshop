@@ -1,13 +1,13 @@
 import { useStep } from "@/app/useAddress";
 import { Emblem } from "@/game/Emblem";
 import { NotKnown } from "@/game/NotKnown";
+import { Opened } from "@/game/Opened";
+import { TakeAlong } from "@/game/TakeAlong";
 import { numberInWords } from "@/game/words";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
-import { Opened } from "@/parts/Opened";
 import { RowButton } from "@/parts/RowButton";
 import { sorted, sortingFrom } from "@/parts/sorted";
-import { TakeAlong } from "@/parts/TakeAlong";
 import { Choice } from "@/parts/Toolbar";
 import { phone, useMedia } from "@/parts/useMedia";
 import { useOpenedAt } from "@/parts/useOpened";

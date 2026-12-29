@@ -1,6 +1,6 @@
 import type { Ability } from "@/game/types";
+import type { PathUnit } from "@/game/units/paths";
 import type { CsvValue } from "@/parts/csv";
-import type { PathUnit } from "./paths";
 import { withGained, type Gained } from "./veterancy";
 
 /** The rows of the table as a spreadsheet wants them: one value in each cell, and the keys of the game. */

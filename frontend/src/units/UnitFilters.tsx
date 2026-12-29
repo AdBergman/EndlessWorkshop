@@ -8,11 +8,11 @@ import { MyGameButton } from "@/game/MyGameButton";
 import { SearchNotes } from "@/game/SearchNotes";
 import type { SearchResult } from "@/game/sentences";
 import type { Ref } from "@/game/types";
+import type { PathUnit } from "@/game/units/paths";
 import { stepInWords } from "@/game/unitWords";
 import { Filtered, type Filter, type FilterOption } from "@/parts/Filtered";
 import { Icon } from "@/parts/Icon";
 import { SearchBox, TypedInput } from "@/parts/Toolbar";
-import type { PathUnit } from "./paths";
 import { allMajor, allMinor, findUnits, limits, noFaction, noFilters, passes, relatedTo, type Known } from "./unitList";
 import styles from "./UnitFilters.module.css";
 

@@ -3,10 +3,10 @@ import { whoHas } from "@/game/forWhom";
 import { plainText } from "@/game/plainText";
 import { beginsLater, type Step, type WorkedOut } from "@/game/plan/plan";
 import type { OpenPlan } from "@/game/plan/usePlans";
+import { inPageOrder, questOf } from "@/game/technologies/words";
 import type { Technology } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
 import type { CsvValue } from "@/parts/csv";
-import { inPageOrder, questOf } from "./words";
 
 interface TakenNeeds {
   factions: Ref[];

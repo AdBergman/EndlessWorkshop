@@ -7,11 +7,11 @@ import type { CitiesAnswer } from "@/game/cityTypes";
 import { GameText } from "@/game/GameText";
 import { GiftName } from "@/game/GiftName";
 import { pictureOf } from "@/game/helpsWith";
+import styles from "@/game/technologies/Facts.module.css";
+import { findBuilding, priceOf } from "@/game/technologies/openedBuildings";
+import { Fact } from "@/game/technologies/Unlocks";
 import type { Gift, Technology, Unlock } from "@/game/technologyTypes";
 import type { EffectLine, YieldKind } from "@/game/types";
-import { findBuilding, priceOf } from "./openedBuildings";
-import styles from "./Facts.module.css";
-import { Fact } from "./Unlocks";
 
 /** What a reader is short of, and what has to be known to say what gives some. */
 export interface Question {

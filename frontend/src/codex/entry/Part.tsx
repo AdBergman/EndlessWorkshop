@@ -1,5 +1,5 @@
 import { use, type ReactNode } from "react";
-import { OpenedSection } from "@/parts/Opened";
+import { OpenedSection } from "@/game/Opened";
 import { RowAbove } from "./rowAbove";
 import styles from "./Part.module.css";
 

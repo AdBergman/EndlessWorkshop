@@ -1,6 +1,6 @@
 import { CurrencyIcon } from "@/game/CurrencyIcon";
+import styles from "@/game/technologies/Facts.module.css";
 import type { Ref } from "@/game/types";
-import styles from "./Facts.module.css";
 
 const science: Ref = { kind: "term", key: "GameScience", name: "Science" };
 

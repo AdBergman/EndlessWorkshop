@@ -115,8 +115,8 @@ final class DifficultyReader {
     }
 
     private void reportMissing(List<Difficulty> read) {
-        rules.forEach((path, one) -> one.lines(COMPUTER).filter(line -> OF_THE_COMPUTER.stream().noneMatch(pattern -> pattern.matcher(line).matches()))
-                .forEach(line -> bad.report(path + " gives the computer players something that the site does not show: " + line)));
+        reportNotShown(COMPUTER, OF_THE_COMPUTER);
+        reportNotShown(PLAYERS, List.of(UNIT_BONUS));
         bad.reportIfNone("difficulty with more Industry and Dust for the computer players",
                 read.stream().filter(one -> one.cities().industryAndDust().isPresent()));
         bad.reportIfNone("difficulty with lower prices for the computer players",
@@ -124,6 +124,11 @@ final class DifficultyReader {
         bad.reportIfNone("difficulty with a bonus for the units of a player", read.stream().filter(one -> one.yourUnits().isPresent()));
         bad.reportIfNone("difficulty with more for the units of the computer players after each Tidefall",
                 read.stream().filter(one -> one.theirUnits().flatMap(UnitBonus::eachTidefall).isPresent()));
+    }
+
+    private void reportNotShown(String who, List<Pattern> shown) {
+        rules.forEach((path, one) -> one.lines(who).filter(line -> shown.stream().noneMatch(pattern -> pattern.matcher(line).matches()))
+                .forEach(line -> bad.report(path + " gives the " + who + " something that the site does not show: " + line)));
     }
 
     private Difficulty difficulty(Named named, Rules rules) {
