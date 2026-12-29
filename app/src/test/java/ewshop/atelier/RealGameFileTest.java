@@ -23,6 +23,7 @@ import ewshop.core.quest.Quest;
 import ewshop.core.OldTechnologies;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
+import ewshop.core.Resource;
 import ewshop.core.Technology;
 import ewshop.core.Thing;
 import ewshop.core.Treaty;
@@ -280,6 +281,22 @@ class RealGameFileTest {
         assertThat(districts.stream().flatMap(one -> one.building().yields().stream())).anyMatch(Yield::perLevel).anyMatch(one -> !one.districts().isEmpty());
         assertThat(districts.stream().flatMap(one -> one.building().costs().stream()).flatMap(cost -> cost.grows().stream())).hasSizeGreaterThan(20);
         assertThat(districts.stream().flatMap(RealGameFileTest::onlyOnThePage).map(RealGameFileTest::words).filter(this::isRaw)).isEmpty();
+    }
+
+    /** The page says these rules in its own words from the numbers. Another sentence in the file is another rule. */
+    @Test
+    void theRulesOfResourcesAreStillTheSame() {
+        var booster = game.cities().resourceRules().booster();
+        assertThat(export.sql("SELECT price.value ->> '$.words' FROM derived_fields rules, json_each(rules.value) price"
+                + " WHERE field = 'basePrices' AND price.value ->> '$.price' = 'resourceBooster'").query(String.class).list())
+                .containsExactly(("A Resource Booster costs %d of its resource for each City, as if there were at least %d, and %d more for each"
+                        + " Territory beyond one for each City. It lasts %d turns at every game speed.").formatted(booster.forEachCity(),
+                        booster.leastCities(), booster.forEachOtherTerritory(), booster.turns()));
+        assertThat(export.sql("SELECT value ->> '$.words' FROM derived_fields WHERE field = 'marketPrice'").query(String.class).list()).isNotEmpty().allMatch(words ->
+                game.cities().resources().stream().map(Resource::marketPrice).anyMatch(price -> words.equals(("Its price on the market starts at %d"
+                        + " Dust, while the market has none of it. It falls as the market's stock grows, though never below %d, and rises by %d Dust"
+                        + " for each one bought there in the last %d turns.")
+                        .formatted(price.first(), price.least(), price.forEachBought(), price.turns()))));
     }
 
     /** Whose traits change something about a kind of District. The other traits about Districts are about City Halls and Ministries. */
