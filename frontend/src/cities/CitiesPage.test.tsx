@@ -494,7 +494,7 @@ describe("the details of a District", () => {
 });
 
 describe("the list of resources", () => {
-  const luxury = "Luxury 1 Costs 4 of the resource per City (at least 8), and 5 more per Territory beyond one per City.";
+  const luxury = "Luxury 1 As a Booster, for 6 turns. Costs 4 of the resource per City (at least 8), and 5 more per Territory beyond one per City.";
 
   it("says what each is for, what its Extractor costs and where its price starts", async () => {
     await openAt("/cities");
@@ -516,24 +516,24 @@ describe("the list of resources", () => {
   it("counts for a faction only its own units, and says when it cannot tell whose they are", async () => {
     others["/api/game/units"] = unitsAnswer;
     await openAt(`/cities?view=resources&faction=${owl.key}`);
-    expect(cell("Lamp Oil", "As a Booster, for 6 turns")).toBe("1 Extractor");
+    expect(cell("Lamp Oil", "Use")).toBe("1 Extractor");
     // It takes no row away.
     expect(button("Filters")).toBeInTheDocument();
     await click(button(`Remove the filter for the ${owl.name}`));
-    expect(cell("Lamp Oil", "As a Booster, for 6 turns")).toBe("1 unit, 1 Extractor");
+    expect(cell("Lamp Oil", "Use")).toBe("1 unit, 1 Extractor");
 
     cleanup();
     forgetAll();
     delete others["/api/game/units"];
     await openAt(`/cities?view=resources&faction=${owl.key}`);
-    expect(cell("Lamp Oil", "As a Booster, for 6 turns")).toBe("1 unit of all factions, 1 Extractor");
+    expect(cell("Lamp Oil", "Use")).toBe("1 unit of all factions, 1 Extractor");
   });
 
   it("counts a unit that belongs to no faction for each of them", async () => {
     const units = unitsAnswer.units.map((unit) => ({ ...unit, faction: undefined }));
     others["/api/game/units"] = { ...unitsAnswer, units };
     await openAt(`/cities?view=resources&faction=${owl.key}`);
-    expect(cell("Lamp Oil", "As a Booster, for 6 turns")).toBe("1 unit, 1 Extractor");
+    expect(cell("Lamp Oil", "Use")).toBe("1 unit, 1 Extractor");
   });
 
   it("leaves those whose Resource Booster helps", async () => {
@@ -542,7 +542,7 @@ describe("the list of resources", () => {
     await openAt("/cities?view=resources");
     await click(filter("Helps with", "Dust"));
     expect(title()).toBe("1 resource");
-    expect(cell("Night Honey", "As a Booster, for 6 turns")).toContain("+20 dust");
+    expect(cell("Night Honey", "Use")).toContain("+20 dust");
   });
 
   it.each(["songs", "honey press", "soup kitchen"])("is searched for what a resource gives and for who makes it: %s", async (q) => {
@@ -556,7 +556,7 @@ describe("the details of a resource", () => {
     const router = await openAt("/cities?open=Extractor_Honey");
     expect(router.state.location.search).toBe("?open=Resource_Honey&view=resources");
     // What it gives stands in the row above, and here only what is so for every booster.
-    expect(cell("Night Honey", "As a Booster, for 6 turns")).toContain("+2 Songs");
+    expect(cell("Night Honey", "Use")).toContain("+2 Songs");
     expect(section("Resource Booster")).not.toContain("+2 Songs");
     // The sign of its price has its name here. The heading of the group says what kind of resource it is.
     expect(cell("Night Honey", "Extractor price")).toBe("25 Labour, 2 Lamp Oil");
