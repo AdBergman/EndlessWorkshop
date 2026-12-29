@@ -716,6 +716,13 @@ describe("the systems of a faction", () => {
     reedFolk.howItPlays = [{ title: "Quiet", text: [{ text: "More for every " }, names("Pillow")] }];
     await openAt("/factions/Faction_Reed");
     expect(part("Quiet")).toBe("Quiet 1To have more of them, build a Loom.2 Pillows");
+
+    // One action that does not say it: then it is not said of all.
+    cleanup();
+    forgetAll();
+    reedFolk.actions = [bow, action("Hum", [])];
+    await openAt("/factions/Faction_Reed");
+    expect(part("Quiet")).toBe("Quiet 1To have more of them, build a Loom. All of it only near a Lamp2 Pillows");
   });
 
   it("shows for each stance what an action costs, what the clergy says and what follows", async () => {

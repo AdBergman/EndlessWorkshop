@@ -29,15 +29,16 @@ const linesOf = (text: Text): Text[] =>
 
 /**
  * What the text of a gauge has to add. Where "How it plays" has a card of the same name, that has said what the gauge is, so the first line goes.
- * So does every other line that names nothing which the card or the actions of the faction do not name.
+ * So does every other line that names only what the card names, or each of the actions: what some of them say is not said for all.
  */
 export function notSaidYet({ name, text }: Gauge, { howItPlays, actions }: Pick<MajorFactionAnswer, "howItPlays" | "actions">): Text | undefined {
   const card = howItPlays.find(({ title }) => title === name);
   if (!card || !text) return text;
-  const named = new Set([card, ...actions].flatMap(({ text }) => text).map(({ link }) => link?.key));
+  const names = (said: Text, key: string) => said.some(({ link }) => link?.key === key);
+  const isSaid = (key: string) => names(card.text, key) || (actions.length > 0 && actions.every(({ text }) => names(text, key)));
   const left = linesOf(text)
     .slice(1)
-    .filter((line) => line.some(({ link }) => link && !named.has(link.key)));
+    .filter((line) => line.some(({ link }) => link && !isSaid(link.key)));
   return left.length > 0 ? left.flatMap((line, index) => (index > 0 ? [{ text: "\n" }, ...line] : line)) : undefined;
 }
 
