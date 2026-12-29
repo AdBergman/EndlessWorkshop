@@ -66,7 +66,7 @@ export function HeroFilters({ answer, heroes, factions, faction, result, tabs, o
   return (
     <Filtered
       title={result ? countOf(result.found.length, heroes.length, "heroes") : "Heroes"}
-      tabs={{ label: "Views of the heroes", tabs }}
+      tabs={{ label: "Views of the heroes", tabs, isMenuOnPhone: true }}
       filters={filters}
       others={[{ name: "q", words: q && `“${q}”` }, { name: "with", words: shared }]}
       search={
