@@ -13,7 +13,7 @@ import { KeptFold } from "./KeptFold";
 import { AllValues } from "./Outcomes";
 import { Rewards } from "./Rewards";
 import { StepLink } from "./StepLink";
-import { atOnceInWords, groupsOf, ladderInWords, objectiveOf, withHiddenConditions } from "./tasks";
+import { atOnceInWords, groupsOf, ladderInWords, objectiveOf, oftenInWords, withHiddenConditions } from "./tasks";
 import { inSentence, numberOf, sameOfAll, stopInWords, valueInEra } from "./words";
 import styles from "./AnswerColumn.module.css";
 
@@ -112,7 +112,7 @@ interface TaskProps {
 }
 
 function Task({ task, before, openCondition, isStorySaid, faction, isAnswer }: TaskProps) {
-  const { atOnce, action, price, numbers, onlyIf, failsWhen } = task;
+  const { atOnce, mostOften, territory, action, price, numbers, onlyIf, failsWhen } = task;
   const story = isStorySaid ? undefined : task.story;
   const objective = objectiveOf(task);
   if (atOnce) {
@@ -129,7 +129,9 @@ function Task({ task, before, openCondition, isStorySaid, faction, isAnswer }: T
       <p className={styles.objective}>
         {before && <span className={styles.says}>{before} </span>}
         {objective ? <GameText text={objective} /> : <NotKnown />}
+        {mostOften && <small> {oftenInWords(task)}</small>}
       </p>
+      {territory && <p className={styles.note}>The Territory is {territory}.</p>}
       {openCondition && <p className={styles.note}>Only if {openCondition}.</p>}
       {numbers.length > 0 && (
         <p className={styles.note}>
@@ -215,8 +217,18 @@ interface NextProps {
   isOneOfSeveral?: true;
 }
 
-function Next({ task: { leadsTo, last, atOnce }, quest, story, isOneOfSeveral }: NextProps) {
-  if (last && quest.place) return <p className={styles.next}>{isOneOfSeveral ? "With this task the story ends here." : "The story ends here."}</p>;
+function Next({ task, quest, story, isOneOfSeveral }: NextProps) {
+  const { leadsTo, last, atOnce, onlyIf } = task;
+  if (last && quest.place) {
+    // It decides here, so it does not wait in the fold with the conditions of the others.
+    const condition = isOneOfSeveral && onlyIf.length > 0 && `If ${anyOf(onlyIf)}`;
+    return (
+      <p className={styles.next}>
+        {condition && <span className="muted">{condition}: </span>}
+        <strong>{condition ? "the story ends here" : "The story ends here"}</strong>
+      </p>
+    );
+  }
   if (!leadsTo) return null;
   const isNextPart = leadsTo.quest.name === quest.ref.name && !leadsTo.place;
   return (

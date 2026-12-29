@@ -86,9 +86,6 @@ export const questWithATask: QuestAnswer = {
             }
           ],
           "onlyIf": [ ],
-          "where": [
-            "the Hero the quest picks is Old Pike"
-          ],
           "leadsTo": {
             "quest": {
               "kind": "quest",

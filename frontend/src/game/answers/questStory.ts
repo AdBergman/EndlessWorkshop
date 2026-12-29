@@ -58,7 +58,6 @@ export const questStory: QuestStoryAnswer = {
               ],
               "price": [ ],
               "onlyIf": [ ],
-              "where": [ ],
               "leadsTo": {
                 "quest": {
                   "kind": "quest",
@@ -140,7 +139,6 @@ export const questStory: QuestStoryAnswer = {
               "numbers": [ ],
               "price": [ ],
               "onlyIf": [ ],
-              "where": [ ],
               "leadsTo": {
                 "quest": {
                   "kind": "quest",
@@ -189,7 +187,6 @@ export const questStory: QuestStoryAnswer = {
               "onlyIf": [
                 "nobody sleeps"
               ],
-              "where": [ ],
               "leadsTo": {
                 "quest": {
                   "kind": "quest",
@@ -261,7 +258,6 @@ export const questStory: QuestStoryAnswer = {
                       "numbers": [ ],
                       "price": [ ],
                       "onlyIf": [ ],
-                      "where": [ ],
                       "leadsTo": {
                         "quest": {
                           "kind": "quest",
@@ -306,7 +302,6 @@ export const questStory: QuestStoryAnswer = {
                       "numbers": [ ],
                       "price": [ ],
                       "onlyIf": [ ],
-                      "where": [ ],
                       "leadsTo": {
                         "quest": {
                           "kind": "quest",
@@ -348,7 +343,6 @@ export const questStory: QuestStoryAnswer = {
                       "onlyIf": [
                         "it is night"
                       ],
-                      "where": [ ],
                       "leadsTo": {
                         "quest": {
                           "kind": "quest",
@@ -454,9 +448,6 @@ export const questStory: QuestStoryAnswer = {
                         }
                       ],
                       "onlyIf": [ ],
-                      "where": [
-                        "the Hero the quest picks is Old Pike"
-                      ],
                       "leadsTo": {
                         "quest": {
                           "kind": "quest",
@@ -727,7 +718,6 @@ export const questStory: QuestStoryAnswer = {
               "numbers": [ ],
               "price": [ ],
               "onlyIf": [ ],
-              "where": [ ],
               "leadsTo": {
                 "quest": {
                   "kind": "quest",
@@ -796,7 +786,6 @@ export const questStory: QuestStoryAnswer = {
               "numbers": [ ],
               "price": [ ],
               "onlyIf": [ ],
-              "where": [ ],
               "leadsTo": {
                 "quest": {
                   "kind": "quest",
@@ -958,9 +947,6 @@ export const questStory: QuestStoryAnswer = {
                       "numbers": [ ],
                       "price": [ ],
                       "onlyIf": [ ],
-                      "where": [
-                        "the tile has a door"
-                      ],
                       "last": true,
                       "failsWhen": [ ],
                       "gives": {
@@ -992,9 +978,6 @@ export const questStory: QuestStoryAnswer = {
                       "numbers": [ ],
                       "price": [ ],
                       "onlyIf": [ ],
-                      "where": [
-                        "the tile has a window"
-                      ],
                       "last": true,
                       "failsWhen": [ ],
                       "gives": {
@@ -1036,7 +1019,6 @@ export const questStory: QuestStoryAnswer = {
                       "numbers": [ ],
                       "price": [ ],
                       "onlyIf": [ ],
-                      "where": [ ],
                       "instead": "noPlace",
                       "last": true,
                       "failsWhen": [ ],
@@ -1109,7 +1091,6 @@ export const questStory: QuestStoryAnswer = {
                       "onlyIf": [
                         "the Marsh Choir is awake"
                       ],
-                      "where": [ ],
                       "last": true,
                       "failsWhen": [ ]
                     },
@@ -1122,7 +1103,6 @@ export const questStory: QuestStoryAnswer = {
                       "numbers": [ ],
                       "price": [ ],
                       "onlyIf": [ ],
-                      "where": [ ],
                       "instead": "otherwise",
                       "last": true,
                       "failsWhen": [ ]
@@ -1189,7 +1169,6 @@ export const questStory: QuestStoryAnswer = {
                   "numbers": [ ],
                   "price": [ ],
                   "onlyIf": [ ],
-                  "where": [ ],
                   "last": true,
                   "failsWhen": [ ]
                 }

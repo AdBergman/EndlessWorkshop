@@ -66,6 +66,7 @@ function LoadedStory({ path, faction }: { path: string; faction?: Named }) {
         path={storyAddress(story.faction)}
       />
       <div className={styles.titles} aria-hidden="true">
+        <span className="kicker">Your answer</span>
         <span className="kicker">What to do</span>
         <span className="kicker">What you get</span>
       </div>
