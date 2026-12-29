@@ -107,7 +107,7 @@ class TechnologyFacts {
                 .orElseGet(() -> Parts.pair("Dust", Html.text(gift.amountOfDust().orElseThrow())));
     }
 
-    /** "Necrophage Technology of Era 4, Economy, from 2,693 Science. Opens Scavengers Lair.", then what it gives and does. */
+    /** "Necrophage Technology of Era 4, Economy, from 2,693 Science. Unlocks Scavengers Lair.", then what it gives and does. */
     private static List<String> description(Technology technology, Entry entry) {
         String head = entry.faction().map(owner -> owner.name() + " ").orElse("") + "Technology"
                 + technology.era().map(era -> " of Era " + era).orElse("") + ", "
@@ -115,7 +115,7 @@ class TechnologyFacts {
         List<String> opens = technology.unlocks().stream().flatMap(unlock -> unlock.thing().map(Ref::name).or(unlock::name).stream()).distinct().toList();
         List<String> gives = technology.gives().stream().flatMap(gift -> gift.thing().map(Ref::name)
                 .or(() -> gift.heroes().map(heroes -> "1 of " + heroes.amount() + " Heroes")).stream()).toList();
-        Stream<String> about = Stream.of(head, opens.isEmpty() ? "" : "Opens " + EntryWords.aFew(opens) + ".",
+        Stream<String> about = Stream.of(head, opens.isEmpty() ? "" : "Unlocks " + EntryWords.aFew(opens) + ".",
                 gives.isEmpty() ? "" : "Gives " + EntryWords.aFew(gives) + ".");
         return Stream.concat(about, GameWords.apart(technology.effects()).stream()).filter(sentence -> !sentence.isEmpty()).toList();
     }

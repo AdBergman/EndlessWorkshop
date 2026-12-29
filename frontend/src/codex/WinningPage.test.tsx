@@ -55,7 +55,7 @@ describe("Winning", () => {
     expect(under("Clear Sight")).toHaveTextContent("Research 2 lenses.These count: Ground Lens, Twin Mirror");
     expect(under("Good Company")).toHaveTextContent("Sing with about 25 choirs of your neighbours.Owl Court cannot Parley or Bribe");
     expect(under("Torchlight")).toHaveTextContent("Base price of all 3: 18 Moths at Normal speed");
-    expect(under("Outlast")).toHaveTextContent("EffectTorches for AllOpens the District Reed Torch");
+    expect(under("Outlast")).toHaveTextContent("EffectTorches for AllUnlocks the District Reed Torch");
   });
 
   it("says for whom a goal is harder or easier, and what quests can add", async () => {

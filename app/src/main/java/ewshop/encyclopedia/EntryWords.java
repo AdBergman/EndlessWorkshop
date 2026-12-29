@@ -199,7 +199,7 @@ final class EntryWords {
     /** The same in front of names, for the results of a search. */
     static String broughtBy(Kind kind) {
         return switch (kind) {
-            case ACTION, CONSTRUCTION_ACTION, FACTION_ACTION -> "Opened by";
+            case ACTION, CONSTRUCTION_ACTION, FACTION_ACTION -> "Unlocked by";
             default -> "Brought by";
         };
     }

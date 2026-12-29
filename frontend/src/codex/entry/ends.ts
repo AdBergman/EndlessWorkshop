@@ -37,7 +37,7 @@ export function howItEnds({ status, broughtBy = [] }: Pick<ThingAnswer, "status"
   return isKnown ? [] : ["Duration: Not known."];
 }
 
-/** Whoever hits a Unit with it uses it up. */
+/** A hit on a Unit with it uses it up. */
 const endsWithAHit = ({ on, when }: StatusEnd) => on === "target" && when === "after the hit";
 
 /** Where a few of the causes differ from the others, their names are said. */

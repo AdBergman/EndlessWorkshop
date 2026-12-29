@@ -193,7 +193,7 @@ describe("a shared plan", () => {
       expect.stringMatching(/^–Endless Wick.*Not for the Lantern Guild/),
       expect.stringContaining("No longer in the game: Keystones"),
       expect.stringContaining("Not found: Candle Making"),
-      "Era 3 opens after 1 more technology",
+      "Era 3 unlocks after 1 more technology",
     ]);
     expect(screen.queryByRole("button", { name: /^(Move|Remove|Add) / })).not.toBeInTheDocument();
     expect(plans()).toEqual([mine]);

@@ -84,7 +84,7 @@ final class Endings {
         if (forRound.isEmpty() && forBattle.isEmpty()) {
             return Optional.empty();
         }
-        // Whoever hits a Unit with it uses it up.
+        // A hit on a Unit with it uses it up.
         boolean endsWithAHit = ends.stream().anyMatch(end -> end.on() == Reach.TARGET && end.when().equals("after the hit"));
         String stop = endsWithAHit ? ", or earlier with a hit that uses it." : ".";
         if (forBattle.isEmpty()) {

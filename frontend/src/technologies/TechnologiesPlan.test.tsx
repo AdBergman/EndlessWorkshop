@@ -233,7 +233,7 @@ describe("the plan", () => {
       "Ground Lens",
       expect.stringMatching(/^Era 3 begins after 44 Science/),
     ]);
-    expect(rowOf("Ground Lens")).not.toHaveTextContent("opens at");
+    expect(rowOf("Ground Lens")).not.toHaveTextContent("unlocks at");
 
     const known = screen.getByRole("spinbutton", { name: "Already researched" });
     expect(known).toHaveValue(2);
@@ -241,7 +241,7 @@ describe("the plan", () => {
     await press("1{Enter}");
     expect(said()).toContain("Already researched: 1. Plan: 44 Science");
     expect(kept()[0]).toMatchObject({ known: 1 });
-    expect(rowOf("Ground Lens")).toHaveTextContent("Era 2 opens at 2, here you have 1");
+    expect(rowOf("Ground Lens")).toHaveTextContent("Era 2 unlocks at 2, here you have 1");
     // It stands with another Era now, and the keyboard with it.
     expect(screen.getByRole("spinbutton", { name: "Already researched" })).toHaveFocus();
     // Leaving takes it too, and nothing known is what every plan had before.
@@ -355,7 +355,7 @@ describe("the plan", () => {
     keep(lantern, "Twin Mirror");
     await openAt(plan);
     expect(rowOf("Twin Mirror")).toHaveTextContent("Requires Rope first");
-    expect(rowOf("Twin Mirror")).toHaveTextContent("Era 3 opens at 3, here you have 0");
+    expect(rowOf("Twin Mirror")).toHaveTextContent("Era 3 unlocks at 3, here you have 0");
     expect(screen.getByText("57 Science, 3 more technologies needed for Era 3")).toBeInTheDocument();
     await click(button("Add it before"));
     expect(within(rowOf("Twin Mirror")).getByRole("button", { name: "Twin Mirror" })).toHaveFocus();
@@ -546,7 +546,7 @@ describe("how many technologies I have", () => {
     expect(era(1)).toHaveTextContent("next price 17 Science");
     expect(wordsOf(rowOf("Soap"))).toContain("17 Science");
     expect(era(2)).toHaveTextContent("next price 44 Science");
-    expect(era(3)).toHaveTextContent("opens after 3 technologies 1 more needed");
+    expect(era(3)).toHaveTextContent("unlocks after 3 technologies 1 more needed");
     expect(JSON.parse(localStorage.getItem("myGame")!)).toEqual({ technologies: 2 });
     await act(async () => userEvent.clear(amount()));
     expect(era(1)).toHaveTextContent("from 13 Science");

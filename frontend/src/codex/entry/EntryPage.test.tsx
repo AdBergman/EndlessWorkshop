@@ -92,7 +92,7 @@ describe("an entry of the Codex", () => {
     expect(screen.getByText(/^Eats 8 Soup each turn\. Base food cost: 80 Soup\. Not every faction feeds them: with the Lantern Guild/)).toBeInTheDocument();
     const steps = within(under(/Bonuses/)).getAllByRole("listitem");
     expect(steps[0]).toHaveTextContent("With 2+1 Lamp Cap");
-    expect(under(/Bonuses/)).toHaveTextContent("With 6the Lantern Guild: 5Opens Long Perch");
+    expect(under(/Bonuses/)).toHaveTextContent("With 6the Lantern Guild: 5Unlocks Long Perch");
     expect(screen.queryByRole("heading", { name: /Unlocks/ })).not.toBeInTheDocument();
   });
 
