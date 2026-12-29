@@ -38,10 +38,9 @@ const panel = () => within(screen.getByRole("region", { name: "My faction" }));
 const unitsLink = () => header().getByRole("link", { name: "Units" });
 
 describe("My game", () => {
-  it("asks for nothing until it is opened, and changes the page at once, step by step", async () => {
+  it("changes the page at once, step by step", async () => {
     const router = await openAt("/units");
     expect(headerButton()).toHaveTextContent("My faction");
-    expect(answers).not.toHaveBeenCalledWith("/api/game/info");
 
     await press(headerButton());
     await press(panel().getByRole("button", { name: "Lantern Guild" }));

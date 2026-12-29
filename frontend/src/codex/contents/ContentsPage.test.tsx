@@ -86,7 +86,7 @@ describe("the search of the Codex", () => {
     const address = await openAt("/codex");
     await userEvent.keyboard("/light");
     expect(document.querySelector("dialog")).not.toBeInTheDocument();
-    expect(await screen.findByText("13 found")).toBeInTheDocument();
+    expect(await screen.findByText(`${search.all} found`)).toBeInTheDocument();
     expect(address()).toBe("/codex?q=light");
     expect(box()).toHaveFocus();
     await userEvent.keyboard("{ArrowDown}{ArrowDown}");
@@ -106,7 +106,7 @@ describe("the search of the Codex", () => {
 
   it("counts the kinds at the side, and shows one of them", async () => {
     const address = await openAt("/codex?q=light");
-    await waitFor(() => expect(kindsAtTheSide().getByRole("link", { name: "Everything 13" })).toHaveAttribute("aria-current", "page"));
+    await waitFor(() => expect(kindsAtTheSide().getByRole("link", { name: `Everything ${search.all}` })).toHaveAttribute("aria-current", "page"));
     await userEvent.click(kindsAtTheSide().getByRole("link", { name: "Quests 3" }));
     expect(address()).toBe("/codex?kind=quest&q=light");
     expect(asked.at(-1)?.get("kind")).toBe("quest");
@@ -114,13 +114,13 @@ describe("the search of the Codex", () => {
 
   it("counts the pages of the site too, but not among the things of a kind", async () => {
     await openAt("/codex?q=win+by+influence");
-    expect(await screen.findByText("14 found")).toBeInTheDocument();
-    expect(hits()).toHaveLength(14);
+    expect(await screen.findByText(`${search.all + 1} found`)).toBeInTheDocument();
+    expect(hits()).toHaveLength(search.all + 1);
     expect(hits()[0]).toBe("Winning");
     await userEvent.click(kindsAtTheSide().getByRole("link", { name: "Quests 3" }));
-    expect(await screen.findByText("13 found")).toBeInTheDocument();
+    expect(await screen.findByText(`${search.all} found`)).toBeInTheDocument();
     expect(hits()).not.toContain("Winning");
-    expect(kindsAtTheSide().getByRole("link", { name: "Everything 14" })).toBeInTheDocument();
+    expect(kindsAtTheSide().getByRole("link", { name: `Everything ${search.all + 1}` })).toBeInTheDocument();
   });
 
   it("shows the key where only that has the word", async () => {

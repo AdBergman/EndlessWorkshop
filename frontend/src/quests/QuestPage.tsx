@@ -9,6 +9,7 @@ import { useFactions } from "@/game/forWhom";
 import { GameText } from "@/game/GameText";
 import { useAnswer, useExtra } from "@/game/load";
 import type { QuestAnswer, QuestPlace, QuestStop, QuestStoryAnswer } from "@/game/questTypes";
+import { ForModders } from "@/parts/Opened";
 import { bookAddress, isBook, storyPath, type QuestState } from "./addresses";
 import { AnswerColumn } from "./AnswerColumn";
 import { Book } from "./Book";
@@ -162,6 +163,9 @@ function Answers({ quest }: { quest: QuestAnswer }) {
         )}
       </div>
       {story && <WhatFollows quest={quest} story={story} />}
+      <div className={styles.key}>
+        <ForModders thing={quest} />
+      </div>
     </>
   );
 }

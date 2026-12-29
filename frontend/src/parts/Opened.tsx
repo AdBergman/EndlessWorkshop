@@ -2,6 +2,7 @@ import { use, type ComponentProps, type CSSProperties, type ReactNode } from "re
 import { PlaceName } from "@/app/whereFrom";
 import { TabTitle } from "@/components/Seo/TabTitle";
 import { CopyButton } from "./CopyButton";
+import { FoldedValues } from "./FoldedValues";
 import { Icon } from "./Icon";
 import { Key } from "./Key";
 import styles from "./Opened.module.css";
@@ -61,7 +62,7 @@ export function NameAlone({ name, isOutside }: { name: string; isOutside: boolea
   );
 }
 
-/** The game's own key, and everything the data has of a thing, as it is. */
+/** The game's own key, everything the data has of a thing as it is, and the numbers in the game's files. */
 export function ForModders({ thing }: { thing: { ref: { key: string } } }) {
   return (
     <div className={styles.forModders}>
@@ -72,6 +73,7 @@ export function ForModders({ thing }: { thing: { ref: { key: string } } }) {
         <CopyButton text={() => thing.ref.key}>Copy the key</CopyButton>{" "}
         <CopyButton text={() => JSON.stringify(thing, null, 2)}>Copy its data</CopyButton>
       </p>
+      <FoldedValues key={thing.ref.key} of={thing.ref.key} />
     </div>
   );
 }

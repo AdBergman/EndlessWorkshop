@@ -4,7 +4,9 @@ import { StrictMode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { AppRoutes } from "@/app/App";
 import { effects } from "@/game/answers/effects";
+import { thingAskedFor } from "@/game/answers/thingAskedFor";
 import { thingCouncil } from "@/game/answers/thingCouncil";
+import { thingInTheFiles } from "@/game/answers/thingInTheFiles";
 import { thingPopulation } from "@/game/answers/thingPopulation";
 import { thingStatus } from "@/game/answers/thingStatus";
 import { thingTerm } from "@/game/answers/thingTerm";
@@ -250,6 +252,36 @@ describe("an entry of the Codex", () => {
     const address = await openAt(entryOf({ key: "Term_Old" }));
     await waitFor(() => expect(address()).toBe(entryOf(thingTerm.ref)));
     expect(under(/^Named in the text of/)).toHaveTextContent("UnitsBeaconTreatiesLamp Loan");
+  });
+
+  it("says what depends on it, by the condition", async () => {
+    has(thingAskedFor);
+    await openAt(entryOf(thingAskedFor.ref));
+    await screen.findByRole("heading", { level: 1 });
+    expect(under(/^What depends on it/)).toHaveTextContent("If the target has the status Dazzled, badlyUnkind Word");
+  });
+
+  it("says of a trait which quests ask for it, and what it keeps away", async () => {
+    const quest: Ref = { kind: "quest", key: "Quest_Nap", name: "A Short Nap" };
+    has({ ...thingTrait, askedForBy: [{ by: [{ by: quest }] }, { by: [{ by: thingTerm.ref }] }] });
+    await openAt(entryOf(thingTrait.ref));
+    expect(await screen.findByRole("heading", { name: /^What depends on it/ })).toHaveTextContent("2");
+    expect(under(/^What depends on it/)).toHaveTextContent("A quest asks for itQuestsA Short NapAn effect is about itWordsCopper");
+    expect(under(/^Not with this trait/)).toHaveTextContent("TreatiesPolite Nod");
+  });
+
+  it("has the numbers of the game's files for who opens them", async () => {
+    const files = `/api/game/things/${thingStatus.ref.key}/files`;
+    await openAt(entryOf(thingStatus.ref));
+    const fold = (await screen.findByText("Values in the game's files")).parentElement!;
+    await userEvent.click(within(fold).getByText("Values in the game's files"));
+    expect(await within(fold).findByRole("alert")).toHaveTextContent("The values could not be loaded.");
+
+    answers.set(files, { ...thingInTheFiles, askedForBy: thingAskedFor.askedForBy });
+    await userEvent.click(within(fold).getByRole("button", { name: "Try again" }));
+    const rows = await within(fold).findAllByRole("listitem");
+    expect(rows.map((row) => row.textContent)).toEqual(["Songs add a share of -0.2", "Light subtract 0.5 × min((OwlCount - 1), LampCount)"]);
+    expect(fold).toHaveTextContent("What depends on itIf the target has the status Dazzled, badlyAbilitiesUnkind Word");
   });
 
   it("says that a key is not in the game, and that an answer did not come", async () => {

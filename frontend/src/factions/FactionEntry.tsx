@@ -9,12 +9,13 @@ import { LinkOnThisPage, type LinkTo } from "@/game/LinkOnThisPage";
 import { useAnswer } from "@/game/load";
 import type { Ref, Text } from "@/game/types";
 import { textInWords } from "@/game/words";
+import { ForModders } from "@/parts/Opened";
 import { FactionNav, type FactionNavProps } from "./FactionNav";
 import { PartOfPage } from "./Part";
 import type { Part } from "./parts";
 import styles from "./FactionEntry.module.css";
 
-interface FactionEntryProps<Faction> {
+interface FactionEntryProps<Faction extends { ref: Ref }> {
   /** What the list of all factions says about it. It is there first. */
   line: { ref: Ref; summary: Text };
   /** Where its own answer comes from. */
@@ -28,7 +29,7 @@ interface FactionEntryProps<Faction> {
 }
 
 /** Everything about one faction, on one page. What the list says about it stays there when the rest cannot be loaded. */
-export function FactionEntry<Faction>(props: FactionEntryProps<Faction>) {
+export function FactionEntry<Faction extends { ref: Ref }>(props: FactionEntryProps<Faction>) {
   const { path } = props;
   const { ref, summary } = props.line;
   return (
@@ -59,7 +60,7 @@ export function FactionEntry<Faction>(props: FactionEntryProps<Faction>) {
   );
 }
 
-function LoadedEntry<Faction>(props: FactionEntryProps<Faction>) {
+function LoadedEntry<Faction extends { ref: Ref }>(props: FactionEntryProps<Faction>) {
   const faction = useAnswer<Faction>(props.path);
   usePlaceOfAddress(!!faction);
   return (
@@ -72,13 +73,13 @@ function LoadedEntry<Faction>(props: FactionEntryProps<Faction>) {
   );
 }
 
-interface EntryProps<Faction> extends FactionEntryProps<Faction> {
+interface EntryProps<Faction extends { ref: Ref }> extends FactionEntryProps<Faction> {
   faction?: Faction;
   /** What stands there without the faction. */
   children: ReactNode;
 }
 
-function Entry<Faction>({ line, navigation, head, partsOf, linksOf, faction, children }: EntryProps<Faction>) {
+function Entry<Faction extends { ref: Ref }>({ line, navigation, head, partsOf, linksOf, faction, children }: EntryProps<Faction>) {
   const parts = faction ? partsOf(faction) : [];
   const content = parts.map((part) => <PartOfPage key={part.id} part={part} />);
   return (
@@ -87,7 +88,7 @@ function Entry<Faction>({ line, navigation, head, partsOf, linksOf, faction, chi
       <article>
         {head(faction)}
         {faction && linksOf ? <LinkOnThisPage value={linksOf(faction)}>{content}</LinkOnThisPage> : content}
-        {!faction && children}
+        {faction ? <ForModders thing={faction} /> : children}
       </article>
     </>
   );
