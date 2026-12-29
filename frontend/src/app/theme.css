@@ -117,6 +117,11 @@ main.page {
   text-decoration-color: currentColor;
 }
 
+/* In a table and in what a row opens there are many. With an orange line they would outshine the names. */
+.page :is(table, [data-details]) :is(a, .link) {
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
 .page .link {
   min-height: 0;
   padding: 0;

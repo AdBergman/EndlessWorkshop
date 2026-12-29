@@ -131,11 +131,6 @@
   color: var(--orange);
 }
 
-/* Every row has some. With an orange line they would outshine the names. */
-.box table :is(a, :global(.link)) {
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-}
-
 .key {
   min-height: 0;
   padding: 3px 0;
