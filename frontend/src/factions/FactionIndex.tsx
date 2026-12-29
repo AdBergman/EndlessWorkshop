@@ -6,13 +6,17 @@ import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo, viewSeo } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
 import { load } from "@/game/load";
+import { OpenComparison } from "./compare/OpenComparison";
 import { MajorIndex } from "./MajorIndex";
 import { MinorIndex } from "./minor/MinorIndex";
-import { TreatyIndex } from "./treaties/TreatyIndex";
 import { tabsAt, views } from "./views";
 import styles from "./FactionIndex.module.css";
 
-/** Loaded when somebody opens its tab. It asks for its data at the same time, so that the one does not wait for the other. */
+/* These two are loaded when somebody opens their tab. They ask for their data at the same time, so that the one does not wait for the other. */
+const TreatyIndex = lazy(async () => {
+  void load("/treaties");
+  return { default: (await import("./treaties/TreatyIndex")).TreatyIndex };
+});
 const CustomIndex = lazy(async () => {
   void load("/custom-faction");
   return { default: (await import("./custom/CustomIndex")).CustomIndex };
@@ -47,8 +51,13 @@ export function FactionIndex({ notice, isMinor }: FactionIndexProps) {
         </p>
       )}
       {view === "major" && <MajorIndex tabs={tabs} />}
+      <OpenComparison />
       {view === "minor" && <MinorIndex tabs={tabs} />}
-      {view === "treaties" && <TreatyIndex tabs={tabs} />}
+      {view === "treaties" && (
+        <Answer of="treaties" title={views.treaties.name}>
+          <TreatyIndex tabs={tabs} />
+        </Answer>
+      )}
       {view === "custom" && (
         <Answer of="traits" title={views.custom.name}>
           <CustomIndex tabs={tabs} />

@@ -104,7 +104,10 @@ class RealCustomFactionTest {
         assertThat(custom.rosters()).hasSize(8).allMatch(one -> one.points() == 10);
         assertThat(custom.battleAffinities()).hasSize(10).allMatch(one -> one.points() == 10);
         assertThat(custom.battleAffinities()).filteredOn(one -> one.faction().isEmpty()).hasSize(2);
-        assertThat(custom.populations()).isEqualTo(new CustomFaction.Populations(25, 0));
+        assertThat(custom.peoples()).hasSize(25).allMatch(one -> one.points() == 0 && !one.effects().isEmpty());
+        assertThat(custom.peoples()).filteredOn(one -> one.faction().isEmpty()).extracting(one -> one.ref().name())
+                .containsExactly("Inferior Imitation");
+        assertThat(custom.leaders()).hasSize(8).allMatch(one -> one.faction().isPresent());
         assertThat(custom.noQuests()).isPresent();
         assertThat(custom.groups()).hasSize(13).filteredOn(group -> group.faction().isPresent()).hasSize(8);
         assertThat(traits).hasSize(68);

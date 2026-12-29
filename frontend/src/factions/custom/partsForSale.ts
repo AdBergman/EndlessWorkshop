@@ -3,10 +3,10 @@ import type { CustomFactionAnswer, TraitForSale } from "@/game/factionTypes";
 import { search } from "@/game/sentences";
 import type { Ref } from "@/game/types";
 import { isAmong, isTechnologyFromTheStart } from "../words";
-import { conflictsIn, goWith, taking, whyNotWithYours, type Affinity, type BattleAffinity, type Cost, type OwnFaction, type Roster } from "./ownFaction";
+import { conflictsIn, goWith, taking, whyNotWithYours, type Affinity, type BattleAffinity, type Cost, type OwnFaction, type People, type Roster } from "./ownFaction";
 import { rangeOf, the, withTheFactions } from "./words";
 
-/** One row of the table: something that a player can take. One of the last four says what it is. */
+/** One row of the table: something that a player can take. One of the last five says what it is. */
 export interface PartForSale {
   ref: Ref;
   points: number;
@@ -15,6 +15,7 @@ export interface PartForSale {
   affinity?: Affinity;
   units?: Roster;
   battleAffinity?: BattleAffinity;
+  people?: People;
   trait?: TraitForSale;
 }
 
@@ -27,7 +28,7 @@ export interface PartGroup {
 }
 
 /** All that a faction can be put together from: first what every faction has one of, then the traits in the groups of the game. */
-export function groupsOf({ affinities, rosters, battleAffinities, groups }: CustomFactionAnswer): PartGroup[] {
+export function groupsOf({ affinities, rosters, battleAffinities, peoples, groups }: CustomFactionAnswer): PartGroup[] {
   const price = (parts: { points: number }[]) => `${rangeOf(parts.map(({ points }) => points))} points`;
   return [
     {
@@ -51,6 +52,12 @@ export function groupsOf({ affinities, rosters, battleAffinities, groups }: Cust
         return { ref: trait.ref, points, factions: faction ? [faction] : [], battleAffinity };
       }),
     },
+    {
+      id: "people",
+      title: "Population",
+      note: `one, ${price(peoples)}`,
+      parts: peoples.map((people) => ({ ref: people.ref, points: people.points, factions: people.faction ? [people.faction] : [], people })),
+    },
     ...groups.map(({ title, faction, traits }) => ({
       id: faction?.key ?? title,
       title: `Traits: ${faction?.name ?? title}`,
@@ -69,16 +76,18 @@ function noteOf(traits: TraitForSale[], faction?: Ref): string | undefined {
 }
 
 /** Whether the player has it. */
-export function isMine({ affinity, units, battleAffinity, trait }: PartForSale, own: OwnFaction): boolean {
+export function isMine({ affinity, units, battleAffinity, people, trait }: PartForSale, own: OwnFaction): boolean {
   if (trait) return own.traits.includes(trait);
   if (affinity) return affinity === own.affinity;
+  if (people) return people === own.people;
   return units ? units === own.units : battleAffinity === own.battleAffinity;
 }
 
-/** What a press on its box changes in the address. Of the first three kinds a player has one, so another takes its place. */
+/** What a press on its box changes in the address. Of all but the traits a player has one, so another takes its place. */
 export function takingOf(part: PartForSale, own: OwnFaction): AddressChanges {
-  const { affinity, units, battleAffinity, trait } = part;
+  const { affinity, units, battleAffinity, people, trait } = part;
   const isTaken = isMine(part, own);
+  if (people) return { people: isTaken ? null : people.ref.key };
   if (affinity) return { affinity: isTaken ? null : affinity.faction.key };
   if (units) return { units: isTaken ? null : units.faction.key };
   if (battleAffinity) return { battle: isTaken ? null : (battleAffinity.faction?.key ?? null) };
@@ -93,8 +102,9 @@ interface Against {
 
 /** What is against taking it, whatever it costs. */
 export function whatIsAgainst(part: PartForSale, own: OwnFaction): Against {
-  const { affinity, units, battleAffinity, trait } = part;
+  const { affinity, units, battleAffinity, people, trait } = part;
   const isTaken = isMine(part, own);
+  if (people) return { words: [], isLocked: false };
   const locked = (words: string[]): Against => ({ words, isLocked: !isTaken && words.length > 0 });
   if (trait) return locked(whyNotWithYours(trait, own));
   if (battleAffinity) return locked(battleAffinity.faction ? [] : ["A quest gives it. Whether you can choose it is Not known"]);
@@ -112,12 +122,10 @@ export function isShown(show: string | null, part: PartForSale, own: OwnFaction,
   if (show === "mine") return isMine(part, own);
   if (show !== "fitting") return true;
   if (isMine(part, own) || whatIsAgainst(part, own).words.length > 0) return false;
-  const { affinity, units, battleAffinity, points } = part;
-  if ((affinity && own.affinity) || (units && own.units) || (battleAffinity && own.battleAffinity)) return false;
-  // The sum has the cheapest Units and the cheapest Battle Affinity already.
-  const isPaid = units ? cost.units : battleAffinity ? cost.battleAffinity : 0;
+  const { affinity, units, battleAffinity, people, points } = part;
+  if ((affinity && own.affinity) || (units && own.units) || (battleAffinity && own.battleAffinity) || (people && own.people)) return false;
   // What gives points back can be taken with none left.
-  return points - isPaid <= Math.max(cost.left, 0);
+  return points <= Math.max(cost.left, 0);
 }
 
 /** The Units of an affinity that can have no others. */
@@ -136,7 +144,7 @@ export const isAPart = (parts: PartForSale[], thing: Ref) =>
 export function findParts(groups: PartGroup[], question: string) {
   const parts = groups.flatMap((group) => group.parts.map((part) => ({ part, title: group.title })));
   return search(question, parts, () => true, ({ part, title }) => {
-    const { ref, factions, affinity, units, battleAffinity, trait } = part;
+    const { ref, factions, affinity, units, battleAffinity, people, trait } = part;
     const { onlySaid = [], technology } = trait ?? {};
     const named = [
       ...[ref, ...factions, ...(affinity?.brings ?? []), ...(affinity?.opens ?? []), ...(affinity?.closes ?? []).map(({ thing }) => thing)],
@@ -154,7 +162,7 @@ export function findParts(groups: PartGroup[], question: string) {
           ref,
           effects: [
             ...[...(text ? [{ text }] : []), ...(affinity?.remark ? [{ text: affinity.remark }] : [])],
-            ...[...(affinity?.effects ?? does?.effects ?? []), ...(technology?.effects ?? [])],
+            ...[...((affinity ?? people ?? does)?.effects ?? []), ...(technology?.effects ?? [])],
             ...(does?.statuses ?? []).flatMap(({ effects }) => effects),
           ],
         },

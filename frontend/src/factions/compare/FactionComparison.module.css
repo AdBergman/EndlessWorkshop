@@ -1,0 +1,199 @@
+.content {
+  --label: 160px;
+}
+
+.content > h3 {
+  font-size: var(--part-size);
+}
+
+/* Over their columns, in the same order. */
+.chosen {
+  display: flex;
+  gap: 8px;
+}
+
+.choosing {
+  margin-top: 12px;
+  list-style: none;
+}
+
+.choosing li {
+  display: grid;
+  grid-template-columns: 230px 260px minmax(0, 75ch);
+  align-items: baseline;
+  gap: 4px 24px;
+  padding-block: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.choosing button {
+  justify-self: start;
+  font: 700 var(--name-size)/1.35 var(--serif);
+}
+
+.table {
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.table > thead td {
+  width: var(--label);
+}
+
+.table > * > tr > :is(th, td) {
+  padding: 12px 40px 12px 0;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table > tbody > tr > * {
+  border-top: 1px solid var(--rule);
+}
+
+.table > tbody > .shared > * {
+  color: var(--muted);
+}
+
+.table > tbody > tr:not(.shared) + .shared > td {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.table > tbody > tr > th {
+  color: var(--head);
+  font: 700 var(--name-size)/1.35 var(--serif);
+}
+
+.table > tbody > tr > th small {
+  display: block;
+  color: var(--muted);
+  font: 400 var(--note-size)/1.4 var(--sans);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.who i {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+
+.who h3 {
+  font: 700 var(--title-size)/1.12 var(--serif);
+}
+
+/* Three names have no room for that size. */
+.table thead:has(th:nth-of-type(3)) h3 {
+  font-size: var(--part-size);
+}
+
+.who h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.who p {
+  color: var(--muted);
+}
+
+.table strong {
+  color: var(--head);
+  font-weight: 600;
+}
+
+.list {
+  list-style: none;
+}
+
+.list > li + li {
+  margin-top: 8px;
+}
+
+/* Over the Eras of the technologies, and over the buildings. */
+.table > tbody > .group > th {
+  padding-top: 40px;
+  font-size: var(--part-size);
+}
+
+.whose {
+  display: none;
+}
+
+/* One below the other, each under its name. */
+@media (max-width: 850px) {
+  /* Three long names go by in their own place. */
+  .chosen {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .chosen button {
+    flex: none;
+  }
+
+  .choosing li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .table,
+  .table > :is(thead, tbody),
+  .table > * > tr,
+  .table > * > tr > :is(th, td) {
+    display: block;
+    width: auto;
+  }
+
+  .table > thead td {
+    display: none;
+  }
+
+  .table > thead > tr > th {
+    padding: 16px 0 0;
+  }
+
+  .who i {
+    width: 40px;
+    height: 40px;
+  }
+
+  .who h3 {
+    font-size: var(--part-size);
+  }
+
+  .table > tbody > tr {
+    margin-top: 20px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .table > tbody > tr > * {
+    padding: 0;
+    border: 0;
+  }
+
+  .table > tbody > tr > th {
+    font-size: var(--part-size);
+  }
+
+  .table > tbody > tr > td {
+    margin-top: 10px;
+  }
+
+  .whose {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--head);
+    font: 700 var(--name-size)/1.35 var(--serif);
+  }
+
+  .table > tbody > .shared:not(:first-child) {
+    margin-top: 10px;
+  }
+}

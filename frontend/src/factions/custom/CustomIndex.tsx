@@ -19,7 +19,7 @@ import { costOf, hasBegun, ownFactionOf, usedInWords } from "./ownFaction";
 import { PartDetails } from "./PartDetails";
 import { findParts, groupsOf, isShown, takingOf } from "./partsForSale";
 import { PartTable, tableName } from "./PartTable";
-import { MoreThanAPlayerHas, NeedALook, StartAs, SumInView, YourParts } from "./YourFaction";
+import { MoreThanAPlayerHas, StartAs, SumInView, ToSortOut, YourParts } from "./YourFaction";
 import styles from "./YourFaction.module.css";
 
 const path = "/custom-faction";
@@ -61,7 +61,7 @@ export function CustomIndex({ tabs }: ViewProps) {
               {isBegun ? (
                 <>
                   <YourParts answer={answer} own={own} />
-                  <NeedALook answer={answer} own={own} words="need a look" />
+                  <ToSortOut answer={answer} own={own} />
                 </>
               ) : (
                 <StartAs answer={answer} own={own} />

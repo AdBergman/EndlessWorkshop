@@ -30,11 +30,13 @@ interface FactionEntryProps<Faction> {
   amountsOf?: (faction: Faction) => ComponentProps<typeof AboutAmounts>["things"];
   /** The links that stay on the page. */
   linksOf?: (faction: Faction) => LinkTo;
+  /** A window that can open over the page. In the page, because that gives everything its look. */
+  over?: ReactNode;
 }
 
 /** Everything about one faction, on one page. What the list says about it stays there when the rest cannot be loaded. */
 export function FactionEntry<Faction extends { ref: Ref }>(props: FactionEntryProps<Faction>) {
-  const { path } = props;
+  const { path, over } = props;
   const { ref, summary } = props.line;
   return (
     <main className={`page ${styles.entry}`}>
@@ -60,6 +62,7 @@ export function FactionEntry<Faction extends { ref: Ref }>(props: FactionEntryPr
           <LoadedEntry {...props} />
         </PlaceName>
       </Answer>
+      {over}
     </main>
   );
 }

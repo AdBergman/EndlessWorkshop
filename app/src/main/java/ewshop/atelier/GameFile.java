@@ -97,7 +97,7 @@ public final class GameFile {
         List<MajorFaction> majorFactions = factionReader.major(things, units, heroes, technologies, cities);
         return new GameData(version(export), things, units, technologies, cities, heroes, equipment, majorFactions,
                 factionReader.minor(things, units, heroes, cities),
-                winningOver, new CustomFactionReader(export, catalogue, texts, factions, effects, traits)
+                winningOver, new CustomFactionReader(export, catalogue, texts, factions, effects, traits, names)
                         .read(things, technologies, cities, majorFactions),
                 new TreatyReader(export, catalogue, factions, effects).read(things), winning.with(quests), quests,
                 new CodexReader(export, catalogue, effects, actives, traits,
