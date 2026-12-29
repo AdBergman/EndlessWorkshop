@@ -59,7 +59,8 @@ the rows.
    address can be shared, and the row that was pressed does not move, except
    near the top of a page, where nothing above it is left to scroll back; then it moves up with its details in view.
    A row that already says everything does not open (Skills); one that opens never repeats what the row says.
-3. **Space belongs to the data.** One small bar at the top that scrolls away, about 53 px high. No bar at the bottom. Between the
+3. **Space belongs to the data.** One small bar at the top that scrolls away, about 53 px high. No bar at the bottom, not even for a
+   message (`PlanMessage` shows where one stands). Between the
    bar and the table stands one line: the title with its count and what belongs to the whole table. The first row (or the heading
    of the first group) begins within 175 px of the top at 1440 x 900.
 4. **The left side is for filters**, and it is closed at first. Closed it takes no room. What is on also stands in the title, with an
@@ -67,7 +68,8 @@ the rows.
    kinds stand there instead, open at first; they can be closed too.
    In a small window the parts of a page to read are behind one button in a line that stays in view (`PagePartsLine`), so that every
    part is two touches away.
-5. **The factions are a dropdown in the bar**, in the same style as its buttons.
+5. **The factions are a dropdown in the bar**, in the same style as its buttons. It closes with every choice. A press outside only
+   closes it and does not open the row below.
 6. **What changes every row belongs to the table**, such as veterancy, and never to a single unit.
 7. **"Good against" is a filter and a line in the opened row**, never a row of icons at the top.
 8. **The game's own art carries the page**: its icons, faction emblems, unit pictures. Where the game files have no picture, show the name
@@ -93,10 +95,26 @@ One calm column is for long texts, such as dialogue, lore and explanations. An e
 opened row has them: at the left what the thing says and does, at the right what else has to do with it, its key and its data.
 Text that is spoken in a quest stands upright, not in italics.
 
+## Words
+
+The site speaks as a 4X player does, and Units is the measure here too: Health, Upkeep, Era, Price, Abilities.
+
+- A heading, a column and a label is a noun or a term, one or two words: Effect, Source, Requires, Limit, Adjacency. No question, no
+  "what", "how", "its" or "you".
+- The game's term first, then that of the genre, never one of our own. One word for one thing on every page, in the game's spelling
+  (neighbor, defense, color).
+- A sentence says one thing, as a player would write it to a friend.
+- A dash or an empty cell instead of a sentence about nothing: "Free", "Needs nothing".
+- A shorter word never drops a fact. The line below the heading says the rest.
+- Not ours to change: the texts of the game, the owner's own words on Mods and Info, addresses and keys.
+
 ## Parts
 
-- **Bar:** gear and wordmark, small dark buttons, the current page in orange, a thin orange line under it, the faction dropdown and the
-  search at the right. Below 1100 px the menu is one button.
+- **Bar:** gear and wordmark, small dark buttons, the current page in orange, a thin orange line under it, the search and the faction
+  dropdown at the right. It stays on one line: beside a long faction the search gets narrower. Below 1100 px the menu is one button.
+- **Message:** a button that was pressed shows what it did, and a second press takes it back. Only what nobody would see otherwise, such as
+  a row that is gone, has a small message with Undo at the right end of the table's head. It goes after 8 seconds, but not while the
+  pointer or the keyboard is on it. Ctrl+Z works all the same.
 - **Title line:** title, count, subpages as the same small buttons, "Filters", then switches for the whole table; quiet text links at
   the right for keys, copy and CSV.
   A title beside subpages has one width everywhere (`TitleLine`), so their buttons stand still from page to page. It is therefore short: the

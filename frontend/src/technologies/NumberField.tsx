@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import styles from "./NumberField.module.css";
 
 interface NumberFieldProps {
@@ -36,7 +37,12 @@ export function NumberField({ id, label, value, lowest, highest, takesOnLeave, o
       onFocus={(event) => event.target.select()}
       onBlur={() => (takesOnLeave ? take() : setTyped(undefined))}
       onKeyDown={(event) => {
-        if (event.key === "Enter") take();
+        if (event.key === "Enter") {
+          const field = event.currentTarget;
+          flushSync(take);
+          // It can move to another part of the page with its number, and the keyboard goes along.
+          if (id && !field.isConnected) document.getElementById(id)?.focus();
+        }
         if (event.key === "Escape" && typed !== undefined) {
           // One press closes one thing: the opened row listens too.
           event.stopPropagation();

@@ -22,7 +22,7 @@ export function EmptyPlan({ id, starting, isShared, onOpen }: EmptyPlanProps) {
     <div className={styles.empty}>
       <p id={id} tabIndex={-1}>
         {isShared ? (
-          "Nothing is planned here."
+          "This plan is empty."
         ) : (
           <>
             Nothing planned yet. Add technologies on <Link to={addressWith({ view: null })}>Research</Link>, or begin with a game you played:{" "}

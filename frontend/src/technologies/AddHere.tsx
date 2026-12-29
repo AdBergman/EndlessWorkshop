@@ -53,7 +53,7 @@ export function AddHere({ open, before, onChoose, onClose }: AddHereProps) {
           <input
             ref={box}
             type="search"
-            placeholder="Names and what they open: Bridge"
+            placeholder="Name or unlock: Bridge"
             autoComplete="off"
             enterKeyHint="go"
             value={q}
@@ -71,7 +71,7 @@ export function AddHere({ open, before, onChoose, onClose }: AddHereProps) {
         ))}
       </ul>
       <small role="status">
-        {found.length === 0 && "Nothing found that is not in the plan yet."}
+        {found.length === 0 && "Nothing found outside the plan."}
         {found.length > mostFound && `${found.length - mostFound} more: type another letter.`}
       </small>
     </dialog>

@@ -15,14 +15,19 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 28px;
+  gap: 4px 24px;
   padding: 0 10px 2px;
 }
 
 .line nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 28px;
+  gap: 4px 24px;
+}
+
+/* At the right end, where they stand still from list to list. */
+.line .lists {
+  margin-left: auto;
 }
 
 .total {
@@ -34,7 +39,7 @@
   color: var(--orange);
 }
 
-/* One line only. A plan through all Eras has more than there is room for, and its table has the sum before each of them. */
+/* One line only, with room for all six Eras. */
 .line .eras {
   flex: 1 1 130px;
   height: 1.5em;
@@ -42,7 +47,7 @@
 }
 
 /* There the heading of each Era says it. */
-@media (max-width: 1250px) {
+@media (max-width: 1400px) {
   .line .eras {
     display: none;
   }

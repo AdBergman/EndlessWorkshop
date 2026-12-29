@@ -99,11 +99,11 @@ export default function ModsPage() {
           onEnlarge={setEnlarged}
         >
           <p>
-            Writes a report at the victory screen, to be opened on the page <Link to="/summary">Summary</Link>.
+            Writes a report at the victory screen. Open it on the page <Link to="/summary">Summary</Link>.
           </p>
           <p>
-            The report has the scores, technologies and Cities of every empire. Your browser reads the file; it is not sent to us. Best treated as a
-            companion utility rather than a gameplay mod.
+            The report has the scores, technologies and Cities of every empire. The file never leaves your computer. Best treated as a companion
+            utility rather than a gameplay mod.
           </p>
         </Mod>
       </section>
@@ -136,7 +136,7 @@ export default function ModsPage() {
 
 interface ModProps {
   name: string;
-  /** The first stands at the left of the row, the others under the words. */
+  /** One stands at the left of the row. Several stand in a row of their own under the words. */
   screenshots: Screenshot[];
   /** One that comes with a pack has none of its own. */
   download?: ReactNode;
@@ -145,20 +145,14 @@ interface ModProps {
 }
 
 function Mod({ name, screenshots, download, onEnlarge, children }: ModProps) {
-  const [first, ...others] = screenshots;
   return (
-    <article className={styles.mod}>
+    <article className={screenshots.length > 1 ? `${styles.mod} ${styles.withSeveral}` : styles.mod}>
       <h3>{name}</h3>
-      <div className={styles.first}>
-        <Screenshots of={name} all={[first]} onEnlarge={onEnlarge} />
-      </div>
       <div className={styles.words}>{children}</div>
       {download && <p className={styles.download}>{download}</p>}
-      {others.length > 0 && (
-        <div className={styles.others}>
-          <Screenshots of={name} all={others} onEnlarge={onEnlarge} />
-        </div>
-      )}
+      <div className={styles.pictures}>
+        <Screenshots of={name} all={screenshots} onEnlarge={onEnlarge} />
+      </div>
     </article>
   );
 }

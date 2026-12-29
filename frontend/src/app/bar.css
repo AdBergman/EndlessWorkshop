@@ -80,16 +80,16 @@
   font-weight: 600;
 }
 
-.site-sections .more,
 .site-menu {
   display: none;
 }
 
-/* It looks like a field, and opens the one that has room for what it finds. */
+/* It looks like a field, and opens the one that has room for what it finds. Beside a long name it gets narrower. */
 .site-search {
   display: flex;
+  flex: 0 1 150px;
   align-items: center;
-  width: 150px;
+  min-width: 70px;
   padding: 0 10px;
   color: var(--muted);
 }
@@ -122,10 +122,12 @@
 }
 
 /* Where the field has no room, a button with its sign stands there. */
-@media (max-width: 1399px) {
+@media (max-width: 1439px) {
   .site-search {
+    flex: none;
     justify-content: center;
     width: 36px;
+    min-width: 0;
     padding: 0;
   }
 
@@ -138,7 +140,7 @@
   }
 }
 
-@media (max-width: 1239px) {
+@media (max-width: 1399px) {
   .site-bar {
     gap: 9px;
   }
@@ -196,8 +198,7 @@
     display: grid;
   }
 
-  .site-sections a,
-  .site-sections .more {
+  .site-sections a {
     display: flex;
     justify-content: center;
     min-height: 44px;

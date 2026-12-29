@@ -82,8 +82,8 @@ export function Research(props: ResearchProps) {
   const priceOf = (technology: Technology) =>
     isOpenEra(technology.era) ? priceAt(technology, mine!, priceLists) : technology.lowestPrice;
   const aboutPrices = mine
-    ? "What your next technology costs in an Era that is open for you, and in the others the lowest price"
-    : "The lowest price, when the Era begins. It rises with each technology that you have";
+    ? "Price of your next technology in open Eras, lowest price in the others"
+    : "Lowest price, at the start of the Era. It rises with each technology you research";
   const needs = { factions, faction, units, question, plan, priceOf, aboutPrices, onOpen };
   const asked = sortingFrom(params.get("sort"));
   const onByEra = () => adjust({ sort: null }, "");
@@ -111,7 +111,7 @@ export function Research(props: ResearchProps) {
       <EraExtras era={era} brings={brings}>
         {addAll && (
           <button className="link" aria-label={`Add all of Era ${era}`} onClick={addAll}>
-            Add all to my plan
+            Add all to the plan
           </button>
         )}
       </EraExtras>
@@ -140,7 +140,7 @@ export function Research(props: ResearchProps) {
   });
   const fromQuests = others.filter((technology) => !technology.era);
   if (fromQuests.length > 0) groups.push({ id: "from-quests", rows: fromQuests, heading: <GroupHeading title="From quests" /> });
-  if (savers.length > 0) groups.push({ id: "saves", rows: savers, heading: <GroupHeading title={`Makes something cost less ${helps}`} /> });
+  if (savers.length > 0) groups.push({ id: "saves", rows: savers, heading: <GroupHeading title={`${helps} savings`} /> });
   const shownEras = allEras.filter((era) => groups.some(({ id }) => id === placeOfEra(era)));
 
   return (

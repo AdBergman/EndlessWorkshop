@@ -8,7 +8,7 @@ import { openRow } from "@/parts/openRow";
 import { useIsKept } from "@/parts/useKept";
 import { SearchDialog } from "@/search/SearchDialog";
 import { MyGame } from "./MyGame";
-import { morePages, openingOf, sectionAt, sections } from "./sections";
+import { openingOf, sectionAt, sections } from "./sections";
 import { usePlaceOfWindow } from "./usePlaceOfWindow";
 import { closePopup, usePopup } from "./usePopup";
 import { usePressed } from "./usePressed";
@@ -34,13 +34,7 @@ export function Shell() {
       )}
       <Outlet context={hasMoved} />
       <footer className={`page ${styles.footer}`}>
-        <nav aria-label="More pages">
-          {morePages.map((page) => (
-            <Link key={page.name} to={page.address} {...prepareOnApproach(page)}>
-              {page.name}
-            </Link>
-          ))}
-        </nav>
+        <Link to="/info">Info</Link>
         <small>Endless Workshop is a fan project and is not affiliated with Amplitude Games.</small>
         {info && <small>Data of game version {info.gameVersion}</small>}
       </footer>
@@ -120,11 +114,6 @@ export function Header() {
             {...prepareOnApproach(section)}
           >
             {section.name}
-          </Link>
-        ))}
-        {morePages.map((page) => (
-          <Link key={page.name} to={page.address} className="more" {...prepareOnApproach(page)}>
-            {page.name}
           </Link>
         ))}
       </nav>

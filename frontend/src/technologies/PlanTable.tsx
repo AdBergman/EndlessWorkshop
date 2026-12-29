@@ -21,6 +21,7 @@ import { EraExtras } from "./EraHeading";
 import { placeInPlan } from "./eraPlace";
 import { Needs } from "./Needs";
 import { NumberField } from "./NumberField";
+import { PlanBeginning } from "./PlanBeginning";
 import { PlanEraHeading } from "./PlanEraHeading";
 import styles from "./PlanTable.module.css";
 import { Starting } from "./Starting";
@@ -79,11 +80,11 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
       <Warnings step={step} faction={plan.faction} open={open} />
       {step.perhapsKnown.map((other) => (
         <div key={other.key} className="muted">
-          Needs{" "}
+          Requires{" "}
           <button className="link" onClick={() => onOpen(other)}>
             {other.name}
           </button>
-          , if you do not have it
+          , if not already researched
         </div>
       ))}
       {step.technology && (!onPhone || !canChange) && (
@@ -131,7 +132,7 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
           )}
           <div>
             {technology ? <NameAndDot thing={technology} dot onOpen={onOpen} /> : <span className="muted">{planned.name}</span>}
-            {isNext(step) && <small>Next, with the {game.technologies} you have</small>}
+            {isNext(step) && <small>Next, with {game.technologies} already researched</small>}
             {onPhone && canChange && <small>{price === undefined ? priceUnknown(step) : `${amount(price)} Science`}</small>}
             {!onPhone && inTheWay(step)}
           </div>
@@ -143,7 +144,7 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
   const itself = ({ technology }: Step) => technology;
   const needs: Column<Step> = {
     id: "needs",
-    title: "Needs",
+    title: "Requires",
     wraps: 170,
     place: "text",
     cell: inTheWay,
@@ -151,7 +152,7 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
   const price: Column<Step> = {
     id: "price",
     title: "Science",
-    hint: "The list price at this place, at Normal speed, before discounts",
+    hint: "Base price at this place, at Normal speed",
     numeric: true,
     place: "top",
     cell: (step) => (step.price === undefined ? <span className="muted">{priceUnknown(step)}</span> : amount(step.price)),
@@ -159,7 +160,7 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
   const sum: Column<Step> = {
     id: "sum",
     title: "Sum",
-    hint: "The Science for everything up to here",
+    hint: "Science for everything up to here",
     numeric: true,
     cell: (step) => step.place && amount(step.sum),
   };
@@ -201,6 +202,7 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
     const brings = plan.eras.find((start) => start.era === era)?.brings.filter((one) => isFor(one, plan.faction)) ?? [];
     const more = (
       <>
+        {isFirst && <PlanBeginning plan={plan} onChange={open?.beginWith} />}
         {isFirst && starting.length > 0 && !beginsLater(plan) && <Starting technologies={starting} onOpen={onOpen} />}
         <EraExtras era={era} brings={brings}>
           {isFirst && canChange && (

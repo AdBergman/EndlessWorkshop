@@ -6,7 +6,7 @@ import type { TechnologiesAnswer, Technology } from "@/game/technologyTypes";
 import { useKept } from "@/parts/useKept";
 import { isSameOrder, mostPlans, newPlan, planOf, readPlans, type NewPlan, type Plan } from "./keptPlans";
 import { beginsLater, cheapestOrder, knownIn, putBefore, rulesOf, sortedByEra, stepsOf, totalOf, whatToAdd, workOut, type Step } from "./plan";
-import { changeInWords, repairInWords, technologies } from "./planWords";
+import { changeInWords, repairInWords } from "./planWords";
 import { science } from "./words";
 
 /** What the last action has done, and the way back. */
@@ -16,7 +16,10 @@ interface Done {
   /** Undefined: the plan is gone. */
   after?: Plan;
   canUndo: boolean;
-  offersCheapest?: true;
+  /** For everybody, not only for a screen reader: the page shows nothing of it, or no second press takes it back. */
+  isShown?: true;
+  /** The key of a technology whose row went away with it. */
+  gone?: string;
   /** It leads there, and is said there. */
   in?: "plan";
 }
@@ -28,6 +31,9 @@ const isStill = (done: Done, plans: Plan[]) => JSON.stringify(plans.find(({ id }
 
 export type Plans = ReturnType<typeof usePlans>;
 export type OpenPlan = NonNullable<Plans["open"]>;
+
+type Say = (after: Step[], before: Step[]) => string;
+type How = Pick<Done, "isShown" | "gone">;
 
 /** For the reader who wants one more. */
 export const noRoom = `There are ${mostPlans} plans. Delete one first.`;
@@ -49,7 +55,7 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
   const isOfFaction = ({ before, after }: Done) => [undefined, faction?.key].includes((after ?? before)?.faction.key);
   const last = done && isOfFaction(done) && isStill(done, plans) ? done : undefined;
   /** Without a change of the plan, so the way back stays. */
-  const sayOnly = (words: string) => setDone({ canUndo: false, ...last, words, offersCheapest: undefined });
+  const sayOnly = (words: string) => setDone({ canUndo: false, ...last, words, isShown: words ? true : undefined });
 
   // In another list it would be about something that nobody sees there.
   if (view !== lastView) {
@@ -75,8 +81,10 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
       sayOnly(noRoom);
       return undefined;
     }
-    const words = isNew ? `${plan.name} is now one of your plans.` : `You have this plan already: ${plan.name}.`;
-    setDone({ words: [words, more].filter(Boolean).join(" "), after: plan, canUndo: isNew, in: "plan" });
+    const words = isNew ? `${plan.name} added to your plans.` : `You have this plan already: ${plan.name}.`;
+    // That there is a new one shows the page to which it leads.
+    const isShown = more || !isNew ? true : undefined;
+    setDone({ words: [words, more].filter(Boolean).join(" "), after: plan, canUndo: isNew, isShown, in: "plan" });
     return plan;
   };
 
@@ -98,7 +106,7 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
   const stepsIn = (one: Plan | undefined) => (one ? stepsOf(one.technologies, rulesOf(answer, faction, one.known)) : []);
 
   /** Changes the plan on top of what another tab has made of it. Undefined removes it. */
-  const change = (next: (before: Plan) => Plan | undefined, say: (after: Step[], before: Step[]) => string, offersCheapest?: true) => {
+  const change = (next: (before: Plan) => Plan | undefined, say: Say, how?: How) => {
     let before: Plan | undefined;
     let after: Plan | undefined;
     keep((kept) => {
@@ -106,9 +114,9 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
       after = next(before ?? newPlan(kept, faction));
       return [...(after ? [after] : []), ...kept.filter((one) => one !== before)];
     });
-    setDone({ words: say(stepsIn(after), stepsIn(before)), before, after, canUndo: true, offersCheapest });
+    setDone({ words: say(stepsIn(after), stepsIn(before)), before, after, canUndo: true, ...how });
   };
-  const reorder = (next: (technologies: Named[]) => Named[], say: Parameters<typeof change>[1], offersCheapest?: true) =>
+  const reorder = (next: (technologies: Named[]) => Named[], say: Say, how?: How) =>
     change(
       (before) => ({
         ...before,
@@ -117,10 +125,11 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
         known: before.technologies.length > 0 ? before.known : knownIn(game, rules),
       }),
       say,
-      offersCheapest,
+      how,
     );
 
-  const costs = (after: Step[], before: Step[]) => changeInWords(totalOf(before), totalOf(after));
+  const costNow = (steps: Step[]) => `Plan: ${science(totalOf(steps).science)}`;
+  const newCost = (after: Step[], before: Step[]) => `Plan: ${changeInWords(totalOf(before), totalOf(after))}`;
   const find = (some: Step[], { key }: Named) => some.find(({ planned }) => planned.key === key);
 
   return {
@@ -137,16 +146,18 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
         reorder(
           (planned) => putBefore(planned, technology, beforeKey),
           (after, before) => {
-            const step = find(after, technology);
-            const place = step?.place ? `place ${step.place} of ${totalOf(after).technologies}` : "in the plan, but not counted";
-            // "Keystones is now place 3 of 12: 2,199 Science, 14 less"
-            return `${technology.name} is ${find(before, technology) ? "now " : ""}${place}: ${costs(after, before)}`;
+            const place = find(after, technology)?.place;
+            // "Keystones added at place 3. Plan: 2,199 Science"
+            const what = find(before, technology) ? "moved" : "added";
+            return `${technology.name} ${what}${place ? ` ${what === "moved" ? "to" : "at"} place ${place}` : ", but not counted"}. ${costNow(after)}`;
           },
         ),
       remove: (technology: Named) =>
         reorder(
           (before) => before.filter(({ key }) => key !== technology.key),
-          (after, before) => `${technology.name} is out of the plan: ${costs(after, before)}`,
+          (after) => `${technology.name} removed. ${costNow(after)}`,
+          // Elsewhere its button adds it again.
+          view === "plan" ? { isShown: true, gone: technology.key } : undefined,
         ),
       addAll: (group: Technology[]) => {
         const { added, leftOut } = whatToAdd(group, plan.technologies, rules);
@@ -156,12 +167,13 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
           (before) => added.reduce((planned, { ref }) => putBefore(planned, ref), before),
           (after) =>
             [
-              `${added.length} added: ${science(totalOf(after).science)}.`,
+              `${added.length} added.`,
               pairs && `Left out: ${pairs}, only one ${leftOut.length > 1 ? "of each " : ""}can be researched.`,
+              costNow(after),
             ]
               .filter(Boolean)
               .join(" "),
-          true,
+          { isShown: true },
         );
       },
       makeCheapest: () => {
@@ -169,31 +181,34 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
         if (isAlready) return sayOnly("This is the cheapest order already.");
         reorder(
           (before) => cheapestOrder(before, rules),
-          (after, before) => `Cheapest order: ${costs(after, before)}${repairInWords(before, after)}`,
+          (after, before) => `Cheapest order. ${newCost(after, before)}${repairInWords(before, after)}`,
+          { isShown: true },
         );
       },
       sortByEra: () =>
         reorder(
           (before) => sortedByEra(before, rules),
-          (after, before) => `Sorted by Era: ${costs(after, before)}`,
+          (after, before) => `Sorted by Era. ${newCost(after, before)}`,
+          { isShown: true },
         ),
       /** The plan is for a game in which so many technologies are known by now, the starting ones included. */
       beginWith: (amount: number) => {
         const known = beginsLater({ ...rules, known: amount }) ? amount : undefined;
         change(
           (before) => ({ ...before, known }),
-          (after, before) => `${known ? `With ${technologies(known)} known` : "From the beginning of a game"}: ${costs(after, before)}`,
+          (after) => `Already researched: ${amount}. ${costNow(after)}`,
         );
       },
       rename: (name: string) =>
         change(
           (before) => ({ ...before, name }),
-          () => `The plan is now called ${name}`,
+          () => `Plan renamed to ${name}`,
         ),
       delete: () =>
         change(
           () => undefined,
-          () => `${plan.name} is deleted`,
+          () => `${plan.name} deleted`,
+          { isShown: true },
         ),
       /** Another plan for the same faction. */
       start: () => {
@@ -207,8 +222,7 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
       keep((kept) =>
         isStill(done, kept) ? [...(before ? [before] : []), ...kept.filter(({ id }) => id !== idOf(done))] : kept,
       );
-      const { science: sum } = totalOf(stepsIn(before));
-      setDone({ words: `Undone: ${science(sum)}`, before: after ?? before, after: before, canUndo: false });
+      setDone({ words: `Undone. ${costNow(stepsIn(before))}`, before: after ?? before, after: before, canUndo: false });
     },
   };
 }

@@ -5,12 +5,12 @@ import { science } from "./words";
 
 export const technologies = (amount: number) => `${amount} ${amount === 1 ? "technology" : "technologies"}`;
 
-/** What a plan costs, and what is missing for that: "1,945 Science, 3 technologies still missing before Era 3". */
+/** What a plan costs, and what is missing for that: "1,945 Science, 3 more technologies needed for Era 3". */
 export function totalInWords({ science: sum, withoutPrice, short }: Omit<Total, "technologies">): string {
   const parts = [
     science(sum),
     withoutPrice > 0 && `${technologies(withoutPrice)} without a known price`,
-    short && `${technologies(short.missing)} still missing before Era ${short.era}`,
+    short && `${short.missing} more ${short.missing === 1 ? "technology" : "technologies"} needed for Era ${short.era}`,
   ];
   return parts.filter(Boolean).join(", ");
 }
@@ -56,7 +56,7 @@ export function warningInWords(warning: Warning, step: Step, factionName: string
     case "exclusive":
       return `Exclusive with ${warning.other.name}, at place ${warning.place}: only one can be researched`;
     case "needs":
-      return `Needs ${warning.other.name} first`;
+      return `Requires ${warning.other.name} first`;
     case "early":
       return `Era ${warning.era} opens at ${warning.opensAt}, here you have ${warning.has}`;
   }

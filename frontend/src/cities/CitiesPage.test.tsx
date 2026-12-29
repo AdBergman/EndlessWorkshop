@@ -597,12 +597,12 @@ describe("the plan", () => {
     await click(button("+ Add Ground Lens to plan"));
     expect(planned()).toEqual([{ key: "Tech_Lens", name: "Ground Lens" }]);
     expect(fact("Needs")).toContain("In your plan, place 1");
-    expect(screen.getByRole("status")).toHaveTextContent("Ground Lens is place 1 of 1");
+    expect(screen.getByRole("status")).toHaveTextContent("Ground Lens added at place 1");
     expect(button("Remove Ground Lens from plan")).toHaveFocus();
 
     await click(button("Close details"));
     expect(cell("Moth Shrine", "Comes with")).toBe("Ground Lens; Place 1 in your plan");
-    await click(button("Undo"));
+    await act(async () => userEvent.keyboard("{Control>}z{/Control}"));
     expect(planned()).toBeUndefined();
     expect(cell("Moth Shrine", "Comes with")).toBe("Ground Lens");
   });

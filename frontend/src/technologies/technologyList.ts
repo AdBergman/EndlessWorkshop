@@ -57,10 +57,10 @@ const isNeeded = {
 
 /** What can be asked for, in the order of the page. */
 export const needs: { value: Need; name: string; words: string }[] = [
-  { value: "nothing", name: "Only its Era", words: "Needs only its Era" },
-  { value: "technology", name: "Another technology", words: "Needs another technology" },
+  { value: "nothing", name: "Era only", words: "Requires only its Era" },
+  { value: "technology", name: "Another technology", words: "Requires another technology" },
   { value: "choice", name: "A choice between two", words: "A choice between two" },
-  { value: "quest", name: "A quest", words: "Needs a quest" },
+  { value: "quest", name: "A quest", words: "Requires a quest" },
 ];
 
 const isOnlyFor = ({ onlyFor }: Technology, faction?: Ref) => onlyFor.length === 1 && onlyFor[0].key === faction?.key;
