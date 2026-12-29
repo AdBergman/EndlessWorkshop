@@ -214,9 +214,9 @@ These made an earlier version look generated, and it was thrown away for it.
 
 - Look at it beside the old site at 1440 and 390 px. If the old one is better at anything, repair that first.
 - Every size and colour comes from `theme.css`. Contrast is at least 4.5:1.
-- Write sizes in px, as they are with the usual letter of 16 px. The build turns them into rem, breakpoints too, so all of a page grows
-  with the letter size of the browser (`scripts/pxToRem.mjs`). Lines up to 3 px and `PX` in capitals stay, and a script takes its sizes
-  from `parts/inRem.ts` and `parts/useMedia.ts`.
+- Write sizes in px, as they are with the usual letter of 16 px: the build turns them into rem, breakpoints too, so all of a page grows
+  with the letter size of the browser (`scripts/pxToRem.mjs`). Only lines up to 3 px and `PX` in capitals stay, and a script takes its
+  sizes from `parts/inRem.ts` and `parts/useMedia.ts`.
 - The keyboard reaches everything and the focus is seen; Esc closes what is open. No sideways scrolling of the page on a phone.
 - A press never loses the keyboard. Where it takes its own button away, or leads to another page, the focus goes on at what came: the
   opened row, the count or the title. In a box that scrolls the mark of the focus lies inside the thing it is on. The mark is for the
