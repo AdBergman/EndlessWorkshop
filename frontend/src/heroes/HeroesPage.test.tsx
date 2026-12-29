@@ -151,6 +151,8 @@ describe("the heroes", () => {
 
   it("can be asked for what a player is short of, and mark the line that gives it", async () => {
     const router = await openAt("/heroes");
+    // One line of a Hero can be worth more than a larger number of another, and one learns why where one chooses.
+    expect(screen.getByRole("group", { name: "Yield" })).toHaveTextContent(/^YieldOn Districts, Cities or Units: for each one/);
     await choose("Yield", "Science");
     expect(router.state.location.search).toBe("?helps=science");
     expect(shown()).toEqual(["Lantern Guild 1", "Wick"]);
