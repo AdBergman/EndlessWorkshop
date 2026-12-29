@@ -62,7 +62,7 @@ function Lists({ kind, factionKey }: AllQuestsProps) {
         <QuestTable
           one="Quest"
           what="Objective and reward"
-          groups={[...(group ? [] : [storiesOf(quests)]), ...shown.map((one) => groupOf(one.of, one.quests, faction, onPhone))]}
+          groups={[...(group ? [] : [storiesOf(quests, onPhone)]), ...shown.map((one) => groupOf(one.of, one.quests, faction, onPhone))]}
           empty={`None${faction ? ` for the ${faction.name}` : ""}.`}
         />
       </Explains>
@@ -77,10 +77,10 @@ function Lists({ kind, factionKey }: AllQuestsProps) {
   );
 }
 
-const storiesOf = ({ stories }: QuestsAnswer): RowGroup<NameRow> => ({
+const storiesOf = ({ stories }: QuestsAnswer, onPhone: boolean): RowGroup<NameRow> => ({
   id: "stories",
-  heading: <GroupHeading title="Stories" amount={stories.length} note="One for each faction" />,
-  rows: stories.map(({ faction, chapters, choices }) => ({
+  heading: <GroupHeading title="Stories" amount={stories.length} note="One for each faction, with its first objective" />,
+  rows: stories.map(({ faction, chapters, choices, begins }) => ({
     key: faction.key,
     name: (
       <StoryLink faction={faction} data-opens>
@@ -88,9 +88,35 @@ const storiesOf = ({ stories }: QuestsAnswer): RowGroup<NameRow> => ({
         {faction.name}
       </StoryLink>
     ),
-    what: [count(chapters, "chapter"), choices > 0 && count(choices, "choice")].filter(Boolean).join(", "),
+    says: [[count(chapters, "chapter"), choices > 0 && count(choices, "choice")].filter(Boolean).join(", ")],
+    what: onPhone ? (
+      <InShort answers={begins} />
+    ) : (
+      <CanGet value={isAmong([faction])}>
+        <FirstStep answers={begins} />
+      </CanGet>
+    ),
   })),
 });
+
+/** How a story begins, in at most two lines each. Its page has all of it, also what the game does not show. */
+const FirstStep = ({ answers }: { answers: QuestAnswerOption[] }) => (
+  <ul className={`${styles.lines} ${styles.short}`}>
+    {answers.map((answer, index) => {
+      const lines = linesOf(answer);
+      const objective = (line: number) => <Objectives lines={lines} index={line} isAnswer={answer.word !== undefined} />;
+      return (
+        <Row
+          key={index}
+          word={answer.word}
+          lines={lines.map((line, index) => ({ ...line, hidden: [], objective: objective(index) }))}
+          nothing="No reward"
+          isPlain
+        />
+      );
+    })}
+  </ul>
+);
 
 const isOfVillages = ({ of }: GroupOfQuests) => of.includes("village");
 

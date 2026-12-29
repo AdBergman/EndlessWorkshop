@@ -54,6 +54,7 @@ class QuestsControllerTest {
         assertThat(this.<String>all("", "$.stories[*].faction.name")).containsExactly("Lantern Guild", "Owl Court", "Reed Folk");
         assertThat(this.<Map<String, Object>>one("", "$.stories[2]")).containsEntry("chapters", 3).containsEntry("quests", 7)
                 .containsEntry("choices", 3);
+        assertThat(this.<Object>all("", "$.stories[2].begins")).isEqualTo(all(REED, "$.steps[0].answers"));
         assertThat(this.<String>all("", "$.others[*].ref.name"))
                 .containsExactly("A Lost Slipper", "A Lost Slipper", "The Third Voice", "The Third Voice");
         assertThat(this.<String>all("", "$.others[*].group")).containsExactly("curiosity", "hero", "village", "village");

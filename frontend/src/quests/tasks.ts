@@ -73,7 +73,7 @@ const noOther = "If the game cannot give that one";
 export const atOnceInWords = (isAnswer: boolean) => (isAnswer ? "No objective: the choice decides at once." : "No objective: goes on by itself.");
 
 /**
- * What a row says behind the first objective: "or up to 2,000, the more you have, the more it asks", "only with a door, otherwise another
+ * What a row says behind the first objective: "up to 2,000, rises with your Fortification", "only with a door, otherwise another
  * objective", "most likely, or another objective, the game decides". Tasks with the same words and the same rewards are one for the player.
  */
 export function otherTasksInWords(tasks: QuestTask[], decided: true | undefined, explains: boolean): string {
@@ -108,11 +108,15 @@ export function onlyIfInWords(...tasks: QuestTask[]): string | false {
   return tasks.every(({ when }) => when.length > 0) && `${tasks[0].atOnce ? "Only" : "only"} ${anyOf([...all])}`;
 }
 
-/** "or up to 2,000", for those who have more. */
-export function upToInWords({ numbers }: QuestTask, explains: boolean): string | undefined {
-  const highest = numbers.at(-1);
-  return highest && `or up to ${highest.number.toLocaleString("en")}${explains ? ", the more you have, the more it asks" : ""}`;
+/** "up to 2,000, rises with your Fortification", for those who have more. */
+export function upToInWords(task: QuestTask, explains: boolean): string | undefined {
+  const highest = task.numbers.at(-1);
+  const percent = /\d%/.test(taskInWords(task)) ? "%" : "";
+  return highest && `up to ${highest.number.toLocaleString("en")}${percent}${explains ? `, rises with your ${countedIn(task)}` : ""}`;
 }
+
+/** What the number of a task counts: "Fortification" of "Have at least 800 Fortification on your City for 1 turn". */
+export const countedIn = (task: QuestTask) => /[\d,]+ +(.+?)(?: on your| in Empire| for \d|\.?$)/.exec(taskInWords(task))?.[1] ?? "progress";
 
 export const oftenInWords = ({ mostOften, when }: QuestTask) => mostOften && (when.length > 0 ? "then most likely" : "most likely");
 

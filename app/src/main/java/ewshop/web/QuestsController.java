@@ -7,6 +7,7 @@ import ewshop.core.GameData;
 import ewshop.core.Heading;
 import ewshop.core.Ref;
 import ewshop.core.codex.Codex;
+import ewshop.core.quest.Answer;
 import ewshop.core.quest.Quest;
 import ewshop.core.quest.QuestHeadings;
 import ewshop.core.quest.QuestRow;
@@ -42,10 +43,14 @@ class QuestsController {
     /** @param others those that belong to no story */
     record QuestsAnswer(List<StoryLine> stories, List<QuestRow> others) {}
 
-    /** All three are counted without the roads after a failure. */
-    record StoryLine(Ref faction, int chapters, int quests, int choices) {
+    /**
+     * The numbers are without the roads after a failure.
+     *
+     * @param begins what the first step asks, and what that brings
+     */
+    record StoryLine(Ref faction, int chapters, int quests, int choices, List<Answer> begins) {
         static StoryLine of(QuestStory story) {
-            return new StoryLine(story.faction(), story.chapters(), story.quests(), story.choices());
+            return new StoryLine(story.faction(), story.chapters(), story.quests(), story.choices(), story.steps().getFirst().answers());
         }
     }
 

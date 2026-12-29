@@ -2,32 +2,14 @@
   margin-top: 4px;
 }
 
-.what {
-  font-weight: 600;
-}
-
-/* In events whom it reaches and for how long decides as much as what it does: there these have the size and the ink of a text. */
-.what + small {
-  color: var(--besides-ink, var(--muted));
-  font-size: var(--besides, var(--note-size));
-}
-
-.what > small {
-  font-weight: 400;
-}
-
 /* A line never ends between an icon and its number. */
 .together {
   display: inline-block;
 }
 
-/* A condition stands before the first line, and the name below the last one. */
+/* A condition stands before the first line. */
 .what > div:first-child {
   display: inline;
-}
-
-.what:has(> div) + small {
-  display: block;
 }
 
 /* The words of the game are long. A row has room for their beginning, the quest itself for all of them. */
@@ -36,7 +18,6 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  font-weight: 400;
 }
 
 .all {
@@ -45,9 +26,4 @@
 
 .all strong {
   color: var(--ink);
-}
-
-/* It comes without anybody's doing, so it is said more quietly. */
-.hidden .what {
-  font-weight: 400;
 }

@@ -1,9 +1,3 @@
-/* Whom an effect reaches decides as much as the effect. */
-.event {
-  --besides: var(--text-size);
-  --besides-ink: var(--ink);
-}
-
 /* The answers of an event side by side. Two stand under those of the other events, which have three. */
 .answers {
   display: grid;

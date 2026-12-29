@@ -103,7 +103,7 @@ describe("the way in to the quests", () => {
     ]);
     // The game of the tests has no quest of Saiadha's Awakening.
     expect(groups()).toEqual([
-      "Stories 3 One for each faction",
+      "Stories 3 One for each faction, with its first objective",
       "World Quests 2 From Curiosities and Heroes of the world",
       "Pacification Quests 2 From villages, for a Parley",
     ]);
@@ -117,14 +117,16 @@ describe("the way in to the quests", () => {
     expect(names()).toEqual(["The Third Voice", "The Third Voice"]);
   });
 
-  it("begins with the stories, how long they are and how much one chooses", async () => {
+  it("begins with the stories, how long they are, and what their first step asks and brings", async () => {
     await openAt("/quests");
 
-    expect(["Lantern Guild", "Owl Court", "Reed Folk"].map((name) => wordsOf(table().getByRole("link", { name }).closest("tr")))).toEqual([
-      "Lantern Guild3 chapters, 1 choice",
-      "Owl Court1 chapter",
-      "Reed Folk3 chapters, 3 choices",
-    ]);
+    const story = (name: string) => table().getByRole("link", { name }).closest("tr")!;
+    expect(wordsOf(story("Owl Court"))).toBe("Owl Court1 chapterGet hungry or another objective, the game decidesNo reward");
+    expect(wordsOf(story("Reed Folk"))).toBe(
+      "Reed Folk3 chapters, 3 choicesHave at least 3 Flame Wicks for 1 turn up to 5, rises with your Flame Wicks +100 to 400 Copper",
+    );
+    // All of the row leads to the story.
+    expect(within(story("Reed Folk")).getAllByRole("link")).toHaveLength(1);
   });
 
   it("says for every task what it brings besides the Pacification, and what ends the quests", async () => {

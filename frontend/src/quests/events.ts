@@ -45,7 +45,7 @@ export const canGet = ({ onlyFor, notFor }: Pick<EventRow, "onlyFor" | "notFor">
 export const forWhom = (one: Pick<EventRow, "onlyFor" | "notFor">, faction?: Pick<Ref, "key">) =>
   !faction || !canGet(one, faction) ? forWhomInWords(one) : undefined;
 
-/** Whom more than half of the events leave out. It is said once for all of them, and a row says only what is different. */
+/** Whom more than half of some events leave out. It is said once for all of them, and a row says only what is different. */
 export function usuallyWithout(events: EventRow[]): Ref[] {
   const alike = Object.groupBy(events, ({ notFor }) => keysOf(notFor));
   return Object.values(alike).find((some = []) => some.length > events.length / 2)?.[0].notFor ?? [];

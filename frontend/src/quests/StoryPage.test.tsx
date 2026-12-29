@@ -76,7 +76,7 @@ describe("the map of a story", () => {
     expect(page().getByRole("heading", { level: 1, name: "The story of the Reed Folk" })).toBeInTheDocument();
     expect(page().getByText("Begins on turn 5 at Night speed.")).toBeInTheDocument();
     const wicks = row(/^Chapter 1, step 1, Have at least 3 Flame Wicks for 1 turn/);
-    expect(wicks).toContain("or up to 5, the more you have, the more it asks +100 to 400 Copper");
+    expect(wicks).toContain("up to 5, rises with your Flame Wicks +100 to 400 Copper");
     expect(row("Chapter 1, step 2, Hit the drum")).toContain(
       "No objective: the choice decides at once. Only if nobody sleepsYour stance becomes Loud",
     );
@@ -85,11 +85,12 @@ describe("the map of a story", () => {
 
   it("explains only once why a task has several numbers", async () => {
     const [first, second] = reedFolk.steps;
-    second.answers[0].tasks = [{ ...first.answers[0].tasks[0], objective: [{ text: "Light 3 lamps" }], numbers: [{ number: 3 }, { number: 4000 }] }];
+    const [task] = first.answers[0].tasks;
+    second.answers[0].tasks = [{ ...task, objective: [{ text: "Light 3% of the lamps" }], numbers: [{ number: 3 }, { number: 40 }] }];
     await openAt(map);
 
-    expect(wordsOf(screen.getByRole("main"))).toContain("Light 3 lamps or up to 4,000");
-    expect(page().getAllByText(/the more it asks/)).toHaveLength(1);
+    expect(wordsOf(screen.getByRole("main"))).toContain("Light 3% of the lamps up to 40%");
+    expect(page().getAllByText(/rises with your/)).toHaveLength(1);
   });
 
   it("says how much it is in the Era of My game", async () => {
@@ -258,8 +259,8 @@ describe("the map of a story", () => {
     ];
     await openAt(map);
 
-    const always = page().getByText(/^With any choice:/).closest("li");
-    expect(wordsOf(always)).toMatch(/^With any choice: Heron joins you.*Not shown in the game: ?A Moth joins you/);
+    const always = page().getByText("With any choice").closest("li");
+    expect(wordsOf(always)).toMatch(/^With any choiceHeron joins you.*Not shown in the game: ?A Moth joins you/);
     expect(always).not.toHaveTextContent("Lamp Oil");
     expect(page().getAllByText(/A Moth/)).toHaveLength(1);
     expect(row("Chapter 1, step 2, Blow it out")).toContain("Lamp Oil");
@@ -279,8 +280,8 @@ describe("the map of a story", () => {
     hit.gives = { shown: [], notShown: [moth] };
     await openAt(map);
 
-    expect(wordsOf(page().getByText(/^With any choice/).closest("li"))).toMatch(
-      /^With any choice, not shown in the game: ?A Moth joins you not with the objective “Look through the window”, probably a bug in the game$/,
+    expect(wordsOf(page().getByText("With any choice").closest("li"))).toMatch(
+      /^With any choiceNot shown in the game: ?A Moth joins you, not with the objective “Look through the window”, probably a bug in the game$/,
     );
     expect(page().getAllByText(/A Moth/)).toHaveLength(1);
   });

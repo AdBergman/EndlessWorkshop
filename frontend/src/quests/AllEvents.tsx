@@ -36,14 +36,11 @@ export function AllEvents({ tabs, results, found }: AllEventsProps) {
   const filters = filtersOf(params);
   const faction = factions?.find(({ key }) => key === filters.faction);
   const q = params.get("q");
-  // For who has chosen a faction the rows stand apart.
-  const without = usuallyWithout(filters.faction || !events ? [] : events);
   return (
     <>
       <Filtered
         title={found === undefined ? titleOf(events, filters) : count(found, "event")}
         tabs={tabs}
-        inLine={without.length > 0 && <p className={styles.without}>Not for {theFactions(without)}, unless noted</p>}
         filters={results ? [] : filtersWith(filters, events, factions)}
         others={[{ name: "q", words: !!q && `“${q}”` }]}
         search={<QuestSearch />}
@@ -52,7 +49,7 @@ export function AllEvents({ tabs, results, found }: AllEventsProps) {
       >
         {results || (
           <Answer of="events">
-            <List filters={filters} faction={faction} without={without} />
+            <List filters={filters} faction={faction} />
           </Answer>
         )}
       </Filtered>
@@ -90,16 +87,26 @@ function filtersWith(filters: EventFilters, events: EventRow[] | undefined, fact
   ];
 }
 
-function List({ filters, faction, without }: { filters: EventFilters; faction?: Ref; without: Ref[] }) {
+function List({ filters, faction }: { filters: EventFilters; faction?: Ref }) {
   const { events } = use(load<EventsAnswer>("/events"));
   usePlaceOfAddress(true);
   const { possible, never } = chosenOf(events, filters);
-  const headingOf = (moment: string, amount: number) => <GroupHeading title={<span className={styles.moment}>{moment}</span>} amount={amount} />;
-  const groups = groupsOfEvents(possible).map(({ moment, events }) => ({
-    id: moment ?? "others",
-    heading: headingOf(moment ? momentInWords({ moment }) : "Other occasions", events.length),
-    rows: events.map((event) => ({ event, faction, without, saysMoment: !moment })),
-  }));
+  const headingOf = (moment: string, amount: number, without: Ref[] = []) => (
+    <GroupHeading
+      title={<span className={styles.moment}>{moment}</span>}
+      amount={amount}
+      note={without.length > 0 && `Not for ${theFactions(without)}, unless noted`}
+    />
+  );
+  const groups = groupsOfEvents(possible).map(({ moment, events }) => {
+    // For who has chosen a faction the rows stand apart.
+    const without = filters.faction ? [] : usuallyWithout(events);
+    return {
+      id: moment ?? "others",
+      heading: headingOf(moment ? momentInWords({ moment }) : "Other occasions", events.length, without),
+      rows: events.map((event) => ({ event, faction, without, saysMoment: !moment })),
+    };
+  });
   const last = {
     id: "never",
     heading: headingOf(`Not available to ${faction ? `the ${faction.name}` : "this faction"}`, never.length),

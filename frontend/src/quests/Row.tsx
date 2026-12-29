@@ -28,12 +28,12 @@ interface RowProps {
   lines: RowLine[];
   /** The words for a reward that is empty. */
   nothing?: string;
+  /** The names in it are words, and only the row leads somewhere. */
+  isPlain?: true;
   className?: string;
 }
 
 interface RowLine extends Pick<Line, "gives" | "hidden" | "ends"> {
-  /** What has to hold for all that it brings: "With any choice". */
-  before?: string;
   /** Absent: the row is about all answers, or it stands once above them. */
   objective?: ReactNode;
   /** What stands below all that it brings. */
@@ -41,15 +41,15 @@ interface RowLine extends Pick<Line, "gives" | "hidden" | "ends"> {
 }
 
 /** The answer, what then has to be done and what that brings, side by side as long as the list around it has the room. */
-export const Row = ({ word, lines, nothing, className }: RowProps) => (
+export const Row = ({ word, lines, nothing, isPlain, className }: RowProps) => (
   <li className={[styles.row, word && styles.withWord, className].filter(Boolean).join(" ")}>
     {word && <p className={styles.word}>{word}</p>}
     <div>
-      {lines.map(({ objective, later, before, ...line }, index) => (
+      {lines.map(({ objective, later, ...line }, index) => (
         <div key={index} className={styles.line}>
           {objective && <p>{objective}</p>}
           <div className={styles.rewards}>
-            <Brings line={line} before={before} nothing={nothing} />
+            <Brings line={line} nothing={nothing} isPlain={isPlain} />
             {later}
           </div>
         </div>
@@ -117,28 +117,29 @@ const Territory = ({ task }: { task?: QuestTask }) => task?.territory && <small 
 
 interface BringsProps {
   line: Pick<Line, "gives" | "hidden" | "ends">;
-  before?: string;
   nothing?: string;
+  isPlain?: true;
 }
 
 /**
  * What a line brings: losses first, and last what the game hides. On a phone a finger opens the quest, wherever it lands, so names there are
  * words.
  */
-export function Brings({ line: { gives, hidden, ends }, before, nothing }: BringsProps) {
+export function Brings({ line: { gives, hidden, ends }, nothing, ...props }: BringsProps) {
   const isPhone = useMedia(phone);
+  const isPlain = props.isPlain || isPhone;
   return (
     <>
       {ends !== undefined && (
         <p>
-          {ends && <span className="muted">{ends}: </span>}
+          {ends && `${ends}: `}
           <strong>{ends ? "the story ends here" : "The story ends here"}</strong>
         </p>
       )}
       {lossesFirst(gives).map((reward, index) => (
-        <OutcomeLine key={index} {...reward} before={before} isPlain={isPhone} />
+        <OutcomeLine key={index} {...reward} isPlain={isPlain} />
       ))}
-      <Hidden rewards={hidden} before={gives.length === 0 ? before : undefined} isPlain={isPhone} />
+      <Hidden rewards={hidden} isPlain={isPlain} />
       {bringsNothing({ gives, hidden }) && nothing && <p className="muted">{nothing}</p>}
     </>
   );
