@@ -1,5 +1,6 @@
 import { theFactions } from "@/game/forWhom";
 import type { CouncilorEffect, Hero } from "@/game/heroTypes";
+import { joinAlike } from "@/game/joinedLines";
 import { sentencesOf } from "@/game/sentences";
 import { answerInWords, wayOf } from "@/game/sources";
 import type { EffectLine, Ref, Source, Text } from "@/game/types";
@@ -62,7 +63,7 @@ function questsInWords({ sources, faction: own }: Hero, faction: Ref | undefined
 export const levelInWords = (level: number) => (level === 0 ? "From the start" : `From level ${level}`);
 
 /** Whether a row says all that a Councilor gives. More lines are cut short, or one row would be as high as three. */
-export const fitsInRow = ({ effects }: Pick<CouncilorEffect, "effects">) => effects.length <= 4;
+export const fitsInRow = ({ effects }: Pick<CouncilorEffect, "effects">) => joinAlike(effects).length <= 4;
 
 /** A text without the lines that all the others have too, such as "This is one of the four Hero Attributes". */
 export function ownLinesOf(text: Text, all: Text[]): Text {

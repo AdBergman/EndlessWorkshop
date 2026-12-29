@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { activeFacts } from "@/game/activeWords";
 import { changed } from "@/app/useAddress";
+import { joinAlike } from "@/game/joinedLines";
 import { linkedOnce } from "@/game/linkedOnce";
 import { LinesInRow } from "@/game/LinesInRow";
 import type { Ref } from "@/game/types";
@@ -89,7 +90,7 @@ const level: Column<LearnedSkill> = {
 };
 
 function Does({ effects, never }: LearnedSkill) {
-  const lines = linkedOnce(effects);
+  const lines = linkedOnce(joinAlike(effects));
   return (
     <WithStatusWords lines={lines}>
       <LinesInRow effects={lines} never={never && linkedOnce(never)} />
