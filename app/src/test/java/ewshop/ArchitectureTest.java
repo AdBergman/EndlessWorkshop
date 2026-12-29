@@ -24,14 +24,17 @@ class ArchitectureTest {
 
     /** A line is for the packages inside it too, unless they have their own: "a.b" and "a.c" use each other only if their lines say so. */
     private static final Map<String, Set<String>> MAY_USE = Map.of(
-            "app", Set.of(),
-            "core", Set.of(),
-            "atelier", Set.of("core"),
-            "web", Set.of("core"),
-            "encyclopedia", Set.of("core"),
-            "platform", Set.of("core", "atelier"));
+            "Application", Set.of(),
+            "domain", Set.of(),
+            "application", Set.of("domain"),
+            "gamefile", Set.of("domain"),
+            "api", Set.of("domain", "application"),
+            "seo", Set.of("domain", "application"),
+            "config", Set.of("domain", "application", "gamefile", "api", "seo"));
+    /** Plain Java: no framework in them. */
+    private static final Set<String> INSIDE = Set.of("domain", "application");
 
-    /** Without this a new package, or one with a new name, would be checked by nobody. */
+    /** Without this a new package, or one with a new name, would be checked by nobody. Beside the packages stands only the start. */
     @Test
     void theTableHasEveryPackageAndNoOther() throws IOException {
         assertThat(javaFiles().stream().map(ArchitectureTest::homeOf).distinct()).containsExactlyInAnyOrderElementsOf(MAY_USE.keySet());
@@ -46,10 +49,10 @@ class ArchitectureTest {
             OURS.matcher(code).results().map(found -> inTheTable(found.group(1))).distinct()
                     .filter(used -> !used.equals(home) && !MAY_USE.getOrDefault(home, Set.of()).contains(used))
                     .forEach(used -> broken.add(file + " uses " + used));
-            if (home.equals("core") && FRAMEWORK.matcher(code).find()) {
+            if (INSIDE.contains(home) && FRAMEWORK.matcher(code).find()) {
                 broken.add(file + " uses a framework");
             }
-            if (!home.equals("atelier") && SQL.matcher(code).find()) {
+            if (!home.equals("gamefile") && SQL.matcher(code).find()) {
                 broken.add(file + " talks to a database");
             }
         }
@@ -57,7 +60,7 @@ class ArchitectureTest {
     }
 
     private static String homeOf(Path file) {
-        return inTheTable(SOURCES.relativize(file.getParent()).toString().replace(File.separatorChar, '.') + ".");
+        return inTheTable(SOURCES.relativize(file).toString().replace(File.separatorChar, '.').replaceFirst("java$", ""));
     }
 
     /** @param name of a package, with a dot at its end. It comes back as it is when the table does not know it */

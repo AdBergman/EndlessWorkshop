@@ -12,7 +12,7 @@
     </parent>
 
     <artifactId>app</artifactId>
-    <name>ewshop.app.Application Module</name>
+    <name>ewshop.Application Module</name>
     <description>The runnable Spring Boot application, wiring, and runtime-edge use cases.</description>
 
     <dependencies>
