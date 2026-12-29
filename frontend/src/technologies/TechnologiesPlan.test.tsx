@@ -535,6 +535,21 @@ it("begins a plan for the faction that the reader plays", async () => {
   expect(button("Add Rope to the plan")).toBeInTheDocument();
 });
 
+it("leads to an Era on a phone with a choice that filters nothing", async () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  const many = Array.from({ length: 40 }, (_, index) => ({ ...rope, ref: { ...rope.ref, key: `Tech_${index}` } }));
+  const others = fetch;
+  vi.stubGlobal("fetch", async (path: string) =>
+    path === "/api/game/technologies" ? Response.json({ ...answer, technologies: [...answer.technologies, ...many] }) : others(path),
+  );
+  const router = await openAt("/tech");
+  const choice = screen.getByRole("combobox", { name: "Go to Era" });
+  await act(async () => userEvent.selectOptions(choice, "Era 2"));
+  expect(router.state.location.search + router.state.location.hash).toBe("#era-2");
+  expect(document.activeElement).toHaveTextContent(/^Era 2/);
+  expect(choice).toHaveDisplayValue("Go to Era");
+});
+
 describe("how many technologies I have", () => {
   const amount = () => screen.getByRole("spinbutton", { name: /^Already researched/ });
   beforeEach(withFilters);
