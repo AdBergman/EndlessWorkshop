@@ -12,6 +12,7 @@ import type { Unit, UnitsAnswer } from "@/game/unitTypes";
 import { toCsv, type CsvValue } from "@/parts/csv";
 import { findBuilding } from "./openedBuildings";
 import { openedBy, type PlanList } from "./planLists";
+import { knownColumn } from "./taken";
 import { kindsOfUnlock } from "./words";
 
 /*
@@ -28,7 +29,7 @@ export async function fileOf(list: PlanList, plan: WorkedOut, faction: MajorFact
 async function rowsOf(list: PlanList, plan: WorkedOut, faction: MajorFaction | undefined): Promise<CsvValue[][]> {
   switch (list) {
     case "order":
-      return [["Name", "Era", "Type", "Unlocks", "Description", "Place", "Price", "Sum"], ...orderRows(plan)];
+      return [["Name", "Era", "Type", "Unlocks", "Description", "Place", "Price", "Sum", ...knownColumn(plan).title], ...orderRows(plan)];
     case "improvements":
       return [["Era", "Name", "Description Lines", "Unique", "Cost"], ...(await buildingRows(list, plan, faction))];
     case "districts":
@@ -43,17 +44,21 @@ async function rowsOf(list: PlanList, plan: WorkedOut, faction: MajorFaction | u
 
 const inOneCell = (parts: string[]) => parts.join("; ");
 
-const orderRows = ({ steps }: WorkedOut): CsvValue[][] =>
-  steps.map(({ planned, technology, place, price, sum }) => [
-    planned.name,
-    technology?.era,
-    technology?.field,
-    technology && inOneCell(unlocksOf(technology)),
-    technology && inOneCell([...technology.effects.map(plainText), ...technology.gives.map(giftInOneLine)]),
-    place,
-    price,
-    place && sum,
-  ]);
+const orderRows = (plan: WorkedOut): CsvValue[][] =>
+  plan.steps.map((step) => {
+    const { planned, technology, place, price, sum } = step;
+    return [
+      planned.name,
+      technology?.era,
+      technology?.field,
+      technology && inOneCell(unlocksOf(technology)),
+      technology && inOneCell([...technology.effects.map(plainText), ...technology.gives.map(giftInOneLine)]),
+      place,
+      price,
+      place && sum,
+      ...knownColumn(plan).cell(step),
+    ];
+  });
 
 /** "Build Works, Bridge", "Landscaping: Build Dam". */
 const unlocksOf = ({ unlocks }: Technology) =>

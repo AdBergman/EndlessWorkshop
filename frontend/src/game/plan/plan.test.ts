@@ -1,6 +1,23 @@
+import type { MyGame } from "@/game/myGame";
 import type { Technology } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
-import { beforeTheirEra, cheapestOrder, eraAt, nextEra, priceAt, putBefore, rulesOf, sortedByEra, stepsOf, totalOf, whatToAdd } from "./plan";
+import {
+  beforeTheirEra,
+  cheapestOrder,
+  eraAt,
+  erasOf,
+  knownIn,
+  nextEra,
+  opensEras,
+  priceAt,
+  putBefore,
+  rulesOf,
+  sortedByEra,
+  stepsOf,
+  totalOf,
+  whatToAdd,
+  workOut,
+} from "./plan";
 import { repairInWords } from "./planWords";
 
 const refOf = (name: string, kind: Ref["kind"] = "technology"): Ref => ({ kind, key: `Key_${name}`, name });
@@ -138,6 +155,53 @@ describe("what is wrong in a plan", () => {
   it("puts the Era that is furthest away into the total", () => {
     expect(totalOf(stepsOf(plan("Lamp", "Engine"), rules)).short).toEqual({ era: 3, missing: 3 });
     expect(totalOf(stepsOf(plan("Bucket", "Rope", "Lamp"), rules)).short).toBeUndefined();
+  });
+});
+
+describe("a plan that begins in the middle of a game", () => {
+  const later = (known: number) => rulesOf({ technologies: all, priceLists: lists, eras }, moles, known);
+
+  it("costs what a player pays who reached Era 2 with 8 technologies", () => {
+    // By hand: 245 + 291 + 340 + 393 + 449 + 509 + 572 = 2,799. The eighth costs 639, and with it Era 3 opens after 3,438.
+    const prices = [...Array<number>(8).fill(30), 245, 291, 340, 393, 449, 509, 572, 639];
+    const eight = [1, 2, 3, 4, 5, 6, 7, 8].map((number) => inEra(2, `Pit ${number}`, { priceList: 0, lowestPrice: 245 }));
+    const answer = { technologies: eight, priceLists: [prices], eras: [{ era: 2, technologies: 8, brings: [] }, { era: 3, technologies: 16, brings: [] }] };
+    const planned = eight.map(({ ref }) => ref);
+
+    const seven = workOut(planned.slice(0, 7), rulesOf(answer, moles, 8));
+    expect(seven.total).toEqual({ technologies: 7, science: 2799, withoutPrice: 0, short: undefined });
+    expect([erasOf(seven), nextEra(seven.has, answer.eras)]).toEqual([[2], { era: 3, missing: 1 }]);
+    const whole = workOut(planned, rulesOf(answer, moles, 8));
+    expect([erasOf(whole), opensEras(whole)]).toEqual([[2, 3], [{ era: 3, science: 3438 }]]);
+    // The same seven from the beginning of a game, as before: each at the lowest price, and all of them too early.
+    expect(workOut(planned.slice(0, 7), rulesOf(answer, moles)).total).toMatchObject({ science: 7 * 245, short: { era: 2, missing: 8 } });
+  });
+
+  it("begins with the game when nothing else is said, and never with fewer than the faction has then", () => {
+    expect([undefined, 0, 1].map((known) => rulesOf({ technologies: all, priceLists: lists, eras }, moles, known).known)).toEqual([1, 1, 1]);
+  });
+
+  it("does not warn of what can be known already, and names it", () => {
+    const [engine] = stepsOf(plan("Engine"), later(5));
+    expect([engine.warnings, engine.perhapsKnown]).toEqual([[], [refOf("Cart")]]);
+    // Era 2 opens with the third, so nobody has any of it by then.
+    expect(stepsOf(plan("Engine"), later(3))[0].warnings).toContainEqual({ kind: "needs", other: refOf("Cart"), isLater: false });
+    // Whoever plans it does not have it.
+    expect(stepsOf(plan("Engine", "Cart"), later(5))[0].warnings).toEqual([{ kind: "needs", other: refOf("Cart"), isLater: true }]);
+  });
+
+  it("has a cheapest order of its own", () => {
+    expect(namesOf(cheapestOrder(plan("Bucket", "Lamp"), rules))).toEqual(["Bucket", "Lamp"]);
+    expect(namesOf(cheapestOrder(plan("Bucket", "Lamp"), later(4)))).toEqual(["Lamp", "Bucket"]);
+  });
+
+  it("begins where the reader is", () => {
+    const begins = (game: MyGame) => knownIn(game, rules);
+    expect(begins({ faction: moles, era: 2, technologies: 4 })).toBe(4);
+    expect(begins({ faction: moles, era: 3 })).toBe(5);
+    expect(begins({ era: 2 })).toBe(3);
+    // That is the beginning of the game, or a game with another faction.
+    expect([{}, { era: 1 }, { technologies: 1 }, { faction: herons, era: 3, technologies: 7 }].map(begins)).toEqual(Array(4).fill(undefined));
   });
 });
 

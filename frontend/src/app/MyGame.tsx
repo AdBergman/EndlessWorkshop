@@ -130,7 +130,7 @@ function useOpenPage() {
   // Not the page of one thing below it: that is not about what one plays.
   const section = sections.find(({ address }) => address === pathname);
   const { params, go } = useAddress();
-  const { startFilters: filtersOf, startPlace: placeOf, ofMinorFactions: minor } = section ?? {};
+  const { startFilters: filtersOf, placeOfChoice: placeOf, ofMinorFactions: minor } = section ?? {};
   if (!filtersOf) return undefined;
   const key = params.get("faction");
   return {
