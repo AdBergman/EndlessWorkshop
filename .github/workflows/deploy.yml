@@ -2,6 +2,7 @@ name: Build & Deploy EWShop
 
 # Pushing never deploys. The new site on main is released only on the owner's word, with the day on which it was given:
 #   gh workflow run deploy.yml --ref main -f go=2026-12-31
+# The day proves nothing, for whoever may start a run can type it. It stops a run by mistake, and one that is started again later.
 # Until then the live site is the branch live. Urgent fixes go there and are released with its own copy of this file:
 #   gh workflow run deploy.yml --ref live
 on:
@@ -37,11 +38,11 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      # EW-54 takes the old database out of the program, and this step with it.
+      # The old database is out of the program since 2026-12-29. It must not come back unseen, for the server has none for the new site.
       - name: Refuse half a new site
         run: |
           if grep -q 'jdbc:postgresql' app/src/main/resources/application-prod.yml; then
-            echo "::error::The program still needs the old database, so it cannot run on the server yet (EW-54)."
+            echo "::error::The program needs the old database again, so it cannot run on the server."
             exit 1
           fi
 
@@ -95,7 +96,7 @@ jobs:
     needs: test-gate
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: production # the owner approves it on GitHub, and it holds the settings of the server
+    environment: production # GitHub lets only main in. It holds the address, the login name and the key of the server
     env:
       IMAGE: calmbreakfast/ew-shop:${{ github.sha }} # never :latest, that stays the last image from the branch live
 

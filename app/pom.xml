@@ -12,7 +12,7 @@
     </parent>
 
     <artifactId>app</artifactId>
-    <name>ewshop.app.Application Module</name>
+    <name>ewshop.Application Module</name>
     <description>The runnable Spring Boot application, wiring, and runtime-edge use cases.</description>
 
     <dependencies>
@@ -31,28 +31,7 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-cache</artifactId>
-        </dependency>
 
-        <!-- Internal modules -->
-        <dependency>
-            <groupId>com.endlessworkshop</groupId>
-            <artifactId>api</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.endlessworkshop</groupId>
-            <artifactId>facade</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.endlessworkshop</groupId>
-            <artifactId>domain</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.endlessworkshop</groupId>
-            <artifactId>infrastructure</artifactId>
-        </dependency>
         <dependency>
             <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
@@ -64,31 +43,14 @@
             <artifactId>micrometer-registry-otlp</artifactId>
         </dependency>
 
-        <!-- Flyway Migration -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-flyway</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-database-postgresql</artifactId>
-        </dependency>
-
-        <!-- PostgreSQL driver (version managed by Spring Boot) -->
-        <dependency>
-            <groupId>org.postgresql</groupId>
-            <artifactId>postgresql</artifactId>
-            <scope>runtime</scope>
-        </dependency>
-
-        <!-- The game data (version managed by Spring Boot) -->
+        <!-- The game data. The site opens its one file itself, so it needs no starter: that would look for a database server -->
         <dependency>
             <groupId>org.xerial</groupId>
             <artifactId>sqlite-jdbc</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-jdbc</artifactId>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-jdbc</artifactId>
         </dependency>
 
         <!-- Only @Builder, on records with many parts -->

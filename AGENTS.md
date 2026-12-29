@@ -4,8 +4,8 @@ Rules for every coding agent and client; `CLAUDE.md` only imports this file.
 
 ## The site is being rebuilt on `main`
 
-Since 2026-12-27 the site moves, page by page, from Postgres and JSON imports to one SQLite file, Atelier's game data
-export. It only reads it, and it saves nothing of its visitors.
+Since 2026-12-27 the site moves from Postgres and JSON imports to one SQLite file, Atelier's game data export. It only reads
+it, and it saves nothing of its visitors.
 
 - **Read [docs/backend/rebuild-architecture.md](docs/backend/rebuild-architecture.md) first** for backend work. New code
   follows it.
@@ -45,16 +45,14 @@ The owner asked for this on 2026-12-27; it replaces the earlier branch-and-PR ru
 
 Report what was run and what failed. No coverage target: a few tests that would catch a real mistake.
 
-## Old code, until it is replaced
+## The site before the rebuild
 
-- What is left of it: the modules `api`, `domain`, `facade` and `infrastructure`, with the old database. No page asks them any more. The
-  pages of before the rebuild are kept under the tag `old-world`.
-- Do not refactor it in passing.
-- `docs/backend/backend-architecture-and-testing-guidelines.md` and `docs/backend/java-code-style.md` still describe it.
+Its pages, its database code and its importers are deleted from `main` since 2026-12-29 and kept under the tag `old-world`. The live site
+is still that one: it runs from the branch `live`, with its own rules in its own `AGENTS.md`.
 
 ## Other documents
 
-- `docs/active/README.md`: the index of older documents, by task. Do not read them all.
+- `docs/active/README.md`: which document for which task.
 - `docs/dependency-and-ci-maintenance.md`: dependencies, CI and GitHub access.
 - `docs/documentation-guidelines.md`: how documents are kept.
 - The owner's rules across repositories are in Atelier's

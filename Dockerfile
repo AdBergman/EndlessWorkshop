@@ -18,19 +18,11 @@ COPY .mvn .mvn
 COPY mvnw ./
 COPY pom.xml ./
 COPY app/pom.xml app/pom.xml
-COPY api/pom.xml api/pom.xml
-COPY domain/pom.xml domain/pom.xml
-COPY facade/pom.xml facade/pom.xml
-COPY infrastructure/pom.xml infrastructure/pom.xml
 
 RUN chmod +x mvnw
 
 # Copy sources
 COPY app ./app
-COPY api ./api
-COPY domain ./domain
-COPY facade ./facade
-COPY infrastructure ./infrastructure
 
 # Frontend build output into Spring Boot static resources
 COPY --from=frontend-build /app/frontend/dist ./app/src/main/resources/static

@@ -1,5 +1,7 @@
 # Backend Java Style Guide
 
+> **Describes the site before the rebuild.** Its code is deleted on `main` and kept under the tag `old-world`. Today: [Architecture of the rebuild](rebuild-architecture.md).
+
 Guidance for humans and AI agents working on EWShop backend Java. This is not
 enforced by Checkstyle, Spotless, Qodana, or formatter rules.
 
@@ -10,7 +12,7 @@ size thresholds, and runtime guidance, read
 ## Core Style
 
 - Prefer explicit Java over generated or hidden behavior.
-- Avoid Lombok, MapStruct, broad converters, broad annotation policies, and clever framework magic unless explicitly approved.
+- Lombok's `@Builder` on records is welcome, so that every part is named. Avoid the rest of Lombok, MapStruct, broad converters, broad annotation policies, and clever framework magic unless explicitly approved.
 - Keep changes small, local, readable, and aligned with existing patterns.
 
 ## Layer Boundaries

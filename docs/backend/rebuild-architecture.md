@@ -1,36 +1,39 @@
 # Architecture of the rebuild
 
-Decided 2026-12-27. New code follows this page, backend and frontend; the older guidelines describe the code it replaces.
+Decided 2026-12-27. All code follows this page, backend and frontend.
 
 ## The idea
 
 A hexagon without ceremony. The game data never changes while the site runs, so it is **read once at the start** into a
-plain Java core. Everything else uses that core.
+plain Java core. Everything else uses that core, and the core uses nothing else.
 
 ```
-game-data.sqlite --> atelier --> core <-- web            JSON for the pages
-                                      <-- encyclopedia   HTML for search engines
+game-data.sqlite --> gamefile --> domain <-- application <-- api   JSON for the pages
+                                                         <-- seo   HTML for search engines
 ```
 
 | Package in `app` | What is in it | May use |
 | --- | --- | --- |
-| `ewshop.core` | Records, game rules, search. Plain Java: no Spring, SQL or Jackson | only itself |
-| `ewshop.atelier` | Reads the export into the core. The only place that knows its tables and fields | `core` |
-| `ewshop.web` | Controllers, and the shapes only a page needs | `core` |
-| `ewshop.encyclopedia` | Pages for search engines, sitemap, old addresses | `core` |
-| `ewshop.platform` | The one reading of the game file, errors, cache headers, start | all |
+| `ewshop.domain` | What the game says, and its rules. Plain Java: no Spring, SQL or Jackson | only itself |
+| `ewshop.application` | What we work out from it: Codex, search, hints, old links, titles. Plain Java too | `domain` |
+| `ewshop.gamefile` | Reads the export into the domain. The only place that knows its tables and fields | `domain` |
+| `ewshop.api` | Controllers, the shapes only a page needs, how JSON is written, errors | `domain`, `application` |
+| `ewshop.seo` | Pages for search engines, sitemap, old addresses, and which html file an address gets | `domain`, `application` |
+| `ewshop.config` | The one reading of the game file, cache headers, log | all |
+
+`Application`, the start, stands in `ewshop` itself. A controller that only passes on asks the domain directly.
 
 A test reads the imports and fails when a border is crossed.
 
 **The port to the game data is a value, `GameData`, not an interface.** There is one implementation and nothing to swap.
-What matters is that the export's names stay inside `atelier`: when Atelier renames a field, one reader changes.
+What matters is that the export's names stay inside `gamefile`: when Atelier renames a field, one reader changes.
 
 ## Rules
 
-1. No interface with one implementation, no layer that only passes on, no mapper class. A record may have a static `of`.
-2. A controller asks the core and answers with a record. A separate answer record exists only where its shape differs.
-3. SQL is a text block with named columns and parameters, in `atelier` only. No query in a loop.
-4. A game rule is written once, in the core, and tested without a database. Similar shapes may repeat.
+1. No interface with one implementation, no layer that only passes on, no mapper class that only copies. A record may have a static `of`.
+2. A controller asks the domain or the application and answers with a record. A separate answer record exists only where its shape differs.
+3. SQL is a text block with named columns and parameters, in `gamefile` only. No query in a loop.
+4. A game rule is written once, in the domain, and tested without a database. Similar shapes may repeat.
 5. **"Not known" and "none" are two different things,** and neither is ever 0. See "The answers" below.
 6. A key is compared, never read: no meaning is taken from its letters.
 7. **New data never stops the site.** One bad record is left out, logged and counted. So is a row that lacks something or has a
@@ -79,7 +82,7 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
   talk. An event without a window has no page: the game answers it itself, and what it brings stands with the answer that sets it off.
 - **A line that never happens** by the rules of the game stands apart from the effects of an ability or a skill, in `never`, and the page
   says so.
-- **A tooltip** is one small request, `/api/game/things/{key}/preview`, and an answer in itself: kind, effect, source (`core/hint`). It never
+- **A tooltip** is one small request, `/api/game/things/{key}/preview`, and an answer in itself: kind, effect, source (`application/hint`). It never
   tells the story. Where the export knows only the name, it says only the kind; `RealByHandTest` holds how many those are.
 - **What this site says otherwise than the game's texts** is one short list by hand, `ByHand` in the reader: an old name of a thing, an
   explanation that the rest of the data contradicts, a story that the export does not mark as one. The entry of the thing still tells
@@ -148,7 +151,7 @@ frontend tests use the same files.
 ## Tests
 
 - The normal test is a request in, a real SQLite file, JSON out. The file is made from readable SQL with invented names.
-- Core rules get plain unit tests. No mocks of our own classes, no coverage target.
+- Rules of the domain and the application get plain unit tests. No mocks of our own classes, no coverage target.
 - A local check runs all readers against the real export. It never runs on the public build server.
 
 ## The new frontend
@@ -184,8 +187,3 @@ Things that bite with SQLite, all tested:
 - Give the read-only file as `jdbc:sqlite:file:...`; without `file:` the driver quietly creates an empty one.
 - Never overwrite the game file under a running site. Give a new file a new name and restart.
 - A query timeout does not stop a query. A forgotten parameter becomes `NULL` without an error.
-
-## Until the old database is deleted
-
-It (H2 locally, Postgres on the live site) stays Spring's default. No page of the site asks it any more.
-New answers live under `/api/game`.

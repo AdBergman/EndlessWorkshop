@@ -7,33 +7,6 @@ spring:
     build:
       location: classpath:not-used-in-dev
 
-  datasource:
-    url: jdbc:h2:mem:ewshop;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
-    username: sa
-    password:
-    driver-class-name: org.h2.Driver
-
-  jpa:
-    hibernate:
-      ddl-auto: none
-    show-sql: false
-    properties:
-      hibernate:
-        format_sql: true
-        jdbc:
-          batch_size: 50
-          order_inserts: true
-          order_updates: true
-          batch_versioned_data: true
-
-  flyway:
-    enabled: true
-    baseline-on-migrate: true
-    baseline-version: 1
-    locations:
-      - classpath:db/migration/common
-      - classpath:db/migration/dev
-
   web:
     resources:
       static-locations:
@@ -42,8 +15,6 @@ spring:
 logging:
   level:
     org.springframework.boot.autoconfigure: warn
-    org.hibernate.SQL: WARN
-    org.hibernate.type.descriptor.sql.BasicBinder: WARN
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [%X{correlationId}] %logger{36} - %msg%n"
 
@@ -61,9 +32,6 @@ management:
     metrics:
       export:
         enabled: false
-
-admin:
-  token: dev-admin-token
 
 ewshop:
   game-data-file: ${GAME_DATA_FILE:local-data/game-data.sqlite}

@@ -1,6 +1,6 @@
 # Endless Workshop | Navigation and section layouts
 
-[Open the private prototype](https://ew-codex-lab-ab27.cozy-larch-8510.chatgpt.site/#factions) · [Review roadmap](../../docs/active/codex-lab-roadmap.md)
+[Open the private prototype](https://ew-codex-lab-ab27.cozy-larch-8510.chatgpt.site/#factions) · [Review roadmap](../../docs/archive/old-site-2026-12-29/codex-lab-roadmap.md)
 
 This folder is an isolated design study for the rewrite. It has no production route, database dependency or deployment step. The private Sites copy is for review. The sources here can run independently.
 
@@ -28,5 +28,5 @@ For a keyboard test press `/`, enter Bridge and follow the district result to Ke
 
 - `world.js` and `world.css` own navigation, the shared index, additional sections and artwork positioning. `app.js` and `lab.css` keep the unit experience. The two WebP files contain original concept art for the section headers. The six strips in the atlas run from Factions through Codex, skipping Units.
 - The roster and construction data come from legacy repository JSON. Chapter labels and possible targets come from the branch continuity diagnostic, grouped by line, chapter and step. They do not prove choices or outcomes. Artwork is reused across chapters. Only the opening example has reference prose.
-- Hero, skill, equipment and resource samples illustrate layout states. Sources include the [hero test fixture](../../frontend/src/pages/CodexPage.richHeroEnrichment.test.tsx) and [EW Data examples](https://github.com/AdBergman/ew-data/blob/main/knowledge/10-tips-for-page-builders.md). The samples do not represent a complete roster. Neither the SQLite export nor credentials are included.
+- Hero, skill, equipment and resource samples illustrate layout states. Sources include the [hero test fixture](https://github.com/AdBergman/EndlessWorkshop/blob/old-world/frontend/src/pages/CodexPage.richHeroEnrichment.test.tsx) and [EW Data examples](https://github.com/AdBergman/ew-data/blob/main/knowledge/10-tips-for-page-builders.md). The samples do not represent a complete roster. Neither the SQLite export nor credentials are included.
 - Hash URLs for individual records use sample positions. Production requires stable IDs, verified relationships, full category coverage and existing public route compatibility. Filters and selections are temporary. Do not copy fixture derivations into production.

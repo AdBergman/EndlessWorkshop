@@ -55,11 +55,12 @@ asks again, because the next version of the game can have another answer.
 | The same, for another key or name of a thing | permanent redirect | `301` to its one address, in one step: a higher level leads to its District or Extractor, an old key to the thing that has its place now, and a name to the only thing of its kind that has it. Never to a list, and never to something that is only similar. For 12 old addresses the saved list names today's key: `districts/camp` for example is now the word Camp. |
 | The same, of what has no page any more | `410` | A page that says why, with the old name if the game had one, and the best thing to read instead: a quest, a word or the list of its kind. The 2,491 addresses of the old sitemap are saved in `old-encyclopedia-addresses.properties`, with the name, the reason and the goal of the 33 that had a real one. |
 | Any other address below `/encyclopedia` | `404` | A page with a search, which has the name in the address if that finds something. |
-| Every address that is not in this table | `404` | The same page, for whoever asks for `text/html`. Whatever else asks, such as a script or a picture, and everything below `/api`, gets the words `Not found.` |
+| Every address that is not in this table | `404` | The same page, for whoever asks for `text/html`. Whatever else asks, such as a script or a picture, gets the words `Not found.`, and everything below `/api` a `ProblemDetail`. |
 | `/sitemap.xml` | page of the server | Every address that a search engine should show, written from the game data. Each answers `200`, and none leads on. |
 | `/abilities/{name}`, `/heroes/{name}`, `/tech/{name}`, `/units/{name}` | permanent redirect | The same as below `/encyclopedia`, at once: `301` to the last address, `410` or `404`. |
 | Any of these with `/` at its end | permanent redirect | `301` to the last address, also in one step. |
-| `/api/**` | backend API | Never captured by the pages. |
+| `/api/game/**` | backend API | Never captured by the pages, and only to read. |
+| Any other address below `/api` | `404` | The old site had `/api/techs`, `/api/units`, `/api/codex`, `/api/admin/import` and more. The rebuilt site has none of them. |
 
 Title, description and text of the pages that a script draws:
 
@@ -73,7 +74,7 @@ Title, description and text of the pages that a script draws:
 
 Current tests:
 
-- Backend route forwarding and `404` behavior: `FrontendControllerRouteTest` and `FrontendControllerProductionFallbackTest`.
+- Backend route forwarding: `FrontendControllerRouteTest`. What answers an address that is not there: `EncyclopediaOnTheSiteTest`.
 - Old links to a technology: `OldTechnologyLinksTest`.
 - Old links to what has left the Codex, `/codex?entry=`: `OldCodexLinksTest`.
 - Old links to a quest: `OldQuestLinksTest`.

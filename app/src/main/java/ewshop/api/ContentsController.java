@@ -1,0 +1,77 @@
+package ewshop.api;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import ewshop.application.codex.Codex;
+import ewshop.application.codex.EffectRow;
+import ewshop.application.codex.KindRow;
+import ewshop.application.search.Contents;
+import ewshop.application.search.Search;
+import ewshop.domain.GameData;
+import ewshop.domain.Kind;
+import ewshop.domain.Piece;
+import ewshop.domain.Ref;
+import ewshop.domain.Thing;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+class ContentsController {
+    private final Search search;
+    private final Codex codex;
+    private final Contents contents;
+    private final WordsAnswer words;
+    private final EffectsAnswer effects;
+
+    ContentsController(GameData game, Search search, Codex codex) {
+        this.search = search;
+        this.codex = codex;
+        contents = Contents.of(game, search);
+        words = new WordsAnswer(game.things().byKey().values().stream().filter(thing -> thing.listed() && thing.ref().kind() == Kind.TERM)
+                .sorted(Comparator.comparing(Thing::ref, Ref.BY_NAME)).map(term -> new Word(term.ref(), term.text(), saysAll(term.ref()))).toList());
+        effects = new EffectsAnswer(EffectRow.all(game, codex));
+    }
+
+    private boolean saysAll(Ref word) {
+        return codex.find(word.key()).map(KindRow::of).filter(KindRow::saysAll).isPresent();
+    }
+
+    record EffectsAnswer(List<EffectRow> effects) {}
+
+    record KindAnswer(List<KindRow> rows) {}
+
+    record WordsAnswer(List<Word> words) {}
+
+    /** @param saysAll its entry has nothing besides the text */
+    record Word(Ref ref, Optional<List<Piece>> text, @JsonInclude(Include.NON_DEFAULT) boolean saysAll) {}
+
+    /** The front: what there is, and where to begin. */
+    @GetMapping("/api/game/codex")
+    Contents contents() {
+        return contents;
+    }
+
+    /** The list of one kind, or of a few that stand together, by name. It has what the search has of them, and says more about each. */
+    @GetMapping("/api/game/codex/rows")
+    KindAnswer rows(@RequestParam(defaultValue = "") Set<String> kind) {
+        return new KindAnswer(search.find("", kind, 0, Integer.MAX_VALUE).hits().stream().flatMap(hit -> codex.find(hit.ref().key()).stream())
+                .map(KindRow::of).toList());
+    }
+
+    /** All abilities and statuses. */
+    @GetMapping("/api/game/effects")
+    EffectsAnswer effects() {
+        return effects;
+    }
+
+    /** All words that the game explains, with everything it says about them. */
+    @GetMapping("/api/game/words")
+    WordsAnswer words() {
+        return words;
+    }
+}

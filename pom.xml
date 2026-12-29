@@ -26,42 +26,7 @@
 
     <modules>
         <module>app</module>
-        <module>api</module>
-        <module>facade</module>
-        <module>domain</module>
-        <module>infrastructure</module>
     </modules>
-
-    <dependencyManagement>
-        <dependencies>
-            <!-- Project Modules Version Management -->
-            <dependency>
-                <groupId>com.endlessworkshop</groupId>
-                <artifactId>app</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.endlessworkshop</groupId>
-                <artifactId>api</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.endlessworkshop</groupId>
-                <artifactId>facade</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.endlessworkshop</groupId>
-                <artifactId>domain</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.endlessworkshop</groupId>
-                <artifactId>infrastructure</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
 
     <build>
         <pluginManagement>

@@ -75,8 +75,8 @@ mature lock versions; do not copy an older PR's entire lockfile. Rerun tests,
 typecheck, build, lint, and audit on the actual combined result. Release each
 runtime batch and wait for its deploy smoke checks before merging the next.
 
-Framer Motion 14 ([#103](https://github.com/AdBergman/EndlessWorkshop/pull/103)) is left out: only pages of the old site use the
-package, and it goes with them. Do not permanently ignore the dependency or suppress security alerts.
+Framer Motion, Recharts and Zustand left with the old site, so [#103](https://github.com/AdBergman/EndlessWorkshop/pull/103) (Framer Motion 14) has
+nothing to update any more. Do not permanently ignore a dependency or suppress security alerts.
 The superseded bot proposals should stay closed; each has a replacement PR or
 this explicit deferral. Keep automatic merging disabled.
 
@@ -89,9 +89,9 @@ These settings are not fully represented by files in the repository:
 - Keep deploy secrets available only to the manual deploy workflow.
 - The release needs these secrets: `DOCKER_USERNAME`, `DOCKER_PASSWORD`, `LIGHTSAIL_SSH_KEY`, `LIGHTSAIL_ADDRESS`, `LIGHTSAIL_USER`,
   `LIGHTSAIL_HOST_KEY` (one line of the server's public host key: type and key), `SERVICE_INSTANCE_ID`, `OTLP_METRICS_URL`, `OTLP_AUTH_HEADER`.
-  The branch `live` also needs the `NEON_*` secrets and `ADMIN_TOKEN`.
-- The three with the address, the user and the key of the server belong to the GitHub environment `production`, which only `main` may use and which
-  the owner approves for each run. Without that setting GitHub makes an open environment of this name by itself, and nobody is asked.
+  The branch `live` also needs the five `NEON_*` secrets and `ADMIN_TOKEN`. `DB_CHANNEL_BINDING` is read by nobody.
+- The three with the address, the user and the host key of the server belong to the GitHub environment `production`, which only `main` may use. Nobody
+  has to approve a run there: the owner says the word, and an agent starts the run.
 - Do not grant broad repository write permissions to workflows unless a workflow
   explicitly needs them.
 
@@ -100,20 +100,13 @@ Dependabot alerts and automatic security-update PRs were enabled on 1 October
 #80; GitHub reports zero open alerts as of 29 December 2026. Let fixes resolve
 alerts rather than dismissing them manually.
 
-## Live Faction Rollout: Manual Data Refresh
+## New Game Data
 
-After deploying live-faction support, use the production import API to
-import current game exports. Import rich `factions` before `tech`, then refresh
-`units`, `heroes`, `quest_explorer`, and affected Codex categories. Existing tech
-availability is stored at import time, so changing faction traits requires
-reimporting tech even if its export has not changed. Tech-first imports without
-any major faction dataset retain legacy bootstrap behavior.
+All game data is one file on the server, which the site reads when it starts. A new one needs no release and no upload to the site:
+`release/send-game-file.sh <game-data.sqlite>` opens it here first, sends it, and lets the site start with it. If the site cannot work with it, the
+file from before is used again.
 
-Verify `/api/factions`, `/api/units`, `/api/techs`, Codex faction browsing, and a
-SandShaper/alternate direct link. Explicit prototypes and internal
-rows should remain absent. The top navigation should still show five factions.
-Current live export acquisition and production imports require maintainer access;
-local startup fixtures must never populate production.
+Until the new site is released, the live one gets its data by the import of the old code. How that goes stands on this page under the tag `old-world`.
 
 ## Codex GitHub Auth
 
@@ -186,6 +179,18 @@ For `main`:
 3. Wait for the run to finish. It repeats the tests, builds and pushes the image
    and runs `release/server.sh switch` on the server, which checks the new site
    and goes back by itself when something is wrong.
+
+What holds a release back, in this order:
+
+- Nothing starts it by itself, no push and no merge.
+- The day in `go` must be today, and the branch must be `main`. Both jobs ask.
+- The branch `live` must refuse to release, see the checklist. As long as it does not, a run of `main` stops before the tests.
+- The tests of both halves.
+- GitHub gives the address of the server only to runs of `main`.
+- On the server `server.sh` stops without the settings, the game file or 2 GB of room, and goes back when a check of the new site fails.
+
+None of these knows whether the owner said the word. The check for `jdbc:postgresql` holds nothing back since 2026-12-29, when the old database left the
+program; it stays so that it cannot come back unseen.
 
 A release ships everything on `main` at that moment, not one selected change. To
 see what is live, check the commit of the latest successful run. To undo a later

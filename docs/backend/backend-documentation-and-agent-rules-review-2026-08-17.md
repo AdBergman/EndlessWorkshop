@@ -1,5 +1,7 @@
 # Backend Documentation And Agent Rules Review
 
+> **Describes the site before the rebuild.** Its code is deleted on `main` and kept under the tag `old-world`. Today: [Architecture of the rebuild](rebuild-architecture.md).
+
 Status: active backend review and action plan
 Date: 2026-08-17
 Scope: read-only review of backend documentation, AI-agent rules, backend
@@ -74,9 +76,9 @@ Reviewed:
 - `docs/backend/java-code-style.md`
 - `docs/backend/backend-vertical-slice-review.md`
 - `docs/backend/seo-backend-review.md`
-- `docs/backend/seo-architecture.md`
-- `docs/active/final-snapshot-technical-refactor-review.md`
-- `docs/active/final-snapshot-import-hygiene-audit.md`
+- `docs/archive/old-site-2026-12-29/seo-architecture.md`
+- `docs/archive/old-site-2026-12-29/final-snapshot-technical-refactor-review.md`
+- `docs/archive/old-site-2026-12-29/final-snapshot-import-hygiene-audit.md`
 - Backend source and test package/file metrics across `api`, `facade`,
   `domain`, `infrastructure`, and `app`
 

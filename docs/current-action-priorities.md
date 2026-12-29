@@ -21,11 +21,11 @@ Status: complete for the current definitive response/import QA pass.
 
 Start here:
 
-- `docs/active/db-exporter-ewshop-handoff-ledger.md`
-- `docs/active/db-exporter-request-workflow.md`
-- `docs/active/final-snapshot-codex-ticket-plan.md`
-- `docs/active/final-snapshot-release-readiness-review.md`
-- `docs/active/final-snapshot-import-hygiene-audit.md`
+- `docs/archive/old-site-2026-12-29/db-exporter-ewshop-handoff-ledger.md`
+- `docs/archive/old-site-2026-12-29/db-exporter-request-workflow.md`
+- `docs/archive/old-site-2026-12-29/final-snapshot-codex-ticket-plan.md`
+- `docs/archive/old-site-2026-12-29/final-snapshot-release-readiness-review.md`
+- `docs/archive/old-site-2026-12-29/final-snapshot-import-hygiene-audit.md`
 
 Current result:
 
@@ -40,34 +40,34 @@ Current result:
 
 Active exporter follow-up:
 
-- `docs/active/db-exporter-ewshop-handoff-ledger.md` - living cross-project
+- `docs/archive/old-site-2026-12-29/db-exporter-ewshop-handoff-ledger.md` - living cross-project
   ledger for EWShop <-> DB Exporter requests, responses, implementation results,
   and open follow-ups. Read this first for DB Exporter handoff,
   exporter-response, exporter-follow-up, final snapshot, import/adoption, or
   metadata backlog work.
-- `docs/active/db-exporter-request-workflow.md` - lightweight checklist and
+- `docs/archive/old-site-2026-12-29/db-exporter-request-workflow.md` - lightweight checklist and
   prompt templates for drafting exporter requests and structured exporter
   responses after checking the ledger.
-- `docs/active/final-snapshot-codex-ticket-plan.md` - active EWShop ticket
+- `docs/archive/old-site-2026-12-29/final-snapshot-codex-ticket-plan.md` - active EWShop ticket
   plan for final snapshot Codex compatibility work. Start there when deciding
   which public Codex category needs the next small frontend/fullstack slice.
-- `docs/active/final-snapshot-ticket-execution-playbook.md` - lightweight
+- `docs/archive/old-site-2026-12-29/final-snapshot-ticket-execution-playbook.md` - lightweight
   execution workflow for `FS-CODEX-*` tickets.
-- `docs/active/final-snapshot-release-readiness-review.md` - release readiness
+- `docs/archive/old-site-2026-12-29/final-snapshot-release-readiness-review.md` - release readiness
   assessment for the current final snapshot adoption cycle. Post-deploy
   verification on 2026-06-24 changed the status to do-not-release until
   production `/api/codex` compression and `/api/data-freshness` availability are
   fixed.
-- `docs/active/db-exporter-ability-metadata-handoff.md` - focused Ability
+- `docs/archive/old-site-2026-12-29/db-exporter-ability-metadata-handoff.md` - focused Ability
   metadata cleanup request for noisy `Combat role` assignments and explicit
   ability ownership metadata. This is exporter-owned follow-up, not an
   EWShop-owned DB-exporter-response implementation blocker.
-- `docs/active/db-exporter-codex-vs-rich-contract-summary.md` - active
+- `docs/archive/old-site-2026-12-29/db-exporter-codex-vs-rich-contract-summary.md` - active
   DB-exporter-facing contract packet for deciding what belongs in rich/domain
   source-truth exports versus Codex projection exports.
-- `docs/active/codex-rich-vs-codex-import-architecture-decision.md` - active
+- `docs/archive/old-site-2026-12-29/codex-rich-vs-codex-import-architecture-decision.md` - active
   EWShop architecture decision for Codex export vs rich/domain import ownership.
-- `docs/active/codex-rich-enrichment-decision-template.md` - required gate
+- `docs/archive/old-site-2026-12-29/codex-rich-enrichment-decision-template.md` - required gate
   before any new Codex rich-import resolver. `CODEX-RICH-001` and
   `CODEX-RICH-002` proved the architecture, but future resolver work should not
   proceed unless player value clearly justifies the docs/tests/code cost.
@@ -114,8 +114,8 @@ Status: superseded on 2026-12-28. The look of the whole site follows [DESIGN.md]
 
 Start here, in order:
 
-1. `docs/active/codex-premium-ui-design-baseline.md`
-2. `docs/active/codex-premium-ui-ticket-plan.md`
+1. `docs/archive/old-site-2026-12-29/codex-premium-ui-design-baseline.md`
+2. `docs/archive/old-site-2026-12-29/codex-premium-ui-ticket-plan.md`
 
 Next implementation ticket:
 
@@ -174,7 +174,7 @@ Current rules:
 - Future full-width shallow categories must be added deliberately to the
   explicit frontend allow-list.
 - Final snapshot Codex compatibility follow-up is tracked in
-  `docs/active/final-snapshot-codex-ticket-plan.md`; Victory Paths/Conditions
+  `docs/archive/old-site-2026-12-29/final-snapshot-codex-ticket-plan.md`; Victory Paths/Conditions
   remain local-only after `FS-CODEX-014` pending the `Master` Victory Path
   exporter clarification and any later presentation review. Do not mechanically
   adopt exported fields unless they improve player planning, comparison,
