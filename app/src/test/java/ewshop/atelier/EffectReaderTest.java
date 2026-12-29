@@ -122,6 +122,14 @@ class EffectReaderTest {
         assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("words for a hole");
     }
 
+    /** "Honey slots for each level" stands in a sentence, and the site knows it by its words. */
+    @Test
+    void whenAnAmountForEachLevelHasOtherWordsThatIsReported() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, 'level of the District', 'District level') WHERE field = 'tooltipLines'");
+
+        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("amount for each level of a District");
+    }
+
     @Test
     void anAmountForALineThatIsNotThereIsReportedAndDoesNotStopTheStart() {
         TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, '\"line\": 1', '\"line\": 9') WHERE key = 'Ability_Swing'");
