@@ -64,7 +64,7 @@ export default function ModsPage() {
         <Mod
           name="SyntheticHarmony"
           screenshots={[
-            { src: "mod-syntheticharmony", width: 417, height: 442, caption: "Approval stability for AI factions", smallShows: "top" },
+            { src: "mod-syntheticharmony", width: 417, height: 442, caption: "Approval stability for AI factions", smallShows: "50% 20%" },
           ]}
           onEnlarge={setEnlarged}
         >
@@ -99,7 +99,7 @@ export default function ModsPage() {
           onEnlarge={setEnlarged}
         >
           <p>
-            Writes a report at the victory screen, to be opened on the page <Link to="/summary">Game report</Link>.
+            Writes a report at the victory screen, to be opened on the page <Link to="/summary">Summary</Link>.
           </p>
           <p>
             The report has the scores, technologies and Cities of every empire. Your browser reads the file; it is not sent to us. Best treated as a

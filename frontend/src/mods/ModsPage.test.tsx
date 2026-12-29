@@ -30,7 +30,7 @@ it("leads to every download", () => {
     "View install steps: /mods#mods-installation",
     "Download Essentials Pack v1.0.0: https://github.com/AdBergman/EL2Mods/releases/tag/essentials-pack-v1.0.0",
     "Download Quest Recovery: https://github.com/AdBergman/EL2Mods/releases/tag/v1.1.0",
-    "Game report: /summary",
+    "Summary: /summary",
     "Download End Game Report: https://github.com/AdBergman/EL2StatsMod/releases/tag/v1.1.0",
     "BepInEx releases: https://github.com/BepInEx/BepInEx/releases",
   ]);
