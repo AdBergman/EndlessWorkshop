@@ -29,7 +29,6 @@ const ContentsPage = lazy(pages.contents);
 const EntryPage = lazy(pages.entry);
 const QuestsPage = lazy(pages.quests);
 const ReportPage = lazy(pages.summary);
-const OldSummaryPage = lazy(pages.oldSummary);
 const ModsPage = lazy(pages.mods);
 const OldModsPage = lazy(pages.oldMods);
 const InfoPage = lazy(pages.info);
@@ -66,7 +65,7 @@ export function AppRoutes() {
           <Route path="cities" element={page(<CitiesPage />, "cities")} />
           <Route path="codex" element={<Codex />} />
           <Route path="quests/:key?/*" element={page(<QuestsPage />, "quests", { writesItsHead: true })} />
-          <Route path="summary" element={<OrOld now={<ReportPage />} old={<OldSummaryPage />} seoKey="summary" />} />
+          <Route path="summary" element={page(<ReportPage />, "summary")} />
           <Route path="mods" element={<OrOld now={<ModsPage />} old={<OldModsPage />} seoKey="mods" />} />
           <Route path="info" element={<OrOld now={<InfoPage />} old={<OldInfoPage />} seoKey="info" />} />
           <Route path="*" element={<NoSuchPage />} />

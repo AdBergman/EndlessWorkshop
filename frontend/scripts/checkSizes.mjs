@@ -9,7 +9,7 @@ const MOST_KB_FOR_ONE_PAGE = 142;
 /** Each file is one more round to the server. See the groups in vite.config.ts. */
 const MOST_FILES_FOR_ONE_PAGE = 20;
 /** Pages of the site before the rebuild. They go, and nobody makes them smaller. */
-const OLD_PAGES = ["CodexPage", "GameSummaryPage"];
+const OLD_PAGES = ["CodexPage"];
 
 const read = (file) => readFileSync(`${DIST}/assets/${file}`, "utf8");
 const nameOf = (file) => file.replace(/-[\w-]{8}\.js$/, "");

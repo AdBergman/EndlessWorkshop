@@ -42,19 +42,6 @@ vi.mock("@/report/ReportPage", async () => {
     };
 });
 
-vi.mock("@/components/GameSummary/GameSummaryPage", async () => {
-    const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
-
-    function MockSummaryRoute() {
-        const location = useLocation();
-        return <main data-testid="route-old-summary">{`${location.pathname}${location.search}`}</main>;
-    }
-
-    return {
-        default: MockSummaryRoute,
-    };
-});
-
 vi.mock("@/factions/FactionsPage", async () => {
     const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
 
@@ -226,7 +213,7 @@ describe("the addresses of the site", () => {
         ["/codex?category=quests&entry=Quest_A", "route-quests", "/quests/Quest_A"],
         ["/summary", "route-report"],
         ["/summary?view=cities", "route-report"],
-        ["/summary?old=1", "route-old-summary"],
+        ["/summary?old=1", "route-report"],
         ["/mods", "route-mods"],
         ["/info", "route-info"],
         ["/?share=b1", "route-technologies", "/tech?share=b1"],
