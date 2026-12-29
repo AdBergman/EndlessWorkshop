@@ -25,8 +25,20 @@
   gap: 4px 28px;
 }
 
+.total {
+  color: var(--head);
+  font-weight: 600;
+}
+
 .line nav a[aria-current] {
   color: var(--orange);
+}
+
+/* There the heading of each Era says it. */
+@media (max-width: 1250px) {
+  .line .eras {
+    display: none;
+  }
 }
 
 @media (max-width: 1000px) {
@@ -36,13 +48,14 @@
 }
 
 @media (max-width: 850px) {
-  .line,
-  .line nav {
+  .line {
     column-gap: 18px;
+    padding-inline: 0;
   }
 
-  .line {
-    padding-inline: 0;
+  /* What follows the last link stands beside it. */
+  .line nav {
+    display: contents;
   }
 
   /* High enough for a finger. */
