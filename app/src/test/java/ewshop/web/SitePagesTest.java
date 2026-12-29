@@ -85,7 +85,7 @@ class SitePagesTest {
             GameDust            | Copper explained            | Swept up by every wick.
             Status_Dazzled      | Dazzled · Status            | While dazzled: -2 Range.
             Trait_Reed_Flattery | Sweet Talk · Trait          | Look up every word, ability, status, trait and action of Endless Legend 2: what it does, who has it, and what brings it.
-            Act_Hush            | Hush · Faction action       | Everybody is quiet.
+            Act_Hush            | Hush · Faction power        | Everybody is quiet.
             Council_Oil         | Oil for All · Council effect | +5 Warm Nights. +3 Copper on Reed Torch. -10% Soup consumption.
             Population_Owls     | Night Owls · Population     | +2 Songs.
             Status_Dazzled_2    | Dazzled, badly · Status     | Look up every word, ability, status, trait and action of Endless Legend 2: what it does, who has it, and what brings it.

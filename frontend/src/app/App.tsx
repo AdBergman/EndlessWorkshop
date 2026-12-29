@@ -86,7 +86,7 @@ const listsOfToday = new Map([
   ["heroes", "/heroes"],
   ["improvements", "/cities"],
   ["minorfactions", "/factions?view=minor"],
-  ["naturalwonders", contentsAddress({ kind: "pointOfInterest" })],
+  ["naturalwonders", contentsAddress({ kind: "naturalWonder" })],
   ["partnereffects", contentsAddress({ kind: "partnerEffect" })],
   ["populations", contentsAddress({ kind: "population" })],
   ["quests", "/quests"],

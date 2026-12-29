@@ -28,7 +28,7 @@ class OldEncyclopediaLinks {
             entry("diplomatictreaties", "/factions?view=treaties"), entry("districts", "/cities?view=districts"),
             entry("equipment", "/heroes?view=equipment"), entry("extractors", "/cities?view=resources"), entry("factions", "/factions"),
             entry("heroes", "/heroes"), entry("improvements", "/cities"), entry("minorfactions", "/factions?view=minor"),
-            entry("naturalwonders", "/codex?kind=pointOfInterest"), entry("partnereffects", "/codex?kind=partnerEffect"),
+            entry("naturalwonders", "/codex?kind=naturalWonder"), entry("partnereffects", "/codex?kind=partnerEffect"),
             entry("populations", "/codex?kind=population"), entry("quests", "/quests"), entry("resources", "/cities?view=resources"),
             entry("tech", "/tech"), entry("traits", "/codex?kind=trait"), entry("units", "/units"),
             entry("victoryconditions", "/codex?view=winning"), entry("victorypaths", "/codex?view=winning"));

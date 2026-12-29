@@ -48,7 +48,7 @@ class ContentsControllerTest {
             "hero, /heroes, $.heroes", "heroSkill, /heroes, $.skills", "equipment, /equipment, $.items", "technology, /technologies, $.technologies",
             "district, /cities, $.districts", "improvement, /cities, $.improvements[?(@.ref.key!='Improvement_Reed_Soup')]", "resource, /cities, $.resources",
             "narrativeEvent, /events, $.events", "term, /words, $.words",
-            "ability, /effects, $.effects[?(@.ref.kind=='ability')]", "status, /effects, $.effects[?(@.ref.kind=='status')]"})
+            "ability, /effects, $.effects[?(@.ref.kind=='ability')]", "activeSkill, /effects, $.effects[?(@.group=='activeSkill')]", "status, /effects, $.effects[?(@.ref.kind=='status')]"})
     void aCountIsTheNumberOfRowsOnThePageWithTheList(String kind, String address, String rows) throws IOException {
         assertThat(counts()).containsEntry(kind, JsonPath.<List<Object>>read(json(address), rows).size());
     }
@@ -65,7 +65,7 @@ class ContentsControllerTest {
     @Test
     void allOtherCountsAreThoseOfTheSearch() throws IOException {
         Set<String> onOtherPages = Set.of("majorFaction", "minorFaction", "treaty", "unit", "hero", "heroSkill", "equipment", "technology",
-                "district", "improvement", "resource", "narrativeEvent", "quest", "ability", "status");
+                "district", "improvement", "resource", "narrativeEvent", "quest", "ability", "activeSkill", "status");
         for (Map.Entry<String, Integer> kind : counts().entrySet()) {
             if (!onOtherPages.contains(kind.getKey())) {
                 assertThat(JsonPath.<Integer>read(json("/search?kind=" + kind.getKey()), "$.all")).as(kind.getKey()).isEqualTo(kind.getValue());

@@ -178,6 +178,7 @@ describe("the addresses of the site", () => {
         ["/cities?open=District_Works", "route-cities"],
         ["/codex?old=1", "route-contents"],
         ["/codex?old=1&category=traits", "route-contents", "/codex?kind=trait"],
+        ["/codex?category=naturalWonders", "route-contents", "/codex?kind=naturalWonder"],
         // What has a page of its own is no longer in the Codex.
         ["/codex?category=districts&entry=District_Works", "route-cities", "/cities?view=districts&open=District_Works"],
         ["/codex?category=improvements", "route-cities", "/cities"],

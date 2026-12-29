@@ -166,7 +166,7 @@ export interface Preview {
  * What a list of the Codex holds. A reason of public opinion is a status for the file, and `ref.kind` says so, but it stands in a list of its
  * own: a player who looks for a status does not mean it.
  */
-export type ListKind = Kind | "publicOpinion";
+export type ListKind = Kind | "publicOpinion" | "activeSkill";
 
 /** Who can have a status. A settlement is a City or a Camp. */
 export type StatusOn =

@@ -57,8 +57,10 @@ describe("the front of the Codex", () => {
     await openAt("/codex");
     const realm = within(screen.getByRole("region", { name: "Realm" }));
     expect(await realm.findByRole("link", { name: "Technologies 5" })).toHaveAttribute("href", "/tech");
-    // One action for all and four of single factions.
-    expect(realm.getByRole("link", { name: /^Actions 5$/ })).toHaveAttribute("href", "/codex?kind=action");
+    expect(realm.getByRole("link", { name: /^Actions 1$/ })).toHaveAttribute("href", "/codex?kind=action");
+    expect(realm.getByRole("link", { name: /^Faction powers 4$/ })).toHaveAttribute("href", "/codex?kind=factionAction");
+    expect(realm.getByRole("link", { name: /^Terrains 1$/ })).toHaveAttribute("href", "/codex?kind=terrain");
+    expect(realm.getByRole("link", { name: "Natural wonders" })).toHaveAttribute("href", "/codex?kind=naturalWonder");
     expect(screen.queryByRole("navigation", { name: "Contents" })).not.toBeInTheDocument();
   });
 
@@ -67,7 +69,7 @@ describe("the front of the Codex", () => {
     const { listOfKind } = await import("../lists");
     const there = contents.flatMap(({ rows }) => rows.flatMap(({ kinds = [] }) => kinds));
     // These stand on the page of what they belong to: a hero has the tree, a resource the extractor, and Victory the conditions.
-    const withAnother = ["heroSkillTree", "extractor", "victoryCondition"];
+    const withAnother = ["battleSkill", "heroSkillTree", "extractor", "victoryCondition"];
     expect(codex.kinds.map(({ kind }) => kind).filter((kind) => !there.includes(kind) && !withAnother.includes(kind))).toEqual([]);
     for (const { kinds = [], address } of contents.flatMap(({ rows }) => rows)) {
       if (address.includes("?kind=")) expect(new Set(kinds.flatMap((kind) => listOfKind(kind).kinds))).toEqual(new Set(kinds));
@@ -205,6 +207,15 @@ describe("the list of a kind", () => {
     const address = await openAt("/codex?kind=unit");
     expect(await screen.findByText("All units")).toBeInTheDocument();
     expect(address()).toBe("/units");
+  });
+
+  it.each([
+    ["activeSkill", "/codex?view=effects&group=activeSkill"],
+    // Each of them repeats an ability.
+    ["battleSkill", "/codex?view=effects&kind=ability"],
+  ])("is on the page of the abilities for the kind %s", async (kind, there) => {
+    const address = await openAt(`/codex?kind=${kind}`);
+    expect(address()).toBe(there);
   });
 
   it("says once what every row says, and in the row what only this one does", async () => {

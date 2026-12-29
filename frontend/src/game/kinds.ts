@@ -4,6 +4,7 @@ import type { ListKind } from "./types";
 const names: Record<ListKind, [one: string, all: string]> = {
   ability: ["Ability", "Abilities"],
   action: ["Action", "Actions"],
+  activeSkill: ["Active Skill", "Active Skills"],
   battleSkill: ["Battle skill", "Battle skills"],
   constructionAction: ["Construction action", "Construction actions"],
   costModifier: ["Price change", "Price changes"],
@@ -13,7 +14,7 @@ const names: Record<ListKind, [one: string, all: string]> = {
   equipment: ["Equipment", "Equipment"],
   eraEffect: ["Era effect", "Era effects"],
   extractor: ["Extractor", "Extractors"],
-  factionAction: ["Faction action", "Faction actions"],
+  factionAction: ["Faction power", "Faction powers"],
   hero: ["Hero", "Heroes"],
   heroSkill: ["Hero's skill", "Skills"],
   heroSkillTree: ["Skill tree", "Skill trees"],
