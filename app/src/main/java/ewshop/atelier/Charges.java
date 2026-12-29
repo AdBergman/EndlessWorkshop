@@ -2,6 +2,7 @@ package ewshop.atelier;
 
 import ewshop.atelier.EffectReader.Line;
 import java.util.List;
+import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.stream.IntStream;
@@ -47,7 +48,8 @@ final class Charges {
         /** Where its text has the line that does not say what the charge does. */
         OptionalInt wrongLine(Line[] text) {
             return IntStream.range(1, critical ? 0 : text.length)
-                    .filter(place -> text[place - 1].key().equals(HEADING) && text[place - 1].text().contains("at least " + tiles + " ")
+                    .filter(place -> text[place - 1].key().equals(HEADING)
+                            && Objects.requireNonNullElse(text[place - 1].text(), "").contains("at least " + tiles + " ")
                             && Set.of(CRITICAL_CHANCE, STATUS_ON_ITSELF).contains(text[place].key())).findFirst();
         }
     }
