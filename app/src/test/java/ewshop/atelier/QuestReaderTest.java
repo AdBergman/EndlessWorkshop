@@ -205,6 +205,18 @@ class QuestReaderTest {
         assertThat(tasks(GameFile.read(file), "Story_Reed_1")).hasSize(2).allMatch(task -> task.numbers().isEmpty());
     }
 
+    /** Only the highest number has to hold for a turn, so its sentence has more to fill in. */
+    @Test
+    void theHighestNumberMayHaveToHoldLongerThanTheOthers() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = "
+                + "json_remove(value, '$.choices[0].steps[0].completion[0].sentence.parameters[1]') WHERE field = 'questFlow' AND key = 'Story_Reed_1'");
+
+        List<Task> tasks = tasks(GameFile.read(file), "Story_Reed_1");
+
+        assertThat(tasks).singleElement().extracting(Task::numbers)
+                .isEqualTo(List.of(new Task.Rung(3, Optional.empty()), new Task.Rung(5, Optional.of(1))));
+    }
+
     /** The numbers between them are for somebody, so only the ends say who gets none. */
     @ParameterizedTest
     @CsvSource(textBlock = """

@@ -283,15 +283,21 @@ final class TaskReader {
                 || !withoutObjective(one).equals(withoutObjective(other))) {
             return Optional.empty();
         }
-        List<Parameter> left = here.get().sentence().parameters();
-        List<Parameter> right = there.get().sentence().parameters();
+        List<Parameter> left = withoutTurns(here.get());
+        List<Parameter> right = withoutTurns(there.get());
         if (!left.stream().map(Parameter::withoutAmount).toList().equals(right.stream().map(Parameter::withoutAmount).toList())) {
             return Optional.empty();
         }
         List<@Nullable String> fields = IntStream.range(0, left.size())
                 .filter(index -> !Objects.equals(left.get(index).amount(), right.get(index).amount()))
-                .mapToObj(index -> left.get(index).field()).filter(field -> !TURNS.equals(field)).distinct().toList();
+                .mapToObj(index -> left.get(index).field()).distinct().toList();
         return fields.size() == 1 ? Optional.ofNullable(fields.getFirst()) : Optional.empty();
+    }
+
+    /** How long it has to hold differs from number to number, or stands only with the highest one. */
+    private static List<Parameter> withoutTurns(Completion completion) {
+        return completion.sentence().parameters().stream()
+                .filter(parameter -> !TURNS.equals(parameter.field()) && parameter.atRunTime() == null).toList();
     }
 
     private static Task withoutObjective(Joined joined) {
