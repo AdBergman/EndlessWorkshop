@@ -27,16 +27,21 @@ import ewshop.core.quest.QuestStory.Step;
 import ewshop.core.quest.Quests;
 import ewshop.core.quest.Talk;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** Puts together the quests and the stories that they tell. */
 final class QuestReader {
+    private static final Logger LOG = LoggerFactory.getLogger(QuestReader.class);
     private static final Map<String, Group> GROUPS = Map.of("QuestCategory_AwakeningQuest", Group.AWAKENING,
             "QuestCategory_Collectible", Group.CURIOSITY, "QuestCategory_WorldHeroes", Group.HERO, "QuestCategory_MinorGeneric", Group.VILLAGE,
             "QuestCategory_MinorSpecific", Group.VILLAGE, "QuestCategory_TutorialScenario", Group.TUTORIAL);
@@ -47,6 +52,7 @@ final class QuestReader {
     private final QuestFlows quests;
     private final StoryReader stories;
     private final TaskReader tasks;
+    private final EarlierSteps earlier;
     private final TalkReader talks;
     private final BadRecords bad;
     private final QuestRoads roads;
@@ -55,12 +61,13 @@ final class QuestReader {
     private final Map<String, List<QuestFlows.Opened>> openedBy;
 
     QuestReader(Export export, Catalogue catalogue, Factions factions, QuestFlows quests, StoryReader stories, TalkReader talks,
-                TaskReader tasks, Map<String, EventFlow> events) {
+                TaskReader tasks, EarlierSteps earlier, Map<String, EventFlow> events) {
         this.catalogue = catalogue;
         this.factions = factions;
         this.quests = quests;
         this.stories = stories;
         this.tasks = tasks;
+        this.earlier = earlier;
         this.talks = talks;
         bad = export.bad();
         roads = new QuestRoads(quests);
@@ -76,7 +83,20 @@ final class QuestReader {
                 LinkedHashMap::new));
         List<QuestStory> told = tales.stream().flatMap(tale -> bad.leaveOutIfBad(tale.nodes().getFirst().quest().path(), "story of a faction",
                 () -> story(tale, read)).stream()).toList();
+        reportWhatIsUnexplained(read.values(), events);
         return new Quests(read.values().stream().sorted(comparing(ewshop.core.quest.Quest::ref, Ref.BY_NAME)).toList(), told, events);
+    }
+
+    /** Their pages say that there is more. */
+    private static void reportWhatIsUnexplained(Collection<ewshop.core.quest.Quest> quests, List<Event> events) {
+        Map<String, Stream<String>> asked = new TreeMap<>();
+        quests.forEach(quest -> asked.put(quest.ref().key(), Stream.concat(quest.comes().stream().flatMap(wait -> wait.when().stream()),
+                quest.answers().stream().flatMap(answer -> answer.tasks().stream())
+                        .flatMap(task -> Stream.concat(task.when().stream(), task.needs().stream())))));
+        events.forEach(event -> asked.put(event.ref().key(), Stream.concat(event.comes().stream().flatMap(wait -> wait.when().stream()),
+                event.answers().stream().flatMap(answer -> answer.when().stream()))));
+        LOG.info("The game data file does not explain something that these ask for: {}", asked.entrySet().stream()
+                .filter(one -> one.getValue().anyMatch(WhenInWords::leavesSomethingOut)).map(Map.Entry::getKey).toList());
     }
 
     private ewshop.core.quest.Quest quest(Quest quest, Things things) {
@@ -142,7 +162,7 @@ final class QuestReader {
             return Optional.empty();
         }
         List<List<String>> conditions = waiting.stream().map(event -> Conditions.of(event.trigger().onlyIf()).stream()
-                .filter(condition -> !condition.isAMark()).map(Condition::plain).toList()).toList();
+                .flatMap(condition -> earlier.named(condition, quest, roads::stop)).map(Condition::plainOrUnexplained).toList()).toList();
         Optional<Integer> fromTurn = waiting.stream()
                 .flatMap(event -> Stream.ofNullable(event.pause())).flatMap(pause -> Stream.ofNullable(pause.fromStart()))
                 .min(Integer::compare).filter(turn -> turn > 1);

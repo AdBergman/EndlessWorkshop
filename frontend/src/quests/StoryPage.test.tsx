@@ -392,6 +392,20 @@ describe("the map of a story", () => {
     expect(links).toHaveLength(1);
   });
 
+  it("names the task that leads to a step which others pass by", async () => {
+    const [step, , next] = reedFolk.steps;
+    const [task] = step.answers[0].tasks;
+    const leadsTo = { quest: next.quest, place: next.place };
+    step.answers[0].tasks = [
+      { ...task, objective: [{ text: "Leave the light on" }], leadsTo },
+      { ...task, objective: [{ text: "Turn it off" }], leadsTo: undefined },
+    ];
+    reedFolk.steps = [step, { ...next, canBeSkipped: true }];
+    await openAt(map);
+
+    expect(page().getByText("Comes only after “Leave the light on” in chapter 1, step 1.")).toBeInTheDocument();
+  });
+
   it("says what a step waits for, and that it may not come", async () => {
     const afterChapter = { turns: 10, chapter: 1, quest: reedFolk.steps[0].quest };
     Object.assign(reedFolk.steps[2], { comes: { fromTurn: 10, afterChapter, when: "after the first Tidefall" }, canBeSkipped: true });
