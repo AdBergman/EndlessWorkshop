@@ -71,7 +71,7 @@ export function KindList({ frame, list, question, hits, opensFirst }: KindListPr
     if (hits.hasFailed && hits.path) return <Waiting path={hits.path} of="search" />;
     if (isWaiting) return "Searching";
     const isHidden = found.length > 0;
-    return <NothingFound one={oneOf(list.kinds[0]).toLowerCase()} question={question} onWithoutFilters={isHidden ? () => filterBy(noKindFilters) : undefined} />;
+    return <NothingFound question={question} onWithoutFilters={isHidden ? () => filterBy(noKindFilters) : undefined} />;
   };
   const shownRows = hits.hasFailed ? nothingYet : left;
   /** "traits". */
@@ -81,6 +81,7 @@ export function KindList({ frame, list, question, hits, opensFirst }: KindListPr
       {...frame}
       title={answer ? countOf(shownRows.length, rows.length, things) : frame.title}
       filters={kindFilters(rows, found, params)}
+      isWaiting={!answer || isWaiting}
       onReset={() => filterBy(noKindFilters)}
       whole={<TakeAlong name={frame.title.toLowerCase().replace(/\W+/g, "-")} table={frame.title} />}
     >

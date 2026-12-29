@@ -92,7 +92,7 @@
 
 @media (max-width: 1000px) {
   .read {
-    min-height: 41px;
+    min-height: var(--finger);
   }
 }
 

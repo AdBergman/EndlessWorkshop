@@ -16,18 +16,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-.choice button:hover {
-  background: var(--well);
+.choice button:hover:where(:not(:disabled)) {
+  background-image: var(--pointed);
 }
 
 .choice button[aria-pressed="true"] {
-  background: var(--well);
+  background-color: var(--well);
   color: var(--orange);
   font-weight: 600;
 }
 
 .changed button[aria-pressed="true"] {
-  background: var(--orange);
+  background-color: var(--orange);
   color: var(--on-orange);
 }
 
@@ -40,7 +40,6 @@
 @media (max-width: 640px) {
   .choice button {
     min-width: 40px;
-    min-height: 41px;
   }
 }
 

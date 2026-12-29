@@ -12,6 +12,11 @@
   white-space: nowrap;
 }
 
+/* The owner likes this table as it stands. Its heads get the sign of the sorting once he has seen it there. */
+.list {
+  --sort-sign: none;
+}
+
 .list:has(> .picked) {
   --above: 46px;
 }

@@ -10,6 +10,7 @@ import type { WordsAnswer } from "@/game/codexTypes";
 import { GameText } from "@/game/GameText";
 import { useExtraOrFailure } from "@/game/load";
 import { Names } from "@/game/Names";
+import { NothingFound } from "@/game/NothingFound";
 import { Opened } from "@/game/Opened";
 import { TakeAlong } from "@/game/TakeAlong";
 import { Waiting } from "@/game/Waiting";
@@ -104,10 +105,7 @@ export default function WordsPage() {
               }
               empty={
                 answer ? (
-                  <>
-                    <p>No word matches “{question}”.</p>
-                    {lookFurther}
-                  </>
+                  <NothingFound question={question}>{lookFurther}</NothingFound>
                 ) : (
                   <Waiting path={path} of="words" />
                 )

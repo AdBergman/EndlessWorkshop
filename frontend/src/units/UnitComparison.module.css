@@ -181,7 +181,7 @@
 }
 
 .forms button:hover {
-  background: var(--well);
+  background-image: var(--pointed);
 }
 
 .forms button[aria-pressed="true"] {

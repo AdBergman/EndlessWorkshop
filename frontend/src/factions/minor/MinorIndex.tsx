@@ -79,7 +79,7 @@ export function MinorIndex({ tabs }: ViewProps) {
         }
         empty={
           answer ? (
-            <NothingFound one="minor faction" question={question} onWithoutFilters={temper ? () => filterBy({ temper: null }) : undefined} />
+            <NothingFound question={question} onWithoutFilters={temper ? () => filterBy({ temper: null }) : undefined} />
           ) : (
             <Waiting path={path} of="minor factions" />
           )

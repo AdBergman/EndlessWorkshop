@@ -250,11 +250,11 @@ describe("the equipment", () => {
   it("leads to the tab that has what is searched, and out of filters that hide all", async () => {
     const router = await openAt(`${tab}&q=pike`);
     expect(screen.getByRole("link", { name: "Equipment (0)" })).toBeInTheDocument();
-    expect(screen.getByText('No item matches "pike".')).toBeInTheDocument();
-    await click(screen.getByRole("link", { name: "1 hero does." }));
+    expect(screen.getByText("Nothing found for “pike”.")).toBeInTheDocument();
+    await click(screen.getByRole("link", { name: "1 hero matches" }));
     expect(button("Old Pike")).toBeInTheDocument();
     await act(async () => router.navigate(`${tab}&faction=Faction_Lantern&rarity=rare&with=Splash`));
-    expect(screen.getByText("No item with these filters.")).toBeInTheDocument();
+    expect(screen.getByText("Nothing found with these filters.")).toBeInTheDocument();
     await click(button("Without filters"));
     expect(router.state.location.search).toBe("?view=equipment&faction=Faction_Lantern");
     expect(button("Tin Coat")).toBeInTheDocument();

@@ -53,6 +53,8 @@ export interface FilteredProps {
   filters?: Filter[];
   /** The box for a search in this list, before the choices. */
   search?: ReactNode;
+  /** What they count is still on its way: no option says a number, and none is off. */
+  isWaiting?: boolean;
   /** What asks for something else than a choice, after them. */
   more?: ReactNode;
   /** What is on besides the choices, under its name in the address. Off without words. */
@@ -72,7 +74,8 @@ export interface FilteredProps {
  * section with few of them they stand in the title line, where the window has room.
  */
 export function Filtered(props: FilteredProps) {
-  const { title, left, tabs, nav, box, inLine, filters = [], search, more, others = [], step, onChange, onReset, whole, children } = props;
+  const { title, left, tabs, nav, box, inLine, search, isWaiting, more, others = [], step, onChange, onReset, whole, children } = props;
+  const filters = (props.filters ?? []).map((filter) => (isWaiting ? { ...filter, count: undefined } : filter));
   const address = useAddress();
   const { params, filterBy } = step ?? address;
   const change = onChange ?? filterBy;

@@ -27,7 +27,7 @@
 }
 
 .icons a:hover {
-  background: var(--raised);
+  background-image: var(--pointed);
   color: var(--orange-soft);
 }
 

@@ -55,7 +55,7 @@
   .line {
     --gap: 14px;
 
-    padding-block: 16px 6px;
+    padding-block: 10px 6px;
   }
 
   .line > nav + h1 {

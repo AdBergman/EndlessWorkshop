@@ -5,6 +5,7 @@ import type { StepToThing } from "@/app/whereFrom";
 import { Emblem } from "@/game/Emblem";
 import { SiteUpdated } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
+import { NothingFound } from "@/game/NothingFound";
 import { nameOfPlace, type Found } from "@/game/search/found";
 import { Icon } from "@/parts/Icon";
 import { Key } from "@/parts/Key";
@@ -65,6 +66,11 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
   /** With Ctrl or Cmd the page opens in another tab, and the list stays for the next one. */
   const closeUnlessBeside = (event: MouseEvent) => event.ctrlKey || event.metaKey || leave();
 
+  const clear = () => {
+    setTyped("");
+    box.current?.focus();
+  };
+
   const choose = (row: number) => {
     const next = (row + rows.length) % rows.length;
     setChosenKey(rows[next].key);
@@ -112,10 +118,10 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
         }}
         onKeyDown={onKey}
       />
-      <p role="status" className={styles.status}>
+      <div role="status" className={styles.status}>
         {error ? <Failed error={error} /> : isFirstOnItsWay && <Searching />}
-        {answer && rows.length === 0 && `Nothing found for “${answer.q}”.`}
-      </p>
+        {answer && rows.length === 0 && <NothingFound question={answer.q} onClear={clear} />}
+      </div>
       {answer && rows.length > 0 && (
         <div ref={list} id={listId} role="listbox" aria-label="Found" aria-busy={answer.q !== question} className={styles.list}>
           {rows.map((one, row) => (
