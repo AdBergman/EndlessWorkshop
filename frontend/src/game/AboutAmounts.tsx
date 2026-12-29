@@ -40,7 +40,7 @@ export function Amounts({ things }: AmountsProps) {
 /** The same for a page that explains nothing else. */
 export const AboutAmounts = ({ things }: AmountsProps) =>
   correctedIn(things).length > 0 && (
-    <Explained id="amounts" title="Where the amounts come from">
+    <Explained id="amounts" title="Source of the amounts">
       <Amounts things={things} />
     </Explained>
   );
