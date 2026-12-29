@@ -123,7 +123,7 @@ describe("the way in to the quests", () => {
     const story = (name: string) => table().getByRole("link", { name }).closest("tr")!;
     expect(wordsOf(story("Owl Court"))).toBe("Owl Court1 chapterGet hungry or another objective, the game decidesNo reward");
     expect(wordsOf(story("Reed Folk"))).toBe(
-      "Reed Folk3 chapters, 3 choicesHave at least 3 Flame Wicks for 1 turn up to 5, rises with your Flame Wicks +100 to 400 Copper",
+      "Reed Folk3 chapters, 3 choicesHave at least 3 Flame Wicks for 1 turn up to 5, rises with your Flame Wicks +100 to 400 Copper, by Era",
     );
     // All of the row leads to the story.
     expect(within(story("Reed Folk")).getAllByRole("link")).toHaveLength(1);

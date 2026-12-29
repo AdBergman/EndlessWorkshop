@@ -77,11 +77,6 @@ export const event: EventAnswer = {
             },
             "gain": true,
             "does": [ ],
-            "text": [
-              {
-                "text": "Catches moths, too."
-              }
-            ],
             "opens": [ ]
           }
         ],

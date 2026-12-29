@@ -8,7 +8,7 @@ import { GameText } from "@/game/GameText";
 import { yieldsIn } from "@/game/helpsWith";
 import { listed } from "@/game/listed";
 import type { Named } from "@/game/named";
-import { Drawing, Facts, ForModders, NameAlone } from "@/game/Opened";
+import { Facts, ForModders, NameAlone } from "@/game/Opened";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction, YieldKind } from "@/game/types";
 import { RowSays, StandsAlone } from "@/parts/standsAlone";
@@ -49,8 +49,7 @@ export function ImprovementDetails(props: ImprovementDetailsProps) {
   );
   return (
     <>
-      <NameAlone name={ref.name} isOutside={outsideFilters} />
-      <Drawing {...iconOf(improvement, helps)} />
+      <NameAlone name={ref.name} icon={iconOf(improvement, helps)} isOutside={outsideFilters} />
       <div className={styles.does}>
         {isVersionOfRow && <h3>{whoHas(onlyFor, factions)}</h3>}
         {isAlone || isVersionOfRow ? (

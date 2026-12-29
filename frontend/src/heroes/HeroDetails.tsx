@@ -9,17 +9,18 @@ import { Emblem } from "@/game/Emblem";
 import { EffectLines, GameText } from "@/game/GameText";
 import type { HeroesAnswer } from "@/game/heroTypes";
 import { FirstWays } from "@/game/HowToGetIt";
-import { heroClassIcon, unitClassIcon } from "@/game/icons";
+import { unitClassIcon } from "@/game/icons";
 import { useExtra } from "@/game/load";
-import { Drawing, Facts, ForModders, NameAlone } from "@/game/Opened";
+import { Facts, ForModders, NameAlone } from "@/game/Opened";
 import { ThingLink } from "@/game/ThingLink";
 import type { Source } from "@/game/types";
 import type { UnitClass, UnitsAnswer } from "@/game/unitTypes";
 import { WithStatusWords } from "@/game/WithStatusWords";
 import { Icon } from "@/parts/Icon";
 import { RowSays, StandsAlone } from "@/parts/standsAlone";
+import { iconOf } from "./columns";
 import styles from "./HeroDetails.module.css";
-import { markOf, skillIcon } from "./heroIcons";
+import { skillIcon } from "./heroIcons";
 import { isOnHaven, type KnownHero } from "./heroList";
 import { HeroNumbers } from "./HeroNumbers";
 import { Signed, SignedList } from "./Signed";
@@ -37,15 +38,12 @@ interface HeroDetailsProps {
 /** What a hero is, under the row: the numbers, what it brings and learns, and how it comes. */
 export function HeroDetails({ hero, heroes, answer, outsideFilters }: HeroDetailsProps) {
   const { ref, lore } = hero;
-  // The row has the icon of the class already.
-  const portrait = markOf(ref.key) ?? (use(StandsAlone) ? heroClassIcon(hero.heroClass) : undefined);
   const abilities = hero.abilities.flatMap(({ key }) => answer.abilities.find((one) => one.ref.key === key) ?? []).filter(({ ofClass }) => !ofClass);
   const unitClass = answer.unitClasses.find((one) => one.ref.key === hero.unitClass.key);
   return (
     <WithStatusWords lines={[...abilities, ...(unitClass ? [unitClass] : [])].flatMap(({ effects }) => effects)}>
-      <NameAlone name={ref.name} isOutside={outsideFilters} />
+      <NameAlone name={ref.name} icon={iconOf(hero)} isOutside={outsideFilters} />
       <div className={styles.look}>
-        {portrait && <Drawing src={portrait} />}
         <HeroNumbers hero={hero} heroes={heroes} attributes={answer.attributes} traits={answer.traits} />
         {lore && (
           <p className={styles.lore}>

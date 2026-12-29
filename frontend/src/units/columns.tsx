@@ -126,7 +126,7 @@ export function unitColumns({ abilities, gained, era, lines, saysFaction, onByLi
     // Prices in different currencies have no order.
     {
       id: "price",
-      title: "Price",
+      title: era ? `Price in Era\u00a0${era}` : "Price",
       className: styles.price,
       numeric: true,
       leavesBelow: 336,

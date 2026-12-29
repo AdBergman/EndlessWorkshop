@@ -16,6 +16,7 @@ import { Filtered, type Filter } from "@/parts/Filtered";
 import { GroupHeading } from "@/parts/GroupHeading";
 import type { Tab } from "@/parts/Tabs";
 import { chosenOf, filtersOf, groupsOfEvents, momentInWords, usuallyWithout, type EventFilters } from "./events";
+import { ChooseEra } from "./ChooseEra";
 import { EventTable } from "./EventTable";
 import { count } from "./groups";
 import { QuestSearch } from "./QuestSearch";
@@ -45,7 +46,12 @@ export function AllEvents({ tabs, results, found }: AllEventsProps) {
         others={[{ name: "q", words: !!q && `“${q}”` }]}
         search={<QuestSearch />}
         onReset={() => filterBy({ q: null, faction: null, stays: null, takes: null })}
-        whole={<TakeAlong name="events" table="Events" />}
+        whole={
+          <>
+            <ChooseEra />
+            <TakeAlong name="events" table="Events" />
+          </>
+        }
       >
         {results || (
           <Answer of="events">

@@ -4,12 +4,12 @@ import { closePopup } from "@/app/usePopup";
 import { isFor } from "@/game/isFor";
 import { useExtra } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
-import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
 import { beginsLater, erasOf, nextEra, opensEras, type Step, type WorkedOut } from "@/game/plan/plan";
 import { warningInWords } from "@/game/plan/planWords";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { TechnologyDetailsProps } from "@/game/technologies/TechnologyDetails";
+import { TechnologyName } from "@/game/technologies/TechnologyName";
 import type { MajorFaction } from "@/game/types";
 import type { UnitsAnswer } from "@/game/unitTypes";
 import { DataTable, type Column, type RowGroup } from "@/parts/DataTable";
@@ -131,7 +131,7 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
             <span className={styles.place}>{place ?? "–"}</span>
           )}
           <div>
-            {technology ? <NameAndDot thing={technology} dot onOpen={onOpen} /> : <span className="muted">{planned.name}</span>}
+            {technology ? <TechnologyName technology={technology} dot onOpen={onOpen} /> : <span className="muted">{planned.name}</span>}
             {isNext(step) && <small>Next, with {game.technologies} already researched</small>}
             {onPhone && canChange && <small>{price === undefined ? priceUnknown(step) : `${amount(price)} Science`}</small>}
             {!onPhone && inTheWay(step)}

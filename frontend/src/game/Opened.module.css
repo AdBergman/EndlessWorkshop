@@ -18,7 +18,14 @@
 }
 
 .name {
+  display: flex;
   grid-column: 1 / -1;
+  gap: 12px;
+}
+
+.name .icon {
+  width: 34px;
+  height: 34px;
 }
 
 /* As many columns as there is room for. */
@@ -145,24 +152,9 @@
   }
 }
 
-@container list (max-width: 640px) {
-  /* The row above has it, and the words need the room. */
-  .places > .drawing {
-    display: none;
-  }
-}
-
 @container list (max-width: 335px) {
   .facts > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
-}
-
-.drawing > * {
-  display: block;
-  width: min(160px, 100%);
-  height: auto;
-  margin-inline: auto;
-  aspect-ratio: 1;
 }

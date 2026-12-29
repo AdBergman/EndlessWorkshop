@@ -37,6 +37,10 @@ class QuestReaderTest {
         TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE field = 'questFlow' AND key = ?", old, now, quest);
     }
 
+    private void changeReward(String old, String now) {
+        TestGameFile.change(file, "UPDATE derived_links SET to_path = ? WHERE to_path = ? AND field IN ('questFlow', 'narrativeEvent')", now, old);
+    }
+
     private void rename(String part) {
         TestGameFile.change(file, """
                 UPDATE derived_fields SET value = replace(value, ?, '"renamed":') WHERE field IN ('questFlow', 'narrativeEvent')
@@ -185,6 +189,30 @@ class QuestReaderTest {
             assertThat(status.does()).extracting(EffectLine::words).containsExactly("+4 Songs", "-2 Naps", "+1 Soup", "+1 Copper Dust", "-1 Beds");
             assertThat(status.moreLines()).isZero();
         });
+    }
+
+    /** The game tells a tale about each piece of equipment. What it is good for stands with its abilities. */
+    @Test
+    void equipmentSaysWhatItsAbilitiesDo() {
+        changeReward("EquipmentDefinition/Equipment_Rod.json", "EquipmentDefinition/Equipment_Snuffer.json");
+
+        Event storm = GameFile.read(file).quests().events().stream().filter(event -> event.ref().key().equals("Event_Storm"))
+                .findFirst().orElseThrow();
+
+        assertThat(storm.answers().getFirst().gives().shown()).singleElement().satisfies(snuffer -> {
+            assertThat(snuffer.does()).extracting(EffectLine::words).containsExactly("+10 Tin on Hero", "+2 Strength");
+            // "When looked at:" is no effect.
+            assertThat(snuffer.moreLines()).isEqualTo(2);
+            assertThat(snuffer.text()).isEmpty();
+        });
+    }
+
+    @Test
+    void aTechnologySaysWhatItUnlocks() {
+        changeReward("TechnologyDefinition/Tech_Mirror.json", "TechnologyDefinition/Tech_Rope.json");
+
+        assertThat(outcomes(GameFile.read(file), "Quest_Marsh_2").filter(one -> one.sort() == Outcome.Sort.TECHNOLOGY)).singleElement()
+                .satisfies(rope -> assertThat(rope.opens()).extracting(Ref::name).containsExactly("Soup Kitchen", "Dim the Lamps"));
     }
 
     @Test

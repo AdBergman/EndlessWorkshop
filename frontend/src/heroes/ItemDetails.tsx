@@ -5,7 +5,7 @@ import { activeInWords } from "@/game/activeWords";
 import type { Item, LootPlace } from "@/game/equipmentTypes";
 import { EffectLines, GameText } from "@/game/GameText";
 import type { Hero, HeroAttribute } from "@/game/heroTypes";
-import { Drawing, Facts, ForModders, NameAlone } from "@/game/Opened";
+import { Facts, ForModders, NameAlone } from "@/game/Opened";
 import type { Ref } from "@/game/types";
 import { WithStatusWords } from "@/game/WithStatusWords";
 import { RowSays, StandsAlone } from "@/parts/standsAlone";
@@ -57,12 +57,8 @@ export function ItemDetails({ item, raw, items, heroes, attributes, loot, factio
   );
   return (
     <WithStatusWords lines={does.flatMap(({ effects }) => effects)}>
-      <NameAlone name={ref.name} isOutside={outsideFilters} />
-      <div className={styles.look}>
-        {/* The row has the icon already. */}
-        {isAlone && <Drawing src={placeIcon(item.type)} color={colorOf(item.rarity)} />}
-        {tale}
-      </div>
+      <NameAlone name={ref.name} icon={{ src: placeIcon(item.type), color: colorOf(item.rarity) }} isOutside={outsideFilters} />
+      <div className={styles.look}>{tale}</div>
       <div>
         {does.length === 0 && <p className="muted">No ability</p>}
         <SignedList>

@@ -28,7 +28,6 @@ import { findDistricts, findImprovements, type Filters } from "./cityList";
 import { Improvements } from "./Improvements";
 import type { CityListProps } from "./lists";
 import { findResources } from "./resourceList";
-import styles from "./details.module.css";
 
 export default function CitiesPage() {
   return (
@@ -126,8 +125,7 @@ function Cities() {
     <Opened
       kind={shownImprovement ? "Improvement" : shownDistrict ? "District" : shownResource ? "Resource" : "City"}
       opened={opened}
-      inPlaces={3}
-      className={styles.building}
+      inPlaces={2}
     >
       {later && shownImprovement && (
         <later.ImprovementDetails

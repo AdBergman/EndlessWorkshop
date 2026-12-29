@@ -807,6 +807,18 @@ describe("the details", () => {
     expect(button("Moth Shrine")).toHaveFocus();
   });
 
+  it("have the icon of a thing only over its name where no row above has it", async () => {
+    const key = "DistrictImprovement_Industry_04";
+    answer = more(improvement("Kiln", [gives(2, "industry")], { ref: { kind: "improvement", key, name: "Kiln" } }));
+    const signs = () => [...screen.getByRole("region", { name: "Improvement details" }).querySelectorAll<HTMLElement>("i")].map((icon) => icon.style.getPropertyValue("--icon"));
+    const its = expect.stringContaining(key);
+    await openAt(`/cities?open=${key}`);
+    expect(signs()).not.toContainEqual(its);
+    cleanup();
+    await openAt(`/cities?open=${key}&q=nothing`);
+    expect(signs()[0]).toEqual(its);
+  });
+
   it("lead from a building to the version of a faction, and back", async () => {
     await openAt("/cities?open=Improvement_Soup");
     expect(fact("Unlocked by")).toContain("Technology: Rope, Era 1");

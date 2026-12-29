@@ -5,9 +5,8 @@
   justify-items: start;
 }
 
-/* As wide as its place: a picture has no width of its own. */
-.look > :global(*:has(> i)) {
-  justify-self: stretch;
+.picture {
+  border-radius: 50%;
 }
 
 .lore {
@@ -71,10 +70,14 @@
   list-style: none;
 }
 
-/* The row above has it, and the words need the room. */
 @container list (max-width: 640px) {
-  .look > :global(*:has(> i)) {
-    display: none;
+  /* The words beside it, or there would be nothing but it at first. */
+  .look:has(.picture) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .look > :not(.picture, .lore) {
+    grid-column: 1 / -1;
   }
 
   /* Beside the button that closes it. */

@@ -4,7 +4,7 @@ import type { CitiesAnswer } from "@/game/cityTypes";
 import { Emblem } from "@/game/Emblem";
 import { MyGameButton } from "@/game/MyGameButton";
 import type { Named } from "@/game/named";
-import type { Plan } from "@/game/plan/keptPlans";
+import { planOf, type Plan } from "@/game/plan/keptPlans";
 import type { Plans } from "@/game/plan/usePlans";
 import type { TechnologyDetailsProps } from "@/game/technologies/TechnologyDetails";
 import type { MajorFaction } from "@/game/types";
@@ -29,6 +29,8 @@ interface PlanViewProps {
   /** What could not be loaded. */
   notice: ReactNode;
   onFaction: (key: string) => void;
+  /** To the list, where everything has a button that adds it. */
+  onBegin: (key: string) => void;
   openKey?: string;
   onOpen: (technology: Named) => void;
   /** The details of the open row, without what it has said. */
@@ -36,7 +38,7 @@ interface PlanViewProps {
 }
 
 /** The order in which a faction shall research, with what it costs and what is wrong with it, and what it opens. */
-export function PlanView({ plans, cities, factions, tabs, notice, onFaction, openKey, opened, onOpen }: PlanViewProps) {
+export function PlanView({ plans, cities, factions, tabs, notice, onFaction, onBegin, openKey, opened, onOpen }: PlanViewProps) {
   const onPhone = useMedia(phone);
   const [isChanging, setChanging] = useState(false);
   const shown = readList(useAddress().params);
@@ -61,7 +63,7 @@ export function PlanView({ plans, cities, factions, tabs, notice, onFaction, ope
               <ul className={list.list}>
                 {factions.map((faction) => (
                   <li key={faction.key}>
-                    <button onClick={() => onFaction(faction.key)}>
+                    <button onClick={() => (planOf(plans.plans, faction)?.technologies.length ? onFaction : onBegin)(faction.key)}>
                       <span>
                         <Emblem faction={faction} />
                       </span>

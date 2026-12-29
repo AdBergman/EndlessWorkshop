@@ -248,6 +248,14 @@ describe("the units page", () => {
     expect(count()).toHaveTextContent("All 10 units");
   });
 
+  it("says over the prices of which Era they are, as long as the filter decides it", async () => {
+    await openAt("/units?era=3");
+    expect(table().getByRole("columnheader", { name: /^Price in Era\s3$/ })).toBeInTheDocument();
+
+    await click(button("Remove the filter By Era 3"));
+    expect(table().getByRole("columnheader", { name: "Price" })).toBeInTheDocument();
+  });
+
   it("shows the prices of the chosen Era, and of a path all steps together", async () => {
     const router = await openAt("/units?era=3&open=Unit_Beacon");
     expect(rowOf("Spark")).toContain("170 Labour");

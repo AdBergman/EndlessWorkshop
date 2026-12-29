@@ -9,7 +9,7 @@ import { whoHas } from "@/game/forWhom";
 import { EffectLines, GameText } from "@/game/GameText";
 import { isFor } from "@/game/isFor";
 import type { Named } from "@/game/named";
-import { Drawing, Facts, ForModders, NameAlone, OpenedList, OpenedSection } from "@/game/Opened";
+import { Facts, ForModders, NameAlone, OpenedList, OpenedSection } from "@/game/Opened";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction, YieldKind } from "@/game/types";
 import { RowSays, StandsAlone } from "@/parts/standsAlone";
@@ -65,8 +65,7 @@ export function DistrictDetails(props: DistrictDetailsProps) {
 
   return (
     <>
-      <NameAlone name={ref.name} isOutside={outsideFilters} />
-      <Drawing {...iconOf(building, helps)} />
+      <NameAlone name={ref.name} icon={iconOf(building, helps)} isOutside={outsideFilters} />
       <div className={styles.sections}>
         {isAlone && (
           <OpenedSection title="Base yield">
