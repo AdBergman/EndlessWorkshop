@@ -73,6 +73,24 @@ tr > .price {
   white-space: normal;
 }
 
+/* "Price in Era 3" fills its column, and before it stands the sign of the sorting by Era. */
+@container list (min-width: 901px) {
+  tr > .inEra {
+    padding-left: 10px;
+  }
+
+  thead .inEra {
+    white-space: nowrap;
+  }
+}
+
+/* No room for both. */
+@container list (max-width: 900px) {
+  th:not([aria-sort]):has(+ .inEra) button::after {
+    display: none;
+  }
+}
+
 /* The names and the abilities share what the numbers leave. */
 tbody .name {
   min-width: 232px;

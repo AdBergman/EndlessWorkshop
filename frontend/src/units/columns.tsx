@@ -142,7 +142,7 @@ export function unitColumns({ abilities, gained, era, lines, saysFaction, onByLi
     {
       id: "price",
       title: era ? `Price in Era\u00a0${era}` : "Price",
-      className: styles.price,
+      className: era ? `${styles.price} ${styles.inEra}` : styles.price,
       numeric: true,
       leavesBelow: 336,
       cell: (unit) => <ShortPrice costs={priceAt(unit, priceEra(unit, era))} purpose={upgradeInWords(unit)} />,
