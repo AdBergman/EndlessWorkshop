@@ -30,8 +30,8 @@ class OldAddressTest {
     }
 
     @Test
-    void whatTheGameNowOnlyExplainsHasTheKeyOfItsWord() {
+    void whatOnlyAHandCouldFindHasTheKeyOfToday() {
         assertThat(all.get("districts/camp")).isEqualTo(new OldAddress("District_Camp_BeforeCamp", Optional.of("GameCamp"), Optional.empty()));
-        assertThat(all.values().stream().filter(old -> old.today().isPresent())).hasSize(12);
+        assertThat(all.values().stream().filter(old -> old.today().isPresent())).hasSize(25);
     }
 }
