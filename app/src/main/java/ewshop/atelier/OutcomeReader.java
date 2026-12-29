@@ -16,7 +16,6 @@ import ewshop.core.Things;
 import ewshop.core.Yield;
 import ewshop.core.faction.MajorFaction.Trait;
 import ewshop.core.quest.Amount;
-import ewshop.core.quest.Amount.Count;
 import ewshop.core.quest.Amount.Table;
 import ewshop.core.quest.Outcome;
 import ewshop.core.quest.Outcome.OnlyIf;
@@ -105,7 +104,6 @@ final class OutcomeReader {
             "_AddResearch", "GameScience", "_AddFoodStock", "GameFood");
     private static final Map<String, Yield.Kind> YIELDS = Map.of("_AddOrRemoveMoney", Yield.Kind.DUST, "_AddOrRemoveInfluence",
             Yield.Kind.INFLUENCE, "_AddResearch", Yield.Kind.SCIENCE, "_AddFoodStock", Yield.Kind.FOOD);
-    private static final Map<String, Count> COUNTS = Map.of("EraLevel", Count.ERA, "RecessCount", Count.TIDEFALLS);
     private static final Map<String, Boolean> POLARITIES = Map.of("Bonus", true, "Malus", false);
     private static final Map<String, Boolean> OWNERS = Map.of("player", true, "enemy", false);
     private static final String WHOM_HE_PLAYS = "affinity";
@@ -202,11 +200,6 @@ final class OutcomeReader {
 
     private record VictoryPath(List<String> keyBeatTraits) {}
 
-    /** @param steps null for a rule that has no table */
-    private record Rule(@Nullable Steps steps) {}
-
-    private record Steps(String count, Integer from, List<Integer> values, Boolean lastHolds) {}
-
     private final Catalogue catalogue;
     private final NamesWithoutPage names;
     private final EffectReader effects;
@@ -220,7 +213,7 @@ final class OutcomeReader {
     private final Map<String, Polarity> polarities;
     private final Map<String, Duration> durations;
     private final Map<String, Change> changes;
-    private final Map<String, Rule> rules;
+    private final RuleTables rules;
     /** The way to win for each trait that belongs to one. */
     private final Map<String, Ref> victoryPaths;
     private final Set<String> attackers;
@@ -240,7 +233,7 @@ final class OutcomeReader {
         polarities = export.field("statusPolarity", Polarity.class);
         durations = export.field("statusDuration", Duration.class);
         changes = export.field("costModifier", Change.class);
-        rules = export.field("ruleForm", Rule.class);
+        rules = new RuleTables(export);
         victoryPaths = victoryPaths(export);
         attackers = Set.copyOf(export.sql(ATTACKERS).query(String.class).list());
         bad.reportIfNone("army that an event sends against somebody", attackers.stream());
@@ -552,8 +545,7 @@ final class OutcomeReader {
             return Boolean.TRUE.equals(amount.share()) ? percent(amount.value())
                     : new Amount(Optional.of(plain(amount.value())), false, Optional.empty(), Optional.empty());
         }
-        Optional<Table> table = Optional.ofNullable(rules.get(formula)).map(Rule::steps)
-                .map(steps -> new Table(Json.word(COUNTS, steps.count), steps.from, steps.values, steps.lastHolds));
+        Optional<Table> table = rules.of(formula);
         return new Amount(Optional.empty(), false, table, table.isPresent() ? Optional.empty() : Optional.of(amount.words()));
     }
 

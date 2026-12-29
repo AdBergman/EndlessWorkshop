@@ -104,7 +104,7 @@ class TechnologyFacts {
         return gift.thing().map(thing -> Parts.pair(KindNames.of(thing.kind()).one(), names.inOneLine(List.of(thing))))
                 .or(() -> gift.heroes().map(heroes -> Parts.pair("Heroes", Html.text("the choice of 1 of " + heroes.amount() + ", level " + heroes.fromLevel()
                         + " to " + heroes.toLevel()))))
-                .orElseGet(() -> Parts.pair("Dust", Html.text(gift.dust().orElseThrow())));
+                .orElseGet(() -> Parts.pair("Dust", Html.text(gift.amountOfDust().orElseThrow())));
     }
 
     /** "Necrophage Technology of Era 4, Economy, from 2,693 Science. Opens Scavengers Lair.", then what it gives and does. */
