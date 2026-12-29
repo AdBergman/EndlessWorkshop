@@ -18,8 +18,10 @@
   margin: 0 auto;
 }
 
+/* What stands before it all, such as its place in a plan, is on the line of the name and not of the picture. */
 .its > div {
   grid-column: 2;
+  align-self: baseline;
 }
 
 /* What the table has no column for goes on under the name. */

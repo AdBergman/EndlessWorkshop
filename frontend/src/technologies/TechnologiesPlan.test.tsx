@@ -482,6 +482,18 @@ describe("the plans of a reader", () => {
     expect(order()).toContain("Soap");
   });
 
+  it("begin in the list where everything can be added, and Back leads to the factions again", async () => {
+    const router = await openAt("/tech?view=plan");
+    await click(button(reed.name));
+    expect(router.state.location.search).toBe(`?faction=${reed.key}`);
+    await click(button("Add Soap to the plan"));
+    expect(keptNames()).toEqual(["Soap"]);
+    await act(() => router.navigate(-1));
+    // Now there is one to go on with.
+    await click(button(reed.name));
+    expect(order()).toContain("Soap");
+  });
+
   it("follow what another tab does, and Undo does not touch that", async () => {
     await openAt(research);
     await click(button("Add Rope to the plan"));
