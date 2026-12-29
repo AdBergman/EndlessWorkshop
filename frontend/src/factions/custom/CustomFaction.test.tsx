@@ -498,7 +498,7 @@ describe("a faction of one's own", () => {
     expect(section("Unlocks")).toBe("–");
     expect(details().getByRole("link", { name: "The page of the Reed Folk" })).toHaveAttribute("href", "/factions/Faction_Reed");
     await open("Lantern Guild");
-    expect(section("Unlocks")).toBe("Faction actions 1: Signal FireTechnologies 1: Twin MirrorUnits 1: Lighthouse");
+    expect(section("Unlocks")).toBe("Faction powers 1: Signal FireTechnologies 1: Twin MirrorUnits 1: Lighthouse");
   });
 
   it("says what a player goes without, where the name alone does not", async () => {

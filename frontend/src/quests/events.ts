@@ -13,7 +13,7 @@ const moments: Record<EventMoment, string> = {
   monsoon: "Monsoon",
   tidefall: "After a Tidefall",
   war: "War",
-  council: "Faction action",
+  council: "Faction power",
   battleWon: "Battle won",
   friendKilled: "Friend of a Hero killed",
   partnerKilled: "Partner of a Hero killed",

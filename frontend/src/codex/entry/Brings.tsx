@@ -13,6 +13,9 @@ import styles from "./rows.module.css";
 /** Nothing else on the site says what these do, so it stands here. */
 const withLines: Kind[] = ["ability", "councilorEffect", "partnerEffect", "status", "trait"];
 
+/** Its own lines have those of the trait or the ability that it brings. */
+const saysAllItself: Kind[] = ["partnerEffect"];
+
 /** How a Notable gives them. */
 const seats: Partial<Record<Kind, string>> = { councilorEffect: "As a councilor", partnerEffect: "As a companion" };
 
@@ -22,8 +25,9 @@ export function Brings({ thing: { ref, brings = [] } }: { thing: ThingAnswer }) 
   const all = brings.filter(({ onlySpread }) => !onlySpread);
   const own = all.every((one) => Object.keys(one).length === 1) && isNamed(all.map(({ ref }) => ref)) ? [] : all;
   const spread = brings.filter(({ onlySpread }) => onlySpread);
-  const rows = own.filter(({ ref }) => withLines.includes(ref.kind));
-  const names = own.filter(({ ref }) => !withLines.includes(ref.kind));
+  const hasLines = ({ ref: { kind } }: Brought) => withLines.includes(kind) && !saysAllItself.includes(ref.kind);
+  const rows = own.filter(hasLines);
+  const names = own.filter((one) => !hasLines(one));
   // Whether a status is bad stands only in the list of all, which is often there already: it is the list beside an ability.
   const statuses = useExtra<EffectsAnswer>(brings.some(({ ref }) => ref.kind === "status") ? "/effects" : undefined)?.effects;
   const statusOf = (thing: Ref) => statuses?.find((row) => row.ref.key === thing.key);

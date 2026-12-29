@@ -25,7 +25,7 @@ interface WhatYouGetProps {
 }
 
 /** What a minor faction gives to the empire that it joins, losses among it. */
-export function WhatYouGet({ faction, answer: { major, winningOver, sameForAll } }: WhatYouGetProps) {
+export function WhatYouGet({ faction, answer: { major, winningOver } }: WhatYouGetProps) {
   const { alliance, populations, buildings, elder, heroes } = faction;
   const [{ faction: mine }] = useMyGame();
   const { otherMeals, countsItsOwn } = winningOver;
@@ -76,7 +76,7 @@ export function WhatYouGet({ faction, answer: { major, winningOver, sameForAll }
         ),
       })),
     ]),
-    { title: "Elder", content: <ElderLines elder={elder} asEvery={!!sameForAll.asPartner} /> },
+    { title: "Elder", content: <ElderLines elder={elder} /> },
     {
       title: heroes.length > 1 ? "Heroes" : "Hero",
       content: heroes.length > 0 ? heroes.map((hero) => <HeroLine key={hero.ref.key} hero={hero} factions={majors} />) : "–",

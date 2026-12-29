@@ -232,7 +232,7 @@ describe("an event", () => {
     one = { ...storm, moment: "council", broughtBy: [reed], comes: undefined };
     await openAt("/quests/events/Event_Storm");
 
-    expect(facts()).toContain("Trigger: Faction action.");
+    expect(facts()).toContain("Trigger: Faction power.");
     expect(facts()).toContain("Only the Reed Folk can trigger it.");
   });
 

@@ -182,7 +182,7 @@ describe("the page of a minor faction", () => {
     expect(beside("With 6")).toBe("Unlocks Long Perch (65 Labour)Gives 2 Drifters, once");
     expect(page().getByText("With 6")).toHaveTextContent("With 6 5 for the Lantern Guild");
     expect(beside("Elder")).toBe(
-      "Mother Midge, Oil for All+5 Warm Nights+3 Copper on Reed Torch−10% Soup consumptionAs a partner, like every Elder:+3 SongsComes with the Protectorate.",
+      "Mother Midge, Oil for All+5 Warm Nights+3 Copper on Reed Torch−10% Soup consumptionAs a partner:+1 WarmthThis Hero is Drowsy and cannot have a Pillow.+3 SongsComes with the Protectorate.",
     );
     expect(page().queryByRole("heading", { name: /^Units/ })).not.toBeInTheDocument();
     expect(page().getByRole("heading", { name: "Lore" }).closest("section")).toHaveTextContent("Nobody has heard them twice.");

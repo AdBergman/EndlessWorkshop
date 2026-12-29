@@ -1,4 +1,5 @@
 import type { KindRow } from "@/game/codexTypes";
+import type { EffectLine } from "@/game/types";
 import type { Column } from "@/parts/DataTable";
 import { Key } from "@/parts/Key";
 import { RowName } from "@/parts/RowName";
@@ -11,13 +12,15 @@ interface Needs {
   /** All of the list: a column that no row has a word for is left out. */
   rows: KindRow[];
   onOpen: (row: KindRow) => void;
+  /** What stands over the table: sharedLines. */
+  shared: EffectLine[];
   /** For a row that has nothing to open. */
   linkTo: ReturnType<typeof useEntryLink>;
   /** Found by their key alone, so it has to be seen. */
   byKey: Set<string>;
 }
 
-export function kindColumns({ rows, onOpen, linkTo, byKey }: Needs): Column<KindRow>[] {
+export function kindColumns({ rows, shared, onOpen, linkTo, byKey }: Needs): Column<KindRow>[] {
   const has = (value: (row: KindRow) => unknown) => rows.some((row) => value(row) !== undefined);
   const isPlain = !rows.some(({ ref }) => iconOf(ref.key));
   const columns: (Column<KindRow> | false)[] = [
@@ -64,7 +67,7 @@ export function kindColumns({ rows, onOpen, linkTo, byKey }: Needs): Column<Kind
       sortValue: ({ turns }) => turns,
       cell: ({ turns }) => turns,
     },
-    { id: "does", title: "Effect", place: "text", wraps: 235, cell: (row) => <WhatItDoes {...row} /> },
+    { id: "does", title: "Effect", place: "text", wraps: 235, cell: (row) => <WhatItDoes {...row} shared={shared} /> },
     has(({ faction, from, origin }) => faction ?? from ?? origin) && {
       id: "from",
       title: "Source",

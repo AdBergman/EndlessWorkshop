@@ -65,6 +65,14 @@ describe("Abilities and statuses", () => {
     expect(screen.getByRole("link", { name: "Shaded" })).toHaveAttribute("href", "/codex?view=entry&entry=Status_Shaded");
   });
 
+  it("shows one group alone, open, under its own name", async () => {
+    const skills = effects.effects.filter(({ group }) => group === "activeSkill").map(({ ref }) => ref.name);
+    await openAt("/codex?view=effects&group=activeSkill");
+    expect(await screen.findByRole("heading", { level: 1, name: `${skills.length} active skills` })).toBeInTheDocument();
+    expect(names()).toEqual(skills);
+    expect(screen.getByRole("link", { name: /^Active Skills/ })).toHaveAttribute("aria-current", "page");
+  });
+
   it("opens every group that a search finds something in", async () => {
     await openAt("/codex?view=effects&q=range");
     expect(await screen.findByRole("button", { name: "Kindle" })).toBeInTheDocument();

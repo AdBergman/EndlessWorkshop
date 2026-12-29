@@ -90,6 +90,9 @@ class RealSearchTest {
         Map<String, Integer> front = Contents.of(game, search).kinds().stream().collect(toMap(Search.Count::kind, Search.Count::count));
         Map<String, Integer> found = front.keySet().stream().collect(toMap(kind -> kind, kind -> search.find("", Set.of(kind), 0, 0).all()));
 
+        // Among the abilities, and no kind that the search knows.
+        assertThat(front.remove("activeSkill")).isPositive().isLessThan(front.get("ability"));
+        assertThat(found.remove("activeSkill")).isZero();
         assertThat(front.remove("resource")).isEqualTo(found.remove("resource") - 2);
         assertThat(front.remove("improvement")).isEqualTo(found.remove("improvement") - 4);
         for (String withTwins : List.of("ability", "status")) {

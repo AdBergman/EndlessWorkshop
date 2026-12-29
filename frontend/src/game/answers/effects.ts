@@ -298,6 +298,7 @@ export const effects: EffectsAnswer = {
       ],
       "who": {
         "heroSkill": 1,
+        "partnerEffect": 1,
         "unit": 1
       }
     },

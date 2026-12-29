@@ -21,7 +21,7 @@ public record KindNames(String one, String all) {
             case EQUIPMENT -> new KindNames("Equipment", "Equipment");
             case ERA_EFFECT -> withS("Era effect");
             case EXTRACTOR -> withS("Extractor");
-            case FACTION_ACTION -> withS("Faction action");
+            case FACTION_ACTION -> withS("Faction power");
             case HERO -> new KindNames("Hero", "Heroes");
             case HERO_SKILL -> new KindNames("Hero's skill", "Skills");
             case HERO_SKILL_TREE -> withS("Skill tree");

@@ -25,6 +25,7 @@ class CodexControllerTest {
     void theFrontendHasTheAnswers() throws IOException {
         AnswerFile.isUpToDate("thingStatus", "ThingAnswer", "codexTypes", thing("Status_Dazzled").getResponse().getContentAsString());
         AnswerFile.isUpToDate("thingTrait", "ThingAnswer", "codexTypes", thing("Trait_Reed_Flattery").getResponse().getContentAsString());
+        AnswerFile.isUpToDate("thingCompanion", "ThingAnswer", "codexTypes", thing("Partner_Hum").getResponse().getContentAsString());
         AnswerFile.isUpToDate("thingAction", "ThingAnswer", "codexTypes", thing("Act_Hush").getResponse().getContentAsString());
         AnswerFile.isUpToDate("thingCouncil", "ThingAnswer", "codexTypes", thing("Council_Oil").getResponse().getContentAsString());
         AnswerFile.isUpToDate("thingPopulation", "ThingAnswer", "codexTypes", thing("Population_Owls").getResponse().getContentAsString());
@@ -101,6 +102,12 @@ class CodexControllerTest {
         assertThat(thing("Council_Oil")).bodyJson().extractingPath("$.councilor").isEqualTo("Keeper of the Oil");
         assertThat(thing("Notable_Elder_Marsh")).bodyJson().extractingPath("$.councilor").isEqualTo("Keeper of the Oil");
         assertThat(thing("Trait_Anybody")).bodyJson().doesNotHavePath("$.councilor");
+    }
+
+    @Test
+    void aNotableSaysFirstWhatOnlyThisCompanionGives() {
+        assertThat(thing("Notable_Elder_Marsh")).bodyJson().extractingPath("$.brings[?(@.ref.kind=='partnerEffect')].effects[*].text[0].text").asArray()
+                .containsExactly("+1 Warmth", "This Hero is ", "+3 Songs");
     }
 
     /** The ability itself ends what it gives, so nobody takes it away. */

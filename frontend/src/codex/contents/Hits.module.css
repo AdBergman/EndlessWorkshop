@@ -6,6 +6,13 @@
   opacity: 0.75;
 }
 
+.shared {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  padding: 0 10px 12px;
+}
+
 .hits > :is(button, p) {
   margin: 16px 10px 0;
 }

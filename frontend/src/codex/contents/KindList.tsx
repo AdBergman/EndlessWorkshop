@@ -4,6 +4,7 @@ import { useAddress } from "@/app/useAddress";
 import { AboutAmounts } from "@/game/AboutAmounts";
 import type { KindAnswer, KindRow } from "@/game/codexTypes";
 import { allOfKind, oneOf } from "@/game/kinds";
+import { EffectLines } from "@/game/GameText";
 import { useExtraOrFailure } from "@/game/load";
 import { NothingFound } from "@/game/NothingFound";
 import { Opened } from "@/game/Opened";
@@ -24,6 +25,7 @@ import { useEntryLink } from "../entry/useEntryLink";
 import type { CodexList } from "../lists";
 import { kindColumns } from "./kindColumns";
 import { kindFilters, noKindFilters, passesAll } from "./kindFilters";
+import { sharedLines } from "./sharedLines";
 import type { SearchHits } from "./useHits";
 import { useOpensFirst } from "./useOpensFirst";
 import styles from "./Hits.module.css";
@@ -56,7 +58,8 @@ export function KindList({ frame, list, question, hits, opensFirst }: KindListPr
 
   const listName = question ? `“${question}”` : frame.title;
   const linkTo = useEntryLink(listName);
-  const columns = kindColumns({ rows, onOpen: ({ ref }) => opened.open(ref.key), linkTo, byKey });
+  const shared = useMemo(() => sharedLines(rows), [rows]);
+  const columns = kindColumns({ rows, shared, onOpen: ({ ref }) => opened.open(ref.key), linkTo, byKey });
   const sorting = sortingFrom(params.get("sort"));
   const left = sorted(found.filter((row) => passesAll(row, params)), columns, sorting);
   // The rows know their kinds. "Opinion modifiers" are statuses, and all of one list.
@@ -86,6 +89,12 @@ export function KindList({ frame, list, question, hits, opensFirst }: KindListPr
       whole={<TakeAlong name={frame.title.toLowerCase().replace(/\W+/g, "-")} table={frame.title} />}
     >
       <div ref={table} aria-busy={isWaiting} className={styles.hits}>
+        {shared.length > 0 && (
+          <div className={styles.shared}>
+            <span className="muted">Every {oneOf(list.kinds[0]).toLowerCase()} also has:</span>
+            <EffectLines effects={shared} />
+          </div>
+        )}
         <DataTable
           label={frame.title}
           columns={columns}
@@ -103,7 +112,7 @@ export function KindList({ frame, list, question, hits, opensFirst }: KindListPr
                   key={shown.ref.key}
                   thing={shown.ref}
                   list={listName}
-                  above={left.includes(shown) ? { names: namesIn(shown) } : undefined}
+                  above={left.includes(shown) ? { names: namesIn(shown), lines: shared } : undefined}
                 />
               )}
               {gone && <WithoutRow key={gone} thing={gone} />}

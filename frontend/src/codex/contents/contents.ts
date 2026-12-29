@@ -45,8 +45,8 @@ export const contents: { name: string; rows: ContentsRow[] }[] = [
       row("Skills", ["heroSkill"], { address: "/heroes?view=skills" }),
       row("Equipment", ["equipment"], { address: "/heroes?view=equipment" }),
       row("Abilities", ["ability"], { address: "/codex?view=effects&kind=ability" }),
+      row("Active Skills", ["activeSkill"], { address: "/codex?view=effects&group=activeSkill", note: "Used in a battle, mostly by Heroes" }),
       row("Statuses", ["status"], { address: "/codex?view=effects&kind=status" }),
-      row("Battle skills", ["battleSkill"], { note: "Special attacks of a few Units" }),
     ],
   },
   {
@@ -59,8 +59,11 @@ export const contents: { name: string; rows: ContentsRow[] }[] = [
       row("Resources", ["resource"], { address: "/cities?view=resources" }),
       row("Resource deposits", ["resourceDeposit"]),
       row("Price changes", ["costModifier"], { note: "Discounts and surcharges" }),
-      row("Actions", ["action", "constructionAction", "factionAction"]),
-      row("Anomalies, terrains, wonders", ["pointOfInterest", "terrain", "naturalWonder"]),
+      row("Actions", ["action", "constructionAction"]),
+      row("Faction powers", ["factionAction"]),
+      row("Anomalies", ["pointOfInterest"]),
+      row("Terrains", ["terrain"]),
+      row("Natural wonders", ["naturalWonder"]),
     ],
   },
   {
@@ -87,10 +90,17 @@ export const rowsHere = rows.filter(({ address }) => address.startsWith("/codex"
 
 export const rowOf = (kind: ListKind) => rows.find(({ kinds }) => kinds?.includes(kind));
 
+/** These stand with what they belong to. A battle skill of a Unit has an ability of the same name, and only that one says what it does. */
+const withAnother: Partial<Record<ListKind, string>> = {
+  battleSkill: "/codex?view=effects&kind=ability",
+  extractor: "/cities?view=resources",
+  heroSkillTree: "/heroes?view=skills",
+  victoryCondition: "/codex?view=winning",
+};
+
 /** Where the list of a kind is, if the contents have no table of it. */
 export function listElsewhere(kind: ListKind): string | undefined {
   const row = rowOf(kind);
-  // These stand with what they belong to: the tree of a class, and the Extractor of a resource.
-  if (!row) return { heroSkillTree: "/heroes?view=skills", extractor: "/cities?view=resources", victoryCondition: "/codex?view=winning" }[kind as string];
+  if (!row) return withAnother[kind];
   return row.address === contentsAddress({ kind: row.kinds![0] }) ? undefined : row.address;
 }

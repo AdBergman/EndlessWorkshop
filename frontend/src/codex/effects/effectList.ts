@@ -6,7 +6,7 @@ import { turns as inTurns } from "@/game/words";
 import { byName } from "../lists";
 
 /** In the order of the list: what stands on a Unit in a battle is asked for most often. */
-const groups: EffectGroup[] = [
+export const groups: EffectGroup[] = [
   "battleStatus",
   "unitStatus",
   "activeSkill",
@@ -35,6 +35,7 @@ export interface EffectFilters {
   question: string;
   /** Only one of the two. */
   kind?: "ability" | "status";
+  group?: EffectGroup;
   does?: Does;
   who?: Kind;
   isNegative: boolean;
@@ -42,10 +43,11 @@ export interface EffectFilters {
 
 /** What the address asks for. A word that is no filter is none. */
 export function filtersOf(params: URLSearchParams): EffectFilters {
-  const [kind, does, who] = ["kind", "does", "who"].map((name) => params.get(name));
+  const [kind, group, does, who] = ["kind", "group", "does", "who"].map((name) => params.get(name));
   return {
     question: (params.get("q") ?? "").trim(),
     kind: kind === "ability" || kind === "status" ? kind : undefined,
+    group: groups.find((one) => one === group),
     // The file has such words only for abilities, and a bad one only among the statuses.
     does: does && Object.hasOwn(doing, does) && kind !== "status" ? (does as Does) : undefined,
     who: owners.find((one) => one === who),
@@ -61,16 +63,18 @@ export function linesOf({ effects, text }: EffectRow): EffectLine[] {
 /** What passes a filter, under its name in the address. */
 export const passes = {
   kind: ({ ref }: EffectRow, kind: string) => ref.kind === kind,
+  group: (row: EffectRow, group: string) => row.group === group,
   does: (row: EffectRow, does: string) => !!row.does?.includes(does as Does),
   who: (row: EffectRow, who: string) => !!row.who?.[who as Kind],
   negative: (row: EffectRow, _: string) => !!row.negative,
 };
 
-export const noEffectFilters: Record<keyof typeof passes, null> = { kind: null, does: null, who: null, negative: null };
+export const noEffectFilters: Record<keyof typeof passes, null> = { kind: null, group: null, does: null, who: null, negative: null };
 
-export function found(rows: EffectRow[], { question, kind, does, who, isNegative }: EffectFilters): SearchResult<EffectRow> {
+export function found(rows: EffectRow[], { question, kind, group, does, who, isNegative }: EffectFilters): SearchResult<EffectRow> {
   const isInside = (row: EffectRow) =>
     (!kind || passes.kind(row, kind)) &&
+    (!group || passes.group(row, group)) &&
     (!does || passes.does(row, does)) &&
     (!who || passes.who(row, who)) &&
     (!isNegative || passes.negative(row, "1"));

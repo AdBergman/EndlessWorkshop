@@ -15,7 +15,7 @@ describe("the head of an entry", () => {
     [thingTerm, "Copper explained", "Swept up by every wick."],
     [thingStatus, "Dazzled · Status", "While dazzled: -2 Range."],
     [thingTrait, "Sweet Talk · Trait", publicRouteSeo.codex.description],
-    [thingAction, "Hush · Faction action", "Everybody is quiet."],
+    [thingAction, "Hush · Faction power", "Everybody is quiet."],
     [thingCouncil, "Oil for All · Council effect", "+5 Warm Nights. +3 Copper on Reed Torch. -10% Soup consumption."],
     [thingPopulation, "Night Owls · Population", "+2 Songs."],
     [thingAskedFor, "Dazzled, badly · Status", publicRouteSeo.codex.description],

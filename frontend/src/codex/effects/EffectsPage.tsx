@@ -24,7 +24,7 @@ import { useOpened } from "@/parts/useOpened";
 import { CodexFrame } from "../CodexFrame";
 import { groupNames } from "../lists";
 import { effectColumns } from "./effectColumns";
-import { doing, filtersOf, found, inGroups, noEffectFilters, owners, passes } from "./effectList";
+import { doing, filtersOf, found, groups as allGroups, inGroups, noEffectFilters, owners, passes } from "./effectList";
 import { Icons } from "./Icons";
 import { useOpenGroups } from "./useOpenGroups";
 import styles from "./EffectsPage.module.css";
@@ -51,12 +51,12 @@ export default function EffectsPage() {
   const place = useRef<HTMLDivElement>(null);
   useMarks(place, filters.question);
 
-  const { question, kind } = filters;
-  const title = kind ? allOfKind(kind) : "Abilities and statuses";
-  const all = kind ? rows.filter((row) => row.ref.kind === kind).length : rows.length;
+  const { question, kind, group } = filters;
+  const title = group ? groupNames[group] : kind ? allOfKind(kind) : "Abilities and statuses";
+  const all = rows.filter((row) => (!kind || passes.kind(row, kind)) && (!group || passes.group(row, group))).length;
   const placeName = question ? `“${question}”` : title;
   const areIcons = params.get("show") === "icons";
-  const isAnyFilterOn = !!filters.does || !!filters.who || filters.isNegative || !!kind;
+  const isAnyFilterOn = !!filters.does || !!filters.who || filters.isNegative || !!kind || !!group;
   const empty = answer ? (
     <NothingFound
       question={question}
@@ -81,7 +81,7 @@ export default function EffectsPage() {
       <PlaceName value={placeName}>
         <CodexFrame
           title={answer ? countOf(result.found.length, all, title.toLowerCase()) : title}
-          nav={{ here: kind && title }}
+          nav={{ here: kind || group ? title : undefined }}
           box={
             <SearchBox
               label="Search abilities and statuses"
@@ -154,7 +154,7 @@ export default function EffectsPage() {
 }
 
 function effectFilters(rows: EffectRow[], params: URLSearchParams): Filter[] {
-  const { kind } = filtersOf(params);
+  const { kind, group } = filtersOf(params);
   const filter = (name: keyof typeof passes, title: string, options: Filter["options"], more?: Partial<Filter>): Filter => {
     let others: EffectRow[] | undefined;
     const count = (value: string) => {
@@ -166,7 +166,8 @@ function effectFilters(rows: EffectRow[], params: URLSearchParams): Filter[] {
     return { name, title, options, count, ...more };
   };
   return [
-    filter("kind", "Kind", (["ability", "status"] as const).map((value) => ({ value, name: allOfKind(value) })), { isInTitle: true }),
+    filter("kind", "Kind", (["ability", "status"] as const).map((value) => ({ value, name: allOfKind(value) })), { isInTitle: !group || undefined }),
+    filter("group", "Group", allGroups.map((value) => ({ value, name: groupNames[value] })), { isInTitle: true }),
     // The file has these words only for abilities, and calls only statuses bad.
     ...(kind === "status" ? [] : [filter("does", "Ability effect", Object.entries(doing).map(([value, name]) => ({ value, name })))]),
     filter("who", "Source", owners.map((value) => ({ value, name: allOfKind(value) }))),

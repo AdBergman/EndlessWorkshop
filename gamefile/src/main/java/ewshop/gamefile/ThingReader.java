@@ -63,7 +63,20 @@ final class ThingReader {
                 effects.never(entry.path()));
     }
 
+    /**
+     * A companion gives the Hero a trait or an ability of its own, and besides that what every companion gives. The file has lines of the
+     * effect only for the second. What tells one companion from another stands first.
+     */
     private List<EffectLine> linesOf(Catalogue.Entry entry) {
+        if (entry.ref().kind() != Kind.PARTNER_EFFECT) {
+            return ownLinesOf(entry);
+        }
+        List<EffectLine> given = effects.given(entry.path()).stream().flatMap(gift -> catalogue.entryAt(gift.target()).stream())
+                .flatMap(gift -> ownLinesOf(gift).stream()).toList();
+        return Stream.concat(given.stream(), ownLinesOf(entry).stream()).toList();
+    }
+
+    private List<EffectLine> ownLinesOf(Catalogue.Entry entry) {
         return Stream.concat(statuses.linkedIn(entry.path(), effects.of(entry.path(), entry.ref().kind())).stream(),
                 Stream.ofNullable(sentences.get(entry.path()))).toList();
     }

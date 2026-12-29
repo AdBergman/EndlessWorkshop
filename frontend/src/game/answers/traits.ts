@@ -259,6 +259,11 @@ export const traits: KindAnswer = {
           "kind": "hero",
           "key": "Hero_Ember",
           "name": "Ember"
+        },
+        {
+          "kind": "partnerEffect",
+          "key": "Partner_Hum",
+          "name": "Humming"
         }
       ],
       "saysAll": true

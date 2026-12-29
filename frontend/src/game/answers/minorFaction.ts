@@ -119,6 +119,31 @@ export const minorFaction: MinorFactionAnswer = {
         {
           "text": [
             {
+              "text": "+1 Warmth"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "This Hero is "
+            },
+            {
+              "text": "Drowsy",
+              "bold": true
+            },
+            {
+              "text": " and cannot have a Pillow."
+            }
+          ],
+          "change": {
+            "how": "takes",
+            "of": [ ]
+          }
+        },
+        {
+          "text": [
+            {
               "text": "+3 Songs"
             }
           ]

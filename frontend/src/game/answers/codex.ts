@@ -12,6 +12,10 @@ export const codex: CodexAnswer = {
       "count": 1
     },
     {
+      "kind": "activeSkill",
+      "count": 3
+    },
+    {
       "kind": "battleSkill",
       "count": 1
     },
