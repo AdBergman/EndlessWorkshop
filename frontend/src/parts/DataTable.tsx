@@ -44,7 +44,7 @@ export interface Column<Row> {
    * Where no column has a place, the table stays one, and leavesBelow says what a phone has.
    */
   place?: "top" | "value" | "text";
-  /** On a phone its value says itself what it is: "Might 4". */
+  /** On a phone its value says itself what it is, "Might 4", and the head does not. So the page has another way to sort by it. */
   isNamed?: true;
   /** How much of the line of values it takes, against the others. */
   share?: number;
@@ -201,8 +201,8 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 key={column.id}
                 first={index === 0}
                 column={column}
-                // Or the head would take more lines than a row. The words say themselves what they are.
-                isOnlyHeard={isBlocks && column.place === "text"}
+                // Or the head would take more lines than a row. The words say themselves what they are, and so do values with their names.
+                isOnlyHeard={isBlocks && (column.place === "text" || column.isNamed === true)}
                 isShort={column.short !== undefined && width !== undefined && width <= (column.shortBelow ?? 1160)}
                 sorting={sorting}
                 onSort={onSort}
