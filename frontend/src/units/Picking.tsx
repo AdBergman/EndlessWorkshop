@@ -33,6 +33,19 @@ export function ToCompare({ unit, picked, onPick, onClose }: ToCompareProps) {
   );
 }
 
+/** What to do next, by how many are chosen. */
+function nextStep(chosen: number): string {
+  if (chosen === 1) return "Open another unit and add it.";
+  return chosen === mostCompared ? `${mostCompared} is the most.` : "";
+}
+
+/** For who does not see the line of the chosen units come. It is always on the page, because only then a change of it is heard. */
+export const PickedAloud = ({ units }: { units: PathUnit[] }) => (
+  <p role="status" className="heard">
+    {units.length > 0 && `To compare: ${units.map(({ ref }) => ref.name).join(", ")}. ${nextStep(units.length)}`}
+  </p>
+);
+
 interface PickedProps {
   units: PathUnit[];
   /** All that can be chosen. */
@@ -63,10 +76,7 @@ export function Picked({ units, all, onPick, onCompare }: PickedProps) {
           </button>
         ))}
       </div>
-      <span role="status" className={`muted ${styles.next}`}>
-        {units.length === 1 && "Open another unit and add it."}
-        {units.length === mostCompared && `${mostCompared} is the most.`}
-      </span>
+      <span className={`muted ${styles.next}`}>{nextStep(units.length)}</span>
       {units.length > 1 && (
         <button className="main-action" onClick={onCompare}>
           Compare {units.length} units

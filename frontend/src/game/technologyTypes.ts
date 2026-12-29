@@ -1,4 +1,4 @@
-import type { EffectLine, Filed, Ref, Source, Text } from "./types";
+import type { EffectLine, Ref, Source, Text, ThingWithFiles } from "./types";
 
 /** GET /api/game/technologies: everything the technologies page shows. */
 export interface TechnologiesAnswer {
@@ -29,7 +29,7 @@ export interface EraEffect {
   effects: EffectLine[];
 }
 
-export interface Technology extends Filed {
+export interface Technology extends ThingWithFiles {
   /** Two technologies can have the same name, each for other factions. Only the key tells them apart. */
   ref: Ref;
   /** The Era in which it can be researched. Absent: it comes from a quest (see sources). */

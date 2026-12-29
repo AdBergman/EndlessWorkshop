@@ -136,7 +136,7 @@ public final class Search {
      * @param most  how many he wants now
      */
     public Found find(String typed, Set<String> kinds, int from, int most) {
-        List<Hit> all = typed.isBlank() && !kinds.isEmpty() ? distinct(byName()) : distinct(search(typed));
+        List<Hit> all = typed.isBlank() && !kinds.isEmpty() ? distinct(byName()) : distinct(search(Question.start(typed)));
         List<Hit> wanted = all.stream().filter(hit -> kinds.isEmpty() || kinds.contains(listOf(hit.ref))).toList();
         List<Count> counts = all.stream().collect(groupingBy(hit -> listOf(hit.ref), counting())).entrySet().stream()
                 .map(kind -> new Count(kind.getKey(), kind.getValue().intValue()))

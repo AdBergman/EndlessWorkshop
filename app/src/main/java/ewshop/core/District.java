@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
  */
 @With
 public record District(Building building, Optional<String> builtBy, List<Adjacency> adjacency, List<EffectLine> priceChanges,
-                       List<Rule> placement, List<Level> levels, List<WithTraits> traits) {
+                       List<Rule> placement, List<Level> levels, List<TraitChanges> traits) {
 
     /**
      * What the traits change that a faction begins with. What they take away stands on the lines of the building.
@@ -24,7 +24,7 @@ public record District(Building building, Optional<String> builtBy, List<Adjacen
      * @param lines   about this kind of District
      * @param general about every District of the faction, or about every one of a higher level
      */
-    public record WithTraits(Ref faction, List<EffectLine> lines, List<EffectLine> general) {}
+    public record TraitChanges(Ref faction, List<EffectLine> lines, List<EffectLine> general) {}
 
     /**
      * @param of     empty for something else than a yield

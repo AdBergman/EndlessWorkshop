@@ -281,7 +281,11 @@ describe("an entry of the Codex", () => {
     answers.set(files, { ...thingInTheFiles, askedForBy: thingAskedFor.askedForBy });
     await userEvent.click(within(fold).getByRole("button", { name: "Try again" }));
     const rows = await within(fold).findAllByRole("listitem");
-    expect(rows.map((row) => row.textContent)).toEqual(["Songs add a share of -0.2", "Light subtract 0.5 × min((OwlCount - 1), LampCount)"]);
+    expect(rows.map((row) => row.textContent)).toEqual([
+      "Songs add a share of -0.2",
+      "Light subtract 0.5 × min((OwlCount - 1), LampCount)",
+      "Naps at least LampCount",
+    ]);
     expect(fold).toHaveTextContent("What depends on itIf the target has the status Dazzled, badlyAbilitiesUnkind Word");
   });
 

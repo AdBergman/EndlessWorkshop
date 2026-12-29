@@ -8,7 +8,7 @@ import static java.util.stream.Collectors.toMap;
 import ewshop.core.Building;
 import ewshop.core.Building.Line;
 import ewshop.core.District;
-import ewshop.core.District.WithTraits;
+import ewshop.core.District.TraitChanges;
 import ewshop.core.EffectLine;
 import ewshop.core.Ref;
 import ewshop.core.Things;
@@ -107,9 +107,10 @@ final class DistrictTraits {
         List<Ref> who = building.onlyFor().isEmpty() ? factions.major().stream().map(catalogue::withKey).toList() : building.onlyFor();
         List<Line> lines = building.effects().stream().map(line -> line.withNotFor(notFor(line, path, who))).toList();
         return district.withBuilding(building.toBuilder().effects(lines).build())
-                .withTraits(who.stream().map(faction -> withTraits(faction, path, district))
-                        .filter(traits -> !traits.lines().isEmpty() || !traits.general().isEmpty())
-                        .sorted(comparing((WithTraits traits) -> traits.lines().isEmpty()).thenComparing(WithTraits::faction, Ref.BY_NAME)).toList());
+                .withTraits(who.stream().map(faction -> changesFor(faction, path, district))
+                        .filter(changes -> !changes.lines().isEmpty() || !changes.general().isEmpty())
+                        .sorted(comparing((TraitChanges changes) -> changes.lines().isEmpty()).thenComparing(TraitChanges::faction, Ref.BY_NAME))
+                        .toList());
     }
 
     private Optional<List<Ref>> notFor(Line line, String path, List<Ref> factions) {
@@ -121,7 +122,7 @@ final class DistrictTraits {
         return factions.traitsOf(faction.key()).stream().filter(said::containsKey);
     }
 
-    private WithTraits withTraits(Ref faction, String path, District district) {
+    private TraitChanges changesFor(Ref faction, String path, District district) {
         var own = new ArrayList<EffectLine>();
         var general = new ArrayList<EffectLine>();
         traitsOf(faction).forEach(trait -> {
@@ -138,7 +139,7 @@ final class DistrictTraits {
                 }
             }
         });
-        return new WithTraits(faction, own.stream().distinct().toList(), general.stream().distinct().toList());
+        return new TraitChanges(faction, own.stream().distinct().toList(), general.stream().distinct().toList());
     }
 
     private boolean isItsOwn(String tag, String path) {

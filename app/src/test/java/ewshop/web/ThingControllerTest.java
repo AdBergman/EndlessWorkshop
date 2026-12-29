@@ -97,7 +97,8 @@ class ThingControllerTest {
         assertThat(files("Status_Night_Shift")).hasStatusOk().bodyJson().isStrictlyEqualTo("""
                 {"values": [
                   {"what": "Songs", "how": "addsAShare", "value": "-0.2"},
-                  {"what": "Light", "how": "subtracts", "value": "0.5 × min((OwlCount - 1), LampCount)"}]}""");
+                  {"what": "Light", "how": "subtracts", "value": "0.5 × min((OwlCount - 1), LampCount)"},
+                  {"what": "Naps", "how": "atLeast", "value": "LampCount"}]}""");
         assertThat(files("Status_Dazzled")).hasStatus(404);
     }
 
@@ -117,6 +118,13 @@ class ThingControllerTest {
         assertThat(files("Ability_Bully")).hasStatus(404);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"Ability_Swing", "Skill_Swing"})
+    void aHeroSkillHasTheNumbersOfTheAbilityThatItGives(String key) {
+        assertThat(files(key)).bodyJson().extractingPath("$.values").asArray()
+                .containsExactly(Map.of("what", "Flames", "how", "adds", "value", "2 × Determination"));
+    }
+
     @Test
     void theRuleBehindAPriceAndARewardHasTheNamesOfTheFile() {
         assertThat(files("Story_Reed_1")).bodyJson().extractingPath("$.values").asArray().containsExactly(
@@ -130,6 +138,13 @@ class ThingControllerTest {
     void whatAsksForAThingWithAPageStandsWithTheFiles() {
         assertThat(files("Resource_Oil")).bodyJson().extractingPath("$.askedForBy[*].by[*].by.key").asArray().contains("Story_Reed_2_Loud");
         assertThat(files("Hero_Pike")).bodyJson().extractingPath("$.askedForBy[*].words").asArray().contains("If the Hero the quest picks is Old Pike");
+    }
+
+    /** An event, a quest and a treaty. The event also has an answer for whoever has the lens, and never offers it. Nor does the sun ever go out. */
+    @Test
+    void onlyAConditionThatCanHoldAsksForAThing() {
+        assertThat(files("Tech_Lens")).bodyJson().extractingPath("$.askedForBy[*].words").asArray().containsExactly(
+                "If you have not learned to hide yet", "Fails if you turn the light on", "If you have researched Lamp Lighting");
     }
 
     @Test

@@ -304,8 +304,8 @@ describe("the details of a hero", () => {
     await click(button("Ember"));
     expect(router.state.location.search).toBe("?open=Hero_Ember");
     expect(button("Ember")).toHaveAttribute("aria-expanded", "true");
-    // Its name, its class and its faction stand in the row above.
-    expect(details().queryByRole("heading", { name: "Ember" })).not.toBeInTheDocument();
+    // Its name, its class and its faction stand in the row above. Only a screen reader hears the name again.
+    expect(details().getByRole("heading", { name: "Ember" })).toHaveClass("heard");
     await act(async () => router.navigate(-1));
     expect(screen.queryByRole("region", { name: /details$/ })).not.toBeInTheDocument();
   });

@@ -154,6 +154,8 @@ describe("the search over all sections", () => {
     await type("{Enter}");
     expect(address()).toBe("/units?open=Mole");
     expect(onClose).toHaveBeenCalled();
+    // Not at the button of the search: the page brings the keyboard to what was found.
+    expect(document.body).toHaveFocus();
   });
 
   it("tells an entry what was searched for, so that the rest of it stands beside it", async () => {

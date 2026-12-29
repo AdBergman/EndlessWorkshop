@@ -1,6 +1,6 @@
 /** The answers for the events. The rules at the top of types.ts hold here too. */
 import type { Outcomes, QuestWait, TalkPage } from "./questTypes";
-import type { Filed, Heading, Ref } from "./types";
+import type { Heading, Ref, ThingWithFiles } from "./types";
 
 /** GET /api/game/events: all that a player can get, by name, without the talk. */
 export interface EventsAnswer {
@@ -17,7 +17,7 @@ export interface EventRow {
 }
 
 /** GET /api/game/events/{key} */
-export interface EventAnswer extends Filed {
+export interface EventAnswer extends ThingWithFiles {
   ref: Ref;
   heading: Heading;
   /** What lets it come. "Can come when", not "comes when": the game draws among those that can. */

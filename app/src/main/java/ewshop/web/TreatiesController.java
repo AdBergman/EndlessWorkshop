@@ -14,10 +14,10 @@ class TreatiesController {
 
     TreatiesController(GameData game, Codex codex) {
         Treaties read = game.treaties();
-        treaties = new TreatiesAnswer(Filed.all(read.all(), Treaty::ref, codex), read.discounts(), read.lowestOpinion(), read.highestOpinion());
+        treaties = new TreatiesAnswer(ThingWithFiles.all(read.all(), Treaty::ref, codex), read.discounts(), read.lowestOpinion(), read.highestOpinion());
     }
 
-    record TreatiesAnswer(List<Filed<Treaty>> treaties, List<Treaty.Discount> discounts, int lowestOpinion, int highestOpinion) {}
+    record TreatiesAnswer(List<ThingWithFiles<Treaty>> treaties, List<Treaty.Discount> discounts, int lowestOpinion, int highestOpinion) {}
 
     /** Everything that the table of treaties shows. */
     @GetMapping("/api/game/treaties")

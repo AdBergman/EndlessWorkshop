@@ -16,10 +16,10 @@ class EquipmentController {
 
     EquipmentController(GameData game, Codex codex) {
         Equipment read = game.equipment();
-        equipment = new EquipmentAnswer(Filed.all(read.items(), Item::ref, codex), read);
+        equipment = new EquipmentAnswer(ThingWithFiles.all(read.items(), Item::ref, codex), read);
     }
 
-    record EquipmentAnswer(List<Filed<Item>> items, @JsonUnwrapped @JsonIgnoreProperties("items") Equipment others) {}
+    record EquipmentAnswer(List<ThingWithFiles<Item>> items, @JsonUnwrapped @JsonIgnoreProperties("items") Equipment others) {}
 
     /** Everything that the list of equipment and one opened item show. */
     @GetMapping("/api/game/equipment")

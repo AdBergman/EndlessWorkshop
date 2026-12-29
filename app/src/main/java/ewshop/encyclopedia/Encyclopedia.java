@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -137,9 +138,9 @@ class Encyclopedia implements RouterFunction<ServerResponse> {
         return namesakes.mainOf(entry).equals(entry.ref());
     }
 
-    /** What to search for. Behind the name an address can have a key. */
+    /** What to search for: behind the word for its kind, and before a key. "//" has no part at all. */
     static Optional<String> nameIn(String address) {
-        String[] parts = address.split("/");
-        return Optional.of(parts[Math.min(1, parts.length - 1)]).filter(name -> NAME.matcher(name).matches()).map(name -> name.replace('-', ' '));
+        return Stream.of(address.split("/")).limit(2).reduce((_, last) -> last).filter(name -> NAME.matcher(name).matches())
+                .map(name -> name.replace('-', ' '));
     }
 }

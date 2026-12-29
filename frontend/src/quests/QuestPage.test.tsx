@@ -191,7 +191,7 @@ describe("a task", () => {
     expect(page().getByRole("link", { name: "Hush" })).toBeInTheDocument();
     expect(words).toContain("Give … something for the noise.");
     expect(words).toContain("You give away:50 Copper100 to 400 Lamp OilEra 1 to 3: 100 / 200 / 400 Unit");
-    expect(words).toContain("You turn the light on.");
+    expect(words).toContain("Fails if you turn the light on.");
     expect(page().getByText(/^If it fails:/)).toHaveTextContent("If it fails: chapter 2, step 1, after a failure");
   });
 

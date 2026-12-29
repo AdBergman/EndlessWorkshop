@@ -125,7 +125,7 @@ export const questWithATask: QuestAnswer = {
             }
           },
           "failsWhen": [
-            "You turn the light on"
+            "Fails if you turn the light on"
           ]
         }
       ],

@@ -32,24 +32,6 @@
             "url": "https://endlessworkshop.dev/heroes"
         }
     </script>
-    <script>
-        const isPhone = window.innerWidth <= 768;
-        const metaViewport = document.querySelector('meta[name="viewport"]');
-
-        if (metaViewport) {
-            if (isPhone) {
-                metaViewport.setAttribute(
-                    'content',
-                    'width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes'
-                );
-            } else {
-                metaViewport.setAttribute(
-                    'content',
-                    'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'
-                );
-            }
-        }
-    </script>
     <title>Heroes, skills and equipment | Endless Legend 2</title>
     <script type="module" src="./src/index.tsx"></script>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ddf9aa99d6af4a199aceb33b44806912"}'></script>

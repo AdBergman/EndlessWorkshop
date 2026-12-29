@@ -25,6 +25,13 @@
   z-index: 51;
 }
 
+/* Only seen while the keyboard is there: over the name of the site. */
+.site-skip {
+  position: absolute;
+  z-index: 1;
+  background: var(--raised);
+}
+
 .site-brand {
   display: flex;
   flex: none;
