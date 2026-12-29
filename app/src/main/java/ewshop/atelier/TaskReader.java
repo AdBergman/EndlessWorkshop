@@ -104,6 +104,19 @@ final class TaskReader {
             return all.stream().allMatch(version -> !aboutThePlayer(version).isEmpty());
         }
 
+        /** Any one of these is enough. A version without a condition can always come, and then the others say nothing. */
+        List<String> anyOf(Function<Version, List<Condition>> conditions) {
+            List<List<Condition>> each = all.stream().map(conditions).toList();
+            return each.stream().anyMatch(List::isEmpty) ? List.of() : (task.numbers().isEmpty() ? each : List.of(forAnyNumber(each))).stream()
+                    .map(one -> one.stream().map(Condition::plain).collect(joining(" and "))).distinct().filter(not(String::isEmpty)).toList();
+        }
+
+        /** Where one number ends the next one begins. So only who has too little for the lowest or too much for the highest gets none. */
+        private static List<Condition> forAnyNumber(List<List<Condition>> rising) {
+            return Stream.concat(rising.getFirst().stream().filter(not(Condition::isALimitAbove)),
+                    rising.getLast().stream().filter(Condition::isALimitAbove)).toList();
+        }
+
         Joined with(Joined other) {
             return new Joined(task, Stream.of(versions, other.versions).flatMap(List::stream).toList(),
                     Stream.of(all, other.all).flatMap(List::stream).toList());
@@ -172,6 +185,7 @@ final class TaskReader {
                 .action(completion.flatMap(what -> actionOf(what, place + ".completion[0]", quest.links())))
                 .price(completion.map(what -> prices(what, place + ".completion[0]", quest.links())).orElse(List.of()))
                 .onlyIf(List.of())
+                .needs(List.of())
                 .territory(Optional.empty())
                 .instead(Optional.empty())
                 .leadsTo(Optional.ofNullable(quest.next(answer, number)).flatMap(stops))
@@ -288,8 +302,10 @@ final class TaskReader {
         List<Version> likely = all.stream().flatMap(one -> one.all().stream())
                 .filter(version -> version.weight() * WAY_OUT > all.getFirst().weight()).toList();
         boolean isWayOut = !likely.isEmpty() && task.all().stream().noneMatch(likely::contains) && !task.hasCondition();
+        List<String> onlyIf = task.anyOf(TaskReader::aboutThePlayer);
         return task.task().toBuilder()
-                .onlyIf(task.task().numbers().isEmpty() ? whenItCanCome(task) : List.of())
+                .onlyIf(onlyIf)
+                .needs(onlyIf.isEmpty() ? task.anyOf(TaskReader::withAName) : List.of())
                 .territory(task.words()
                         .flatMap(words -> TerritoryWords.of(words, task.all().stream().map(version -> Conditions.of(version.picks())).toList())))
                 .instead(isWayOut ? insteadOf(task, likely) : Optional.empty())
@@ -317,16 +333,14 @@ final class TaskReader {
                 && conditions.stream().allMatch(condition -> ABOUT_A_PLACE.contains(condition.type()) || BESIDE_A_PLACE.contains(condition.type()));
     }
 
-    /** Any one of these is enough. A version without a condition can always come, and then the others say nothing. */
-    private static List<String> whenItCanCome(Joined task) {
-        List<List<Condition>> all = task.all().stream().map(TaskReader::aboutThePlayer).toList();
-        return all.stream().anyMatch(List::isEmpty) ? List.of()
-                : all.stream().map(one -> one.stream().map(Condition::plain).collect(joining(" and "))).distinct().toList();
-    }
-
     private static List<Condition> aboutThePlayer(Version version) {
         return Stream.concat(Conditions.of(version.onlyIf()).stream(),
                 Conditions.of(version.picks()).stream().filter(condition -> ABOUT_THE_PLAYER.contains(condition.type()))).toList();
+    }
+
+    /** Those that a player can look for himself. */
+    private static List<Condition> withAName(Version version) {
+        return all(version).filter(condition -> !condition.isAMark() && !condition.isBetweenTwoPicks()).toList();
     }
 
     /** What all tasks of an answer give, if it is the same for the player. What no page says of it can still differ. */

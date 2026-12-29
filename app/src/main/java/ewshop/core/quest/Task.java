@@ -17,7 +17,8 @@ import org.jspecify.annotations.Nullable;
  * @param story     what the game's story says about it. Where it names what only the running game knows, there is a gap
  * @param action    that it asks for
  * @param price     what has to be brought or paid
- * @param onlyIf    the game picks this task only if one of these holds; empty when it can always come
+ * @param onlyIf    the game picks this task only if one of these holds, and they are about the player
+ * @param needs     the same where {@code onlyIf} is empty, about places and others. Both empty: it can always come
  * @param mostOften the game draws it at least twice as often as any other. How often it is, nobody can say: that depends on which are possible
  * @param territory what the Territory is like that the game marks for it, behind "The Territory is"; empty where it is about none
  * @param instead   when it is the way out: of what. Empty also for a way out where a note of the game to itself decides
@@ -29,8 +30,9 @@ import org.jspecify.annotations.Nullable;
  */
 @Builder(toBuilder = true)
 public record Task(@Nullable List<Piece> objective, boolean atOnce, List<Rung> numbers, Optional<List<Piece>> story, Optional<Ref> action,
-                   List<Price> price, List<String> onlyIf, boolean mostOften, Optional<String> territory, Optional<Instead> instead, boolean last,
-                   Optional<Stop> leadsTo, Optional<Stop> ifItFails, List<String> failsWhen, Optional<Outcomes> gives) {
+                   List<Price> price, List<String> onlyIf, List<String> needs, boolean mostOften, Optional<String> territory,
+                   Optional<Instead> instead, boolean last, Optional<Stop> leadsTo, Optional<Stop> ifItFails, List<String> failsWhen,
+                   Optional<Outcomes> gives) {
 
     /** @param turns that it has to hold; empty when once is enough */
     public record Rung(int number, Optional<Integer> turns) {}

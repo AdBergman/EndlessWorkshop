@@ -1,5 +1,6 @@
 package ewshop.atelier;
 
+import static java.util.stream.Collectors.joining;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.core.EffectLine;
@@ -14,6 +15,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -201,6 +203,38 @@ class QuestReaderTest {
         change("Story_Reed_1", "at least 3 Wicks\",\"absent\":false", "at least 3 Wicks\",\"absent\":true");
 
         assertThat(tasks(GameFile.read(file), "Story_Reed_1")).hasSize(2).allMatch(task -> task.numbers().isEmpty());
+    }
+
+    /** The numbers between them are for somebody, so only the ends say who gets none. */
+    @ParameterizedTest
+    @CsvSource(textBlock = """
+            you have at least 2 Wicks, you have at least 2 Wicks and you have less than 7 Wicks
+            , """)
+    void whoHasTooLittleOrTooMuchForEveryNumberIsTold(@Nullable String least, @Nullable String told) {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.choices[0].steps[0].onlyIf', json(?), "
+                + "'$.choices[0].steps[1].onlyIf', json(?)) WHERE field = 'questFlow' AND key = 'Story_Reed_1'",
+                least == null ? "null" : conditions(least, "you have less than 3 Wicks"),
+                conditions("you have at least 3 Wicks", "you have less than 7 Wicks"));
+
+        Task wicks = tasks(GameFile.read(file), "Story_Reed_1").getFirst();
+
+        assertThat(wicks.numbers()).hasSize(2);
+        assertThat(wicks.onlyIf()).isEqualTo(Stream.ofNullable(told).toList());
+        assertThat(wicks.needs()).isEmpty();
+    }
+
+    private static String conditions(String... plain) {
+        return "{\"plain\": \"\", \"conditions\": [" + Stream.of(plain)
+                .map(one -> "{\"type\": \"count\", \"plain\": \"" + one + "\", \"absent\": false, \"records\": []}")
+                .collect(joining(", ")) + "]}";
+    }
+
+    @Test
+    void aTaskThatNeedsAPlaceCannotAlwaysCome() {
+        List<Task> tasks = tasks(GameFile.read(file), "Story_Reed_3_Open");
+
+        assertThat(tasks).allMatch(task -> task.onlyIf().isEmpty());
+        assertThat(tasks).extracting(Task::needs).containsExactly(List.of("the tile has a door"), List.of("the tile has a window"), List.of());
     }
 
     @Test

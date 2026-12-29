@@ -23,6 +23,8 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
     /** What the game chooses by itself, and does not show beforehand. */
     private static final Pattern A_PICK = Pattern.compile("the (quest picks|event picked)");
 
+    private static final Pattern LESS = Pattern.compile("\\b(less than|at most)\\b", Pattern.CASE_INSENSITIVE);
+
     /** The moment of an event is about an empire, and it always has to be the player's own. */
     private static final Set<String> ABOUT_THE_READER = Set.of("the empire is your empire", "the owner is your empire");
 
@@ -60,6 +62,11 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
 
         boolean isAMark() {
             return plain.contains(MARK);
+        }
+
+        /** Who has more than that does not get it. */
+        boolean isALimitAbove() {
+            return absent || LESS.matcher(plain).find();
         }
 
         /** "The settlement the event picked is at most 9 tiles from the territory the event picked" names nothing that a player could look for. */

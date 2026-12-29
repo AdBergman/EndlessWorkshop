@@ -266,12 +266,15 @@ describe("a task", () => {
 
   it("keeps the long conditions of several tasks behind a press", async () => {
     const [task] = questWithATask.answers[0].tasks;
-    await openWith({ tasks: [{ ...task, onlyIf: ["it is dark", "it is late"] }, { ...task, objective: [{ text: "Go home" }] }] });
+    const home: QuestTask = { ...task, objective: [{ text: "Go home" }], onlyIf: [], needs: [] };
+    const door: QuestTask = { ...home, objective: [{ text: "Knock" }], needs: ["the tile has a door"] };
+    await openWith({ tasks: [{ ...task, onlyIf: ["it is dark", "it is late"] }, home, door] });
 
     const which = page().getByText("When the game gives which").closest("details");
     expect(which).not.toHaveAttribute("open");
     expect(wordsOf(which)).toContain("only if it is dark or it is late");
     expect(wordsOf(which)).toContain("Go home: can always come");
+    expect(wordsOf(which)).toContain("Knock: only if the tile has a door");
   });
 
   it("keeps them open for who goes on and comes back", async () => {

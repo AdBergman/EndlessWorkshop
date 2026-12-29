@@ -119,6 +119,8 @@ export interface QuestTask {
   price: QuestPrice[];
   /** The game picks this task only if one of these holds. Empty: it can always come. */
   onlyIf: string[];
+  /** The same where `onlyIf` is empty, about places on the map and others. Both empty: it can always come. */
+  needs: string[];
   /** The game picks it at least twice as often as any other. How often it is, nobody can say. */
   mostOften?: true;
   /** What the Territory is like that the game marks for it, behind "The Territory is". Absent: it is about none, or the file does not say it. */

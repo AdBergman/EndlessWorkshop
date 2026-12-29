@@ -76,10 +76,10 @@ export function AnswerColumn({ quest, answer: { word, tasks, gives }, story, pac
           className={styles.when}
         >
           <ul>
-            {hidden.map(({ objective, onlyIf }, index) => (
+            {hidden.map(({ objective, onlyIf, needs }, index) => (
               <li key={index}>
                 {hidden.length > 1 && <strong>{textInWords(objective ?? [])}: </strong>}
-                {onlyIf.length > 0 ? `only if ${anyOf(onlyIf)}` : "can always come"}
+                {whenInWords(onlyIf.length > 0 ? onlyIf : needs)}
               </li>
             ))}
           </ul>
@@ -95,6 +95,8 @@ export function AnswerColumn({ quest, answer: { word, tasks, gives }, story, pac
     </section>
   );
 }
+
+const whenInWords = (conditions: string[]) => (conditions.length > 0 ? `only if ${anyOf(conditions)}` : "can always come");
 
 const textOf = ({ story }: QuestTask) => textInWords(story ?? []);
 
