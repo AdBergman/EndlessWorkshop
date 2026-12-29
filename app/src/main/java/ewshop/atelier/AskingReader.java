@@ -20,7 +20,7 @@ final class AskingReader {
     /**
      * Every condition stands in a list, and one of its fields names what it is about. Left out is what never happens, by itself or
      * because the whole list never holds, what the game does not look at, and what is only said in a talk. A part of a battle that does nothing
-     * but bring, spread or end the same status asks for it too, but that is told already.
+     * but bring, spread or end the same status asks for it too, but that is told already. So is the trait or the affinity that a treaty needs.
      */
     private static final String CONDITIONS = """
             WITH named AS (
@@ -38,7 +38,7 @@ final class AskingReader {
             FROM asked
             WHERE coalesce(condition ->> '$.notChecked', condition ->> '$.here', condition ->> '$.never',
                     json_extract(value, whole_list || '.never')) IS NULL
-                AND (field <> 'treatyTerms' OR condition ->> '$.absent')
+                AND (field <> 'treatyTerms' OR condition ->> '$.absent' OR condition ->> '$.type' IN ('technology', 'treaty'))
                 AND (field <> 'battleEffects' OR json_extract(value, part || '.never') IS NULL AND EXISTS (
                     SELECT 1 FROM json_each(json_extract(asked.value, asked.part || '.effects')) does
                     WHERE does.value ->> '$.never' IS NULL AND (does.value ->> '$.kind' NOT IN ('addStatus', 'removeStatus') OR NOT EXISTS (

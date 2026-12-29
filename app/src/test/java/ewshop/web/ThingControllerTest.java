@@ -132,11 +132,11 @@ class ThingControllerTest {
         assertThat(files("Hero_Pike")).bodyJson().extractingPath("$.askedForBy[*].words").asArray().contains("If the Hero the quest picks is Old Pike");
     }
 
-    /** The Storm also has an answer for whoever has it, and the game never offers that one. Nor does the sun ever go out. */
+    /** An event, a quest and a treaty. The event also has an answer for whoever has the lens, and never offers it. Nor does the sun ever go out. */
     @Test
-    void aConditionThatNeverHoldsAsksForNothing() {
-        assertThat(files("Tech_Lens")).bodyJson().extractingPath("$.askedForBy[*].words").asArray()
-                .containsExactly("If you have not learned to hide yet", "Fails if you turn the light on");
+    void onlyAConditionThatCanHoldAsksForAThing() {
+        assertThat(files("Tech_Lens")).bodyJson().extractingPath("$.askedForBy[*].words").asArray().containsExactly(
+                "If you have not learned to hide yet", "Fails if you turn the light on", "If you have researched Lamp Lighting");
     }
 
     @Test
