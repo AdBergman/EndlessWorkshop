@@ -11,7 +11,7 @@ import java.util.Optional;
  * @param opens     what the way opens; empty when it gives the thing itself
  * @param era       the first Era of this way; empty from the start, and for what does not come with an Era
  * @param step      which step of a gauge or a population
- * @param answer    what the player has to answer in the quest, in the words of the button; empty where that does not matter
+ * @param answer    what the player has to answer in the quest or the event, in the words of the buttons; empty where that does not matter
  * @param sometimes only in some versions of the quest
  * @param oneOfSeveral it gives one of several things, so perhaps another
  * @param oneOf     so many things there are of which it gives one; empty where the file does not say it of this way

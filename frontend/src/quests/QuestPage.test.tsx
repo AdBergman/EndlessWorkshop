@@ -268,6 +268,17 @@ describe("a task", () => {
     expect(page().getAllByText("The story ends here")).toHaveLength(1);
   });
 
+  it("picks one of the usual ones, and only else the one that has a condition of its own too", async () => {
+    const [task] = questWithATask.answers[0].tasks;
+    const door = { ...task, objective: [{ text: "Knock" }], when: ["with a door"] };
+    const wait: QuestTask = { ...task, objective: [{ text: "Wait" }], when: ["if your best House has a chair"], instead: "otherwise" };
+    await openWith({ tasks: [{ ...task, when: ["if it is dark"] }, door, wait] });
+    const words = wordsOf(page().getByRole("article"));
+
+    expect(words).toContain("The game picks one of these 2 when the quest begins:");
+    expect(words).toMatch(/Otherwise: Wait ?Only if your best House has a chair\./);
+  });
+
   it("says openly which one comes, where another one is for everybody else", async () => {
     await openAt("/quests/Story_Reed_3_Shut");
     const words = wordsOf(page().getByRole("article"));

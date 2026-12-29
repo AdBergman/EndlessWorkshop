@@ -161,7 +161,8 @@ describe("an event", () => {
         "What it doesCatches moths, too. Fishing Rod, Equipment",
     );
     expect(card("Dance")).toMatch(/An enemy army appears: Heron/);
-    expect(page().getByText("Can come at the start of a turn, from turn 20, with a councilor with an Oil effect.")).toBeInTheDocument();
+    const when = "Can come at the start of a turn, from turn 20, with a councilor with an Oil effect, and something the file does not explain.";
+    expect(page().getByText(when)).toBeInTheDocument();
     expect(page().getByText("Once in a game for each empire.")).toBeInTheDocument();
     expect(page().getByText("Not for the Owl Court.")).toBeInTheDocument();
     expect(within(page().getByRole("navigation", { name: "Other quests" })).getByRole("link", { current: "page" })).toHaveTextContent("The Long Storm");

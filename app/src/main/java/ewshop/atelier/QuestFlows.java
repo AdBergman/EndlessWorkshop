@@ -6,6 +6,7 @@ import ewshop.atelier.QuestFlow.Choice;
 import ewshop.core.Ref;
 import java.util.ArrayDeque;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -145,8 +146,8 @@ final class QuestFlows {
     }
 
     /** @param answer its name from inside the game */
-    Optional<String> words(@Nullable String quest, String answer) {
-        return choices(quest).stream().filter(choice -> answer.equals(choice.choice())).findFirst().flatMap(this::words);
+    Optional<String> words(@Nullable String quest, @Nullable String answer) {
+        return choices(quest).stream().filter(choice -> choice.choice() != null && choice.choice().equals(answer)).findFirst().flatMap(this::words);
     }
 
     /** It does not matter what the player answers. */
@@ -187,22 +188,21 @@ final class QuestFlows {
 
     /** Where those come who fail. */
     Set<Quest> afterFailing(Quest quest) {
-        return quest.answers().flatMap(answer -> quest.versions(answer).stream().flatMap(version -> find(quest.fail(answer, version)).stream()))
-                .collect(toCollection(LinkedHashSet::new));
+        return quest.answers().flatMap(answer -> afterFailing(quest, answer)).collect(toCollection(LinkedHashSet::new));
     }
 
-    boolean isRightBefore(Quest quest, Quest later) {
-        return after(quest).contains(later) || afterFailing(quest).contains(later);
+    Stream<Quest> afterFailing(Quest quest, int answer) {
+        return quest.versions(answer).stream().flatMap(version -> find(quest.fail(answer, version)).stream());
     }
 
-    /** There is a way from the one to the other. A quest does not lead to itself. */
+    /** There is a way from the one to the other. Some lead back to themselves. */
     boolean leadsTo(Quest quest, Quest later) {
-        var known = new LinkedHashSet<>(List.of(quest));
-        for (var open = new ArrayDeque<>(known); !open.isEmpty();) {
+        var known = new HashSet<Quest>();
+        for (var open = new ArrayDeque<>(List.of(quest)); !open.isEmpty();) {
             Quest next = open.remove();
             Stream.concat(after(next).stream(), afterFailing(next).stream()).filter(known::add).forEach(open::add);
         }
-        return !quest.equals(later) && known.contains(later);
+        return known.contains(later);
     }
 
     /** With one version of its answers, the story ends. */
