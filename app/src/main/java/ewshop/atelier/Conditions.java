@@ -26,6 +26,8 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
     /** What the game chooses by itself, and does not show beforehand. */
     private static final Pattern A_PICK = Pattern.compile("the (quest picks|event picked)");
 
+    private static final Pattern OF_YOURS = Pattern.compile("\\bthe (\\w+) of yours the quest picks");
+
     private static final Pattern A_TASK = Pattern.compile("\"(Have |Do not have )(.*)\" is (done already|not done yet)");
     private static final String AT_LEAST = "at least ";
     private static final Pattern LESS = Pattern.compile("\\b(less than|at most)\\b", Pattern.CASE_INSENSITIVE);
@@ -78,7 +80,7 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
         String inPlainWords() {
             Matcher task = A_TASK.matcher(plain);
             if (!task.matches()) {
-                return plain.replace(" " + MARK, "");
+                return withChosenThings(plain.replace(" " + MARK, ""));
             }
             String what = task.group(2).replaceFirst(" in Empire$", "").replaceFirst("\\bNumber of ", "").replaceFirst("^(?=\\d)", AT_LEAST);
             if (task.group(3).equals("done already")) {
@@ -132,6 +134,11 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
 
     Conditions flatMap(Function<Condition, Stream<Condition>> change) {
         return new Conditions(plain, never, conditions.stream().flatMap(change).toList());
+    }
+
+    /** "The city of yours the quest picks" is "your city chosen by the quest". */
+    static String withChosenThings(String words) {
+        return OF_YOURS.matcher(words).replaceAll("your $1 the quest picks").replace("the quest picks", "chosen by the quest");
     }
 
     /** What only comes in the tutorial never comes in a game, and the site is about the game. */

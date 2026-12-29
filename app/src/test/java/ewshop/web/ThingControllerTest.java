@@ -137,7 +137,8 @@ class ThingControllerTest {
     @Test
     void whatAsksForAThingWithAPageStandsWithTheFiles() {
         assertThat(files("Resource_Oil")).bodyJson().extractingPath("$.askedForBy[*].by[*].by.key").asArray().contains("Story_Reed_2_Loud");
-        assertThat(files("Hero_Pike")).bodyJson().extractingPath("$.askedForBy[*].words").asArray().contains("If the Hero the quest picks is Old Pike");
+        assertThat(files("Hero_Pike")).bodyJson().extractingPath("$.askedForBy[*].words").asArray()
+                .contains("If the Hero chosen by the quest is Old Pike");
     }
 
     /** An event, a quest and a treaty. The event also has an answer for whoever has the lens, and never offers it. Nor does the sun ever go out. */
