@@ -667,15 +667,16 @@ describe("the units page", () => {
     const units = answer.units.map((unit) => (unit.ref.key === "Unit_Beacon" ? { ...unit, era: 3 } : unit));
     answers.mockImplementation(() => Response.json({ ...answer, units }));
     const router = await openAt("/units?compare=Unit_Heron,Unit_Beacon");
-    const prices = (title: string) => compared().getAllByText(title).map((term) => wordsOf(term.nextElementSibling as HTMLElement));
+    const prices = (title: string) => within(compared().getByRole("row", { name: new RegExp(`${title}`) })).getAllByRole("cell").map(wordsOf);
     // Without an Era in the address it is the first in which both can be had.
     expect(numberOf("Prices in Era", 3)).toHaveAttribute("aria-pressed", "true");
-    expect(prices("Last step")).toEqual(["150 Labour to recruit", "350 Copper and 5 Lamp Oil to specialize"]);
-    expect(prices("Whole path")).toEqual(["150 Labour", "170 Labour, 350 Copper and 5 Lamp Oil"]);
+    // 150 Labour are neither more nor less than 350 Copper.
+    expect(prices("Price")).toEqual(["150 Labour", "350 Copper5 Lamp Oil"]);
+    expect(prices("All steps")).toEqual(["150 Labour better ", "170 Labour350 Copper5 Lamp Oil"]);
 
     await click(numberOf("Prices in Era", 1));
     expect(router.state.location.search).toBe("?compare=Unit_Heron%2CUnit_Beacon&at=1");
-    expect(prices("Whole path")).toEqual(["150 Labour from Era 3", "170 Labour, 350 Copper and 5 Lamp Oil from Era 3"]);
+    expect(prices("Price")).toEqual(["150 Labourfrom Era 3", "350 Copper5 Lamp Oilfrom Era 3"]);
 
     await click(compared().getByRole("button", { name: "Close" }));
     expect(router.state.location.search).toBe("");

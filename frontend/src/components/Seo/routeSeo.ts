@@ -150,14 +150,14 @@ export const publicRouteSeo: Record<PublicRouteSeoKey, PublicRouteSeoConfig> = {
     },
     summary: {
         path: "/summary",
-        title: titled("Game report, your own match"),
+        title: titled("Summary of your game"),
         description:
             "Open the report of a finished Endless Legend 2 game: the scores, when each Era began, what every empire researched, and every City at the end.",
         indexable: true,
         jsonLd: {
             "@context": "https://schema.org",
             "@type": "WebPage",
-            name: "Game report, your own match",
+            name: "Summary of your game",
             description: "Shows the report of a finished Endless Legend 2 game: scores, Eras, technologies and Cities of every empire.",
             url: `${SITE_URL}/summary`,
         },

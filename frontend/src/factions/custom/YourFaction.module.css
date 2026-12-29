@@ -7,6 +7,14 @@
   position: absolute;
 }
 
+/* Two short lines beside the buttons. */
+@media (max-width: 1200px) {
+  .toSortOut {
+    max-width: 110px;
+    line-height: 1.2;
+  }
+}
+
 .chosen {
   position: relative;
 }

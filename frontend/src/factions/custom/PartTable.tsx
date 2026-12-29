@@ -45,7 +45,8 @@ export function PartTable({ answer, groups, shown, own, onTake, sorting, onSort,
     {
       id: "name",
       title: "Part",
-      wraps: 190,
+      // "Order of Zelevas" beside its box and its emblem.
+      wraps: 260,
       cell: (part) => (
         <Name part={part} own={own} onTake={() => onTake(part)} onOpen={() => onOpen(part.ref.key)}>
           {/* Without a heading above. */}

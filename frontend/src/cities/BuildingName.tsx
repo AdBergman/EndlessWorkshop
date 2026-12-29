@@ -1,4 +1,3 @@
-import { GameText } from "@/game/GameText";
 import type { Named } from "@/game/named";
 import type { MajorFaction, YieldKind } from "@/game/types";
 import { RowName } from "@/parts/RowName";
@@ -19,8 +18,6 @@ interface BuildingNameProps {
 /** The picture and the name, and under it what a player has to know before anything else, one fact a line. */
 export function BuildingName({ entry: { building, versions, district }, factions, faction, helps, onOpen }: BuildingNameProps) {
   const notes = [
-    // Special places are easily missed, and then the District cannot be built.
-    ...(district?.placement ?? []).map(({ text, byGame }) => byGame && text && <GameText text={text} />),
     building.onlyFor.length === 1 && <OnlyFor building={building} />,
     // Few Districts have a limit of their own.
     district && building.limit && `Once per ${oncePer(building)}`,
