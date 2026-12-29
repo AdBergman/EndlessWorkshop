@@ -28,13 +28,13 @@ import org.jspecify.annotations.Nullable;
 final class FileValueReader {
     /** An effect makes changes, and has one line for each of them in the same order. The file counts in thousandths. */
     private static final String CHANGES = """
-            WITH rule AS MATERIALIZED (SELECT path, json FROM records WHERE json LIKE '%"PropertyEffects"%')
             SELECT rule.path AS effect, row_number() OVER (PARTITION BY rule.path ORDER BY part.key, change.key) - 1 AS place,
                 change.value ->> '$.TargetProperty' AS property, change.value ->> '$.ToTargetOperation' AS operation,
                 (SELECT group_concat(value, ' ') FROM json_each(change.value, '$.RpnOperationStack')) AS steps,
                 (SELECT group_concat(value ->> '$.RawValue', ' ') FROM json_each(change.value, '$.ConstantStack')) AS thousandths,
                 (SELECT group_concat(value, ' ') FROM json_each(change.value, '$.PropertyLocalName')) AS properties
-            FROM rule, json_each(rule.json, '$.Effects') part, json_each(part.value, '$.PropertyEffects') change
+            FROM records rule, json_each(rule.json, '$.Effects') part, json_each(part.value, '$.PropertyEffects') change
+            WHERE rule.asset_type LIKE '%.Descriptor,%'
             ORDER BY rule.path, place
             """;
 
@@ -45,7 +45,7 @@ final class FileValueReader {
 
     /** The amounts and the prices that a page shows. */
     private static final String RULES = """
-            SELECT DISTINCT link.path, rule.key, rule.value FROM derived_links link
+            SELECT DISTINCT link.path, rule.path AS rule, rule.key, rule.value FROM derived_links link
             JOIN derived_fields rule ON rule.path = link.to_path AND rule.field = 'ruleForm'
             WHERE link.field IN ('productionCost', 'technologyCost', 'instantCosts', 'gives', 'narrativeEvent', 'questFlow', 'factionAction',
                 'minorFactionTerms', 'victoryCondition') AND rule.value ->> '$.state' = 'rule' AND json_array_length(rule.value, '$.inputs') > 0
@@ -66,9 +66,10 @@ final class FileValueReader {
     private record Change(String effect, int place, String property, @Nullable Integer operation, @Nullable String steps, @Nullable String thousandths,
                           @Nullable String properties) {}
 
-    private record PriceChange(String path, String key, boolean multiplies, BigDecimal number) {}
+    private record PriceChange(String path, String key, boolean multiplies, String number) {}
 
-    private record Rule(String path, String key, String value) {}
+    /** @param path of the thing that shows the amount */
+    private record Rule(String path, String rule, String key, String value) {}
 
     private record Form(String text, List<Input> inputs) {}
 
@@ -135,21 +136,29 @@ final class FileValueReader {
     }
 
     private Stream<Raw> changes() {
-        return export.sql(CHANGES).query(Change.class).stream().map(change -> new Raw(change.effect, effects.wordsFor(change.effect, change.place),
-                numbers(change).toList(), change.steps != null, () -> value(change)));
+        return export.sql(CHANGES).query(Change.class).stream()
+                .flatMap(one -> export.bad().leaveOutIfBad(one.effect, "number of an effect", () -> raw(one)).stream());
+    }
+
+    private Raw raw(Change one) {
+        return new Raw(one.effect, effects.wordsFor(one.effect, one.place), numbers(one).toList(), one.steps != null, () -> value(one));
     }
 
     private Stream<Raw> priceChanges() {
         List<PriceChange> all = export.sql(PRICE_CHANGES).query(PriceChange.class).list();
         export.bad().reportIfNone("number that changes a price", all.stream());
-        return all.stream().map(one -> new Raw(one.path, effects.wordsFor(one.path, 0), List.of(one.number), false,
-                () -> new FileValue(one.key, one.multiplies ? How.MULTIPLIES : How.ADDS, written(one.number))));
+        return all.stream().flatMap(one -> export.bad().leaveOutIfBad(one.path, "number that changes a price", () -> raw(one)).stream());
+    }
+
+    private Raw raw(PriceChange one) {
+        var number = new BigDecimal(one.number);
+        return new Raw(one.path, effects.wordsFor(one.path, 0), List.of(number), false,
+                () -> new FileValue(one.key, one.multiplies ? How.MULTIPLIES : How.ADDS, written(number)));
     }
 
     private Stream<Of> rules() {
-        List<Of> found = export.sql(RULES).query(Rule.class).stream().flatMap(rule -> export.bad()
-                .leaveOutIfBad(rule.path, "rule of an amount", () -> new Of(rule.path, new FileValue(rule.key, How.SETS, inTheWordsOfTheFile(rule.value))))
-                .stream()).toList();
+        List<Of> found = export.sql(RULES).query(Rule.class).stream().flatMap(one -> export.bad().leaveOutIfBad(one.rule, "rule of an amount",
+                () -> new Of(one.path, new FileValue(one.key, How.SETS, inTheWordsOfTheFile(one.value)))).stream()).toList();
         export.bad().reportIfNone("rule of an amount", found.stream());
         return found.stream();
     }

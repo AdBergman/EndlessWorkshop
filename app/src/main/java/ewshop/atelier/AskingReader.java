@@ -100,8 +100,16 @@ final class AskingReader {
     private Stream<Relation> conditions(Map<String, Set<Ref>> carriers) {
         List<Condition> found = export.sql(CONDITIONS).query(Condition.class).list();
         export.bad().reportIfNone("condition about a thing", found.stream());
-        return found.stream().flatMap(one -> named(one.of, carriers).flatMap(of -> (one.inBattle ? battle.abilities(one.by) : listed(one.by))
-                .map(by -> Relation.start(of, Way.ASKS_FOR, by).words(Optional.ofNullable(one.words).map(AskingReader::condition)).build())));
+        return found.stream().flatMap(one -> export.bad().leaveOutIfBad(one.by, "condition about a thing", () -> relations(one, carriers)).stream())
+                .flatMap(List::stream);
+    }
+
+    private List<Relation> relations(Condition one, Map<String, Set<Ref>> carriers) {
+        if (one.words == null || one.words.isBlank()) {
+            throw new IllegalStateException("has no words");
+        }
+        return named(one.of, carriers).flatMap(of -> (one.inBattle ? battle.abilities(one.by) : listed(one.by))
+                .map(by -> Relation.start(of, Way.ASKS_FOR, by).words(Optional.of(condition(one.words))).build())).toList();
     }
 
     /** "the target has the status Damaged", but also "Fails if no unit has the status Sick any more". */

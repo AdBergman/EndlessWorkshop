@@ -80,6 +80,39 @@ class CodexReaderTest {
         assertThat(givers(game, "Shaded")).containsExactly("Wide Hat");
     }
 
+    /** SQLite and the readers stop at such a value. What stands beside it is still read, and the site starts. */
+    @ParameterizedTest(name = "{1}")
+    @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
+            "derived_fields SET value = json_set(value, '$.groups[0].onlyIf.conditions[0].plain', '') WHERE key = 'Part_Bully' AND field = 'battleEffects'"
+                    + " | Part_Bully.json, condition about a thing",
+            "derived_fields SET value = json_set(value, '$.value', 'much') WHERE key = 'Modifier_Hush' AND field = 'costModifier'"
+                    + " | Modifier_Hush.json, costModifier",
+            "records SET json = json_set(json, '$.Effects[0].PropertyEffects[0].ConstantStack[0].RawValue', 'much') WHERE key = 'Effect_Bully'"
+                    + " | Effect_Bully.json, number of an effect",
+            "records SET json = substr(json, 2) WHERE key = 'Effect_Bully' | Effect_Bully.json, record",
+            "records SET json = substr(json, 2) WHERE key = 'Effect_Honey_Slots' | Effect_Honey_Slots.json, record"})
+    void aDamagedValueTakesOnlyItsRecordAway(String change, String reported) {
+        TestGameFile.change(file, "UPDATE " + change);
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains(reported));
+        assertThat(game.codex().values()).isNotEmpty();
+        assertThat(game.codex().relations()).extracting(Relation::way).contains(Way.ASKS_FOR);
+    }
+
+    /** Such a place stops the query for all of them. */
+    @Test
+    void aDamagedPlaceOfAConditionDoesNotStopTheStart() {
+        TestGameFile.change(file, "UPDATE derived_links SET place = '$.groups[0.onlyIf.conditions[0].status'"
+                + " WHERE path LIKE '%/Part_Bully.json' AND place = '$.groups[0].onlyIf.conditions[0].status'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).singleElement().asString().contains("What asks for things");
+        assertThat(game.codex().relations()).extracting(Relation::way).contains(Way.HAS).doesNotContain(Way.ASKS_FOR);
+    }
+
     @Test
     void aGiftOfANewSortIsReportedAndNobodyIsSaidToHaveIt() {
         TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, 'SimulationEventEffect_ApplyUnitAbilityOnHero',"
