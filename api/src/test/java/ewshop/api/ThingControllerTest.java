@@ -41,6 +41,12 @@ class ThingControllerTest {
     }
 
     @Test
+    void aCompanionSaysFirstWhatOnlyItGives() {
+        assertThat(preview("Partner_Hum")).bodyJson().extractingPath("$.effects[*].text[0].text").asArray()
+                .containsExactly("+1 Warmth", "This Hero is ", "+3 Songs");
+    }
+
+    @Test
     void theLinesOfAnAbilityComeFromItsTooltipWithoutTheUnfinishedOnes() {
         assertThat(preview("Ability_Glow")).hasStatusOk().bodyJson().isStrictlyEqualTo("""
                 {

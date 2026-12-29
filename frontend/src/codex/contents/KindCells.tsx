@@ -5,16 +5,29 @@ import { allOfKind, oneOf } from "@/game/kinds";
 import { LinesInRow } from "@/game/LinesInRow";
 import { Names } from "@/game/Names";
 import { ThingLink } from "@/game/ThingLink";
+import type { EffectLine } from "@/game/types";
 import { saysTheSame } from "../entry/words";
 import { SaysNothing } from "../SaysNothing";
+import { withoutShared } from "./sharedLines";
 
-export function WhatItDoes({ ref, text, effects = [], brings }: KindRow) {
+interface WhatItDoesProps extends KindRow {
+  /** What every row says, and so stands once over the table. Who takes the table along still gets it with each row. */
+  shared: EffectLine[];
+}
+
+export function WhatItDoes({ ref, text, effects: all = [], brings, shared }: WhatItDoesProps) {
+  const effects = withoutShared(all, shared);
   // A few have the same words twice, as a text and as lines.
   const isTwice = text && saysTheSame(text, effects);
   if (!text && effects.length === 0 && !brings) return <SaysNothing />;
   return (
     <>
       <LinesInRow effects={effects} />
+      {shared.length > 0 && (
+        <div hidden>
+          <LinesInRow effects={shared} />
+        </div>
+      )}
       {text && !isTwice && (
         <p className={effects.length > 0 ? "muted" : undefined}>
           <GameText text={text} />

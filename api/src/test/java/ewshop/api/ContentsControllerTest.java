@@ -39,6 +39,7 @@ class ContentsControllerTest {
         AnswerFile.isUpToDate("words", "WordsAnswer", "codexTypes", json("/words"));
         AnswerFile.isUpToDate("effects", "EffectsAnswer", "codexTypes", json("/effects"));
         AnswerFile.isUpToDate("traits", "KindAnswer", "codexTypes", json("/codex/rows?kind=trait"));
+        AnswerFile.isUpToDate("companions", "KindAnswer", "codexTypes", json("/codex/rows?kind=partnerEffect"));
     }
 
     /** The Reed Folk's own Soup Kitchen shares the row of the common one. */

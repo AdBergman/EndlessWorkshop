@@ -152,7 +152,7 @@ export function WhatItSays({ thing }: { thing: ThingAnswer }) {
   const isTwice = text && saysTheSame(text, effects);
   const isSilent = !text && effects.length === 0 && !never && !lore && !notInTheStandardGame;
   const row = use(RowAbove);
-  const lines = row?.saysLines ? [] : effects;
+  const lines = row?.saysLines ? (row.lines ?? []) : effects;
   const words = row?.saysLines ? row.rest : !isTwice && text;
   const inVain = row?.saysNever ? undefined : never;
   const user = whoHas?.some(({ kind }) => kind === "unit") ? "Unit" : "Hero";

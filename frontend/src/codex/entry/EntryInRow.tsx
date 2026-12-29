@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import type { ThingAnswer } from "@/game/codexTypes";
 import { useExtraOrFailure } from "@/game/load";
 import { ForModders, ValuesInFiles } from "@/game/Opened";
-import type { Ref, Text } from "@/game/types";
+import type { EffectLine, Ref, Text } from "@/game/types";
 import { Waiting } from "@/game/Waiting";
 import { Lore, WhatBelongsToIt, WhatItDoes, WhatItSays } from "./Entry";
 import { RowAbove } from "./rowAbove";
@@ -15,7 +15,7 @@ interface EntryInRowProps {
   /** The name of the list, for the way back from the page of the thing. */
   list?: string;
   /** What stands in its row. Undefined: the row is not there, because a filter or a fold hides it, or a link has named something else. */
-  above?: { names: Ref[]; saysNever?: boolean; rest?: Text };
+  above?: { names: Ref[]; saysNever?: boolean; rest?: Text; lines?: EffectLine[] };
 }
 
 /** Under its row: what the Codex says of a thing besides, in the two places of an opened row. */
@@ -23,9 +23,9 @@ export function EntryInRow({ thing: ref, list, above }: EntryInRowProps) {
   const path = `/things/${encodeURIComponent(ref.key)}`;
   const { answer: thing } = useExtraOrFailure<ThingAnswer>(path);
   const linkTo = useEntryLink(list);
-  const { names = [], saysNever = false, rest } = above ?? {};
+  const { names = [], saysNever = false, rest, lines } = above ?? {};
   return (
-    <RowAbove value={{ names: new Set(names.map(({ key }) => key)), saysLines: above !== undefined, saysNever, rest }}>
+    <RowAbove value={{ names: new Set(names.map(({ key }) => key)), saysLines: above !== undefined, saysNever, rest, lines }}>
       <div className={styles.place}>
         {!above && <h2 className={styles.name}>{ref.name}</h2>}
         {thing ? (

@@ -756,15 +756,6 @@ export const factions: FactionsAnswer = {
           "name": "Whispers"
         }
       ]
-    },
-    "asPartner": [
-      {
-        "text": [
-          {
-            "text": "+3 Songs"
-          }
-        ]
-      }
-    ]
+    }
   }
 };

@@ -3,11 +3,14 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { AppRoutes } from "@/app/App";
 import { codex } from "@/game/answers/codex";
+import { companions } from "@/game/answers/companions";
 import { search } from "@/game/answers/search";
+import { thingCompanion } from "@/game/answers/thingCompanion";
 import { thingTrait } from "@/game/answers/thingTrait";
 import { traits } from "@/game/answers/traits";
 import { forgetAll } from "@/game/load";
 import type { Hit, SearchAnswer } from "@/game/types";
+import { rowsOf } from "@/parts/rowsOf";
 
 vi.mock("@/units/UnitsPage", () => ({ default: () => <main>All units</main> }));
 
@@ -202,5 +205,28 @@ describe("the list of a kind", () => {
     const address = await openAt("/codex?kind=unit");
     expect(await screen.findByText("All units")).toBeInTheDocument();
     expect(address()).toBe("/units");
+  });
+
+  it("says once what every row says, and in the row what only this one does", async () => {
+    vi.stubGlobal("fetch", async (address: string) => {
+      const answer = address.includes("/things/") ? thingCompanion : address.includes("/rows") ? companions : codex;
+      return Response.json(answer);
+    });
+    await openAt("/codex?kind=partnerEffect");
+    const row = await screen.findByRole("row", { name: /^Humming/ });
+    const seen = (element: HTMLElement) => within(element).queryAllByText("+3 Songs").filter((line) => !line.closest("[hidden]"));
+    expect(row).toHaveTextContent("+1 Warmth");
+    expect(screen.getByRole("row", { name: /^Tapping/ })).toHaveTextContent("+1 Range on everybody");
+    expect(seen(row)).toHaveLength(0);
+    expect(screen.getByText("Every companion effect also has:").parentElement).toHaveTextContent(/\+3 Songs$/);
+    // Who takes the table along has no line above it.
+    expect(rowsOf("Companion effects")[1][2]).toBe("+1 Warmth; This Hero is Drowsy and cannot have a Pillow.; +3 Songs");
+
+    // What the row leaves out stands there, and what the row says does not stand there again.
+    await userEvent.click(within(row).getByRole("button", { name: "Humming" }));
+    const details = (await screen.findByRole("link", { name: "Full entry" })).closest("td")!;
+    await waitFor(() => expect(seen(details)).toHaveLength(1));
+    expect(within(details).queryByText("+1 Warmth")).not.toBeInTheDocument();
+    expect(within(details).getByRole("link", { name: /Drowsy/ })).toBeInTheDocument();
   });
 });

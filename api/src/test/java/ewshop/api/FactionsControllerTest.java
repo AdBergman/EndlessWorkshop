@@ -59,11 +59,9 @@ class FactionsControllerTest {
         assertThat(all(MARSH, "$.temper.says[*][*].text")).containsExactly("Opens the door.", "Brings a cup.");
     }
 
-    /** Humming and Tapping do the same. */
     @Test
     void whatEveryMinorFactionSaysAlikeStandsOnce() throws IOException {
         assertThat(all("", "$.sameForAll.joining.prices[*].way")).containsExactly("assimilation", "bribe");
-        assertThat(all("", "$.sameForAll.asPartner[*].text[*].text")).containsExactly("+3 Songs");
     }
 
     /** The Night Owls need six, but a trait of the Lantern Guild makes everybody less shy. */
@@ -526,7 +524,7 @@ class FactionsControllerTest {
         assertThat(JsonPath.<String>read(json(MARSH), "$.elder.asCouncilor.ref.name")).isEqualTo("Oil for All");
         assertThat(all(MARSH, "$.elder.asCouncilor.effects[*].text[0].text")).containsExactly("+5 Warm Nights", "+3 ", "-10% ");
         assertThat(JsonPath.<String>read(json(MARSH), "$.elder.asPartner.ref.name")).isEqualTo("Humming");
-        assertThat(all(MARSH, "$.elder.asPartner.effects[*].text[0].text")).containsExactly("+3 Songs");
+        assertThat(all(MARSH, "$.elder.asPartner.effects[*].text[0].text")).containsExactly("+1 Warmth", "This Hero is ", "+3 Songs");
         assertThat(all("/Minor_Bog", "$.alliance[*].traits[*].name")).containsExactly("Long Beat", "Short Beat");
         assertThat(JsonPath.<String>read(json("/Minor_Bog"), "$.elder.asPartner.ref.name")).isEqualTo("Tapping");
     }

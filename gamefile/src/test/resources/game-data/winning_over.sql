@@ -52,7 +52,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('Descriptor/Tag_Treaty.json', 'basePrices', '[{"price": "forceTreaty", "words": "To hold the pen for somebody costs 30 Influence.",
         "numbers": {"base": 30}, "givenBy": null, "changedBy": []}, {"price": "crossing", "words": "A bridge costs 2 Copper.", "givenBy": null}]');
 
--- The Bog Drummers ask for the same as the Marsh Choir, and their Elder does the same as a partner under another name.
+-- The Bog Drummers ask for the same as the Marsh Choir. As a partner, one Elder gives a trait and the other one an ability, and both the same line.
 INSERT INTO edges (from_path, json_pointer, to_key) VALUES
     ('MinorFactionDefinition/Minor_Bog.json', '/MinorEmpireDescriptors/0/serializableElementName', 'Tag_MinorFaction_Affinity_Hostile');
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
@@ -66,6 +66,14 @@ INSERT INTO derived_fields (path, field, value)
         WHERE path = 'PartnerEffectDefinition/Partner_Hum.json' AND field = 'tooltipLines'
     UNION ALL SELECT 'MinorFactionDefinition/Minor_Bog.json', field, json_set(value, '$.traits', json('["Trait_Drum_1", "Trait_Drum_2"]')) FROM derived_fields
         WHERE path = 'MinorFactionDefinition/Minor_Marsh.json' AND field = 'minorFactionTerms';
+INSERT INTO derived_fields (path, field, value) VALUES
+    ('PartnerEffectDefinition/Partner_Hum.json', 'gives', '[{"list": "Effects", "effects": [
+        {"effect": "SimulationEventEffect_AddHeroTrait", "shown": true, "records": [{"key": "HeroTrait_Drowsy"}]}]}]'),
+    ('PartnerEffectDefinition/Partner_Tap.json', 'gives', '[{"list": "Effects", "effects": [
+        {"effect": "SimulationEventEffect_ApplyUnitAbilityOnHero", "shown": true, "records": [{"key": "Ability_Kindle"}]}]}]');
+INSERT INTO derived_links (path, field, place, to_path) VALUES
+    ('PartnerEffectDefinition/Partner_Hum.json', 'gives', '$[0].effects[0].records[0].key', 'HeroTrait_Definition/HeroTrait_Drowsy.json'),
+    ('PartnerEffectDefinition/Partner_Tap.json', 'gives', '$[0].effects[0].records[0].key', 'UnitAbility/Ability_Kindle.json');
 INSERT INTO derived_links (path, field, place, to_path)
     SELECT 'MinorFactionDefinition/Minor_Bog.json', field, place, to_path FROM derived_links
         WHERE path = 'MinorFactionDefinition/Minor_Marsh.json' AND field = 'minorFactionTerms' AND place LIKE '$.prices%'

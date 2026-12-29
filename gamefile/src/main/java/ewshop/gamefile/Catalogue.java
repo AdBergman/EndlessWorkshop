@@ -172,7 +172,11 @@ final class Catalogue {
     }
 
     Optional<Ref> at(@Nullable String path) {
-        return Optional.ofNullable(byPath.get(path)).map(Entry::ref);
+        return entryAt(path).map(Entry::ref);
+    }
+
+    Optional<Entry> entryAt(@Nullable String path) {
+        return Optional.ofNullable(byPath.get(path));
     }
 
     Optional<Ref> listedAt(String path) {

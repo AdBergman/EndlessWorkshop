@@ -1,5 +1,5 @@
 import { createContext, use } from "react";
-import type { Ref, Text } from "@/game/types";
+import type { EffectLine, Ref, Text } from "@/game/types";
 
 /** What stands in the row of a table already, over an entry that is opened in it. Its details do not say that again. */
 export interface RowAbove {
@@ -11,6 +11,8 @@ export interface RowAbove {
   saysNever: boolean;
   /** What it leaves out of the text. */
   rest?: Text;
+  /** The lines that it leaves out. */
+  lines?: EffectLine[];
 }
 
 /** Undefined on the page of an entry, which says everything itself. */

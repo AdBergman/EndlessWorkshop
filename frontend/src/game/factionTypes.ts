@@ -10,7 +10,7 @@ export interface FactionsAnswer {
   tempers: Temper[];
   winningOver: WinningOver;
   /** What every minor faction says alike. Absent: one of them says something else. */
-  sameForAll: { joining?: Joining; asPartner?: EffectLine[] };
+  sameForAll: { joining?: Joining };
 }
 
 /** What holds for every minor faction, and so stands once. In all lists of factions here, an empty one means all of them. */

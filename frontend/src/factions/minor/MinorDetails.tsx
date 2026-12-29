@@ -67,7 +67,7 @@ export function MinorDetails({ line, answer }: MinorDetailsProps) {
         )}
         {faction && (
           <OpenedSection title="Elder">
-            <ElderLines elder={faction.elder} asEvery={!!answer.sameForAll.asPartner} />
+            <ElderLines elder={faction.elder} />
           </OpenedSection>
         )}
       </div>

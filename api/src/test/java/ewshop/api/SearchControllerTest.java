@@ -44,6 +44,12 @@ class SearchControllerTest {
                 }""");
     }
 
+    /** Every companion gives the Songs, so they tell a reader nothing. */
+    @Test
+    void aCompanionIsFoundWithWhatOnlyItGives() {
+        assertThat(search("Humming")).bodyJson().extractingPath("$.hits[?(@.ref.kind=='partnerEffect')].line").asArray().containsExactly("+1 Warmth");
+    }
+
     @Test
     void aQuestionIsNotNeeded() {
         assertThat(site.get().uri("/api/game/search")).hasStatusOk().bodyJson().isStrictlyEqualTo("{\"q\": \"\", \"all\": 0, \"kinds\": [], \"hits\": []}");

@@ -8,6 +8,7 @@ import ewshop.domain.GameData;
 import ewshop.domain.Ref;
 import ewshop.domain.Thing;
 import ewshop.testing.TestGameFile;
+import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -50,6 +51,17 @@ class ThingReaderTest {
     void everyKindTheExportHasNoWordForGetsOne() {
         assertThat(game.things().byKey().values()).extracting(thing -> thing.ref().kind() + " " + thing.ref().name())
                 .contains("majorFaction Lantern Guild", "unitClass Torchbearer", "resource Moths", "term Wick", "quest Afraid of the Dark");
+    }
+
+    /** Every companion gives the Songs. What only this one gives stands on its trait, or on its ability. */
+    @Test
+    void aCompanionSaysFirstWhatNoOtherOneGives() {
+        assertThat(thing("Partner_Hum").effects()).extracting(EffectLine::words)
+                .containsExactly("+1 Warmth", "This Hero is Drowsy and cannot have a Pillow.", "+3 Songs");
+        List<EffectLine> ofItsAbility = thing("Ability_Kindle").effects();
+        assertThat(ofItsAbility).isNotEmpty();
+        assertThat(thing("Partner_Tap").effects()).startsWith(ofItsAbility.toArray(EffectLine[]::new)).hasSize(ofItsAbility.size() + 1)
+                .last().extracting(EffectLine::words, EffectLine::under).containsExactly("+3 Songs", false);
     }
 
     @Test
