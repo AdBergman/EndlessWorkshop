@@ -16,6 +16,7 @@ export function TreatyDetails({ treaty, answer, sharedChanges }: TreatyDetailsPr
   const { toPropose, toRevoke } = pricesInWords(treaty, answer, sharedChanges);
   const lines = opinionsInWords(opinions);
   const hasMore = lines.length + ends.length + notCertain.length > 0 || !!tribute || !!truce;
+  const canChange = toPropose.notes.length + toRevoke.notes.length > 0;
   // The row has the amounts. Here stands what changes them.
   const prices = (
     <Facts
@@ -63,7 +64,7 @@ export function TreatyDetails({ treaty, answer, sharedChanges }: TreatyDetailsPr
             </OpenedList>
           </OpenedSection>
         )}
-        {!hasMore && <OpenedSection title="How its price changes">{prices}</OpenedSection>}
+        {!hasMore && canChange && <OpenedSection title="How its price changes">{prices}</OpenedSection>}
       </div>
       <div>
         {hasMore && prices}
