@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import type { ThingAnswer } from "@/game/codexTypes";
 import { useExtraOrFailure } from "@/game/load";
-import { ForModders } from "@/game/Opened";
+import { ForModders, ValuesInFiles } from "@/game/Opened";
 import type { Ref, Text } from "@/game/types";
 import { Waiting } from "@/game/Waiting";
 import { Lore, WhatBelongsToIt, WhatItDoes, WhatItSays } from "./Entry";
@@ -33,6 +33,7 @@ export function EntryInRow({ thing: ref, list, above }: EntryInRowProps) {
             <WhatItSays thing={thing} />
             <WhatItDoes thing={thing} />
             <Lore thing={thing} />
+            <ValuesInFiles thing={thing} />
           </>
         ) : (
           <Waiting path={path} of="entry" />
@@ -44,7 +45,7 @@ export function EntryInRow({ thing: ref, list, above }: EntryInRowProps) {
         <p className={styles.page}>
           <Link {...linkTo(ref)}>Full entry</Link>
         </p>
-        <ForModders thing={thing ?? { ref }} />
+        <ForModders thing={thing ?? { ref }} valuesAreApart />
       </div>
     </RowAbove>
   );

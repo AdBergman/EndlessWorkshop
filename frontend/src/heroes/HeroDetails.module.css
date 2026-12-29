@@ -19,6 +19,16 @@
   margin-top: 0;
 }
 
+/* What an item does. Where there is room, two abilities stand side by side. */
+.columns {
+  columns: 2 250px;
+  column-gap: 32px;
+}
+
+.columns li {
+  break-inside: avoid;
+}
+
 .used {
   display: block;
 }

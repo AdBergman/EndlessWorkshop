@@ -290,6 +290,13 @@ describe("the details of an item", () => {
     expect(details().queryByText("Sell price")).not.toBeInTheDocument();
   });
 
+  it("has the values of the game's files once, under what it does", async () => {
+    equipment = { ...inventedItems, items: inventedItems.items.map((item) => ({ ...item, inFiles: "values" })) };
+    await openAt(`${tab}&open=Equipment_Snuffer`);
+    const values = details().getByText("Values in the game's files");
+    expect(values.compareDocumentPosition(details().getByText("Copy the key"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it("says what all abilities do, and where it comes from only where the row does not say it", async () => {
     const abilities = () => details().getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent);
     // Sorted, no heading says which ability all of a type have.

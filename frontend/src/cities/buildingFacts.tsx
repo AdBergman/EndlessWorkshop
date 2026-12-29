@@ -36,6 +36,12 @@ export function needsOf({ building, faction, plan, builtBy }: NeedsProps): Fact 
   ];
 }
 
+/** The column "Unlocked by" names every way. Of a single one there is nothing more to say, unless it is a step on the way to something. */
+export function isSourceInRow(building: Building, faction: MajorFaction | undefined, rowSays: ReadonlySet<string>): boolean {
+  const sources = sourcesFor(building, faction);
+  return rowSays.has("with") && sources.length <= 1 && sources.every(({ step, sometimes }) => !step && !sometimes);
+}
+
 /** "Aspects", "All but Tahuks", each with a link. */
 export function forWhomOf({ onlyFor }: Building, factions: MajorFaction[]): Fact {
   const others = exceptionsOf(onlyFor, factions);
@@ -43,6 +49,10 @@ export function forWhomOf({ onlyFor }: Building, factions: MajorFaction[]): Fact
   if (names.length === 0) return ["Faction", "All"];
   return ["Faction", <>{others.length > 0 && "All but "}{listed(names)}</>];
 }
+
+/** Under the name of an improvement stands who has it, or who does not, with links. Of a chosen faction only what it can have itself. */
+export const isForWhomInRow = ({ onlyFor }: Building, versions: Building[], faction: MajorFaction | undefined, rowSays: ReadonlySet<string>) =>
+  rowSays.has("name") && (onlyFor.length < 2 || (!faction && versions.length === 0));
 
 /** "Only Aspects" stands under the name, with its link. */
 export const isOnlyForInRow = ({ onlyFor }: Building, rowSays: ReadonlySet<string>) => rowSays.has("name") && onlyFor.length === 1;

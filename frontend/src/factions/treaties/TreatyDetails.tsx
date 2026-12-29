@@ -1,6 +1,6 @@
 import type { TreatiesAnswer, Treaty } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
-import { ForModders, Facts, OpenedList, OpenedSection } from "@/game/Opened";
+import { Facts, ForModders, OpenedList, OpenedSection, ValuesInFiles } from "@/game/Opened";
 import { endsInWords, opinionsInWords, pricesInWords, tributeInWords, type PriceLine } from "./words";
 
 interface TreatyDetailsProps {
@@ -65,10 +65,11 @@ export function TreatyDetails({ treaty, answer, sharedChanges }: TreatyDetailsPr
           </OpenedSection>
         )}
         {!hasMore && canChange && <OpenedSection title="Price changes">{prices}</OpenedSection>}
+        <ValuesInFiles thing={treaty} />
       </div>
       <div>
         {hasMore && prices}
-        <ForModders thing={treaty} />
+        <ForModders thing={treaty} valuesAreApart />
       </div>
     </>
   );

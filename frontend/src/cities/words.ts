@@ -1,7 +1,7 @@
 import { limitInWords } from "@/game/buildings/words";
 import type { Building, CitiesAnswer, MarketPrice } from "@/game/cityTypes";
 import { nameOfYield } from "@/game/helpsWith";
-import { forWhom, theFactions } from "@/game/forWhom";
+import { theFactions } from "@/game/forWhom";
 import { isFor } from "@/game/isFor";
 import type { Named } from "@/game/named";
 import type { MajorFaction, Ref } from "@/game/types";
@@ -23,14 +23,6 @@ export const allOf = (names: string[]) => and.format(names);
 /** Which Districts a price counts: "the Districts of the same City, except Bridge and Haven". */
 export const countedInWords = (notInPrices: CitiesAnswer["notInPrices"]) =>
   `the Districts of the same City${notInPrices.length > 0 ? `, except ${allOf(notInPrices.map(({ name }) => name))}` : ""}`;
-
-/** Of a chosen faction, or of all of them: who cannot have a building, nor a version of it. Of what a single one has, the row says that. */
-export function notForInWords(building: Building, versions: Building[], factions: MajorFaction[], faction?: MajorFaction): string | undefined {
-  const canHave = (one: MajorFaction) => [building, ...versions].some((version) => isFor(version, one));
-  if (faction) return canHave(faction) ? undefined : `Not for ${theFactions([faction])}`;
-  if (building.onlyFor.length < 2 || factions.every(canHave)) return undefined;
-  return capitalized(forWhom(factions.filter(canHave), factions));
-}
 
 /** "Era 1 for the Kin of Sheredyn": who can have it in another Era than most. A chosen faction sees its own Era. */
 export const otherErasInWords = (building: Building, faction?: MajorFaction): string[] =>

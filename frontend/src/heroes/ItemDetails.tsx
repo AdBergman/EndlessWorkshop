@@ -5,7 +5,7 @@ import { activeInWords } from "@/game/activeWords";
 import type { Item, LootPlace } from "@/game/equipmentTypes";
 import { EffectLines, GameText } from "@/game/GameText";
 import type { Hero, HeroAttribute } from "@/game/heroTypes";
-import { Facts, ForModders, NameAlone } from "@/game/Opened";
+import { Facts, ForModders, NameAlone, ValuesInFiles } from "@/game/Opened";
 import type { Ref } from "@/game/types";
 import { WithStatusWords } from "@/game/WithStatusWords";
 import { RowSays, StandsAlone } from "@/parts/standsAlone";
@@ -50,33 +50,35 @@ export function ItemDetails({ item, raw, items, heroes, attributes, loot, factio
     ["Starting item", heroClass && <UsualStart item={item} usual={usualStart(items, heroes, item)} attributes={attributes} />],
     ["Limit", onePerEmpire && "One per empire"],
   ];
-  const tale = text && (
-    <p className={styles.lore}>
-      <GameText text={text} />
-    </p>
-  );
   return (
     <WithStatusWords lines={does.flatMap(({ effects }) => effects)}>
       <NameAlone name={ref.name} icon={{ src: placeIcon(item.type), color: colorOf(item.rarity) }} isOutside={outsideFilters} />
-      <div className={styles.look}>{tale}</div>
       <div>
         {does.length === 0 && <p className="muted">No ability</p>}
-        <SignedList>
-          {does.map(({ ref: ability, effects, never, active }) => (
-            <Signed key={ability.key} icon={itemAbilityIcon(ability.key)} title={ability.name}>
-              {active && (
-                <small className={styles.used}>
-                  {["Active", activeInWords(active), growsInWords(active, attributes)].filter(Boolean).join(", ")}
-                </small>
-              )}
-              <EffectLines effects={effects} never={never} />
-            </Signed>
-          ))}
-        </SignedList>
+        <div className={does.length > 1 ? styles.columns : undefined}>
+          <SignedList>
+            {does.map(({ ref: ability, effects, never, active }) => (
+              <Signed key={ability.key} icon={itemAbilityIcon(ability.key)} title={ability.name}>
+                {active && (
+                  <small className={styles.used}>
+                    {["Active", activeInWords(active), growsInWords(active, attributes)].filter(Boolean).join(", ")}
+                  </small>
+                )}
+                <EffectLines effects={effects} never={never} />
+              </Signed>
+            ))}
+          </SignedList>
+        </div>
+        {text && (
+          <p className={styles.lore}>
+            <GameText text={text} />
+          </p>
+        )}
+        <ValuesInFiles thing={raw} />
       </div>
       <div>
         <Facts facts={facts} />
-        <ForModders thing={raw} />
+        <ForModders thing={raw} valuesAreApart />
       </div>
     </WithStatusWords>
   );

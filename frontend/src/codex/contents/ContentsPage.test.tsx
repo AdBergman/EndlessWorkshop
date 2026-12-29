@@ -31,7 +31,7 @@ beforeEach(() => {
     if (pathname.endsWith("/search")) asked.push(searchParams);
     const answer = pathname.endsWith("/search")
       ? find(searchParams)
-      : { "/api/game/codex": front, "/api/game/codex/rows": traits, "/api/game/things/Trait_Anybody": thingTrait }[pathname];
+      : { "/api/game/codex": front, "/api/game/codex/rows": traits, "/api/game/things/Trait_Anybody": { ...thingTrait, inFiles: "values" } }[pathname];
     return answer ? Response.json(answer) : new Response(null, { status: 500 });
   });
 });
@@ -167,6 +167,9 @@ describe("the list of a kind", () => {
     await userEvent.click(screen.getByRole("button", { name: "Anything Goes" }));
     expect(address()).toBe("/codex?kind=trait&open=Trait_Anybody");
     expect(await screen.findByRole("link", { name: "Full entry" })).toHaveAttribute("href", "/codex?view=entry&entry=Trait_Anybody");
+    // The values of the game's files stand once, under what it does.
+    const values = screen.getByText("Values in the game's files");
+    expect(values.compareDocumentPosition(screen.getByText("Copy the key"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it("does not open a row that says everything: its name leads to the page of the thing", async () => {
