@@ -52,11 +52,14 @@ const variantsOf = (answer: QuestAnswerOption): Variant[] =>
     hidden: notShown.filter((outcome) => !isLoss(outcome)).map((outcome) => ({ outcome })),
   }));
 
-/** Those that bring the same are one. */
-const joined = (variants: Variant[]): Variant[] =>
-  Object.values(Object.groupBy(variants, ({ gives, hidden }) => [...gives, ...hidden].map(({ outcome }) => inOneWord(outcome)).sort().join())).map(
-    (alike = []) => ({ ...alike[0], tasks: alike.flatMap(({ tasks }) => tasks) }),
-  );
+/** Those that bring the same are one. A way out only where nothing else comes: before another task its "otherwise" would be wrong. */
+function joined(variants: Variant[]): Variant[] {
+  const by = (key: (variant: Variant) => string) =>
+    Object.values(Object.groupBy(variants, key)).map((alike = []) => ({ ...alike[0], tasks: alike.flatMap(({ tasks }) => tasks) }));
+  const gives = ({ gives, hidden }: Variant) => [...gives, ...hidden].map(({ outcome }) => inOneWord(outcome)).sort().join();
+  const lines = by(gives);
+  return lines.length === 1 ? lines : by((variant) => `${variant.tasks[0]?.instead} ${gives(variant)}`);
+}
 
 /** What is left of some rewards without others. One that comes twice is only taken away as often as it stands there. */
 function without(rewards: Reward[], taken: Reward[]): Reward[] {

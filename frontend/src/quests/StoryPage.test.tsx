@@ -174,6 +174,16 @@ describe("the map of a story", () => {
     expect(row(/Stand at the door/)).toMatch(/Stand at the door most often this one, or another task, the game decides ?Heron joins you$/);
   });
 
+  it("has the way out behind all that the game draws from, also where it brings the same as one of them", async () => {
+    const [step] = reedFolk.steps[2].roads[0].steps;
+    const [first, second] = step.answers[0].tasks;
+    const wait = { ...first, objective: [{ text: "Wait" }], instead: "otherwise" as const };
+    step.answers[0].tasks = [{ ...first, onlyIf: ["you have a door"] }, { ...second, onlyIf: ["you have a window"] }, wait];
+    await openAt(map);
+
+    expect(row(/Stand at the door/)).toMatch(/you have a door ?Heron.*or Look through the window only if you have a window.*otherwise Wait ?Heron/);
+  });
+
   it("says which Territory the game marks, and that the story ends where there is none", async () => {
     const [, hit] = reedFolk.steps[1].answers;
     const [task] = hit.tasks;
@@ -297,6 +307,20 @@ describe("the map of a story", () => {
     expect(row("Chapter 3, step 1, Bolt the door")).toContain("The story ends here");
     expect(page().queryByRole("region", { name: "After Bolt the door" })).not.toBeInTheDocument();
     expect(page().queryByText(/leads straight on/)).not.toBeInTheDocument();
+  });
+
+  it("says where one chooses that a road can end early, and with what", async () => {
+    const [road] = reedFolk.steps[2].roads;
+    const [step] = road.steps;
+    const [answer] = step.answers;
+    const task = { ...answer.tasks[0], last: undefined };
+    const early = { ...answer, word: "Whistle", tasks: [task, { ...task, last: true as const, onlyIf: ["it is late"] }] };
+    road.steps = [{ ...step, quest: { ...step.quest, key: "Story_Reed_Early" }, answers: [early] }, step];
+    await openAt(map);
+
+    const says = `The story can end early in chapter ${step.place.chapter}, step ${step.place.step} with “Whistle”, if it is late.`;
+    expect(row("Chapter 3, step 1, Open the door")).toContain(says);
+    expect(row("Chapter 3, step 1, Bolt the door")).not.toContain("end early");
   });
 
   it("tells no sentence of the story", async () => {
