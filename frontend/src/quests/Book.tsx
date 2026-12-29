@@ -11,6 +11,7 @@ import { bookAddress, type QuestState } from "./addresses";
 import { linesOf, nextOf, readersOfQuest, usualReader, versionsOf, type Reading, type Version } from "./reading";
 import { partId } from "./partInBook";
 import { QuestSeo } from "./QuestSeo";
+import { useRewardsEra } from "./rewardsEra";
 import { Objective } from "./Row";
 import { Buttons, OtherCase, Pages, ReadAs } from "./Talk";
 import { otherTasksInWords } from "./tasks";
@@ -48,7 +49,8 @@ function LoadedPart({ quest, reading, read, ruledOut }: Omit<PartProps, "stop"> 
   const { ref, place, answers } = quest;
   const { pathname, search, state } = useLocation();
   const navigate = useNavigate();
-  const [{ faction: mine, era }] = useMyGame();
+  const [{ faction: mine }] = useMyGame();
+  const [era] = useRewardsEra();
   const readers = readersOfQuest(quest);
   const as = reading.as ?? usualReader(readers, mine?.key, !quest.factions);
 

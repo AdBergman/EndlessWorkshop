@@ -5,7 +5,6 @@ import { GameText } from "@/game/GameText";
 import { iconOfThing } from "@/game/icons";
 import { joinAlike } from "@/game/joinedLines";
 import { LinesInRow } from "@/game/LinesInRow";
-import { useMyGame } from "@/game/myGame";
 import type { Outcome, QuestAmount } from "@/game/questTypes";
 import { ThingLink } from "@/game/ThingLink";
 import type { EffectLine, Kind, Ref, Text } from "@/game/types";
@@ -13,6 +12,7 @@ import { allOf, turns } from "@/game/words";
 import { capitalized } from "@/parts/capitalized";
 import { CanGet } from "./canGet";
 import type { Reward } from "./gives";
+import { useRewardsEra } from "./rewardsEra";
 import { taskInWords } from "./tasks";
 import { amountInWords, conditionOf, decidedBy, numberOf, plain, valueInEra, wearersOf, withoutLinks } from "./words";
 import styles from "./Outcomes.module.css";
@@ -225,7 +225,7 @@ interface OutcomeLineProps extends Reward {
 
 /** One thing that an answer brings, and last what has to hold for it. A loss has its minus or its word. */
 export function OutcomeLine({ outcome, when, isHidden, notWith = [], before, faction, isPlain, isListed }: OutcomeLineProps) {
-  const [{ era }] = useMyGame();
+  const [era] = useRewardsEra();
   const nameOf = (thing: Ref) => (isPlain ? thing.name : <ThingLink thing={thing} />);
   const told = tell(outcome, {
     era,
@@ -303,7 +303,7 @@ const allNames = (things: Ref[], nameOf: (thing: Ref) => ReactNode) =>
 
 /** All that an amount can be: "Era 1 to 6: 75 / 150 / 275". */
 export function AllValues({ amount }: { amount?: QuestAmount }) {
-  const [{ era }] = useMyGame();
+  const [era] = useRewardsEra();
   const by = amount?.by;
   if (!by) return null;
   const last = by.from + by.values.length - 1;

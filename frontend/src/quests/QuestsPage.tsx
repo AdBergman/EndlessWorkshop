@@ -19,6 +19,7 @@ import { useIsBeside } from "./listState";
 import { ListButton, WithQuestList } from "./QuestList";
 import { QuestPage } from "./QuestPage";
 import { QuestSearch } from "./QuestSearch";
+import { RewardsEraContext, useKeptRewardsEra } from "./rewardsEra";
 import { StoryPage } from "./StoryPage";
 import { useQuestSearch } from "./useQuestSearch";
 import styles from "./QuestsPage.module.css";
@@ -34,18 +35,21 @@ export default function QuestsPage() {
   const [params] = useSearchParams();
   const [event] = rest.split("/");
   const isEvents = !key && params.get("view") === "events";
+  const rewardsEra = useKeptRewardsEra();
   const EventPage = useLater(loadEventPage, isEvents || key === "events")?.EventPage;
   if (key === "events" && !event) return <Navigate to={eventsAddress()} replace />;
   return (
     <main className={`page ${styles.page}`}>
-      {isEvents ? (
-        <Events />
-      ) : (
-        <BesideTheList isOne={!!key}>
-          {key === "events" && (EventPage ? <EventPage eventKey={event} /> : <Loading of="event" />)}
-          {key && key !== "events" && <QuestPage questKey={key} />}
-        </BesideTheList>
-      )}
+      <RewardsEraContext value={rewardsEra}>
+        {isEvents ? (
+          <Events />
+        ) : (
+          <BesideTheList isOne={!!key}>
+            {key === "events" && (EventPage ? <EventPage eventKey={event} /> : <Loading of="event" />)}
+            {key && key !== "events" && <QuestPage questKey={key} />}
+          </BesideTheList>
+        )}
+      </RewardsEraContext>
     </main>
   );
 }

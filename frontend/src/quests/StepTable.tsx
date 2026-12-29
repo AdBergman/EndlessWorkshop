@@ -2,7 +2,6 @@ import { Fragment, type ReactNode } from "react";
 import type { MajorFactionAnswer } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { useExtra } from "@/game/load";
-import { useMyGame } from "@/game/myGame";
 import { NotKnown } from "@/game/NotKnown";
 import type { QuestAnswer, QuestAnswerOption, QuestPrice, QuestStoryAnswer, QuestTask } from "@/game/questTypes";
 import { ThingLink } from "@/game/ThingLink";
@@ -12,6 +11,7 @@ import { flatSteps } from "./chapters";
 import { KeptFold } from "./KeptFold";
 import { AllValues } from "./Outcomes";
 import { RewardList, Rewards } from "./Rewards";
+import { useRewardsEra } from "./rewardsEra";
 import { Beside, Label, Titles } from "./Row";
 import rows from "./Row.module.css";
 import type { Shared } from "./shared";
@@ -212,7 +212,7 @@ interface TaskProps {
 function Task({ task, before, isStorySaid, faction, isAnswer }: TaskProps) {
   const { atOnce, mostOften, territory, action, price, numbers, when, failsWhen, slip } = task;
   const story = isStorySaid ? undefined : task.story;
-  const [{ era }] = useMyGame();
+  const [era] = useRewardsEra();
   const objective = objectiveOf(task, era);
   const condition = when.length > 0 && (
     <p className={styles.note}>
@@ -267,7 +267,7 @@ const nameless: Partial<Record<QuestPrice["what"], string>> = { hero: "Hero", un
 
 /** What one has no longer when the task is done. */
 function Price({ price }: { price: QuestPrice[] }) {
-  const [{ era }] = useMyGame();
+  const [era] = useRewardsEra();
   return (
     <div className={styles.note}>
       Cost:
