@@ -50,12 +50,14 @@ INSERT INTO records (path, json) VALUES ('Descriptor/Effect_Night_Shift.json', '
     {"PropertyEffects": [
         {"TargetProperty": "Light", "ToTargetOperation": 1, "RpnOperationStack": [10, 9, 10, 1, 8, 7, 2], "ConstantStack": [{"RawValue": 500}, {"RawValue": 1000}],
             "PropertyLocalName": ["OwlCount", "LampCount"]},
+        {"TargetProperty": "Naps", "ToTargetOperation": 6, "RpnOperationStack": [8], "ConstantStack": [], "PropertyLocalName": ["LampCount"]},
         {"TargetProperty": "Sleep", "ToTargetOperation": 2, "RpnOperationStack": [], "ConstantStack": [{"RawValue": 0}]}]}]}');
 INSERT INTO derived_fields (path, field, value) VALUES
     ('Descriptor/Effect_Night_Shift.json', 'tooltipLines', '[
         {"kind": "propertyEffect", "key": "Yawns", "state": "rendered", "text": "+1,200 Yawns"},
         {"kind": "propertyEffect", "key": "Songs", "state": "rendered", "text": "-20% Songs"},
         {"kind": "propertyEffect", "key": "Light", "state": "rendered", "text": "-0.5 Light for each Owl with a Lamp"},
+        {"kind": "propertyEffect", "key": "Naps", "state": "rendered", "text": "At least one Nap for each Lamp"},
         {"kind": "propertyEffect", "key": "Sleep", "state": "hidden", "text": "No Sleep"}]');
 
 -- An effect without a line. The ability says two of its numbers in a sentence, and nothing of the third.

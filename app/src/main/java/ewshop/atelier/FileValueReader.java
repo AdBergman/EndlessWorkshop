@@ -54,7 +54,7 @@ final class FileValueReader {
 
     /** The game's codes for what a change does with the number that is there. */
     private static final Map<Integer, How> CODES = Map.of(0, How.ADDS, 1, How.SUBTRACTS, 2, How.MULTIPLIES, 3, How.DIVIDES, 4, How.ADDS_A_SHARE,
-            6, How.SETS, 7, How.AT_MOST);
+            6, How.AT_LEAST, 7, How.AT_MOST);
 
     /** The game's codes for a sum. It writes both numbers first, and then what to do with them. */
     private static final Map<String, String> SUMS = Map.of("0", "(%s + %s)", "1", "(%s - %s)", "2", "(%s × %s)", "3", "(%s ÷ %s)",

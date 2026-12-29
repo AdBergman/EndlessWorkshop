@@ -97,7 +97,8 @@ class ThingControllerTest {
         assertThat(files("Status_Night_Shift")).hasStatusOk().bodyJson().isStrictlyEqualTo("""
                 {"values": [
                   {"what": "Songs", "how": "addsAShare", "value": "-0.2"},
-                  {"what": "Light", "how": "subtracts", "value": "0.5 × min((OwlCount - 1), LampCount)"}]}""");
+                  {"what": "Light", "how": "subtracts", "value": "0.5 × min((OwlCount - 1), LampCount)"},
+                  {"what": "Naps", "how": "atLeast", "value": "LampCount"}]}""");
         assertThat(files("Status_Dazzled")).hasStatus(404);
     }
 

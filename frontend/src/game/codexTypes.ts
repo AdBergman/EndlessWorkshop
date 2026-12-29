@@ -177,7 +177,7 @@ export interface InTheFilesAnswer {
 export interface FileValue {
   /** Its name in the file: the property that an effect changes, or the rule or the modifier of a price or an amount. */
   what: string;
-  how: "adds" | "subtracts" | "multiplies" | "divides" | "addsAShare" | "sets" | "atMost";
+  how: "adds" | "subtracts" | "multiplies" | "divides" | "addsAShare" | "sets" | "atLeast" | "atMost";
   /** "0.2", or a sum with the names of the file: "0.02 × VeterancyLevel". */
   value: string;
 }
