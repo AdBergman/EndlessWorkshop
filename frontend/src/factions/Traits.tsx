@@ -51,7 +51,7 @@ export function AllEffects({ effects }: { effects: EffectLine[] }) {
       {shown.length > 0 && <EffectLines effects={shown} />}
       {hidden.length > 0 && (
         <div>
-          <small>Not shown in the game:</small>
+          <small>{shown.length > 0 ? "Also, though the game does not tell you:" : "The game does not tell you:"}</small>
           <EffectLines effects={hidden} />
         </div>
       )}

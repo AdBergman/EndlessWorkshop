@@ -370,9 +370,9 @@ describe("the list of Districts", () => {
     const more = { ...post.adjacency[1], of: "dust" as const, amount: 5, beside: [{ name: "Town Hall", districts: [] }] };
     answer = { ...backendAnswer, districts: [{ ...post, adjacency: [...post.adjacency, more] }] };
     await openAt("/cities?view=districts");
-    expect(cell("Lamp Post", "Adjacency")).toBe("Each Bog +1 Food; First Lamp Post −2 Food; Town Hall +5 Dust");
+    expect(cell("Lamp Post", "What it gets from neighbors")).toBe("Each Bog +1 Food; First Lamp Post −2 Food; Town Hall +5 Dust");
     expect(within(table()).getAllByText("First")).toHaveLength(1);
-    expect(screen.getByText("Adjacency: “First” counts one, “Each” counts all.")).toBeInTheDocument();
+    expect(screen.getByText("The District in the row gets the yield. First: only one such neighbor counts. Each: all count.")).toBeInTheDocument();
   });
 
   it("shows a faction its own Era, and its own way to unlock", async () => {
@@ -426,7 +426,7 @@ describe("the details of a District", () => {
   it("says of the neighbours in its row only how they count, and all of it where it has no row", async () => {
     answer = besideAPost;
     const router = await openAt("/cities?open=District_HeroDen");
-    expect(cell("Attic", "Adjacency")).toBe("First Lamp Post +1 Dust");
+    expect(cell("Attic", "What it gets from neighbors")).toBe("First Lamp Post +1 Dust");
     expect(section("Adjacency")).toBe("Only the first Lamp Post counts");
     await act(() => router.navigate("/cities?open=District_HeroDen&q=nothing"));
     expect(section("Adjacency")).toBe("First Lamp Post +1 Dust Only the first counts");
@@ -493,11 +493,13 @@ describe("the details of a District", () => {
 });
 
 describe("the list of resources", () => {
+  const luxury = "Luxury 1 Costs 4 of the resource per City (at least 8), and 5 more per Territory beyond one per City.";
+
   it("says what each is for, what its Extractor costs and where its price starts", async () => {
     await openAt("/cities");
     await click(tabs().getByRole("link", { name: "Resources" }));
     expect(title()).toBe("All 2 resources");
-    expect(names()).toEqual(["Luxury 1 Resource Boosters", "Night Honey", "Strategic 1 Unit and building costs", "Lamp Oil"]);
+    expect(names()).toEqual([luxury, "Night Honey", "Strategic 1 No Booster, but pays for units and buildings", "Lamp Oil"]);
     expect(row("Lamp Oil")).toEqual(["Lamp Oil", "1 unit, 1 Extractor", "", "Not known"]);
     expect(row("Night Honey")).toEqual(["Night Honey", "−1 Supper eaten; +2 Songs", "25 Labour, 2 Lamp Oil", "50 Dust"]);
     await click(button("How resources work"));
@@ -512,24 +514,24 @@ describe("the list of resources", () => {
   it("counts for a faction only its own units, and says when it cannot tell whose they are", async () => {
     others["/api/game/units"] = unitsAnswer;
     await openAt(`/cities?view=resources&faction=${owl.key}`);
-    expect(cell("Lamp Oil", "Use")).toBe("1 Extractor");
+    expect(cell("Lamp Oil", "As a Booster, for 6 turns")).toBe("1 Extractor");
     // It takes no row away.
     expect(button("Filters")).toBeInTheDocument();
     await click(button(`Remove the filter for the ${owl.name}`));
-    expect(cell("Lamp Oil", "Use")).toBe("1 unit, 1 Extractor");
+    expect(cell("Lamp Oil", "As a Booster, for 6 turns")).toBe("1 unit, 1 Extractor");
 
     cleanup();
     forgetAll();
     delete others["/api/game/units"];
     await openAt(`/cities?view=resources&faction=${owl.key}`);
-    expect(cell("Lamp Oil", "Use")).toBe("1 unit of all factions, 1 Extractor");
+    expect(cell("Lamp Oil", "As a Booster, for 6 turns")).toBe("1 unit of all factions, 1 Extractor");
   });
 
   it("counts a unit that belongs to no faction for each of them", async () => {
     const units = unitsAnswer.units.map((unit) => ({ ...unit, faction: undefined }));
     others["/api/game/units"] = { ...unitsAnswer, units };
     await openAt(`/cities?view=resources&faction=${owl.key}`);
-    expect(cell("Lamp Oil", "Use")).toBe("1 unit, 1 Extractor");
+    expect(cell("Lamp Oil", "As a Booster, for 6 turns")).toBe("1 unit, 1 Extractor");
   });
 
   it("leaves those whose Resource Booster helps", async () => {
@@ -538,12 +540,12 @@ describe("the list of resources", () => {
     await openAt("/cities?view=resources");
     await click(filter("Helps with", "Dust"));
     expect(title()).toBe("1 resource");
-    expect(cell("Night Honey", "Use")).toContain("+20 dust");
+    expect(cell("Night Honey", "As a Booster, for 6 turns")).toContain("+20 dust");
   });
 
   it.each(["songs", "honey press", "soup kitchen"])("is searched for what a resource gives and for who makes it: %s", async (q) => {
     await openAt(`/cities?view=resources&q=${q}`);
-    expect(names()).toEqual(["Luxury 1 Resource Boosters", "Night Honey"]);
+    expect(names()).toEqual([luxury, "Night Honey"]);
   });
 });
 
@@ -552,7 +554,7 @@ describe("the details of a resource", () => {
     const router = await openAt("/cities?open=Extractor_Honey");
     expect(router.state.location.search).toBe("?open=Resource_Honey&view=resources");
     // What it gives stands in the row above, and here only what is so for every booster.
-    expect(cell("Night Honey", "Use")).toContain("+2 Songs");
+    expect(cell("Night Honey", "As a Booster, for 6 turns")).toContain("+2 Songs");
     expect(section("Resource Booster")).not.toContain("+2 Songs");
     // The sign of its price has its name here. The heading of the group says what kind of resource it is.
     expect(cell("Night Honey", "Extractor price")).toBe("25 Labour, 2 Lamp Oil");
@@ -921,19 +923,20 @@ describe("Approval, a page to read", () => {
 
   it("says what each level does, and what follows if it stays at the lowest", async () => {
     await openAt(at);
-    const [lowest, ...others] = rowsIn("Levels");
-    expect(lowest.slice(0, 2)).toEqual(["Grumpy", "0 to below 20"]);
-    expect(lowest[2]).toBe("−10% Food, IndustryRebel Armies appear (interval not known) and use up Population");
-    expect(lowest[3]).toBe(
-      "−5% DustAfter 6 turns at Normal speed: all Councilors lose their seats, all Decrees end, every City has −30% Food, Science" +
-        " for 3 turns, then +45 Approval for 8 turns",
-    );
-    expect(others).toEqual([
+    expect(rowsIn("Levels")).toEqual([
+      ["Grumpy", "0 to below 20", "−10% Food, Industry", "−5% Dust"],
       ["Yawning", "20 to below 70", "No change", "No change"],
       ["Humming", "70 to 90", "+25% Food, Industry", "+8% Dust, Influence"],
     ]);
-    expect(screen.getByText(/^In a City only/)).toHaveTextContent(
-      "In a City only 20 and 70 matter: below 70 it loses the +25%. For the average of your empire every point counts.",
+    expect(screen.getByText(/^Only the limits/)).toHaveTextContent(
+      "Only the limits 20 and 70 count. Points in between change nothing in that City, but they raise the average.",
+    );
+    expect(screen.getByText(/Rebel Armies/)).toHaveTextContent(
+      "In a City that is Grumpy, Rebel Armies appear (interval not known) and use up Population.",
+    );
+    expect(screen.getByText(/^When the average/)).toHaveTextContent(
+      "When the average of all Cities is Grumpy for 6 turns at Normal speed, all Councilors lose their seats, all Decrees end," +
+        " and every City has −30% Food, Science for 3 turns, then +45 Approval for 8 turns.",
     );
   });
 

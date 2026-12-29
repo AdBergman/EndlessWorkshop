@@ -62,8 +62,9 @@ export function WhatYouGet({ faction, answer: { major, winningOver, sameForAll }
           </>
         ),
       },
-      ...people.collection.map(({ at, exceptions, opens, effects }) => ({
-        title: `With ${numberInWords(at)} in the empire`,
+      ...people.collection.map(({ at, exceptions, opens, effects }, step) => ({
+        // The next ones stand right under it.
+        title: `With ${numberInWords(at)}${step === 0 ? " of its Population in your empire" : ""}`,
         note: exceptions.map((other) => `${other.at} for ${theFactions(other.factions)}`).join(", "),
         content: (
           <>

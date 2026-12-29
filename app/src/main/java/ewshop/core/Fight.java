@@ -12,6 +12,7 @@ import org.jspecify.annotations.Nullable;
  * @param charge            it takes the strike back from its target
  * @param slippingAway      classes that nobody hits for free when they walk away
  * @param classBonuses      more Damage for a hit on a unit of another class
+ * @param gearBonuses       the same from what a Hero wears
  * @param higherDamage      for whoever stands higher than its target
  * @param securedDefense    on a District, a resource deposit or a village
  * @param riverDefense      in a river, but not on a bridge
@@ -26,8 +27,8 @@ import org.jspecify.annotations.Nullable;
  */
 @Builder
 public record Fight(@Nullable StrikingBack strikingBack, @Nullable Charge charge, List<Ref> slippingAway, List<ClassBonus> classBonuses,
-                    @Nullable Integer higherDamage, @Nullable Integer securedDefense, @Nullable Integer forestDefense,
-                    @Nullable Integer riverDefense, @Nullable Surrounded surrounded, @Nullable BesideEnemy besideEnemy,
+                    List<GearBonus> gearBonuses, @Nullable Integer higherDamage, @Nullable Integer securedDefense,
+                    @Nullable Integer forestDefense, @Nullable Integer riverDefense, @Nullable Surrounded surrounded, @Nullable BesideEnemy besideEnemy,
                     @Nullable Integer defendingDefense, @Nullable Wounded wounded, @Nullable Integer guardShield, @Nullable Integer retreatHealth,
                     @Nullable Integer commandPostHealth, @Nullable Integer minorFactionHealth, @Nullable String mostRounds, List<String> outlooks,
                     List<ByDifficulty> computer) {
@@ -51,6 +52,12 @@ public record Fight(@Nullable StrikingBack strikingBack, @Nullable Charge charge
      * @param against the classes that it counts for; empty for Heroes
      */
     public record ClassBonus(int percent, List<Ref> by, List<Ref> against) {}
+
+    /**
+     * @param heroClass who alone can wear it; empty when every class can
+     * @param against   the classes that it counts for
+     */
+    public record GearBonus(int percent, Ref item, Optional<String> heroClass, List<Ref> against) {}
 
     /**
      * @param from    so many enemies beside a unit

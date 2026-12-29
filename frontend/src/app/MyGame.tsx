@@ -7,6 +7,7 @@ import { useAnswer } from "@/game/load";
 import { useMyGame, type MyGame as Game } from "@/game/myGame";
 import type { Named } from "@/game/named";
 import type { InfoAnswer } from "@/game/types";
+import { allOf } from "@/game/words";
 import { headingId } from "@/parts/groupPlace";
 import { Icon } from "@/parts/Icon";
 import { sections } from "./sections";
@@ -50,6 +51,9 @@ export function MyGame() {
   );
 }
 
+/** "Units, Heroes and Tech". */
+const openWithIt = allOf(sections.filter(({ startFilters }) => startFilters).map(({ name }) => name));
+
 /** Every choice closes the panel: it lies over the rows that have just changed. */
 function Choices({ onChosen }: { onChosen: () => void }) {
   const info = useAnswer<InfoAnswer>("/info");
@@ -86,6 +90,27 @@ function Choices({ onChosen }: { onChosen: () => void }) {
   };
   return (
     <>
+      <div className={styles.head}>
+        <p>{openWithIt} open with it</p>
+        <button className="quiet" onClick={() => choose({ faction: undefined, era: undefined })}>
+          Clear
+        </button>
+      </div>
+      <div className={styles.eras}>
+        <span aria-hidden="true">Era</span>
+        <div role="group" aria-label="My Era">
+          {Array.from({ length: info?.eras ?? 0 }, (_, index) => index + 1).map((one) => (
+            <button
+              key={one}
+              aria-label={`Era ${one}`}
+              aria-pressed={one === era}
+              onClick={() => choose({ era: one === era ? undefined : one })}
+            >
+              {one}
+            </button>
+          ))}
+        </div>
+      </div>
       <div role="group" aria-label="My faction" className={styles.factions}>
         {info?.majorFactions.map(({ key, name }) => {
           const isMine = key === faction?.key;
@@ -110,24 +135,6 @@ function Choices({ onChosen }: { onChosen: () => void }) {
         <button aria-pressed={!faction && !page?.faction} onClick={() => play(undefined)}>
           <span />
           All
-        </button>
-      </div>
-      <div className={styles.foot}>
-        <span aria-hidden="true">Era</span>
-        <div role="group" aria-label="My Era">
-          {Array.from({ length: info?.eras ?? 0 }, (_, index) => index + 1).map((one) => (
-            <button
-              key={one}
-              aria-label={`Era ${one}`}
-              aria-pressed={one === era}
-              onClick={() => choose({ era: one === era ? undefined : one })}
-            >
-              {one}
-            </button>
-          ))}
-        </div>
-        <button className="quiet" onClick={() => choose({ faction: undefined, era: undefined })}>
-          Clear
         </button>
       </div>
     </>

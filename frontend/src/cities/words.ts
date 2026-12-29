@@ -50,6 +50,14 @@ export const tradingInWords = ({ buying, selling }: CitiesAnswer["resourceRules"
 export const marketInWords = ({ least, forEachBought, turns: within }: MarketPrice): string =>
   `Falls as the stock grows, but not below ${least} Dust. Each one bought in the last ${turns(within)} adds ${forEachBought} Dust.`;
 
+/** The same of its price alone, where a heading says what it is. */
+export function boosterPriceInWords({ booster }: CitiesAnswer["resourceRules"]): string | undefined {
+  if (!booster) return undefined;
+  const { forEachCity, leastCities, forEachOtherTerritory } = booster;
+  const least = leastCities > 1 ? ` (at least ${forEachCity * leastCities})` : "";
+  return `Costs ${forEachCity} of the resource per City${least}, and ${forEachOtherTerritory} more per Territory beyond one per City.`;
+}
+
 /** What a Resource Booster costs and how long it lasts. Undefined when the file does not say it. */
 export function boosterInWords({ booster }: CitiesAnswer["resourceRules"]): string | undefined {
   if (!booster) return undefined;
