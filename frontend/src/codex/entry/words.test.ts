@@ -3,7 +3,6 @@ import { howItEnds } from "./ends";
 import sameWords from "./sameWords.json";
 import { howItComes } from "./words";
 
-/** The encyclopedia is tested against the same cases, so that nobody reads two different things about a status. */
 describe("a status in battle", () => {
   it.each(sameWords.ends)("says how it ends: $says", ({ says, ends, causes }) => {
     const broughtBy = Object.entries(causes).map(([name, lasts]): Cause => ({ by: { kind: "ability", key: name, name }, lasts: lasts as Cause["lasts"] }));

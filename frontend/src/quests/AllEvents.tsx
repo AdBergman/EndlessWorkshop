@@ -1,7 +1,7 @@
 import { use, type ReactNode } from "react";
 import { usePlaceOfAddress } from "@/app/place";
 import { useAddress } from "@/app/useAddress";
-import PageSeo, { PageIsThere } from "@/components/Seo/PageSeo";
+import PageSeo from "@/components/Seo/PageSeo";
 import { viewSeo } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
 import { Emblem } from "@/game/Emblem";
@@ -62,8 +62,7 @@ export function AllEvents({ tabs, results, found }: AllEventsProps) {
           </Answer>
         )}
       </Filtered>
-      {/* The server has sent the list, and not what a search finds. */}
-      <PageSeo {...viewSeo.events} isThere={!!results} />
+      <PageSeo {...viewSeo.events} />
     </>
   );
 }
@@ -124,12 +123,9 @@ function List({ filters, faction }: { filters: EventFilters; faction?: Ref }) {
     rows: never.map((event) => ({ event, saysMoment: true })),
   };
   return (
-    <>
-      <PageIsThere />
-      <EventTable
-        groups={never.length > 0 ? [...groups, last] : groups}
-        empty={<NothingFound question="" onWithoutFilters={() => filterBy(noFilters)} />}
-      />
-    </>
+    <EventTable
+      groups={never.length > 0 ? [...groups, last] : groups}
+      empty={<NothingFound question="" onWithoutFilters={() => filterBy(noFilters)} />}
+    />
   );
 }

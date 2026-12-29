@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { useAddress } from "@/app/useAddress";
-import { PageIsThere } from "@/components/Seo/PageSeo";
 import type { CustomFactionAnswer } from "@/game/factionTypes";
 import { useExtraOrFailure } from "@/game/load";
 import { NothingFound } from "@/game/NothingFound";
@@ -98,7 +97,6 @@ export function CustomIndex({ tabs }: ViewProps) {
         onReset={() => filterBy(noFilters)}
         whole={<TakeAlong name="custom-faction" table={tableName} />}
       >
-        {answer && <PageIsThere />}
         {answer && <SearchNotes result={result} inside="here" all="parts" onShowMore={() => go(noFilters)} />}
         <LinkToRow parts={parts}>
           <div className={styles.list}>

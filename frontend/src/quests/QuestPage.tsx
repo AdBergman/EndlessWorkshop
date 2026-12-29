@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { usePlaceOfAddress } from "@/app/place";
 import { NotHere } from "@/components/Seo/NotHere";
-import { PageIsThere } from "@/components/Seo/PageSeo";
 import { Answer, Loading } from "@/game/Answer";
 import { Emblem } from "@/game/Emblem";
 import { useFactions } from "@/game/forWhom";
@@ -93,7 +92,7 @@ function Frame({ stop, quest, children }: FrameProps) {
   const first = useStory(isDialogue ? place : undefined)?.steps.at(0);
   return (
     <article className={styles.reading}>
-      {quest && (isDialogue ? <PageIsThere /> : <QuestSeo quest={quest} />)}
+      {quest && !isDialogue && <QuestSeo quest={quest} />}
       <PageHead name={stop?.quest.name ?? "Quest"} facts={stop && place ? placeOf(stop, place) : quest ? kindInWords(quest) : []}>
         {quest && <Parts answers="Objectives" />}
       </PageHead>

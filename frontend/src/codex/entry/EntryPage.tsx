@@ -4,8 +4,7 @@ import { addressOf, entryAddress } from "@/app/addresses";
 import { usePlaceOfAddress } from "@/app/place";
 import { useAddress } from "@/app/useAddress";
 import { PlaceName, type StepToThing } from "@/app/whereFrom";
-import PageSeo from "@/components/Seo/PageSeo";
-import { publicRouteSeo } from "@/components/Seo/routeSeo";
+import { NotHere } from "@/components/Seo/NotHere";
 import { Answer, Loading } from "@/game/Answer";
 import type { ThingAnswer } from "@/game/codexTypes";
 import { EntryNotFound } from "@/game/EntryNotFound";
@@ -39,7 +38,7 @@ export default function EntryPage() {
           failed={(tryAgain, { status }) =>
             status === 404 ? (
               <>
-                <PageSeo {...publicRouteSeo.codex} robots="noindex, follow" />
+                <NotHere thing="entry" />
                 <EntryNotFound thing={key} isPage />
               </>
             ) : (
