@@ -1,12 +1,12 @@
 # Endless Workshop | Navigation and section layouts
 
-[Open the private prototype](https://ew-codex-lab-ab27.cozy-larch-8510.chatgpt.site/#factions) · [Review roadmap](../../docs/archive/old-site-2026-12-29/codex-lab-roadmap.md)
+[Open the private prototype](https://ew-codex-lab-ab27.cozy-larch-8510.chatgpt.site/#factions)
 
 This folder is an isolated design study for the rewrite. It has no production route, database dependency or deployment step. The private Sites copy is for review. The sources here can run independently.
 
 ## Try it locally
 
-From the repository root with Node 24, run `node prototypes/codex-lab/prepare.mjs`, then open `prototypes/codex-lab/dist/index.html` in a browser. The script reads repository fixtures and copies the existing icons and quest reference into the prototype directory. It only writes generated files listed in the local ignore file. Run it again if the fixtures change. No npm install is needed.
+The files that the script reads are no longer on `main`. Check out the tag `old-world` first. From the repository root with Node 24, run `node prototypes/codex-lab/prepare.mjs`, then open `prototypes/codex-lab/dist/index.html` in a browser. The script reads repository fixtures and copies the existing icons and quest reference into the prototype directory. It only writes generated files listed in the local ignore file. Run it again if the fixtures change. No npm install is needed.
 
 ## Decisions to evaluate
 
@@ -19,7 +19,7 @@ The top navigation answers “where am I?” It keeps the same order everywhere.
 | [Heroes](https://ew-codex-lab-ab27.cozy-larch-8510.chatgpt.site/#heroes) | Heroes, skills and equipment. Toggle Agnesa's starting gear to distinguish base defense from equipped defense. Open Brezvez's test skills. |
 | [Technologies](https://ew-codex-lab-ab27.cozy-larch-8510.chatgpt.site/#technologies) | Research, unlocks and prerequisites. Find Keystones and follow Bridge into Cities. Look up Auxiliary Forces and its exclusion. No tree canvas. |
 | [Cities](https://ew-codex-lab-ab27.cozy-larch-8510.chatgpt.site/#cities) | Districts, improvements and resources. Inspect Farm for adjacency, then compare improvements by era and limit. |
-| [Quests](https://ew-codex-lab-ab27.cozy-larch-8510.chatgpt.site/#quests) | Faction selector and chapter rail beside a Lore or Strategy reader. Switch step, reveal outcomes and check that another step hides them again. The illustration uses the existing [Lore reference](../../docs/design-references/quest-explorer-target-lore.png). |
+| [Quests](https://ew-codex-lab-ab27.cozy-larch-8510.chatgpt.site/#quests) | Faction selector and chapter rail beside a Lore or Strategy reader. Switch step, reveal outcomes and check that another step hides them again. The illustration uses the existing Lore reference (`docs/design-references/quest-explorer-target-lore.png` under the tag `old-world`). |
 | [Codex](https://ew-codex-lab-ab27.cozy-larch-8510.chatgpt.site/#codex) | Category directory and universal lookup. Search a unit, technology or quest. Each result opens its specialized view. |
 
 For a keyboard test press `/`, enter Bridge and follow the district result to Keystones. Use browser Back to return. Check wide and phone widths, including long names and horizontal table scroll. Compare whether players can distinguish the global lookup, local filter and Codex. The placements of Heroes and Cities are design proposals.
