@@ -100,7 +100,7 @@ class EntryPageTest {
         assertThat(pages.of(shift).code()).contains("<h2>Source</h2><p>Some Monsoons give it to the armies of Minor Factions.</p>");
         var byARule = new Status(Status.On.EMPIRE, false, true, Optional.empty(), false, Optional.empty(), true, false, Optional.empty(), Optional.empty());
         assertThat(pages.of(shift.toBuilder().status(Optional.of(byARule)).build()).code())
-                .contains("<h2>Source</h2><p>The game brings it by a rule of its own.</p>");
+                .contains("<h2>Source</h2><p>Set by a rule of the game.</p>");
     }
 
     @Test
@@ -110,7 +110,7 @@ class EntryPageTest {
                 cause(new Ref(Kind.TRAIT, "Trait_Rope", "Holders"), Optional.empty(), 5, true, List.of(new Ref(Kind.UNIT, "Unit_Spark", "Spark")))))).build();
 
         assertThat(TAGS.matcher(pages.of(status).code()).replaceAll("")).contains("Pull (“Together”, 2 turns)",
-                "Holders (Spark, until something takes it away)", "In quotes: the answer that brings it.");
+                "Holders (Spark, until removed)", "In quotes: the choice that gives it.");
     }
 
     private static Entry.Cause cause(Ref by, Optional<String> answer, int turns, boolean forGood, List<Ref> who) {

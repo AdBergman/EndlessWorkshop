@@ -34,7 +34,7 @@ export function WhatYouGet({ faction, answer: { major, winningOver, sameForAll }
   const majors = major.map(({ ref }) => ref);
   const rows: Row[] = [
     {
-      title: "As your Protectorate",
+      title: "Protectorate",
       content: (
         <>
           {alliance.map(({ traits, effects }, index) => (
@@ -54,7 +54,7 @@ export function WhatYouGet({ faction, answer: { major, winningOver, sameForAll }
     ...populations.flatMap((people, index): Row[] => [
       {
         id: index === 0 ? "population" : undefined,
-        title: populations.length > 1 ? `Each ${people.ref.name}` : "Each of its people",
+        title: populations.length > 1 ? `Per ${people.ref.name}` : "Per Population",
         content: (
           <>
             {people.effects.length > 0 ? <AllEffects effects={people.effects} /> : <NotKnown />}
@@ -63,7 +63,7 @@ export function WhatYouGet({ faction, answer: { major, winningOver, sameForAll }
         ),
       },
       ...people.collection.map(({ at, exceptions, opens, effects }) => ({
-        title: `With ${numberInWords(at)} in your empire`,
+        title: `With ${numberInWords(at)} in the empire`,
         note: exceptions.map((other) => `${other.at} for ${theFactions(other.factions)}`).join(", "),
         content: (
           <>
@@ -75,10 +75,10 @@ export function WhatYouGet({ faction, answer: { major, winningOver, sameForAll }
         ),
       })),
     ]),
-    { title: "Its Elder in your Council", content: <ElderLines elder={elder} asEvery={!!sameForAll.asPartner} /> },
+    { title: "Elder", content: <ElderLines elder={elder} asEvery={!!sameForAll.asPartner} /> },
     {
-      title: heroes.length > 1 ? "Its Heroes" : "Its Hero",
-      content: heroes.length > 0 ? heroes.map((hero) => <HeroLine key={hero.ref.key} hero={hero} factions={majors} />) : "None",
+      title: heroes.length > 1 ? "Heroes" : "Hero",
+      content: heroes.length > 0 ? heroes.map((hero) => <HeroLine key={hero.ref.key} hero={hero} factions={majors} />) : "–",
     },
   ];
   const lead = [bonusesStay, workInWords(populations), !mine && populations.length > 0 && otherMealsInWords(otherMeals)];
@@ -100,7 +100,7 @@ interface OpensProps {
 /** A building that enough of its people open: it stands nowhere else on the page. */
 const Opens = ({ thing, building, others }: OpensProps) => (
   <div>
-    Opens <ThingLink thing={thing} />
+    Unlocks <ThingLink thing={thing} />
     {building && (
       <>
         <span className="muted">

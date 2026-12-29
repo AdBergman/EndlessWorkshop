@@ -42,8 +42,8 @@ export function TreatyIndex({ tabs }: ViewProps) {
       tabs={tabs}
       search={
         <SearchBox
-          label="Search treaties and what they do"
-          example="Names and what they do: Science"
+          label="Search treaties by name or effect"
+          example="Name or effect: Science"
           value={question}
           onChange={(q) => filterBy({ q })}
         />
@@ -51,7 +51,8 @@ export function TreatyIndex({ tabs }: ViewProps) {
       filters={[
         {
           name: "when",
-          title: "When you can use it",
+          title: "Kind",
+          note: "Both sides sign a treaty. One side alone makes a declaration.",
           options: whens.map(({ value, title }) => ({ value, name: title })),
           count: (value) => findTreaties(answer ?? nothingYet, question, value).found.length,
         },

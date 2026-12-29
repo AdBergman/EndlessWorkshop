@@ -50,7 +50,9 @@
 
 /* Whoever takes tables and keys along sits at a desk. Every opened row has its key here too. */
 @media (max-width: 640px) {
-  .take {
+  .take,
+  /* Its place would push away what stands before it. */
+  :has(> .take:only-child) {
     display: none;
   }
 }

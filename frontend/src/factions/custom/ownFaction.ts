@@ -68,9 +68,9 @@ const lacksItsAffinity = (choice: TraitForSale, { affinity }: OwnFaction) => cho
 export function whyNotWithYours(choice: TraitForSale, own: OwnFaction): string[] {
   const shutOut = shutOutBy(choice, own.affinity);
   return [
-    ...(shutOut ? [`${shutOut.why === "alreadyYours" ? "Already yours" : "Not"} with ${the(shutOut.affinity)}, your affinity`] : []),
+    ...(shutOut ? [`${shutOut.why === "alreadyYours" ? "Already yours" : "Exclusive"} with ${the(shutOut.affinity)}, your affinity`] : []),
     ...(lacksItsAffinity(choice, own) ? [`Only with ${withTheFactions(choice.onlyWith)}`] : []),
-    ...traitsAgainst(choice, own).map(({ name }) => `Not with ${name}, which you have`),
+    ...traitsAgainst(choice, own).map(({ name }) => `Exclusive with ${name}, which you have`),
   ];
 }
 

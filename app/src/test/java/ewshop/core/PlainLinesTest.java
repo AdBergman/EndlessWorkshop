@@ -20,7 +20,7 @@ class PlainLinesTest {
                 line("Gains 5 Oil for 10% of the Damage dealt").withUnder(true), line("Recovers 5 Oil"));
 
         assertThat(PlainLines.of(soaked, Optional.of(status(false))).effects()).extracting(EffectLine::words).containsExactly(
-                "Whoever hits this Unit recovers \u00a0Oil equal to 25% of the \u00a0Damage dealt", "When this Unit is attacked:",
+                "The attacker recovers \u00a0Oil equal to 25% of the \u00a0Damage dealt", "When this Unit is attacked:",
                 "The attacker gains 5 Oil for 10% of the Damage dealt", "Recovers 5 Oil");
         assertThat(PlainLines.of(soaked, Optional.of(status(true)))).isEqualTo(soaked);
         assertThat(PlainLines.of(soaked, Optional.empty())).isEqualTo(soaked);

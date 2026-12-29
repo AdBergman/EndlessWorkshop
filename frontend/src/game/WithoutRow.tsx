@@ -1,12 +1,11 @@
-import { use, useState, type ReactNode } from "react";
-import { Navigate, useLocation } from "react-router-dom";
-import { addressOf } from "@/app/addresses";
+import { use, type ReactNode } from "react";
+import { Link, Navigate, useLocation } from "react-router-dom";
+import { addressOf, contentsAddress } from "@/app/addresses";
 import { useAddress } from "@/app/useAddress";
-import { SearchBox } from "@/parts/Toolbar";
 import { Answer } from "./Answer";
 import { GameText } from "./GameText";
-import { load } from "./load";
-import type { Preview } from "./types";
+import { load, useExtra } from "./load";
+import type { Preview, SearchAnswer } from "./types";
 import styles from "./WithoutRow.module.css";
 
 interface WithoutRowProps {
@@ -19,7 +18,7 @@ interface WithoutRowProps {
 /** A link can name something that no list of the page has: a higher level, what nobody can get, or what the game has dropped. */
 export function WithoutRow({ thing, more }: WithoutRowProps) {
   return (
-    <Answer of="entry" failed={(_, { status }) => (status === 404 ? <Gone /> : undefined)}>
+    <Answer of="entry" failed={(_, { status }) => (status === 404 ? <Gone thing={thing} /> : undefined)}>
       <Known thing={thing} more={more} />
     </Answer>
   );
@@ -49,20 +48,21 @@ function Known({ thing, more }: WithoutRowProps) {
   );
 }
 
-function Gone() {
-  const { adjust } = useAddress();
-  const [name, setName] = useState("");
+function Gone({ thing }: { thing: string }) {
+  const words = wordsOf(thing);
+  const found = useExtra<SearchAnswer>(`/search?${new URLSearchParams({ q: words })}`);
   return (
-    <form
-      className={styles.gone}
-      onSubmit={(event) => {
-        event.preventDefault();
-        adjust({ open: null, q: name });
-      }}
-    >
-      <p>This old address leads to nothing today. Search for the name.</p>
-      <SearchBox label="Name" value={name} onChange={setName} autoFocus />
-      <button>Search</button>
-    </form>
+    <div className={styles.line}>
+      <p>Entry not found. Check the address, or search.</p>
+      {found && found.all > 0 && <Link to={contentsAddress({ q: words })}>Search for “{words}”</Link>}
+    </div>
   );
 }
+
+/** "Unit_KinOfSheredyn_Archer" is about "Kin Of Sheredyn Archer": the first word of a key says what kind of thing it is, and its numbers nothing. */
+const wordsOf = (key: string) =>
+  key
+    .replace(/^[^_]*_(?=.)/, "")
+    .replace(/([a-z])(?=[A-Z])/g, "$1 ")
+    .replace(/[\W_\d]+/g, " ")
+    .trim();

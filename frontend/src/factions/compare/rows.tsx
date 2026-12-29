@@ -1,9 +1,10 @@
 import { Fragment, type ReactNode } from "react";
 import type { BuildingRow, FactionTrait, MajorFactionAnswer, TechnologyRow, TreatiesAnswer } from "@/game/factionTypes";
+import { GameText } from "@/game/GameText";
 import { Names } from "@/game/Names";
 import { eatsInWords } from "@/game/populationWords";
 import { ThingLink } from "@/game/ThingLink";
-import type { EffectLine, Ref } from "@/game/types";
+import type { EffectLine, Ref, Text } from "@/game/types";
 import type { UnitsAnswer } from "@/game/unitTypes";
 import { Waiting } from "@/game/Waiting";
 import { numberInWords } from "@/game/words";
@@ -20,6 +21,8 @@ export interface ComparedRow {
   note?: string;
   cells: ReactNode[];
   shared?: ReactNode;
+  /** A phone has no room for two of its cells beside each other. */
+  isWide?: true;
 }
 
 export interface ComparedGroup {
@@ -34,29 +37,40 @@ interface Answers {
   treaties?: TreatiesAnswer;
 }
 
-/** What a player asks of factions before a game: how they play, with what, and what they cannot do. */
-export function groupsFor(factions: MajorFactionAnswer[], { units, treaties }: Answers): ComparedGroup[] {
-  /** A row of things that each faction has some of. What all of them have stands apart, and nothing is there that nobody has. */
-  function row<Thing>(
+/** Rows of things that each faction has some of. What all of them have stands apart, and nothing is there that nobody has. */
+const rowsFor =
+  <Faction,>(factions: Faction[]) =>
+  <Thing,>(
     title: string,
-    of: (faction: MajorFactionAnswer) => Thing[],
+    of: (faction: Faction) => Thing[],
     keyOf: (thing: Thing) => string,
     show: (some: Thing[]) => ReactNode,
     note?: string,
-  ): ComparedRow[] {
+  ): ComparedRow[] => {
     const lists = factions.map(of);
     if (lists.every((list) => list.length === 0)) return [];
     const isShared = (thing: Thing) => lists.every((list) => list.some((other) => keyOf(other) === keyOf(thing)));
     const shared = lists[0].filter(isShared);
     const cells = lists.map((list) => list.filter((thing) => !isShared(thing)));
     return [{ title, note, cells: cells.map((some) => some.length > 0 && show(some)), shared: shared.length > 0 && show(shared) }];
-  }
+  };
+
+/** With what they begin, and how they play. The list of all factions says both, so they are there before the answers. */
+export const knownRows = (factions: Beginning[]): ComparedRow[] => [
+  ...rowsFor(factions)("Start", startOf, ({ thing, amount }) => `${amount} ${thing.name}`, (some) => <Start things={some} />),
+  { title: "Playstyle", cells: factions.map(({ summary }) => <GameText text={summary} />) },
+];
+
+/** What a player asks of factions before a game: with what they begin, how they play, and what they cannot do. */
+export function groupsFor(factions: MajorFactionAnswer[], { units, treaties }: Answers): ComparedGroup[] {
+  const row = rowsFor(factions);
   const eras = [...new Set(factions.flatMap(({ technologies }) => technologies.map(eraOf)))].sort((a, b) => a - b);
   const buildingsOf = (kind: Ref["kind"]) => (faction: MajorFactionAnswer) => faction.buildings.filter(({ ref }) => ref.kind === kind);
 
   return [
     {
       rows: [
+        ...knownRows(factions),
         ...row("Affinity", (faction) => [faction], ({ affinity, affinityEffects }) => said(affinity, affinityEffects), ([one]) => (
           <>
             <strong>{one.affinity}</strong>
@@ -65,22 +79,22 @@ export function groupsFor(factions: MajorFactionAnswer[], { units, treaties }: A
         )),
         ...row("Traits", ({ traits }) => traits.filter((trait) => !isTechnologyFromTheStart(trait)), ({ ref, effects }) => said(ref.name, effects), (some) => <Traits traits={some} />),
         ...row("Powers", powersOf, ({ key }) => key, (some) => some.map(({ key, content }) => <div key={key}>{content}</div>)),
-        ...row("Prices", ({ prices }) => prices, ({ text }) => text, (some) => some.map(({ text }) => <p key={text}>{text}</p>), "Only they pay them"),
+        ...row("Unique prices", ({ prices }) => prices, ({ text }) => text, (some) => some.map(({ text }) => <p key={text}>{text}</p>)),
         ...row("Population", ({ populations }) => populations, ({ ref, effects }) => said(ref.name, effects), (some) => <Peoples peoples={some} />),
-        ...row("Start with", startOf, ({ thing, amount }) => `${amount} ${thing.name}`, (some) => <Start things={some} />),
         {
           title: "Units",
+          isWide: true as const,
           note: "Without veterancy. Grey: as one step before. ?: not known.",
           cells: factions.map(({ ref }) =>
             units ? <UnitNumbers of={ref.name} units={units.units.filter(({ faction }) => faction?.key === ref.key)} /> : <Waiting path="/units" of="units" />,
           ),
         },
-        ...row("Cannot have", closedTo, ({ name }) => name, (some) => <Closed things={some} />, "What most others have"),
+        ...row("Not available", closedTo, ({ name }) => name, (some) => <Closed things={some} />, "Most others have it"),
         ...(treaties ? treatyRow(factions, treaties) : []),
       ],
     },
     {
-      title: "Technologies only they have",
+      title: "Unique technologies",
       rows: eras.flatMap((era) =>
         row(era === noEra ? "No fixed Era" : `Era ${era}`, ({ technologies }) => technologies.filter((one) => eraOf(one) === era), saysTechnology, (some) => (
           <TechnologyList rows={some} />
@@ -88,7 +102,7 @@ export function groupsFor(factions: MajorFactionAnswer[], { units, treaties }: A
       ),
     },
     {
-      title: "Buildings only they have",
+      title: "Unique buildings",
       rows: [
         ...row("Districts", buildingsOf("district"), saysBuilding, (some) => <BuildingList rows={some} eraOf={({ era }) => era} />),
         ...row("Improvements", buildingsOf("improvement"), saysBuilding, (some) => <BuildingList rows={some} eraOf={({ era }) => era} />),
@@ -140,7 +154,7 @@ function powersOf({ gauges, actions, stances, ownSeats }: MajorFactionAnswer): {
 const closedTo = ({ cannotHave: { technologies, buildings, openedByPeoples } }: MajorFactionAnswer): (Ref | { name: string })[] => [
   ...buildings,
   ...technologies,
-  ...(openedByPeoples.length > 0 ? [{ name: `Buildings that other peoples open, ${openedByPeoples.length} in number` }] : []),
+  ...(openedByPeoples.length > 0 ? [{ name: `Buildings unlocked by other Populations: ${openedByPeoples.length}` }] : []),
 ];
 
 function Closed({ things }: { things: ReturnType<typeof closedTo> }) {
@@ -164,7 +178,14 @@ interface AtTheStart {
   amount: number;
 }
 
-function startOf({ startsWith, traits }: MajorFactionAnswer): AtTheStart[] {
+interface Beginning {
+  summary: Text;
+  startsWith: Ref[];
+  /** Absent in the list of all factions. Some of them are a technology. */
+  traits?: FactionTrait[];
+}
+
+function startOf({ startsWith, traits = [] }: Beginning): AtTheStart[] {
   const known = traits.filter(isTechnologyFromTheStart).flatMap(({ gives }) => gives);
   return [...oncePerName(startsWith), ...known.map((thing) => ({ thing, amount: 1 }))].map((one) => ({
     ...one,

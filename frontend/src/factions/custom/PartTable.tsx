@@ -27,6 +27,8 @@ interface PartTableProps {
   groups: PartGroup[];
   shown: PartForSale[];
   own: OwnFaction;
+  /** Under the heading of the affinities: what takes all parts of a faction of the game at once. */
+  start?: ReactNode;
   onTake: (part: PartForSale) => void;
   sorting?: Sorting;
   onSort: (sort: string | null) => void;
@@ -38,9 +40,20 @@ interface PartTableProps {
 }
 
 /** All that a faction can be put together from, in groups, or in one list by the points. */
-export function PartTable({ answer, groups, shown, own, onTake, sorting, onSort, openKey, onOpen, opened, empty }: PartTableProps) {
+export function PartTable({ answer, groups, shown, own, start, onTake, sorting, onSort, openKey, onOpen, opened, empty }: PartTableProps) {
   const isSorted = sorting?.column === points.id;
   const groupOf = (part: PartForSale) => groups.find(({ parts }) => parts.includes(part))!;
+  /** An affinity has the name of its faction, and in some groups no part stands with any. There the effect has the room of the column. */
+  const namesFactions = (part: PartForSale) => !part.affinity && (isSorted || groupOf(part).parts.some(({ factions }) => factions.length > 0));
+  const who: Column<PartForSale> = {
+    id: "who",
+    title: "Factions",
+    wraps: 150,
+    leavesBelow: 910,
+    foldsInto: "does",
+    place: "text",
+    cell: (part) => namesFactions(part) && <Factions factions={part.factions} />,
+  };
   const columns: Column<PartForSale>[] = [
     {
       id: "name",
@@ -54,17 +67,15 @@ export function PartTable({ answer, groups, shown, own, onTake, sorting, onSort,
         </Name>
       ),
     },
-    { id: "does", title: "What it does", wraps: 245, place: "text", cell: (part) => <Does {...part} /> },
     {
-      id: "who",
-      title: "Who begins with it",
-      wraps: 150,
-      leavesBelow: 910,
-      foldsInto: "does",
+      id: "does",
+      title: "Effect",
+      wraps: 245,
       place: "text",
-      // An affinity has the name of its faction.
-      cell: ({ affinity, factions }) => !affinity && <Factions factions={factions} />,
+      takesOver: (part) => (namesFactions(part) ? undefined : who.id),
+      cell: (part) => <Does {...part} />,
     },
+    ...(shown.some(namesFactions) ? [who] : []),
     { id: "limits", title: "Limits", wraps: 185, place: "text", cell: (part) => answer && <Limits part={part} answer={answer} own={own} /> },
     points,
   ];
@@ -80,7 +91,8 @@ export function PartTable({ answer, groups, shown, own, onTake, sorting, onSort,
           : groups
               .map(({ id, title, note, parts }) => {
                 const those = parts.filter((part) => shown.includes(part));
-                return { id, rows: those, heading: <GroupHeading title={title} amount={those.length} note={note} /> };
+                const heading = <GroupHeading title={title} amount={those.length} note={note} />;
+                return { id, rows: those, heading, under: id === "affinity" && start };
               })
               .filter((group) => group.rows.length > 0)
       }
@@ -156,14 +168,14 @@ const whyPlace = ({ ref }: PartForSale) => `why-${ref.key}`;
 const Factions = ({ factions }: Pick<PartForSale, "factions">) => (
   <>
     <WithoutTitle>
-      <span className="muted">Begins with it: </span>
+      <span className="muted">Factions: </span>
     </WithoutTitle>
     {factions.map((faction) => (
       <span key={faction.key} className={styles.faction}>
         <Emblem faction={faction} /> <ThingLink thing={faction} />
       </span>
     ))}
-    {factions.length === 0 && <span className="muted">No faction</span>}
+    {factions.length === 0 && <span className="muted">–</span>}
   </>
 );
 
@@ -238,7 +250,7 @@ function Always({ affinity, units, trait, answer, own, why }: AlwaysProps) {
       ))}
       {notWithOthers.length > 0 && (
         <p>
-          Not with <Names things={notWithOthers} />
+          Exclusive with <Names things={notWithOthers} />
         </p>
       )}
     </>

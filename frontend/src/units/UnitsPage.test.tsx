@@ -775,14 +775,10 @@ describe("the units page", () => {
     expect(router.state.location.search).toBe(now);
   });
 
-  it("offers a search when the unit of a link is gone, and the keys lead from there to the table", async () => {
+  it("says that the unit of a link is gone, and the keys lead from there to the table", async () => {
     answers.mockImplementation((path) => (path.endsWith("/preview") ? new Response("", { status: 404 }) : Response.json(answer)));
     await openAt("/units?open=Unit_Candle");
-    const box = details().getByRole("searchbox", { name: "Name" });
-    expect(box).toHaveFocus();
-    await press("x{Escape}");
-    expect(box).toHaveFocus();
-    await act(async () => userEvent.clear(box));
+    expect(details().getByText("Entry not found. Check the address, or search.")).toBeInTheDocument();
     await press("{Escape}");
     expect(names()[0]).toHaveFocus();
   });

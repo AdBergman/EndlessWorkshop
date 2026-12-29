@@ -65,7 +65,7 @@ function answerColumns(question: Question, { units, faction }: CellNeeds): Colum
   return [
     {
       id: "helps",
-      title: `Helps with ${nameOfYield(question.kind)}`,
+      title: `${nameOfYield(question.kind)} effect`,
       className: styles.asked,
       wraps: 220,
       place: "text",

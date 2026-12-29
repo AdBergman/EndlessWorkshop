@@ -10,7 +10,7 @@ interface StartingProps {
 /** They cost nothing and stand in no plan, but they count for the Eras. */
 export const Starting = ({ technologies, onOpen }: StartingProps) => (
   <span>
-    You start with{" "}
+    Start:{" "}
     {listed(
       technologies.map(({ ref }) => (
         <button className="link" onClick={() => onOpen(ref)}>

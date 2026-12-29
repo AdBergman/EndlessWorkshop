@@ -92,7 +92,7 @@ describe("an entry of the Codex", () => {
     expect(screen.getByText(/^Eats 8 Soup each turn\. Base food cost: 80 Soup\. Not every faction feeds them: with the Lantern Guild/)).toBeInTheDocument();
     const steps = within(under(/Bonuses/)).getAllByRole("listitem");
     expect(steps[0]).toHaveTextContent("With 2+1 Lamp Cap");
-    expect(under(/Bonuses/)).toHaveTextContent("With 6the Lantern Guild: 5Opens Long Perch");
+    expect(under(/Bonuses/)).toHaveTextContent("With 6the Lantern Guild: 5Unlocks Long Perch");
     expect(screen.queryByRole("heading", { name: /Unlocks/ })).not.toBeInTheDocument();
   });
 
@@ -196,7 +196,7 @@ describe("an entry of the Codex", () => {
     await openAt(entryOf(thingStatus.ref));
     await screen.findByRole("heading", { level: 1 });
     expect(under(/^Source/)).toHaveTextContent(`${thingTrait.ref.name} (Reed Folk)`);
-    expect(under(/^Source/)).toHaveTextContent("Night Watch (until something takes it away)");
+    expect(under(/^Source/)).toHaveTextContent("Night Watch (until removed)");
   });
 
   it("says who has an effect in the Council without a page of their own", async () => {
@@ -226,7 +226,7 @@ describe("an entry of the Codex", () => {
     has({ ...thingTrait, broughtBy: [{ by: quest, answer: "Sleep" }, { by: quest, answer: "Wake" }] });
     await openAt(entryOf(thingTrait.ref));
     await screen.findByRole("heading", { level: 1 });
-    expect(under(/^Source/)).toHaveTextContent("QuestsNight Watch (“Sleep” or “Wake”)In quotes: the answer that brings it.");
+    expect(under(/^Source/)).toHaveTextContent("QuestsNight Watch (“Sleep” or “Wake”)In quotes: the choice that gives it.");
     expect(under(/^Required by/)).toHaveTextContent("TreatiesLamp Loan");
   });
 

@@ -51,7 +51,7 @@ class PopulationFacts {
     }
 
     private Html step(Step step) {
-        Html opens = step.opens().isEmpty() ? Html.NOTHING : Html.tag("p", Html.text("Opens "), names.inOneLine(step.opens()));
+        Html opens = step.opens().isEmpty() ? Html.NOTHING : Html.tag("p", Html.text("Unlocks "), names.inOneLine(step.opens()));
         return Parts.pair("With " + step.at() + exceptions(step), opens, words.effects(step.effects(), List.of()));
     }
 
@@ -68,10 +68,10 @@ class PopulationFacts {
         return each.isEmpty() ? "" : "Not every faction feeds them: " + EntryWords.inOneSentence(each, "and") + ".";
     }
 
-    /** "+3 Approval on Scribes. With 5: opens Noquensii Playhouse. With 15: +1 Influence on Noquensii Population." */
+    /** "+3 Approval on Scribes. With 5: unlocks Noquensii Playhouse. With 15: +1 Influence on Noquensii Population." */
     private static List<String> description(Population people) {
         Stream<String> steps = people.collection().stream().map(step -> "With " + step.at() + ": " + Stream.of(
-                Optional.of("opens " + EntryWords.inOneSentence(step.opens().stream().map(Ref::name).toList(), "and") + ".").filter(_ -> !step.opens().isEmpty()),
+                Optional.of("unlocks " + EntryWords.inOneSentence(step.opens().stream().map(Ref::name).toList(), "and") + ".").filter(_ -> !step.opens().isEmpty()),
                 Optional.of(GameWords.sentences(step.effects())).filter(does -> !does.isEmpty())).flatMap(Optional::stream).collect(joining(" ")));
         return Stream.of(Stream.of(GameWords.sentences(people.effects())).filter(does -> !does.isEmpty()), steps,
                 meal(people).map(meal -> "Eats " + meal + ".").stream()).flatMap(sentences -> sentences).toList();

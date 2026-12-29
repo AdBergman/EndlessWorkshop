@@ -21,8 +21,8 @@ export function TreatyDetails({ treaty, answer, sharedChanges }: TreatyDetailsPr
   const prices = (
     <Facts
       facts={[
-        ["To propose", toPropose.notes.length > 0 && <Price key="propose" price={toPropose} />],
-        ["To revoke", toRevoke.notes.length > 0 && <Price key="revoke" price={toRevoke} />],
+        ["Propose", toPropose.notes.length > 0 && <Price key="propose" price={toPropose} />],
+        ["Revoke", toRevoke.notes.length > 0 && <Price key="revoke" price={toRevoke} />],
       ]}
     />
   );
@@ -30,7 +30,7 @@ export function TreatyDetails({ treaty, answer, sharedChanges }: TreatyDetailsPr
     <>
       <div>
         {lines.length > 0 && (
-          <OpenedSection title="What people think of it">
+          <OpenedSection title="Public opinion">
             <OpenedList>
               {lines.map((words) => (
                 <li key={words}>{words}</li>
@@ -44,9 +44,9 @@ export function TreatyDetails({ treaty, answer, sharedChanges }: TreatyDetailsPr
           </OpenedSection>
         )}
         {(ends.length > 0 || truce) && (
-          <OpenedSection title="What it ends">
+          <OpenedSection title="Ends">
             <OpenedList>
-              {truce && <li>The war. The truce after it has {truce} turns</li>}
+              {truce && <li>The war, with a truce of {truce} turns after it</li>}
               {ends.map((other) => (
                 <li key={other.key}>
                   <GameText text={endsInWords(other)} />
@@ -64,7 +64,7 @@ export function TreatyDetails({ treaty, answer, sharedChanges }: TreatyDetailsPr
             </OpenedList>
           </OpenedSection>
         )}
-        {!hasMore && canChange && <OpenedSection title="How its price changes">{prices}</OpenedSection>}
+        {!hasMore && canChange && <OpenedSection title="Price changes">{prices}</OpenedSection>}
       </div>
       <div>
         {hasMore && prices}

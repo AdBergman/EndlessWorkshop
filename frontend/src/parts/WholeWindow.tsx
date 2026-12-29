@@ -6,8 +6,10 @@ interface WholeWindowProps {
   /** For a screen reader: "Compare units". */
   label: string;
   title: string;
-  /** Beside the title. It stays in view, like the way out. */
+  /** Beside the title. It stays in view, like the way out. A phone has it on the next line. */
   head?: ReactNode;
+  /** What a phone has beside the title as well. */
+  beside?: ReactNode;
   /** Of the button and of Escape. */
   onClose: () => void;
   /** Of what stands under the head. */
@@ -17,7 +19,7 @@ interface WholeWindowProps {
 }
 
 /** A page of its own over the list, not a box. It hangs in the page, like everything that has its look from there. */
-export function WholeWindow({ label, title, head, onClose, className = "", style, children }: WholeWindowProps) {
+export function WholeWindow({ label, title, head, beside, onClose, className = "", style, children }: WholeWindowProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const top = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -37,6 +39,7 @@ export function WholeWindow({ label, title, head, onClose, className = "", style
         <h2 ref={top} tabIndex={-1}>
           {title}
         </h2>
+        {beside}
         <button className={styles.close} aria-label="Close" onClick={() => dialog.current?.close()}>
           ✕
         </button>

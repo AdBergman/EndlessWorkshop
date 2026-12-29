@@ -63,4 +63,17 @@
     flex-basis: 100%;
     margin-bottom: -10px;
   }
+
+  /* Or they stand under the title and what is beside it. */
+  .tabsUnder {
+    row-gap: 8px;
+  }
+
+  .tabsUnder h1 {
+    flex: 1 1 60%;
+  }
+
+  .tabsUnder nav {
+    flex-basis: 100%;
+  }
 }

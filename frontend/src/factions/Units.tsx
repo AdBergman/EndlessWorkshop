@@ -53,8 +53,8 @@ export function Units({ units, faction }: UnitsProps) {
     inFight("damage", "Damage", damage),
     inFight("defense", "Defense", ({ defense }) => defense),
     inFight("move", "Move", ({ movement }) => movement),
-    { id: "when", title: "You can recruit it", wraps: 150, place: "value", cell: ({ unit }) => <When unit={unit} faction={faction} /> },
-    { id: "next", title: "It can become", wraps: 320, place: "text", cell: (form) => <Next of={form} faction={faction} named={stepFor(form.unit.ref, faction.gauges)?.place} /> },
+    { id: "when", title: "Available", wraps: 150, place: "value", cell: ({ unit }) => <When unit={unit} faction={faction} /> },
+    { id: "next", title: "Upgrades", wraps: 320, place: "text", cell: (form) => <Next of={form} faction={faction} named={stepFor(form.unit.ref, faction.gauges)?.place} /> },
   ];
   return <DataTable label="Units" columns={columns} rows={forms} rowKey={({ unit }) => unit.ref.key} hasKeys empty={null} />;
 }

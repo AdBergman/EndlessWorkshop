@@ -282,7 +282,7 @@ function ActionPrice({ action, faction }: { action: Ref; faction: Ref }) {
   const answer = useExtra<MajorFactionAnswer>(`/factions/${encodeURIComponent(faction.key)}`);
   const found = answer?.actions.find(({ ref }) => ref.key === action.key);
   const opened = answer?.gauges.flatMap(({ name, unit, steps }) =>
-    steps.filter(({ opens }) => opens.some(({ key }) => key === action.key)).map(({ at }) => `opens at ${numberInWords(at)} ${unit ?? name}`),
+    steps.filter(({ opens }) => opens.some(({ key }) => key === action.key)).map(({ at }) => `unlocks at ${numberInWords(at)} ${unit ?? name}`),
   );
   // The line keeps its height until the price is there.
   return <p className={styles.note}>{found ? [`Each time ${actionPrice(found)}`, ...(opened ?? []), actionWait(found)].filter(Boolean).join(", ") : "\u00a0"}</p>;

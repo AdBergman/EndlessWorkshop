@@ -60,7 +60,7 @@ export function MinorDetails({ line, answer }: MinorDetailsProps) {
             <OpenedSection key={at} title={`With ${numberInWords(at)} ${people.name}`} note={exceptions.map((other) => `${other.at} for ${theFactions(other.factions)}`).join(", ")}>
               {opens.length > 0 && (
                 <p>
-                  Opens <Names things={opens} />
+                  Unlocks <Names things={opens} />
                 </p>
               )}
               <AllEffects effects={effects} />
@@ -68,7 +68,7 @@ export function MinorDetails({ line, answer }: MinorDetailsProps) {
           )),
         )}
         {faction && (
-          <OpenedSection title="Its Elder in your Council">
+          <OpenedSection title="Elder">
             <ElderLines elder={faction.elder} asEvery={!!answer.sameForAll.asPartner} />
           </OpenedSection>
         )}
@@ -93,8 +93,8 @@ export function MinorDetails({ line, answer }: MinorDetailsProps) {
               ),
             ],
             ["Heroes", faction && faction.heroes.length > 0 && faction.heroes.map((hero) => <HeroLine key={hero.ref.key} hero={hero} factions={majors} />)],
-            ["Its quest", faction && faction.quests.length > 0 && <Names things={faction.quests} />],
-            ["As Protectorate", line.alliance.flatMap(({ traits }) => traits.map(({ name }) => name)).join(", ")],
+            ["Quest", faction && faction.quests.length > 0 && <Names things={faction.quests} />],
+            ["Protectorate", line.alliance.flatMap(({ traits }) => traits.map(({ name }) => name)).join(", ")],
           ]}
         />
         <p className={styles.page}>

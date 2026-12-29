@@ -87,21 +87,20 @@ describe("the traits for a custom faction", () => {
       "Units 2 those of one faction, 10 points",
       "Battle Affinity 2 one, 10 points",
       "Population 2 one, 0 points",
-      "Traits: Kitchen 3 no faction of the game begins with one",
-      "Traits: School 2 you start with it, and without the trait you research it",
+      "Traits: Kitchen 3 not in any faction of the game",
+      "Traits: School 2 known from turn 1, otherwise to be researched",
       "Traits: Owl Court 2 for any affinity",
       "Traits: Reed Folk 1 1 only for the Reed Folk, the others for any affinity",
     ]);
     expect(cellsOf("No Lamps")).toEqual([
       "No Lamps",
-      "It is dark at home.Closes for the whole game: Lamp Post, Soup Kitchen",
-      "No faction",
-      "Lantern Guild: cannot have itNot with Rope at Once",
+      "It is dark at home.Not available for the whole game: Lamp Post, Soup Kitchen",
+      "Lantern Guild: cannot have itExclusive with Rope at Once",
       "−5 points",
     ]);
     expect(cellsOf("Heavy Boots")[1]).toContain("−2 Songs on Dancers+4 Moss per open Window");
     expect(cellsOf("Borrowed Stare").slice(2)).toEqual(["Owl Court", "Already yours with the Owl Court", "20 points"]);
-    expect(cellsOf("A Chair at the Top")[2]).toBe("No faction");
+    expect(cellsOf("A Chair at the Top")[2]).toBe("–");
   });
 
   it("say what is left for them", async () => {
@@ -119,9 +118,9 @@ describe("the traits for a custom faction", () => {
 
   it("say why an affinity cannot have one, and the shorter side of it", async () => {
     await openAt(listed);
-    expect(cellsOf("Rope at Once")[3]).toBe("Reed Folk: researches it in Era 1Not with No Lamps");
-    expect(cellsOf("Twin Mirrors")[3]).toBe("Owl Court: never has it");
-    expect(cellsOf("Rushes")[3]).toBe("Only with the Reed Folk");
+    expect(cellsOf("Rope at Once").at(-2)).toBe("Reed Folk: researches it in Era 1Exclusive with No Lamps");
+    expect(cellsOf("Twin Mirrors").at(-2)).toBe("Owl Court: never has it");
+    expect(cellsOf("Rushes").at(-2)).toBe("Only with the Reed Folk");
   });
 
   it("name the only affinity that can have one where most of them cannot", async () => {
@@ -130,7 +129,7 @@ describe("the traits for a custom faction", () => {
       { affinity: affinity(2), why: "later", era: 2 },
     ];
     await openAt(listed);
-    expect(cellsOf("Twin Mirrors")[3]).toBe("Only with the Lantern GuildAny other: researches it in Era 2");
+    expect(cellsOf("Twin Mirrors").at(-2)).toBe("Only with the Lantern GuildAny other: researches it in Era 2");
   });
 
   it("say when an affinity researches something else of the same name", async () => {
@@ -139,7 +138,7 @@ describe("the traits for a custom faction", () => {
       { affinity: affinity(2), why: "later", era: 1 },
     ];
     await openAt(listed);
-    expect(cellsOf("Twin Mirrors")[3]).toBe(
+    expect(cellsOf("Twin Mirrors").at(-2)).toBe(
       "Only with the Lantern GuildOwl Court: cannot start with it, researches a version of its own in Era 1Reed Folk: researches it in Era 1",
     );
   });
@@ -198,7 +197,7 @@ describe("the traits for a custom faction", () => {
 
   it("say so when a link opens one that is not here", async () => {
     await openAt(`${listed}&open=Trait_Sleepy`);
-    expect(page().getByText(/^Sleepy says how the computer plays/)).toBeInTheDocument();
+    expect(page().getByText(/^Sleepy says how the AI plays/)).toBeInTheDocument();
   });
 
   it("say so when a link opens one that is gone", async () => {
@@ -210,13 +209,13 @@ describe("the traits for a custom faction", () => {
 describe("what else a player chooses", () => {
   it("is an affinity, the Units and a Battle Affinity, each with its price and what goes with it", async () => {
     await openAt(listed);
-    expect(cellsOf("Lantern Guild")).toEqual(["Lantern Guild", "Lantern Guild keeps the Flame light on.", "", "Its only Units: Lamp Crew", "20 points"]);
-    expect(cellsOf("Owl Court")[3]).toBe("Its only Units: Lamp CrewBrings Stare, so you cannot buy Borrowed Stare.");
+    expect(cellsOf("Lantern Guild")).toEqual(["Lantern Guild", "Lantern Guild keeps the Flame light on.", "Its only Units: Lamp Crew", "20 points"]);
+    expect(cellsOf("Owl Court").at(-2)).toBe("Its only Units: Lamp CrewBrings Stare, so you cannot buy Borrowed Stare.");
     expect(within(rowOf("Owl Court")).getByRole("link", { name: "Stare" })).toBeInTheDocument();
     expect(cellsOf("Bird Crew")).toEqual(["Bird Crew", "The units of the Reed Folk", "Reed Folk", "Only with the affinity of the Reed Folk", "10 points"]);
     expect(page().getByRole("link", { name: "The units of the Reed Folk" })).toHaveAttribute("href", "/units?faction=Faction_Reed");
     expect(cellsOf("Night Eyes")).toEqual(["Night Eyes", "They see you first.", "Lantern Guild", "", "10 points"]);
-    expect(cellsOf("Late Prize")[3]).toBe("A quest gives it. Whether you can choose it is Not known");
+    expect(cellsOf("Late Prize").at(-2)).toBe("A quest gives it. Whether you can choose it is Not known");
   });
 
   it("is a Population and a Leader, and no quests", async () => {
@@ -240,6 +239,16 @@ describe("what else a player chooses", () => {
     expect(names()).toEqual(["Night Eyes", "Late Prize"]);
     await press(page().getByRole("button", { name: "Take all filters off" }));
     expect(names()).toHaveLength(17);
+  });
+
+  it("has no column for the factions where no part of the table says any", async () => {
+    await openAt(`${listed}&group=affinity`);
+    expect(table().queryByRole("columnheader", { name: "Factions" })).not.toBeInTheDocument();
+    await press(page().getByRole("button", { name: /^Remove the filter/ }));
+    expect(table().getByRole("columnheader", { name: "Factions" })).toBeInTheDocument();
+    // The effect has its room in the groups without any.
+    const effect = within(rowOf("Lantern Guild")).getAllByRole("cell")[0];
+    expect(effect).toHaveAttribute("colspan", "2");
   });
 });
 
@@ -314,7 +323,7 @@ describe("a faction of one's own", () => {
     expect(besideTheSum()).not.toBeInTheDocument();
     await look();
     expect(own().queryByText(/^Bird Crew need/)).not.toBeInTheDocument();
-    expect(box("Lamp Crew")).toHaveAccessibleDescription("Not with the Reed Folk, your affinity");
+    expect(box("Lamp Crew")).toHaveAccessibleDescription("Exclusive with the Reed Folk, your affinity");
     await press(box("Lantern Guild"));
     await look();
     const conflict = own().getByText(/^Bird Crew need the affinity of the Reed Folk/);
@@ -338,23 +347,23 @@ describe("a faction of one's own", () => {
     await openAt(listed);
     await press(box("No Lamps"));
     expect(box("Rope at Once")).toHaveAttribute("aria-disabled", "true");
-    expect(box("Rope at Once")).toHaveAccessibleDescription("Not with No Lamps, which you have");
+    expect(box("Rope at Once")).toHaveAccessibleDescription("Exclusive with No Lamps, which you have");
     act(() => box("Rope at Once").focus());
     await act(async () => userEvent.keyboard(" "));
     expect(box("Rope at Once")).toHaveFocus();
     expect(ticked()).toEqual(["No Lamps"]);
     await press(box("No Lamps"));
     await press(box("Rope at Once"));
-    expect(box("No Lamps")).toHaveAccessibleDescription("Not with Rope at Once, which you have");
+    expect(box("No Lamps")).toHaveAccessibleDescription("Exclusive with Rope at Once, which you have");
   });
 
   it("locks what cannot go with its affinity, and what needs another", async () => {
     await openAt(listed);
     expect(box("Rushes")).toHaveAccessibleDescription("Only with the Reed Folk");
     await press(box("Owl Court"));
-    expect(box("Twin Mirrors")).toHaveAccessibleDescription("Not with the Owl Court, your affinity");
+    expect(box("Twin Mirrors")).toHaveAccessibleDescription("Exclusive with the Owl Court, your affinity");
     expect(box("Borrowed Stare")).toHaveAccessibleDescription("Already yours with the Owl Court, your affinity");
-    expect(cellsOf("Borrowed Stare")[3]).toBe("Already yours with the Owl Court, your affinity");
+    expect(cellsOf("Borrowed Stare").at(-2)).toBe("Already yours with the Owl Court, your affinity");
     await press(box("Reed Folk"));
     expect(box("Rushes")).not.toHaveAttribute("aria-disabled");
     expect(box("Twin Mirrors")).not.toHaveAttribute("aria-disabled");
@@ -363,7 +372,7 @@ describe("a faction of one's own", () => {
   it("keeps a trait that another affinity cannot have, until the player takes it out", async () => {
     await openAt(`${listed}&affinity=Faction_Lantern&take=Trait_Mirrors,Trait_Chair`);
     // The row says it before anybody takes it.
-    expect(cellsOf("Owl Court")[3]).toContain("Twin Mirrors cannot go with the Owl Court");
+    expect(cellsOf("Owl Court").at(-2)).toContain("Twin Mirrors cannot go with the Owl Court");
     await press(box("Owl Court"));
     expect(ticked()).toEqual(["Owl Court", "Twin Mirrors", "A Chair at the Top"]);
     await look();
@@ -436,13 +445,13 @@ describe("a faction of one's own", () => {
     await pressInParts("Mine");
     expect(names()).toEqual(["Owl Court", "Anything Goes"]);
     expect(page().getByText("2 of 17 parts")).toBeInTheDocument();
-    await pressInParts("What fits");
+    await pressInParts("Fitting");
     expect(own().getByRole("button", { name: "Mine" })).toHaveAttribute("aria-pressed", "false");
     // 30 points are left, and then 5.
     expect(names()).toEqual(["Lamp Crew", "Night Eyes", "Wicks", "Toads", "Heavy Boots", "No Lamps", "Rope at Once", "A Chair at the Top"]);
     await press(box("A Chair at the Top"));
     expect(names()).toEqual(["Wicks", "Toads", "Heavy Boots", "No Lamps"]);
-    await press(page().getByRole("button", { name: "Remove the filter What fits" }));
+    await press(page().getByRole("button", { name: "Remove the filter Fitting parts" }));
     expect(names()).toHaveLength(17);
   });
 
@@ -484,12 +493,12 @@ describe("a faction of one's own", () => {
     await openAt(`${listed}&open=Faction_Reed`);
     // No sentence of the game says it in short.
     expect(cellsOf("Reed Folk")[1]).toContain("The Reed Folk cannot shout.");
-    expect(section("What it does")).toBe("The Reed Folk cannot shout.+2 Songs at DuskThe game does not show this:+1 Damp if it rains");
-    expect(section("Closes")).toBe("Buildings 1: Lamp Post");
-    expect(section("Opens")).toBe("Nothing");
+    expect(section("Effect")).toBe("The Reed Folk cannot shout.+2 Songs at DuskNot shown in the game:+1 Damp if it rains");
+    expect(section("Not available")).toBe("Buildings 1: Lamp Post");
+    expect(section("Unlocks")).toBe("–");
     expect(details().getByRole("link", { name: "The page of the Reed Folk" })).toHaveAttribute("href", "/factions/Faction_Reed");
     await open("Lantern Guild");
-    expect(section("Opens")).toBe("Faction actions 1: Signal FireTechnologies 1: Twin MirrorUnits 1: Lighthouse");
+    expect(section("Unlocks")).toBe("Faction actions 1: Signal FireTechnologies 1: Twin MirrorUnits 1: Lighthouse");
   });
 
   it("says what a player goes without, where the name alone does not", async () => {
@@ -502,7 +511,7 @@ describe("a faction of one's own", () => {
       { ...plain, thing: thing("treaty", "Cold Porridge"), instead: [{ treaty: thing("treaty", "Loud Bell"), words: "Only if somebody listens." }] },
     );
     await openAt(`${listed}&open=Faction_Reed`);
-    const closes = details().getByRole("heading", { name: "Closes" }).closest("section")!;
+    const closes = details().getByRole("heading", { name: "Not available" }).closest("section")!;
     expect([...closes.children].slice(1).map(wordsOf)).toEqual([
       "Buildings 2: Lamp PostRope Loft, unless you take Heavy Boots",
       "Era effects 1: Long Evenings, Era 3: +1 Lamp, +2 Songs",

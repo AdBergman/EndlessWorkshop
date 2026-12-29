@@ -36,7 +36,7 @@ export function EraHeading({ era, amount, start, price, nextPrice, missing, plan
       ? [<>next price <Science amount={nextPrice} /></>]
       : [
           price !== undefined && <>from <Science amount={price} /></>,
-          start && (onPhone ? `after ${start.technologies}` : `opens after ${technologies(start.technologies)}`),
+          start && (onPhone ? `after ${start.technologies}` : `unlocks after ${technologies(start.technologies)}`),
           missing && `${missing} more needed`,
         ]),
     planned > 0 && `${planned} in the plan`,

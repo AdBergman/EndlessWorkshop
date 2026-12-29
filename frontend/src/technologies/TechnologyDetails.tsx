@@ -157,7 +157,7 @@ function WhatItDoes(props: TechnologyDetailsProps) {
 }
 
 function InPlan({ technology, plan }: { technology: Ref; plan: OpenPlan }) {
-  if (plan.isStarting(technology)) return <p>You start with it.</p>;
+  if (plan.isStarting(technology)) return <p>Starting technology</p>;
   const step = plan.stepOf(technology);
   return (
     <div className={styles.inPlan}>

@@ -44,7 +44,7 @@ export function Causes({ causes, status, how }: CausesProps) {
       {others.length > 0 && (
         <div className={styles.others}>
           <NamesByKind things={others.map((cause) => ({ ref: cause.by, note: onlyWhen(cause, status) }))} />
-          {others.some(({ answer }) => answer) && <p className={styles.quotes}>In quotes: the answer that brings it.</p>}
+          {others.some(({ answer }) => answer) && <p className={styles.quotes}>In quotes: the choice that gives it.</p>}
         </div>
       )}
     </>

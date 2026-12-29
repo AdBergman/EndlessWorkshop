@@ -2,7 +2,9 @@
   margin-top: 44px;
 }
 
+/* Its rows are smaller than its own name. */
 .own {
+  --row-size: var(--text-size);
   margin-top: 26px;
 }
 

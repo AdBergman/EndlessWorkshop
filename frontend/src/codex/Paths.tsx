@@ -94,7 +94,7 @@ function Path({ path: { ref, text, conditions, gives, fromQuests }, map }: { pat
         <div key={ref.key} className={styles.gives}>
           <ThingLink thing={ref} />
           <EffectLines effects={effects} />
-          {opens.length > 0 && <Opens things={opens} />}
+          {opens.length > 0 && <Unlocks things={opens} />}
         </div>
       ))}
       <FromQuests traits={fromQuests} />
@@ -128,8 +128,8 @@ const factionsOf = ({ factions, customFaction }: QuestTrait) =>
 
 const kinds: Partial<Record<Ref["kind"], string>> = { district: "District", unit: "Unit" };
 
-const Opens = ({ things }: { things: Ref[] }) => (
+const Unlocks = ({ things }: { things: Ref[] }) => (
   <p>
-    Opens the {kinds[things[0].kind]} <Names things={things} />
+    Unlocks the {kinds[things[0].kind]} <Names things={things} />
   </p>
 );
