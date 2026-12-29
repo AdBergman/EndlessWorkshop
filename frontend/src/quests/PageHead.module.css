@@ -60,7 +60,9 @@
   font-weight: 700;
 }
 
-.said small {
+.when {
+  color: var(--muted);
+  font-size: var(--text-size);
   font-family: var(--sans);
 }
 

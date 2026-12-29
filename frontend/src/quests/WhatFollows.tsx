@@ -11,10 +11,11 @@ import styles from "./WhatFollows.module.css";
 /** What comes after each answer, under it. Where the roads never meet, first their chapters and their ends, and each step on a press. */
 export function WhatFollows({ quest: { ref, meets }, story }: { quest: QuestAnswer; story: QuestStoryAnswer }) {
   const [isOpen, keep] = useKept("questRoads", isTrue);
-  const roads = flatSteps(story).find((step) => step.quest.key === ref.key)?.roads ?? [];
-  if (roads.length === 0) return null;
+  const step = flatSteps(story).find(({ quest }) => quest.key === ref.key);
+  if (!step || step.roads.length === 0) return null;
+  const { place, roads } = step;
   const heads = headsOf([...story.steps, ...story.afterFailure.flatMap(({ steps }) => steps)]);
-  const steps = <Roads roads={roads} heads={heads} meets={!!meets} />;
+  const steps = <Roads from={place} roads={roads} heads={heads} meets={!!meets} />;
   return (
     <section className={styles.follows} style={{ "--tone": factionColor(story.faction) } as CSSProperties} aria-labelledby="follows">
       <h2 id="follows">Effects by choice</h2>
@@ -48,7 +49,7 @@ const Way = ({ road, roads }: { road: QuestRoad; roads: QuestRoad[] }) => (
     <ol>
       {chaptersOf(road.steps).map(({ number, name, steps: [first] }) => (
         <li key={first.quest.key}>
-          <StepLink stop={first}>{name}</StepLink> <small>chapter {number}</small>
+          <StepLink stop={first}>{name}</StepLink> <span className="muted">chapter {number}</span>
         </li>
       ))}
     </ol>

@@ -11,6 +11,15 @@ export const roadInWords = ({ after, afterFailure }: QuestPlace) =>
 export const placeInWords = (place: QuestPlace) =>
   [`Chapter ${place.chapter}`, `step ${place.step}`, roadInWords(place)].filter(Boolean).join(", ");
 
+/** An earlier step: "step 1", "chapter 5, step 2". A few chapters begin again on each road, and then both have the same number. */
+export function stepSeenFrom({ chapter, step }: QuestPlace, here: QuestPlace): string {
+  if (chapter !== here.chapter) return `chapter ${chapter}, step ${step}`;
+  return step === here.step ? "the step before" : `step ${step}`;
+}
+
+/** Before what a step brings with every one of its answers. */
+export const eitherChoice = ({ length }: unknown[]) => (length === 2 ? "Either choice" : "Any choice");
+
 /** Where something leads, seen from the place `here`. A step with the same numbers as this one has another name. */
 export function stopInWords({ quest, place }: QuestStop, here?: QuestPlace): string {
   const isAlike = place?.chapter === here?.chapter && place?.step === here?.step && place?.afterFailure === here?.afterFailure;
@@ -66,6 +75,9 @@ export const numberOf = (amount: QuestAmount, era: number | undefined) => amount
 /** The words of a text without what they lead to, for a place that is a link itself. */
 export const withoutLinks = (text: Text): Text => text.map(({ link, ...piece }): Piece => ({ ...piece, text: piece.text ?? link?.name }));
 
+/** What everybody knows, "Army" and "Hero", leads nowhere. A District or a Population does, and its preview says what it is. */
+export const withoutTerms = (text: Text): Text => text.flatMap((piece) => (piece.link?.kind === "term" ? withoutLinks([piece]) : piece));
+
 /** The game ends some of its tasks with one, and in a list more is said behind them. */
 export const withoutFullStop = (text: Text): Text =>
   text.map((piece, index) => (index === text.length - 1 ? { ...piece, text: piece.text?.replace(/\.\s*$/, "") } : piece));
@@ -76,13 +88,13 @@ export function sameOfAll<T>(tasks: QuestTask[], of: (task: QuestTask) => T): T 
   return others.every((other) => other === first) ? first : undefined;
 }
 
-/** What has to hold for it, before the outcomes that it is about. Undefined: it always comes. */
+/** What has to hold for it, behind the outcome that it is about. Undefined: it always comes. */
 export function conditionOf({ onlyIf }: Outcome): string | undefined {
   // Who has it already gets something else instead, and that one says so.
   if (!onlyIf || onlyIf.had === false) return undefined;
-  if (onlyIf.had) return "If you already have it, instead";
-  if (onlyIf.factions.length > 0) return `${onlyIf.not ? "Not for" : "Only for"} the ${allOf(onlyIf.factions.map(({ name }) => name))}`;
-  return onlyIf.text && `If ${onlyIf.text}`;
+  if (onlyIf.had) return "instead if you already have it";
+  if (onlyIf.factions.length > 0) return `${onlyIf.not ? "not for" : "only for"} the ${allOf(onlyIf.factions.map(({ name }) => name))}`;
+  return onlyIf.text && `if ${onlyIf.text}`;
 }
 
 const kinds: Partial<Record<QuestGroup, string>> = {

@@ -110,6 +110,10 @@ export function rowsOf(answers: QuestAnswerOption[]): { always: Pick<Line, "give
   return { always, rows: besides.map(linesOfVariants) };
 }
 
+/** One of the rows says something of its own, and needs the column of the rewards for it. */
+export const hasOwn = (rows: Pick<Line, "gives" | "hidden" | "ends">[][]) =>
+  rows.flat().some((line) => !bringsNothing(line) || line.ends !== undefined);
+
 /** What the game hides stands once, also where one of the tasks does not bring it. */
 function hiddenForMost(variants: Variant[][]): Reward[] {
   const isIn = ({ hidden }: Variant, reward: Reward) => without([reward], hidden).length === 0;

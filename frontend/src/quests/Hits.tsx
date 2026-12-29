@@ -6,12 +6,12 @@ import { useMarks } from "@/parts/useMarks";
 import { CanGet, isAmong } from "./canGet";
 import { EventTable } from "./EventTable";
 import { givesOf, linesOf } from "./gives";
-import { Explains, firstWithNumbers } from "./ladder";
 import { QuestTable, type NameRow } from "./QuestTable";
 import { Objectives, Row } from "./Row";
 import { StepLink } from "./StepLink";
 import { kindInWords, placeInWords } from "./words";
 import table from "./QuestTable.module.css";
+import rows from "./Row.module.css";
 import styles from "./Hits.module.css";
 
 interface HitsProps {
@@ -27,9 +27,7 @@ export function Hits({ answer: { q, quests, events }, isEvents, showAll }: HitsP
   useMarks(place, q);
   const ofQuests = (
     <Found key="quests" name="Quests" isOfTab={!isEvents} showAll={showAll} {...quests}>
-      <Explains value={firstWithNumbers(quests.hits.flatMap(({ row }) => row.answers))}>
-        <QuestTable one="Quest" what="Objective and reward" rows={withTheirCopies(quests.hits).map(questRow)} />
-      </Explains>
+      <QuestTable one="Quest" what="Objective and reward" rows={withTheirCopies(quests.hits).map(questRow)} />
     </Found>
   );
   const ofEvents = (
@@ -135,7 +133,7 @@ function questRow({ row, spot, copies = [] }: Hit): NameRow {
         <Sentence spot={spot} />
         {isInLot && <p className="muted">{spot.line} is one of the pieces</p>}
         <CanGet value={isAmong(factions)}>
-          <ul className={table.lines}>
+          <ul className={`${rows.list} ${table.lines}`}>
             {answers.map((answer, index) => {
               const { word, tasks } = answer;
               // The task with the words goes first, but not a way out: it stands behind what it is the way out of.

@@ -15,7 +15,6 @@ import { phone, useMedia } from "@/parts/useMedia";
 import { CanGet, isAmong } from "./canGet";
 import { inShort, linesOf, type Line } from "./gives";
 import { count, factionWith, groups, groupWith, questsOf, stepInWords, type GroupOfQuests } from "./groups";
-import { Explains, firstWithNumbers, useExplains } from "./ladder";
 import { QuestTable, type NameRow } from "./QuestTable";
 import { Objective, Objectives, Row } from "./Row";
 import { sharedOf } from "./shared";
@@ -24,6 +23,7 @@ import { StoryLink } from "./StoryLink";
 import { otherTasksInWords } from "./tasks";
 import { ownersInWords } from "./words";
 import styles from "./QuestTable.module.css";
+import table from "./Row.module.css";
 
 interface AllQuestsProps {
   /** Only this one. */
@@ -59,14 +59,12 @@ function Lists({ kind, factionKey }: AllQuestsProps) {
           </button>
         </p>
       )}
-      <Explains value={firstWithNumbers(shown.flatMap((one) => one.quests.flatMap(({ answers }) => answers)))}>
-        <QuestTable
-          one="Quest"
-          what="Objective and reward"
-          groups={[...(group ? [] : [storiesOf(quests, onPhone)]), ...shown.map((one) => groupOf(one.of, one.quests, faction, onPhone))]}
-          empty={`None${faction ? ` for the ${faction.name}` : ""}.`}
-        />
-      </Explains>
+      <QuestTable
+        one="Quest"
+        what="Objective and reward"
+        groups={[...(group ? [] : [storiesOf(quests, onPhone)]), ...shown.map((one) => groupOf(one.of, one.quests, faction, onPhone))]}
+        empty={`None${faction ? ` for the ${faction.name}` : ""}.`}
+      />
       {shown.length > 0 && (
         <Explained id="quests" title="How these quests work">
           {shown.map((one) => (
@@ -102,7 +100,7 @@ const storiesOf = ({ stories }: QuestsAnswer, onPhone: boolean): RowGroup<NameRo
 
 /** How a story begins, short enough that all stories stand on one screen. Its page has all of it, also what the game does not show. */
 const FirstStep = ({ answers }: { answers: QuestAnswerOption[] }) => (
-  <ul className={styles.lines}>
+  <ul className={`${table.list} ${styles.lines}`}>
     {answers.map((answer, index) => {
       const lines = linesOf(answer);
       const objective = (line: number) => <Objectives lines={lines} index={line} isAnswer={answer.word !== undefined} isShort />;
@@ -168,15 +166,14 @@ function HowTheyWork({ group, quests }: { group: GroupOfQuests; quests: QuestRow
 
 /** On a phone: the words on the buttons, or the first task. The quest has the rest. */
 function InShort({ answers }: { answers: QuestAnswerOption[] }) {
-  const explains = useExplains();
   const [{ era }] = useMyGame();
   const words = answers.flatMap(({ word }) => word ?? []);
   if (words.length > 0) return words.join(" or ");
   const [{ tasks, decided }] = answers;
-  const others = tasks.length > 0 && otherTasksInWords(tasks, decided, explains(tasks[0]), era);
   return (
     <>
-      <Objective task={tasks.at(0)} isAnswer={false} /> {others && <small className={styles.when}>{others}</small>}
+      <Objective task={tasks.at(0)} isAnswer={false} />
+      {tasks.length > 0 && <span className="muted">{otherTasksInWords(tasks, decided, era)}</span>}
     </>
   );
 }
@@ -189,7 +186,7 @@ function Lines({ quest: { answers }, ofVillages }: { quest: QuestRow; ofVillages
   // Of a village each task says whether it pacifies.
   const { task: shared } = ofVillages ? {} : sharedOf(answers);
   return (
-    <ul className={styles.lines}>
+    <ul className={`${table.list} ${styles.lines}`}>
       {shared && <Row className={styles.shared} lines={[{ objective: <WhatToDo line={{ tasks: [shared], ...none }} isAnswer />, ...none }]} />}
       {answers.flatMap(({ word, tasks, decided, gives }, answer) => [
         tasks.length > 1 && !decided && (

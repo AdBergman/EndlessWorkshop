@@ -97,7 +97,7 @@ function Answers({ event }: { event: EventAnswer }) {
           <strong>{who}.</strong>
         </p>
       )}
-      <div className={table.table}>
+      <div className={`${rows.list} ${table.table}`}>
         <Titles of={["Choice", "Effect"]} />
         {answers.map((answer, index) => (
           <CanGet key={index} value={(faction) => canGet(event, faction) && canGet(answer, faction)}>

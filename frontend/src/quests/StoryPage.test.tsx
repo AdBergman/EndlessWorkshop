@@ -67,8 +67,15 @@ const wordsOf = (element: Element | null | undefined) => element?.textContent?.r
 const page = () => within(screen.getByRole("main"));
 const road = (name: string) => within(page().getByRole("region", { name }));
 const chapters = () => within(screen.getByRole("group", { name: "The story of the Reed Folk" }));
-/** All that a row says, by the name of its link. */
-const row = (name: string | RegExp) => wordsOf(page().getByRole("link", { name }).closest("li"));
+/** The line that begins a step, with a link to its quest: "Chapter 1, step 2". */
+const lineOf = (step: string) => page().getByRole("link", { name: new RegExp(`^${step}$`, "i") });
+/** All that a step says, or only one of its answers. */
+function row(step: string, answer?: string) {
+  const all = lineOf(step).closest("h3")!.parentElement!;
+  return wordsOf(answer ? within(all).getByText(answer).closest("li") : all);
+}
+/** The step with three objectives. */
+const doorStep = "Chapter 3, step 1, after Open the door";
 const fold = () => page().getByText("After a failure").closest("details")!;
 
 describe("the map of a story", () => {
@@ -77,39 +84,43 @@ describe("the map of a story", () => {
 
     expect(page().getByRole("heading", { level: 1, name: "The story of the Reed Folk" })).toBeInTheDocument();
     expect(page().getByText("Begins on turn 5 at Night speed.")).toBeInTheDocument();
-    const wicks = row(/^Chapter 1, step 1, Have at least 3 Flame Wicks for 1 turn/);
-    expect(wicks).toContain("up to 5, rises with your Flame Wicks +100 to 400 Copper, by Era");
-    expect(row("Chapter 1, step 2, Hit the drum")).toContain(
-      "No objective: the choice decides at once. Only if nobody sleepsYour stance becomes Loud",
+    const wicks = row("Chapter 1, step 1");
+    expect(wicks).toContain(
+      "Objective: Have at least 3 Flame Wicks for 1 turn (more if you already have that, 5 at most)Reward: +100 to 400 Copper, by Era",
     );
-    expect(page().getByRole("link", { name: "Chapter 1, step 2, Hit the drum" })).toHaveAttribute("href", "/quests/Story_Reed_1_Next");
+    expect(row("Chapter 1, step 2", "Hit the drum")).toContain(
+      "No objective, the choice decides at once, only if nobody sleepsReward: Your stance becomes Loud",
+    );
+    expect(lineOf("Chapter 1, step 2")).toHaveAttribute("href", "/quests/Story_Reed_1_Next");
   });
 
-  it("explains only once why a task has several numbers", async () => {
-    const [first, second] = reedFolk.steps;
+  it("has the percent sign with both numbers of a task", async () => {
+    const [first] = reedFolk.steps;
     const [task] = first.answers[0].tasks;
-    second.answers[0].tasks = [{ ...task, objective: [{ text: "Light 3% of the lamps" }], numbers: [{ number: 3 }, { number: 40 }] }];
+    first.answers[0].tasks = [{ ...task, objective: [{ text: "Light 3% of the lamps" }], numbers: [{ number: 3 }, { number: 40 }] }];
     await openAt(map);
 
-    expect(wordsOf(screen.getByRole("main"))).toContain("Light 3% of the lamps up to 40%");
-    expect(page().getAllByText(/rises with your/)).toHaveLength(1);
+    expect(row("Chapter 1, step 1")).toContain("Light 3% of the lamps (more if you already have that, 40% at most)");
   });
 
   it("says that the Era decides how much it is, and how much as soon as the Era is chosen", async () => {
     await openAt(map);
-    expect(row(/^Chapter 1, step 1,/)).toContain("+100 to 400 Copper, by Era");
+    expect(row("Chapter 1, step 1")).toContain("+100 to 400 Copper, by Era");
 
-    await press(page().getByRole("button", { name: "Choose your Era" }));
-    await press(within(screen.getByRole("region", { name: "My faction" })).getByRole("button", { name: "Era 2" }));
-    expect(row(/^Chapter 1, step 1,/)).toContain("+200 Copper in Era 2");
-    expect(page().queryByRole("button", { name: "Choose your Era" })).not.toBeInTheDocument();
+    const choice = page().getByRole("combobox", { name: "Rewards for" });
+    await act(async () => userEvent.selectOptions(choice, "Era 2"));
+    expect(row("Chapter 1, step 1")).toContain("+200 Copper in Era 2");
+    expect(choice).toHaveFocus();
+    await act(async () => userEvent.selectOptions(choice, "every Era"));
+    expect(row("Chapter 1, step 1")).toContain("+100 to 400 Copper, by Era");
   });
 
   it("parts where the story parts, one road below the other, and says where they meet or end", async () => {
     await openAt(map);
 
-    expect(road("After Blow it out").getByRole("heading", { name: "Chapter 2 Hush Now after Blow it out" })).toBeInTheDocument();
-    expect(road("After Hit the drum").getByRole("heading", { name: "Chapter 2 Bang the Drum after Hit the drum" })).toBeInTheDocument();
+    const titleOf = (name: string) => wordsOf(road(name).getByRole("heading", { level: 2 }));
+    expect(titleOf("After Blow it out")).toBe("Chapter 2 Hush Now if you chose Blow it out in chapter 1, step 2");
+    expect(titleOf("After Hit the drum")).toBe("Chapter 2 Bang the Drum if you chose Hit the drum in chapter 1, step 2");
     expect(road("After Hit the drum").queryByText("The story ends here.")).not.toBeInTheDocument();
     expect(page().getByText("Both paths lead on to chapter 3, step 1.")).toBeInTheDocument();
     expect(road("After Open the door").getByText("The story ends here.")).toBeInTheDocument();
@@ -123,18 +134,18 @@ describe("the map of a story", () => {
     open.steps[0].place.step = 2;
     await openAt(map);
 
-    expect(road("After Open the door").getByRole("heading", { name: "Step 2 After Open the door chapter 3" })).toBeInTheDocument();
+    expect(road("After Open the door").getByRole("heading", { name: "Chapter 3, step 2, if you chose Open the door in step 1" })).toBeInTheDocument();
   });
 
   it("has each task beside its own reward where they bring something else, and the losses first", async () => {
     await openAt(map);
 
-    const tasks = row(/Stand at the door$/);
-    expect(tasks).toMatch(/Stand at the door ?Heron joins you ?or Look through the window \(the game decides which\) ?−5 to −10 Lamp Oil, by/);
-    expect(tasks).toMatch(/or if the map has no place for it Wait An army appears: 2 × Heron, 2 Units/);
-    expect(row(/Use action "Hush" and pay$/)).toContain("−1 Songs Sulking (negative), 3 turns, on Old Pike");
+    const tasks = row(doorStep);
+    expect(tasks).toMatch(/Objective: Stand at the doorReward: Heron joins you ?or Look through the window \(the game decides which\)Reward: −5 to/);
+    expect(tasks).toMatch(/or if the map has no place for it WaitReward: An army appears: 2 × Heron, 2 Units/);
+    expect(row("Chapter 2, step 1, after Hit the drum")).toContain("Sulking (negative), 3 turns, on Old Pike−1 Songs");
     // The game does not show this one, and nobody should learn of it only afterwards.
-    expect(row(/Use action "Hush" and pay$/)).toContain("−1 Songs Sulking (negative), permanent, not shown in the game");
+    expect(row("Chapter 2, step 1, after Hit the drum")).toContain("Sulking (negative), permanent, though the game does not tell you−1 Songs");
   });
 
   it("says before the reward when each comes of two tasks with the same words", async () => {
@@ -143,8 +154,8 @@ describe("the map of a story", () => {
     step.answers[0].tasks = [{ ...first, when: ["if it is dark"] }, { ...first, gives: second.gives, when: ["if it is late"] }];
     await openAt(map);
 
-    expect(row(/Stand at the door$/)).toMatch(/Stand at the door ?If it is late: −5 to −10 Lamp Oil, by Tidefall ?If it is dark: Heron joins you/);
-    expect(row(/Stand at the door$/)).not.toContain("another objective");
+    expect(row(doorStep)).toMatch(/−5 to −10 Lamp Oil, by Tidefall, if it is late ?Heron joins you if it is dark$/);
+    expect(row(doorStep)).not.toContain("another objective");
   });
 
   it("says that a reward comes only sometimes where nothing tells two tasks apart", async () => {
@@ -157,7 +168,7 @@ describe("the map of a story", () => {
     ];
     await openAt(map);
 
-    expect(row(/Stand at the door/)).toMatch(/Sometimes: −5 to −10 Lamp Oil, by Tidefall ?Heron joins you/);
+    expect(row(doorStep)).toMatch(/−5 to −10 Lamp Oil, by Tidefall, sometimes ?Heron joins you$/);
   });
 
   it("says when it is the first task, where nothing is drawn", async () => {
@@ -166,9 +177,9 @@ describe("the map of a story", () => {
     step.answers[0] = { decided: true, tasks: [{ ...first, when: ["with a door"] }, { ...second, when: ["with no door"] }, wait] };
     await openAt(map);
 
-    expect(row(/Stand at the door/)).toMatch(/Stand at the door only with a door .*or Look through the window only with no door/);
-    expect(row(/Stand at the door/)).toMatch(/or if the map has no place for it Wait/);
-    expect(row(/Stand at the door/)).not.toContain("the game decides");
+    expect(row(doorStep)).toMatch(/Stand at the door, only with a door.*or Look through the window, only with no door/);
+    expect(row(doorStep)).toMatch(/or if the map has no place for it Wait/);
+    expect(row(doorStep)).not.toContain("the game decides");
   });
 
   it("does not say that the game decides where the first task is for those who can have it", async () => {
@@ -177,7 +188,7 @@ describe("the map of a story", () => {
     step.answers[0] = { gives: first.gives, tasks: [{ ...first, when: ["with a door"] }, { ...second, instead: "otherwise" }] };
     await openAt(map);
 
-    expect(row(/Stand at the door/)).toMatch(/Stand at the door only with a door, otherwise another objective ?Heron joins you$/);
+    expect(row(doorStep)).toMatch(/Stand at the door, only with a door, otherwise another objectiveReward: Heron joins you$/);
   });
 
   it("does not take two tasks apart that bring the same", async () => {
@@ -188,7 +199,7 @@ describe("the map of a story", () => {
     step.answers[0].tasks = [{ ...first, mostOften: true }, second];
     await openAt(map);
 
-    expect(row(/Stand at the door/)).toMatch(/Stand at the door most likely, or another objective, the game decides ?Heron joins you$/);
+    expect(row(doorStep)).toMatch(/Stand at the door, most likely, or another objective, the game decidesReward: Heron joins you$/);
   });
 
   it("has the way out behind all that the game draws from, also where it brings the same as one of them", async () => {
@@ -198,7 +209,7 @@ describe("the map of a story", () => {
     step.answers[0].tasks = [{ ...first, when: ["with a door"] }, { ...second, when: ["with a window"] }, wait];
     await openAt(map);
 
-    expect(row(/Stand at the door/)).toMatch(/with a door ?Heron.*or Look through the window only with a window.*otherwise Wait ?Heron/);
+    expect(row(doorStep)).toMatch(/with a doorReward: Heron.*or Look through the window, only with a window.*otherwise WaitReward: Heron/);
   });
 
   it("says which Territory the game marks, and that the story ends where there is none", async () => {
@@ -207,7 +218,7 @@ describe("the map of a story", () => {
     hit.tasks = [{ ...task, territory: "unclaimed, with a river" }, { ...task, last: true, leadsTo: undefined, instead: "noPlace" }];
     await openAt(map);
 
-    expect(row("Chapter 1, step 2, Hit the drum")).toMatch(/unclaimed, with a river ?If there is no such Territory: the story ends here/);
+    expect(row("Chapter 1, step 2", "Hit the drum")).toMatch(/unclaimed, with a river ?If there is no such Territory: the story ends here/);
   });
 
   it("says of a task that it leads back", async () => {
@@ -217,7 +228,7 @@ describe("the map of a story", () => {
     look.leadsTo = { quest: { ...step.quest, key: "Story_Reed_Before" }, place: { ...step.place, step: step.place.step - 1, after: [] } };
     await openAt(map);
 
-    expect(row(/Stand at the door/)).toMatch(/Heron joins you ?Then this step comes again\..*by Tidefall ?Then back to chapter 3, step 0\./);
+    expect(row(doorStep)).toMatch(/Heron joins you ?Then this step comes again\..*by Tidefall ?Then back to chapter 3, step 0\./);
   });
 
   it("says which task comes most often", async () => {
@@ -226,7 +237,7 @@ describe("the map of a story", () => {
     tasks[0].mostOften = true;
     await openAt(map);
 
-    expect(row(/Stand at the door/)).toMatch(/Stand at the door most likely ?Heron joins you ?or Look through the window/);
+    expect(row(doorStep)).toMatch(/Stand at the door, most likelyReward: Heron joins you ?or Look through the window/);
   });
 
   it("has the condition of a task beside it, also where each task brings something else", async () => {
@@ -235,12 +246,12 @@ describe("the map of a story", () => {
     Object.assign(first, { objective: [{ text: "Stand at the door." }], when: ["with a door"], mostOften: true });
     await openAt(map);
 
-    expect(row(/Stand at the door/)).toMatch(/Stand at the door only with a door, then most likely ?Heron joins you ?or Look/);
+    expect(row(doorStep)).toMatch(/Stand at the door, only with a door, then most likelyReward: Heron joins you ?or Look/);
   });
 
   it.each([
-    [undefined, "Bring 10 to 20 Lamp Oil to the door amount by Era"],
-    [2, "Bring 20 Lamp Oil to the door amount in Era 2"],
+    [undefined, "Bring 10 to 20 Lamp Oil to the door, amount by Era"],
+    [2, "Bring 20 Lamp Oil to the door, amount in Era 2"],
   ])("says how much a task asks for in Era %s", async (era, words) => {
     if (era) localStorage.setItem("myGame", JSON.stringify({ era }));
     const [, hit] = reedFolk.steps[1].answers;
@@ -249,7 +260,7 @@ describe("the map of a story", () => {
     hit.tasks = [{ ...hit.tasks[0], atOnce: undefined, when: [], objective, price: [{ what: "resource", amount }] }];
     await openAt(map);
 
-    expect(row("Chapter 1, step 2, Hit the drum")).toContain(words);
+    expect(row("Chapter 1, step 2", "Hit the drum")).toContain(words);
   });
 
   it("says once what every answer and every task brings, and in the rows only what differs", async () => {
@@ -264,12 +275,12 @@ describe("the map of a story", () => {
     ];
     await openAt(map);
 
-    const always = page().getByText("With any choice").closest("li");
-    expect(wordsOf(always)).toMatch(/^With any choiceHeron joins you.*Not shown in the game: ?A Moth joins you/);
+    const always = page().getByText(/^Either choice:/).closest("li");
+    expect(wordsOf(always)).toMatch(/^Either choice: Heron joins you ?Also, though the game does not tell you: ?A Moth joins you$/);
     expect(always).not.toHaveTextContent("Lamp Oil");
     expect(page().getAllByText(/A Moth/)).toHaveLength(1);
-    expect(row("Chapter 1, step 2, Blow it out")).toContain("Lamp Oil");
-    expect(row("Chapter 1, step 2, Hit the drum")).toMatch(/Sometimes: .*Lamp Oil.*Lamp Oil.*Lamp Oil.*as soon as the quest begins/);
+    expect(row("Chapter 1, step 2", "Blow it out")).toContain("Lamp Oil");
+    expect(row("Chapter 1, step 2", "Hit the drum")).toMatch(/Also: .*Lamp Oil.*sometimes.*Lamp Oil.*Lamp Oil.*as soon as the quest begins/);
   });
 
   it("says once what the game hides, and with which task it does not come", async () => {
@@ -285,21 +296,23 @@ describe("the map of a story", () => {
     hit.gives = { shown: [], notShown: [moth] };
     await openAt(map);
 
-    expect(wordsOf(page().getByText("With any choice").closest("li"))).toMatch(
-      /^With any choiceNot shown in the game: ?A Moth joins you, not with the objective “Look through the window”, probably a bug in the game$/,
+    expect(row("Chapter 1, step 2")).toMatch(
+      /Either choice, though the game does not tell you: ?A Moth joins you ?You do not get it with the objective “Look through the window”\. Probably/,
     );
     expect(page().getAllByText(/A Moth/)).toHaveLength(1);
   });
 
-  it("says where an answer brings nothing besides", async () => {
+  it("says beside an answer only what the others do not bring", async () => {
     const [blow, hit] = reedFolk.steps[1].answers;
     const [heron, oil] = reedFolk.steps[2].roads[0].steps[0].answers[0].tasks.map(({ gives }) => gives!.shown[0]);
     blow.gives = { shown: [heron, oil], notShown: [] };
     hit.gives = { shown: [heron], notShown: [] };
     await openAt(map);
 
-    expect(row("Chapter 1, step 2, Blow it out")).not.toContain("No other reward");
-    expect(row("Chapter 1, step 2, Hit the drum")).toMatch(/No other reward$/);
+    expect(row("Chapter 1, step 2")).toContain("Either choice: Heron joins you");
+    expect(row("Chapter 1, step 2", "Blow it out")).toMatch(/Also: −5 to −10 Lamp Oil, by Tidefall$/);
+    // The row above says what one gets.
+    expect(row("Chapter 1, step 2", "Hit the drum")).toMatch(/only if nobody sleeps$/);
     expect(road("After Bolt the door").getByText("No reward")).toBeInTheDocument();
   });
 
@@ -309,9 +322,9 @@ describe("the map of a story", () => {
     hit.tasks = [hit.tasks[0], { ...hit.tasks[0], last: true, leadsTo: undefined, when: ["if it is late"] }];
     await openAt(map);
 
-    expect(row("Chapter 1, step 2, Blow it out")).toContain("The story ends here");
-    expect(row("Chapter 1, step 2, Hit the drum")).toContain("If it is late: the story ends here");
-    expect(row(/Stand at the door$/)).not.toContain("ends here");
+    expect(row("Chapter 1, step 2", "Blow it out")).toContain("The story ends here");
+    expect(row("Chapter 1, step 2", "Hit the drum")).toContain("If it is late: the story ends here");
+    expect(row(doorStep)).not.toContain("ends here");
   });
 
   it("says with the answer that the story ends there, and has no road for it", async () => {
@@ -321,7 +334,7 @@ describe("the map of a story", () => {
     answer.tasks = [{ ...answer.tasks[0], last: true, leadsTo: undefined }];
     await openAt(map);
 
-    expect(row("Chapter 3, step 1, Bolt the door")).toContain("The story ends here");
+    expect(row("Chapter 3, step 1", "Bolt the door")).toContain("The story ends here");
     expect(page().queryByRole("region", { name: "After Bolt the door" })).not.toBeInTheDocument();
     expect(page().queryByText(/leads straight on/)).not.toBeInTheDocument();
   });
@@ -336,8 +349,8 @@ describe("the map of a story", () => {
     await openAt(map);
 
     const says = `The story can end early in chapter ${step.place.chapter}, step ${step.place.step} with “Whistle”, if it is late.`;
-    expect(row("Chapter 3, step 1, Open the door")).toContain(says);
-    expect(row("Chapter 3, step 1, Bolt the door")).not.toContain("end early");
+    expect(row("Chapter 3, step 1", "Open the door")).toContain(says);
+    expect(row("Chapter 3, step 1", "Bolt the door")).not.toContain("end early");
   });
 
   it("tells no sentence of the story", async () => {
@@ -388,7 +401,7 @@ describe("the map of a story", () => {
     expect(within(endings!).getAllByRole("listitem").map(wordsOf)).toEqual([
       expect.stringMatching(/^Better Rod(?!.*Fishing)/),
       "orHeron joins you",
-      expect.stringMatching(/^orNot shown in the game: ?Fishing Rod/),
+      expect.stringMatching(/^orThe game does not tell you: ?Fishing Rod/),
     ]);
   });
 
@@ -396,7 +409,7 @@ describe("the map of a story", () => {
     onPhone();
     await openAt(map);
 
-    const links = within(page().getByRole("link", { name: /^Chapter 1, step 1,/ }).closest("li")!).getAllByRole("link");
+    const links = within(lineOf("Chapter 1, step 1").closest("li")!).getAllByRole("link");
     expect(links).toHaveLength(1);
   });
 
@@ -454,7 +467,7 @@ describe("the way around the map", () => {
     await press(chapters().getByRole("link", { name: "2 Bang the Drum" }));
 
     expect(router.state.location.hash).toBe("#chapter-2-2");
-    expect(page().getByRole("heading", { name: "Chapter 2 Bang the Drum after Hit the drum" })).toHaveFocus();
+    expect(page().getByRole("heading", { name: "Chapter 2 Bang the Drum if you chose Hit the drum in chapter 1, step 2" })).toHaveFocus();
     expect(button).toHaveAttribute("aria-expanded", "false");
     expect(page().getByRole("link", { name: "Read it from the beginning" })).toBeInTheDocument();
   });
@@ -477,7 +490,7 @@ describe("the way around the map", () => {
     await openAt("/quests/Story_Reed_1_Next");
     await press(within(page().getByRole("article")).getByRole("link", { name: "Reed Folk" }));
 
-    expect(page().getByRole("link", { name: "Chapter 1, step 2, Blow it out" })).toHaveFocus();
+    expect(lineOf("Chapter 1, step 2")).toHaveFocus();
   });
 
   it("shows another story, from its top", async () => {
@@ -498,7 +511,7 @@ describe("the way around the map", () => {
     });
     expect(within(fold()).getByText("Fails if you turn the light on.")).toBeInTheDocument();
 
-    await press(page().getByRole("link", { name: "Chapter 1, step 2, Blow it out" }));
+    await press(lineOf("Chapter 1, step 2"));
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Lights Out");
     await act(async () => router.navigate(-1));
     expect(fold()).toHaveAttribute("open");
@@ -529,7 +542,7 @@ describe("the list beside the page", () => {
     await press(page().getByRole("button", { name: "Quest list" }));
     expect(list()).not.toBeInTheDocument();
 
-    await press(page().getByRole("link", { name: "Chapter 1, step 2, Blow it out" }));
+    await press(lineOf("Chapter 1, step 2"));
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Lights Out");
     expect(list()).not.toBeInTheDocument();
     await press(page().getByRole("button", { name: "Quest list" }));
@@ -539,7 +552,7 @@ describe("the list beside the page", () => {
   it("is the same one from quest to quest, so that it stays where it was scrolled to", async () => {
     await openAt(map);
     const before = list();
-    await press(page().getByRole("link", { name: "Chapter 1, step 2, Blow it out" }));
+    await press(lineOf("Chapter 1, step 2"));
     expect(list()).toBe(before);
   });
 });

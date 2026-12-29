@@ -43,7 +43,11 @@
 }
 
 .story li ol a {
-  gap: 8px;
+  gap: 10px;
+}
+
+.story li ol b {
+  width: auto;
 }
 
 .road {

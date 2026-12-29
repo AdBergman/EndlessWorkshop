@@ -1,3 +1,8 @@
+/* Around all rows and their titles. */
+.list {
+  container: rows / inline-size;
+}
+
 /* The rows ask their own width, not that of the window: in a list there is less room. Narrowest first. */
 .row {
   display: grid;
@@ -12,6 +17,24 @@
 .row > *,
 .line > * {
   min-width: 0;
+}
+
+/* What all choices bring stands once, beside them. */
+.beside {
+  display: grid;
+  gap: 4px 20px;
+}
+
+.beside > :first-child {
+  container-type: inline-size;
+}
+
+.beside > :last-child {
+  padding-block: 6px 10px;
+}
+
+.beside > * > .row:first-child {
+  padding-top: 6px;
 }
 
 /* The word on the button is what one looks for. */
@@ -29,11 +52,6 @@
   margin-top: 8px;
 }
 
-/* When the game asks for it decides as much as what it asks. */
-.line > p small {
-  color: inherit;
-}
-
 /* The "or" before a task begins a line. */
 .task,
 .territory {
@@ -46,6 +64,36 @@
 
 .rewards {
   --sentence: -webkit-box;
+}
+
+.rewards:empty {
+  display: none;
+}
+
+.label {
+  color: var(--muted);
+  font: var(--text-size)/1.5 var(--sans);
+}
+
+h3.label::after {
+  content: ": ";
+}
+
+@container rows (max-width: 639.98px) {
+  .label + * {
+    display: inline;
+  }
+}
+
+/* The titles say it. */
+@container rows (min-width: 640px) {
+  .label {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
 }
 
 @container (min-width: 420px) {
@@ -70,6 +118,13 @@
 
   .titles + .row {
     padding-top: 0;
+  }
+
+  /* The same columns as a row that has its rewards beside it. */
+  .beside {
+    --answer: 132px;
+
+    grid-template-columns: calc(var(--answer) + (100% - var(--answer) - 20px) / 2.25) minmax(0, 1fr);
   }
 
   .line {

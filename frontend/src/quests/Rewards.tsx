@@ -1,11 +1,12 @@
 import type { Outcome, Outcomes } from "@/game/questTypes";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
-import { linesOf, lossesFirst, without, type Line } from "./gives";
+import { bringsNothing, linesOf, lossesFirst, without, type Line } from "./gives";
 import { KeptFold } from "./KeptFold";
 import { AllValues, Hidden, OutcomeLine } from "./Outcomes";
 import { wearersOf } from "./words";
 import styles from "./Rewards.module.css";
+import rows from "./Row.module.css";
 
 type Given = Pick<Line, "gives" | "hidden">;
 
@@ -25,15 +26,16 @@ interface RewardsProps {
 export function Rewards({ gives: { shown, notShown }, faction, pacifies, ofEvent, besides }: RewardsProps) {
   const others = shown.filter(({ sort }) => !(pacifies && sort === "pacification"));
   const [{ gives, hidden }] = linesOf({ tasks: [], gives: { shown: others, notShown } });
-  const usual = besides ? "No other reward" : "No reward";
+  const own = { gives: without(gives, besides?.gives), hidden: without(hidden, besides?.hidden) };
+  if (besides && bringsNothing(own)) return null;
   return (
     <div>
-      <h3 className="heard">{ofEvent ? "Effect" : "Reward"}</h3>
+      <h3 className={rows.label}>{ofEvent ? "Effect" : "Reward"}</h3>
       <RewardList
-        gives={without(gives, besides?.gives)}
-        hidden={without(hidden, besides?.hidden)}
+        {...own}
+        before={besides && "Also"}
         faction={faction}
-        nothing={ofEvent ? "No effect" : pacifies ? "Only the Pacification" : usual}
+        nothing={ofEvent ? "No effect" : pacifies ? "Only the Pacification" : "No reward"}
       />
     </div>
   );
@@ -41,7 +43,7 @@ export function Rewards({ gives: { shown, notShown }, faction, pacifies, ofEvent
 
 interface RewardListProps extends Given {
   faction?: Ref;
-  /** What has to hold for all of it: "With any choice". */
+  /** The words before the first of it: "Either choice". */
   before?: string;
   nothing?: string;
 }
@@ -52,13 +54,13 @@ export function RewardList({ gives, hidden, faction, before, nothing }: RewardLi
     <ul className={styles.rewards}>
       {lossesFirst(gives).map((reward, index) => (
         <li key={index}>
-          <OutcomeLine {...reward} before={before} faction={faction} isListed />
+          <OutcomeLine {...reward} before={index === 0 ? before : undefined} faction={faction} isListed />
           <Details outcome={reward.outcome} />
         </li>
       ))}
       {hidden.length > 0 && (
         <li>
-          <Hidden rewards={hidden} before={gives.length === 0 ? before : undefined} faction={faction} isListed />
+          <Hidden rewards={hidden} before={gives.length > 0 ? "Also" : before} faction={faction} isListed />
           {hidden.map(({ outcome }, index) => (
             <Details key={index} outcome={outcome} />
           ))}
@@ -85,7 +87,7 @@ function OneOf({ outcome }: { outcome: Outcome }) {
           return (
             <li key={thing.key}>
               <ThingLink thing={thing} />
-              {wearers && <small>, {wearers}</small>}
+              {wearers && <span className="muted">, {wearers}</span>}
             </li>
           );
         })}

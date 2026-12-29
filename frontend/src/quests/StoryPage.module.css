@@ -1,15 +1,19 @@
 .story {
+  /* How high the titles of the columns are. */
+  --titles: 41px;
+
   max-width: 1200px;
   margin-inline: auto;
 }
 
+/* The room over the name of a chapter may lie under the titles. */
 .story :is(h2, h3) {
-  scroll-margin-top: var(--place-top);
+  scroll-margin-top: calc(var(--place-top) + var(--titles) - 24px);
 }
 
 /* The name of the chapter is still seen over its first row. */
 .story a[id] {
-  scroll-margin-top: calc(var(--place-top) + 56px);
+  scroll-margin-top: calc(var(--place-top) + var(--titles) + 40px);
 }
 
 .read {
@@ -24,10 +28,25 @@
   margin-left: auto;
 }
 
-/* Over the columns of the rows. */
+/* Over the columns of the rows, and in view as long as the story is. */
 .titles {
-  container-type: inline-size;
-  margin: 18px 0 0 44px;
+  position: sticky;
+  top: calc(var(--place-top) - 14px);
+  z-index: 2;
+  margin-top: 10px;
+  padding-left: 28px;
+  background: var(--ground);
+}
+
+@container rows (min-width: 668px) {
+  .titles {
+    border-bottom: 1px solid var(--rule);
+    padding-top: 8px;
+  }
+
+  .titles + * {
+    margin-top: 14px;
+  }
 }
 
 .failure {
@@ -70,6 +89,13 @@
   color: var(--muted);
 }
 
+/* There each line says what it is. */
+@media (max-width: 700px) {
+  .story {
+    --titles: 0px;
+  }
+}
+
 @media (max-width: 1000px) {
   .read {
     min-height: 41px;
@@ -77,6 +103,10 @@
 }
 
 @media (max-width: 850px) {
+  .titles {
+    padding-left: 22px;
+  }
+
   .others li {
     padding-block: 6px;
   }

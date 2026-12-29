@@ -67,7 +67,7 @@ export const Said = ({ question }: { question: TalkPage[] }) =>
   question.map((page, index) => (
     <blockquote key={index} className={styles.said}>
       <cite>{speakerInWords(page) ?? "Narrator"}</cite> <GameText text={page.text} />{" "}
-      <small>{[forWhomInWords(page), isNotAlways(page) && "not always said"].filter(Boolean).join(", ")}</small>
+      <span className={styles.when}>{[forWhomInWords(page), isNotAlways(page) && "not always said"].filter(Boolean).join(", ")}</span>
     </blockquote>
   ));
 

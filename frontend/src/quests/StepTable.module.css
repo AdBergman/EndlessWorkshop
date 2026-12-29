@@ -1,5 +1,4 @@
 .table {
-  container-type: inline-size;
   margin-top: 24px;
 }
 
@@ -10,6 +9,10 @@
 /* What is said of an objective has gaps too, so its reward needs a larger one. */
 .line {
   row-gap: 14px;
+}
+
+.line > :last-child:empty {
+  display: none;
 }
 
 /* Between two tasks, as between two choices, but only over what belongs to them. */

@@ -17,7 +17,6 @@
 }
 
 .lines {
-  container-type: inline-size;
   list-style: none;
 }
 
@@ -36,11 +35,6 @@
 
 .lines > .shared + li {
   border-top: 0;
-}
-
-/* On a phone too, when the game asks for it is no less than what it asks. */
-.when {
-  color: inherit;
 }
 
 .more {
