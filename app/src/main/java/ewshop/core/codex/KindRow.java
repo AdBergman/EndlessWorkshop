@@ -26,7 +26,7 @@ import java.util.stream.Stream;
  * @param from      the first of those that have it or give it, besides its faction
  * @param more      how many others do. Empty for none
  * @param origin    why nobody stands there
- * @param saysAll   its entry has nothing besides, so there is nothing to open under it
+ * @param saysAll   its entry has nothing besides but the values for who makes mods, so there is nothing to open under it
  */
 public record KindRow(Ref ref, Optional<Ref> faction, Optional<Integer> points, Optional<Integer> era, Optional<String> councilor,
                       Optional<Integer> turns, Optional<List<Piece>> text, Optional<List<EffectLine>> effects, Optional<List<Ref>> brings,
