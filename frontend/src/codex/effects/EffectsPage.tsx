@@ -1,7 +1,7 @@
 import { useDeferredValue, useMemo, useRef } from "react";
 import { useAddress } from "@/app/useAddress";
 import { PlaceName } from "@/app/whereFrom";
-import PageSeo, { PageIsThere } from "@/components/Seo/PageSeo";
+import PageSeo from "@/components/Seo/PageSeo";
 import { viewSeo } from "@/components/Seo/routeSeo";
 import { AboutAmounts } from "@/game/AboutAmounts";
 import type { EffectRow, EffectsAnswer } from "@/game/codexTypes";
@@ -77,8 +77,7 @@ export default function EffectsPage() {
   const isInTable = !!shown && result.found.includes(shown) && isOpen(shown.group);
   return (
     <main className="page">
-      <PageSeo {...viewSeo.effects} isThere={false} />
-      {answer && <PageIsThere />}
+      <PageSeo {...viewSeo.effects} />
       <PlaceName value={placeName}>
         <CodexFrame
           title={answer ? countOf(result.found.length, all, title.toLowerCase()) : title}

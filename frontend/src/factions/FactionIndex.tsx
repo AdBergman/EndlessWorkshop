@@ -44,8 +44,7 @@ export function FactionIndex({ notice, isMinor }: FactionIndexProps) {
   const tabs = tabsAt(view, useMedia(narrow));
   return (
     <main className={`page ${styles.lists}`}>
-      {/* The server has sent something for the other lists, and for a faction that could not be loaded. */}
-      {notice ? <NotHere thing="faction" /> : <PageSeo {...seoOf[view]} isThere={view === "major"} />}
+      {notice ? <NotHere thing="faction" /> : <PageSeo {...seoOf[view]} />}
       {notice && (
         <p role="alert" className={styles.notice}>
           {notice}

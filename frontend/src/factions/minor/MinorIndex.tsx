@@ -1,5 +1,4 @@
 import { useAddress } from "@/app/useAddress";
-import { PageIsThere } from "@/components/Seo/PageSeo";
 import type { FactionsAnswer, MinorFactionLine } from "@/game/factionTypes";
 import { useExtraOrFailure } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
@@ -63,7 +62,6 @@ export function MinorIndex({ tabs }: ViewProps) {
       onReset={() => filterBy(noFilters)}
       whole={<TakeAlong name="minor-factions" table="Minor factions" />}
     >
-      {answer && <PageIsThere />}
       {answer && <WhatIsClosed answer={answer} />}
       {answer && <SearchNotes result={result} inside="here" all="minor factions" onShowMore={() => go({ temper: null })} />}
       <MinorTable

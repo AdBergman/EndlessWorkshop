@@ -36,9 +36,7 @@ export type PublicRouteSeoConfig = {
     jsonLd?: JsonLdNode | JsonLdNode[];
 };
 
-// SPA shell metadata only. Generated/legacy SEO routes such as
-// /encyclopedia/units/:slug and /units/:slug are backend-owned and intentionally
-// kept alive for search engines.
+// What the head of a page says until the page itself is about something else. The html files have the same.
 export const publicRouteSeo: Record<PublicRouteSeoKey, PublicRouteSeoConfig> = {
     home: {
         path: "/",

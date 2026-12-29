@@ -222,8 +222,8 @@ check_pages() {
 200 /mods
 200 /info
 200 /sitemap.xml
-200 /encyclopedia/units/archer
-301 /encyclopedia/factions/last-lords
+200 /factions/Faction_LastLord
+301 /encyclopedia/units/archer
 404 /encyclopedia/tech/not-a-real-page
 404 /codex/Ability_Blossom
 404 /v3/api-docs

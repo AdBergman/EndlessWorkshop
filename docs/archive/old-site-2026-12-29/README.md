@@ -1,8 +1,8 @@
 # The documents of the site before the rebuild
 
 > Archived on 2026-12-29 and not kept up to date. Below is their index as it was then. Where a document names `docs/active/`, the file is now in
-> this folder, and the code that it describes is under the tag `old-world`. `seo-architecture.md` and the three files with names in capitals
-> came from elsewhere in the repository. What holds today: [docs/active/README.md](../../active/README.md).
+> this folder, and the code that it describes is under the tag `old-world`. `seo-architecture.md`, `seo-backend-review.md`, `routing-diagnosis.md` and the three files with names in
+> capitals came from elsewhere in the repository. What holds today: [docs/active/README.md](../../active/README.md).
 
 ## The index of that time
 

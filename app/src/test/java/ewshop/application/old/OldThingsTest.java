@@ -6,7 +6,6 @@ import ewshop.domain.Kind;
 import ewshop.domain.Ref;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -24,7 +23,7 @@ class OldThingsTest {
                     "endgameconditiontypelampslit", new Ref(Kind.VICTORY_CONDITION, "EndGameConditionTypeLampsLit", "Every Lamp Lit"),
                     "endgamevictorypathshine", new Ref(Kind.VICTORY_PATH, "EndGameVictoryPathShine", "The Lit Way")),
             Map.of("district-farm-2", FARM, "quest-old", new Ref(Kind.QUEST, "Quest_New", "Lamps Out")),
-            Map.of("moth-farm", List.of(FARM, new Ref(Kind.TERM, "TermFarm", "Moth Farm")), "build-again", List.of(REBUILD_FOR_OWLS, REBUILD)),
+            Map.of("moth-farm", List.of(FARM), "build-again", List.of(REBUILD_FOR_OWLS, REBUILD)),
             new OldFactions(List.of(new Ref(Kind.MAJOR_FACTION, "Faction_LastLord", "Last Lords"))));
 
     @ParameterizedTest
@@ -64,16 +63,15 @@ class OldThingsTest {
     }
 
     @Test
-    void aNameIsEnoughWhenOneOfTheKindHasIt() {
-        assertThat(things.named("moth-farm", Set.of(Kind.DISTRICT), "District_Barn")).contains(FARM);
-        assertThat(things.named("moth-farm", Set.of(Kind.UNIT), "District_Barn")).isEmpty();
-        assertThat(things.named("moth-barn", Set.of(Kind.DISTRICT), "District_Barn")).isEmpty();
+    void aNameIsEnoughWhenOnlyOneHasIt() {
+        assertThat(things.named("moth-farm", "District_Barn")).contains(FARM);
+        assertThat(things.named("moth-barn", "District_Barn")).isEmpty();
     }
 
     @Test
     void ofSeveralWithANameTheKeySaysWhichItWasAVersionOf() {
-        assertThat(things.named("build-again", Set.of(Kind.CONSTRUCTION_ACTION), "Build_Again_Reeds")).contains(REBUILD);
-        assertThat(things.named("build-again", Set.of(Kind.CONSTRUCTION_ACTION), "Build_Again_Owls_At_Night")).contains(REBUILD_FOR_OWLS);
-        assertThat(things.named("build-again", Set.of(Kind.CONSTRUCTION_ACTION), "Build_More")).isEmpty();
+        assertThat(things.named("build-again", "Build_Again_Reeds")).contains(REBUILD);
+        assertThat(things.named("build-again", "Build_Again_Owls_At_Night")).contains(REBUILD_FOR_OWLS);
+        assertThat(things.named("build-again", "Build_More")).isEmpty();
     }
 }

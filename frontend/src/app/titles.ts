@@ -26,7 +26,7 @@ function kindOf(kind: Kind, era?: number): string {
 }
 
 /**
- * "Archer · Kin of Sheredyn Unit | Endless Legend 2". The page of the thing in the encyclopedia has the same title: SearchResult.java.
+ * "Archer · Kin of Sheredyn Unit | Endless Legend 2". The server writes the same for an entry of the Codex: EntryHeading.java.
  * @param isShared another one of its kind has the same name
  * @param kind instead of the usual word for what it is
  */

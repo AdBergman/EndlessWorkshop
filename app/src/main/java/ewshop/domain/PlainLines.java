@@ -7,8 +7,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * The lines of a thing in words that a player can read and trust. Every page, the search and the encyclopedia get them like this, so that nobody
- * reads two different things about a status.
+ * The lines of a thing in words that a player can read and trust. Every page and the search get them like this, so that nobody reads two
+ * different things about a status.
  */
 final class PlainLines {
     private static final String ROUND_ENDS = "at the end of the round";

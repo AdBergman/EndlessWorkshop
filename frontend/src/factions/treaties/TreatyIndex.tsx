@@ -1,5 +1,4 @@
 import { useAddress } from "@/app/useAddress";
-import { PageIsThere } from "@/components/Seo/PageSeo";
 import { AboutAmounts } from "@/game/AboutAmounts";
 import type { TreatiesAnswer, Treaty } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
@@ -62,7 +61,6 @@ export function TreatyIndex({ tabs }: ViewProps) {
       onReset={() => filterBy({ q: null, when: null })}
       whole={<TakeAlong name="treaties" table="Treaties" />}
     >
-      {answer && <PageIsThere />}
       <NeverYours treaties={treaties} />
       {answer && <SearchNotes result={result} inside="here" all="treaties" onShowMore={() => go({ when: null })} />}
       <TreatyTable

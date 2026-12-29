@@ -1,7 +1,7 @@
 package ewshop.config;
 
-import ewshop.seo.HeadWriter;
-import ewshop.seo.PageHead;
+import ewshop.web.HeadWriter;
+import ewshop.web.PageHead;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.io.UncheckedIOException;

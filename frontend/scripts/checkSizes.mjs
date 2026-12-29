@@ -42,7 +42,6 @@ for (const page of [...later].sort()) {
   check(nameOf(page), withImports([page], new Set(forAll)), MOST_KB_FOR_ONE_PAGE);
 }
 
-if (scriptsOf("encyclopedia.html").length) problems.push("The encyclopedia is read without a script, and now its page loads one.");
 if (later.size === 0) problems.push("No page was found that is loaded on its own. Has the build another form now?");
 problems.forEach((problem) => console.error(problem));
 process.exitCode = problems.length ? 1 : 0;

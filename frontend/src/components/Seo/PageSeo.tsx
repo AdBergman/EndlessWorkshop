@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect } from "react";
 import { SITE_URL } from "@/components/Seo/routeSeo";
 import { stringifyJsonLd } from "@/components/Seo/pageSeoJson";
 import { useOpenedTitle } from "@/components/Seo/openedTitle";
@@ -8,26 +8,17 @@ type PageSeoProps = {
     description: string;
     path: string;
     robots?: string;
-    /** False: the text that the server has sent stays until {@link PageIsThere} stands on the page, which still waits for its answer. */
-    isThere?: boolean;
     jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 };
 
 /**
- * What the server has sent in the head about this page. Search engines read it before any script runs. After that the page writes its own,
+ * What the server has sent in the head about this page. Whoever gets a link to it sees this, and a search does. After that the page writes its own,
  * and only one may stay. What is the same on every page, such as the name of the site, its picture and the icons, stays as it was sent.
  */
 const sent = document.head.querySelectorAll(
     'title, link[rel="canonical"], script[type="application/ld+json"], meta:is([name="description"], [name="robots"]), ' +
         'meta:is([property="og:title"], [property="og:description"], [property="og:url"], [name="twitter:title"], [name="twitter:description"])'
 );
-
-/** The text that the server has sent beside the place of the page. It goes when the page has as much to say itself. */
-export function PageIsThere() {
-    // Before the page is painted, or both would be seen.
-    useLayoutEffect(() => document.getElementById("sent")?.remove(), []);
-    return null;
-}
 
 /** The head that the server has sent goes when the page writes its own. */
 export function SentHeadGoes() {
@@ -44,14 +35,13 @@ function buildCanonicalUrl(path: string): string {
 }
 
 /** React itself puts a title, a meta and a link into the head, and takes them away with the page. */
-export default function PageSeo({ title, description, path, robots = "index, follow", isThere = true, jsonLd = [] }: PageSeoProps) {
+export default function PageSeo({ title, description, path, robots = "index, follow", jsonLd = [] }: PageSeoProps) {
     const canonicalUrl = buildCanonicalUrl(path);
     const opened = useOpenedTitle();
 
     return (
         <>
             <SentHeadGoes />
-            {isThere && <PageIsThere />}
             <title>{opened ?? title}</title>
             <meta name="description" content={description} />
             <meta name="robots" content={robots} />

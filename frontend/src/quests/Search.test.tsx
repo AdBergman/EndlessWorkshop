@@ -83,10 +83,7 @@ describe("the search in quests and events", () => {
 
   it("begins with what the open tab is about", async () => {
     found.events = { found: 1, hits: [{ row: storm, spot: { in: "name" } }] };
-    // What the server has sent stands over the page until that is there.
-    document.body.insertAdjacentHTML("beforeend", '<div id="sent"></div>');
     await openAt("/quests?view=events&q=marsh");
-    expect(document.getElementById("sent")).toBeNull();
 
     await hits("Quests");
     expect(screen.getAllByRole("region").map((list) => list.querySelector("h2")?.textContent)).toEqual(["Events 1", "Quests 3"]);

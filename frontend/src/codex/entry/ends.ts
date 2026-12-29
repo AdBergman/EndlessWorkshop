@@ -5,7 +5,7 @@ const ownTurn = "it is the turn of this Unit's empire";
 
 /**
  * When the game takes a status away, whatever has brought it. Undefined where it has no such rule, and where the game's own lines tell of it:
- * "When moving during Battle: Removes Heavy Strike". The encyclopedia says the same: sameWords.json has the cases for both.
+ * "When moving during Battle: Removes Heavy Strike".
  */
 export function endByRule({ ends = [] }: Pick<StatusFacts, "ends">): string | undefined {
   const own = ends.filter(({ on }) => on === "itself");

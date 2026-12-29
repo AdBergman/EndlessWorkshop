@@ -17,7 +17,7 @@ This review uses the same panel model as the unit vertical-slice review:
 - Spring Boot Advocate: framework correctness and modern project hygiene
 
 Scope: backend vertical slices except SEO. SEO is reviewed separately in
-`docs/backend/seo-backend-review.md`.
+`docs/archive/old-site-2026-12-29/seo-backend-review.md`.
 
 Consensus: the backend architecture is in good shape. The pragmatic hexagonal
 shape is visible across the application: thin API controllers, facades for use

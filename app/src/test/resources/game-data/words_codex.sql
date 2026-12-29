@@ -145,3 +145,14 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('UnitStatusDefinition_Battle/Status_Dazzled.json',   '/InhibitedByStatus/1/serializableElementName', 'UnitStatusDefinition_Battle/Status_Dazzled_2.json'),
     ('UnitStatusDefinition_Battle/Status_Dazzled.json',   '/InhibitedByStatus/2/serializableElementName', 'UnitStatusDefinition_Battle/Status_Shaded.json'),
     ('StatusDefinition/Status_Wide_Awake.json',           '/InhibitedByStatus/0/serializableElementName', 'StatusDefinition/Status_Forgotten.json');
+
+-- A Wick costs 70 Supper, and nothing that is eaten makes an Ember.
+INSERT INTO records (path, json) VALUES
+    ('PopulationDefinition/Population_Wicks.json',  '{"BaseFoodCost": {"RawValue": 70000}}'),
+    ('PopulationDefinition/Population_Owls.json',   '{"BaseFoodCost": {"RawValue": 80000}}'),
+    ('PopulationDefinition/Population_Embers.json', '{"BaseFoodCost": {"RawValue": 0}}')
+    ON CONFLICT (path) DO UPDATE SET json = json_patch(json, excluded.json);
+
+-- The game has words about this one, and says itself that they are not finished.
+INSERT INTO texts (text_key, text, unfinished) VALUES
+    ('%UnitStatusDefinition_Battle/Status_Dazzled_2.json description', '[TBD] Sees 40 lamps where there is one.', 1);

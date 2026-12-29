@@ -32,7 +32,6 @@ export function WhoHasIt({ thing }: { thing: ThingAnswer }) {
   );
 }
 
-/** The encyclopedia says the same: `EntryWords.withoutAPage` in the backend. */
 function WithoutAPage({ random, heroes }: CouncilPeople) {
   return (
     <>

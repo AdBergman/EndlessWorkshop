@@ -6,7 +6,7 @@ Start with [AGENTS.md](../../AGENTS.md). Then read only what the task needs.
 | --- | --- |
 | Backend, or the data of a page | [Architecture of the rebuild](../backend/rebuild-architecture.md) |
 | A page | The same, its part on the frontend, and [DESIGN.md](../../DESIGN.md) for all that a visitor sees |
-| Addresses, old links, search engines | [Public route contract](../frontend/public-route-contract.md) |
+| Addresses, old links, titles and descriptions | [Public route contract](../frontend/public-route-contract.md) |
 | A release | [Checklist for a release](../backend/backend-deploy-smoke-checklist.md), and [the practice server](../../release/practice/README.md) |
 | Dependencies, CI, GitHub | [Dependency and CI maintenance](../dependency-and-ci-maintenance.md) |
 | Documents | [Documentation guidelines](../documentation-guidelines.md) |

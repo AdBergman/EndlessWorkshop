@@ -130,15 +130,6 @@ describe("PageSeo", () => {
         expect(document.querySelectorAll('link[rel="icon"], meta[property="og:image"]')).toHaveLength(2);
     });
 
-    it("takes away the text that the server has sent only when the page has as much to say", () => {
-        document.body.insertAdjacentHTML("beforeend", '<div id="sent"><h1>Reed Folk</h1></div>');
-        const page = (isThere: boolean) => <PageSeo title="Own" description="Own" path="/own" isThere={isThere} />;
-        const { rerender } = render(page(false));
-        expect(document.getElementById("sent")).toHaveTextContent("Reed Folk");
-        rerender(page(true));
-        expect(document.getElementById("sent")).toBeNull();
-    });
-
     it("has the title of what is open in a table, and its own again when that is closed", () => {
         const page = (open?: string) => (
             <>

@@ -75,7 +75,7 @@ Reviewed:
 - `docs/dependency-and-ci-maintenance.md`
 - `docs/backend/java-code-style.md`
 - `docs/backend/backend-vertical-slice-review.md`
-- `docs/backend/seo-backend-review.md`
+- `docs/archive/old-site-2026-12-29/seo-backend-review.md`
 - `docs/archive/old-site-2026-12-29/seo-architecture.md`
 - `docs/archive/old-site-2026-12-29/final-snapshot-technical-refactor-review.md`
 - `docs/archive/old-site-2026-12-29/final-snapshot-import-hygiene-audit.md`

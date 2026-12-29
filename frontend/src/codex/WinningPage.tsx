@@ -3,7 +3,7 @@ import { entryAddress } from "@/app/addresses";
 import { usePartInView, usePlaceOfAddress } from "@/app/place";
 import { useAddress } from "@/app/useAddress";
 import { PlaceName } from "@/app/whereFrom";
-import PageSeo, { PageIsThere } from "@/components/Seo/PageSeo";
+import PageSeo from "@/components/Seo/PageSeo";
 import { viewSeo } from "@/components/Seo/routeSeo";
 import { useExtraOrFailure } from "@/game/load";
 import { Waiting } from "@/game/Waiting";
@@ -36,8 +36,7 @@ export default function WinningPage() {
   if (asked && conditions && !conditions.includes(asked)) return <Navigate to={entryAddress({ key: decodeURIComponent(asked) })} replace />;
   return (
     <main className="page">
-      <PageSeo {...viewSeo.winning} isThere={false} />
-      {winning && <PageIsThere />}
+      <PageSeo {...viewSeo.winning} />
       <PlaceName value="Victory">
         <CodexFrame title="Victory" nav={{ here: listAt(place), children: !isSmall && chapters }}>
           {winning ? (
