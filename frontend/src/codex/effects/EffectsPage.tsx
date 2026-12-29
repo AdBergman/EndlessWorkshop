@@ -136,7 +136,7 @@ export default function EffectsPage() {
                           key={shown.ref.key}
                           thing={shown.ref}
                           list={placeName}
-                          above={isInTable ? { names: [], saysLines: true, saysNever: true } : undefined}
+                          above={isInTable ? { names: [], saysNever: true } : undefined}
                         />
                       )}
                       {gone && <WithoutRow key={gone} thing={gone} />}

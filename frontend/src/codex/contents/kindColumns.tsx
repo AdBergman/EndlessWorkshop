@@ -2,6 +2,7 @@ import type { KindRow } from "@/game/codexTypes";
 import type { Column } from "@/parts/DataTable";
 import { Key } from "@/parts/Key";
 import { RowName } from "@/parts/RowName";
+import type { useEntryLink } from "../entry/useEntryLink";
 import { thingIcon } from "../thingIcon";
 import { WhatItDoes, WhereFrom } from "./KindCells";
 import { withoutCouncilor } from "./kindFilters";
@@ -10,11 +11,13 @@ interface Needs {
   /** All of the list: a column that no row has a word for is left out. */
   rows: KindRow[];
   onOpen: (row: KindRow) => void;
+  /** For a row that has nothing to open. */
+  linkTo: ReturnType<typeof useEntryLink>;
   /** Found by their key alone, so it has to be seen. */
   byKey: Set<string>;
 }
 
-export function kindColumns({ rows, onOpen, byKey }: Needs): Column<KindRow>[] {
+export function kindColumns({ rows, onOpen, linkTo, byKey }: Needs): Column<KindRow>[] {
   const has = (value: (row: KindRow) => unknown) => rows.some((row) => value(row) !== undefined);
   const isPlain = !rows.some(({ ref }) => iconOf(ref.key));
   const columns: (Column<KindRow> | false)[] = [
@@ -30,6 +33,7 @@ export function kindColumns({ rows, onOpen, byKey }: Needs): Column<KindRow>[] {
           isPlain={isPlain}
           note={byKey.has(row.ref.key) && <Key of={row.ref.key} />}
           onOpen={() => onOpen(row)}
+          link={row.saysAll && linkTo(row.ref)}
         />
       ),
     },

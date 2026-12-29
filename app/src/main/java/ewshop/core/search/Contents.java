@@ -1,14 +1,9 @@
 package ewshop.core.search;
 
 import static java.util.Comparator.comparing;
-import static java.util.Comparator.reverseOrder;
-import static java.util.stream.Collectors.counting;
-import static java.util.stream.Collectors.groupingBy;
 
 import ewshop.core.GameData;
 import ewshop.core.Kind;
-import ewshop.core.Piece;
-import ewshop.core.Ref;
 import ewshop.core.Thing;
 import ewshop.core.codex.Status;
 import ewshop.core.quest.QuestStory;
@@ -25,11 +20,9 @@ import java.util.stream.Stream;
 /**
  * What stands at the front of the Codex.
  *
- * @param kinds     how many rows the list of each kind has, also where it stands on another page
- * @param startWith the words that the texts of the game explain most often, for somebody without a question
+ * @param kinds how many rows the list of each kind has, also where it stands on another page
  */
-public record Contents(List<Count> kinds, List<Ref> startWith) {
-    private static final int WORDS = 13;
+public record Contents(List<Count> kinds) {
 
     public static Contents of(GameData game, Search search) {
         Map<Kind, Integer> elsewhere = onOtherPages(game);
@@ -37,7 +30,7 @@ public record Contents(List<Count> kinds, List<Ref> startWith) {
         Set<String> here = Stream.concat(Arrays.stream(Kind.values()).filter(kind -> !elsewhere.containsKey(kind)).map(Kind::toString),
                 Stream.of(Search.PUBLIC_OPINION)).collect(Collectors.toSet());
         search.find("", here, 0, 0).kinds().stream().filter(kind -> here.contains(kind.kind())).forEach(kinds::add);
-        return new Contents(kinds.stream().sorted(comparing(Count::kind)).toList(), wordsToStartWith(game));
+        return new Contents(kinds.stream().sorted(comparing(Count::kind)).toList());
     }
 
     /** These have pages of their own, or in the Codex a list with more than names. */
@@ -62,18 +55,6 @@ public record Contents(List<Count> kinds, List<Ref> startWith) {
 
     private static boolean isAnOpinion(Thing status, GameData game) {
         return game.codex().statuses().get(status.ref()).on() == Status.On.PUBLIC_OPINION;
-    }
-
-    private static List<Ref> wordsToStartWith(GameData game) {
-        return listed(game).flatMap(Contents::wordsIn).collect(groupingBy(word -> word, counting())).entrySet().stream()
-                .sorted(Map.Entry.<Ref, Long>comparingByValue(reverseOrder()).thenComparing(Map.Entry::getKey, Ref.BY_NAME))
-                .limit(WORDS).map(Map.Entry::getKey).toList();
-    }
-
-    /** Each once, however often the text has it. */
-    private static Stream<Ref> wordsIn(Thing thing) {
-        return thing.text().stream().flatMap(List::stream).map(Piece::link).flatMap(link -> link.stream())
-                .filter(link -> link.kind() == Kind.TERM && !link.equals(thing.ref())).distinct();
     }
 
     private static Stream<Thing> listed(GameData game) {

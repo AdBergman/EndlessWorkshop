@@ -86,9 +86,3 @@
     background: var(--ground);
   }
 }
-
-@media (max-width: 850px) {
-  .head h1 {
-    font-size: var(--part-size);
-  }
-}

@@ -53,7 +53,7 @@ interface CityFiltersProps {
 /** A list of the page with its title and its filters. Every filter stands in the address and nowhere else. */
 export function CityFilters({ one, many, tabs, factions, filters, has, example, result, total, countWith, whole, children }: CityFiltersProps) {
   const { go, filterBy } = useAddress();
-  const { q, faction, era, ofMinor, withoutEra: hasNoEra, helps } = filters;
+  const { q, faction, era } = filters;
   const knows = (name: (typeof has)[number]) => has.includes(name);
   const all: Filter[] = [
     {
@@ -73,7 +73,6 @@ export function CityFilters({ one, many, tabs, factions, filters, has, example, 
     {
       name: "faction",
       title: "For whom",
-      isInTitle: true,
       options: [
         ...factions.map(({ key, name }) => ({ value: key, name, icon: <Emblem faction={{ key }} /> })),
         ...(knows("minor") ? [{ value: ofMinorFactions, name: "Minor factions" }] : []),
@@ -83,14 +82,10 @@ export function CityFilters({ one, many, tabs, factions, filters, has, example, 
     },
   ];
   const amount = result?.found.length;
-  const whose = !knows("faction") ? "" : faction ? ` for the ${faction.name}` : ofMinor ? " of minor factions" : "";
-  // With a faction and another filter one line has no room for the word, which the tabs beside it say too.
-  const isShort = (faction ?? ofMinor) && (q || era || hasNoEra || helps);
-  const what = !isShort ? ` ${amount === 1 ? one : many}` : whose ? "" : " found";
   const inside = [faction && `for the ${faction.name}`, era && `by Era ${era}`].filter(Boolean).join(" ");
   return (
     <Filtered
-      title={amount === undefined ? capitalized(many) : `${amount === total ? "All " : ""}${amount}${what}${whose}`}
+      title={amount === undefined ? capitalized(many) : `${amount === total ? "All " : ""}${amount} ${amount === 1 ? one : many}`}
       tabs={{ label: tabsLabel, tabs }}
       filters={all.filter(({ name }) => knows(name as "helps"))}
       others={[

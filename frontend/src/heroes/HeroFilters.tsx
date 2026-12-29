@@ -47,15 +47,16 @@ export function HeroFilters({ answer, heroes, factions, faction, result, tabs, o
     return { name, title, options, count, ...more };
   };
   const named = (name: string) => ({ value: name, name });
+  // It hides nobody, so its words say what it brings to the top.
+  const ofChosen = own && `${own.amount} of the ${own.name}`;
   const filters = [
     filter("class", "Class", answer.classes.map(({ name }) => ({ ...named(name), icon: iconWith(heroClassIcon(name)) }))),
     filter("council", "Kind of Councilor", kindsOfCouncilor(answer).map(named)),
     filter("helps", "Helps with", yieldsToChoose.map(yieldOption)),
     filter("where", "Where it helps", places.map((place) => ({ value: place, name: namesOfPlaces[place] }))),
     filter("way", "How to get", ways.map((way) => ({ value: way, name: wayOf({ way }) }))),
-    filter("faction", "Faction", factions.map((one) => ({ value: one.key, name: one.name, icon: <Emblem faction={one} /> })), {
+    filter("faction", "Faction", factions.map((one) => ({ value: one.key, name: one.name, words: ofChosen, icon: <Emblem faction={one} /> })), {
       note: "Its own Heroes first, then who else can come to it",
-      isInTitle: true,
       count: (option) => result?.found.filter((hero) => hero.faction?.key === option).length ?? 0,
     }),
   ];
@@ -64,7 +65,7 @@ export function HeroFilters({ answer, heroes, factions, faction, result, tabs, o
   const q = params.get("q") ?? "";
   return (
     <Filtered
-      title={result ? `${countOf(result.found.length, heroes.length, "heroes")}${own ? `, ${own.amount} of the ${own.name}` : ""}` : "Heroes"}
+      title={result ? countOf(result.found.length, heroes.length, "heroes") : "Heroes"}
       tabs={{ label: "Views of the heroes", tabs }}
       filters={filters}
       others={[{ name: "q", words: q && `“${q}”` }, { name: "with", words: shared }]}

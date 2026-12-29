@@ -2,7 +2,7 @@ import type { AddressChanges } from "@/app/useAddress";
 import type { CustomFactionAnswer, TraitForSale } from "@/game/factionTypes";
 import type { Ref } from "@/game/types";
 import { isAmong } from "../words";
-import { pointsInWords, the, traitsOf, withTheFactions } from "./words";
+import { the, traitsOf, withTheFactions } from "./words";
 
 export type Affinity = CustomFactionAnswer["affinities"][number];
 export type Roster = CustomFactionAnswer["rosters"][number];
@@ -146,6 +146,6 @@ export function costOf({ points }: CustomFactionAnswer, { affinity, units, battl
 
 export type Cost = ReturnType<typeof costOf>;
 
-/** "85 of 100 points, 15 left". */
-export const usedInWords = ({ used, left }: { used: number; left: number }) =>
-  `${pointsInWords(used)} of ${used + left} points, ${left < 0 ? `${-left} over` : `${left} left`}`;
+/** "15 of 100 points left". */
+export const leftInWords = ({ used, left }: { used: number; left: number }) =>
+  left < 0 ? `${-left} points too many` : `${left} of ${used + left} points left`;

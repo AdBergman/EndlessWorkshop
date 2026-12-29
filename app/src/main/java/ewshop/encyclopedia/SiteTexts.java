@@ -49,7 +49,7 @@ record SiteTexts(GameData game, Codex codex, Addresses addresses, Names names, G
     }
 
     private static Html head(Html kicker, String name) {
-        return Html.tag("header", Html.styled("p", "kicker", kicker), Html.tag("h1", Html.text(name)));
+        return Html.tag("header", Html.styled("p", "kicker", kicker), Html.nameOnTop(name));
     }
 
     private Html link(Ref thing) {

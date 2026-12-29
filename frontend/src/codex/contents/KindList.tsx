@@ -19,6 +19,7 @@ import { useMarks } from "@/parts/useMarks";
 import { useOpened } from "@/parts/useOpened";
 import { CodexFrame } from "../CodexFrame";
 import { EntryInRow } from "../entry/EntryInRow";
+import { useEntryLink } from "../entry/useEntryLink";
 import type { CodexList } from "../lists";
 import { kindColumns } from "./kindColumns";
 import { kindFilters, noKindFilters, passesAll } from "./kindFilters";
@@ -52,7 +53,9 @@ export function KindList({ frame, list, question, hits, opensFirst }: KindListPr
   useOpensFirst(table, opensFirst && !isWaiting && !!answer);
   useMarks(table, question);
 
-  const columns = kindColumns({ rows, onOpen: ({ ref }) => opened.open(ref.key), byKey });
+  const listName = question ? `“${question}”` : frame.title;
+  const linkTo = useEntryLink(listName);
+  const columns = kindColumns({ rows, onOpen: ({ ref }) => opened.open(ref.key), linkTo, byKey });
   const sorting = sortingFrom(params.get("sort"));
   const left = sorted(found.filter((row) => passesAll(row, params)), columns, sorting);
   // The rows know their kinds. "Reasons of public opinion" are statuses, and all of one list.
@@ -95,8 +98,8 @@ export function KindList({ frame, list, question, hits, opensFirst }: KindListPr
                 <EntryInRow
                   key={shown.ref.key}
                   thing={shown.ref}
-                  list={question ? `“${question}”` : frame.title}
-                  above={left.includes(shown) ? { names: namesIn(shown), saysLines: true } : undefined}
+                  list={listName}
+                  above={left.includes(shown) ? { names: namesIn(shown) } : undefined}
                 />
               )}
               {gone && <WithoutRow key={gone} thing={gone} />}

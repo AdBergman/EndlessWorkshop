@@ -81,7 +81,8 @@ describe("the heroes", () => {
       "Only from a quest of another faction 1 a dismissed Hero can be hired by others as a Mercenary",
       "Rush",
     ]);
-    expect(screen.getByText("9 heroes, 4 of the Lantern Guild")).toBeInTheDocument();
+    expect(screen.getByText("9 heroes")).toBeInTheDocument();
+    expect(button("Remove the filter 4 of the Lantern Guild")).toBeInTheDocument();
   });
 
   it("stand under their own factions when none is chosen", async () => {
@@ -201,7 +202,7 @@ describe("the heroes", () => {
     expect(screen.getByText(/No Lamplighter is a Seat Warmer\./)).toBeInTheDocument();
     await click(button("Show every class"));
     // Its button is gone, and the keyboard is at the new count.
-    expect(screen.getByText("1 of 9 heroes, 1 of the Lantern Guild")).toHaveFocus();
+    expect(screen.getByText("1 of 9 heroes")).toHaveFocus();
     expect(shown()).toContain("Wick");
     await click(button("Take all filters off"));
     await choose("How to get", "Quest");

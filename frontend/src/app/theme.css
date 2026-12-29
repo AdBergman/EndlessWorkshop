@@ -33,6 +33,8 @@
   --common: #b9c4cd;
   /* A loss has no colour of its own. It goes with its last user. */
   --worse: currentColor;
+  /* Around what has the focus. */
+  --ring: 2px solid var(--orange-soft);
   /* The small dark buttons, and what they open. */
   --button: rgb(255 255 255 / 0.045);
   --button-line: rgb(255 255 255 / 0.1);
@@ -79,9 +81,18 @@ main.page {
   text-shadow: none;
 }
 
+/* The title has one size on every page. */
 :where(.page) h1 {
   color: var(--head);
-  font: 700 var(--title-size)/1.12 var(--serif);
+  font: 700 var(--part-size)/1.25 var(--serif);
+}
+
+/* Larger is only the name of the one thing that a page is about, where it has the room. */
+@media (min-width: 851px) {
+  :where(.page) h1:where(#title) {
+    font-size: var(--title-size);
+    line-height: 1.12;
+  }
 }
 
 :where(.page) h2 {
@@ -106,6 +117,11 @@ main.page {
 .page .link:hover {
   color: var(--orange-soft);
   text-decoration-color: currentColor;
+}
+
+/* In a table and in what a row opens there are many. With an orange line they would outshine the names. */
+.page :is(table, [data-details]) :is(a, .link) {
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 
 .page .link {
@@ -172,8 +188,13 @@ main.page {
 }
 
 :where(.page) :focus-visible {
-  outline: 2px solid var(--orange-soft);
+  outline: var(--ring);
   outline-offset: 2px;
+}
+
+/* usePressed. A field has its ring always, as it has in every browser. */
+[data-pressed] :focus-visible:not(input, textarea, select) {
+  --ring: none;
 }
 
 /* The words of a search in what it has found: useMarks. */

@@ -24,8 +24,7 @@
   padding-bottom: 4px;
 }
 
-.groups ul,
-.words ul {
+.groups ul {
   list-style: none;
 }
 
@@ -79,17 +78,6 @@
   color: var(--orange-soft);
 }
 
-.words {
-  margin-top: 26px;
-}
-
-.words ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
-  margin-top: 6px;
-}
-
 @media (max-width: 1200px) {
   .groups {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -109,9 +97,5 @@
   /* The names are enough there, or the last ones would be three windows away. */
   .groups li small {
     display: none;
-  }
-
-  .words li {
-    padding-block: 6px;
   }
 }

@@ -98,14 +98,15 @@ export function WhatItSays({ thing }: { thing: ThingAnswer }) {
   const isSilent = !text && effects.length === 0 && !never && !lore && !notInTheStandardGame;
   const row = use(RowAbove);
   const lines = row?.saysLines ? [] : effects;
+  const words = row?.saysLines ? row.rest : !isTwice && text;
   const inVain = row?.saysNever ? undefined : never;
   const user = whoHas?.some(({ kind }) => kind === "unit") ? "Unit" : "Hero";
   return (
     <div className={row ? styles.saysMore : styles.says}>
       {active && <p className={styles.use}>{sentence(activeInWords(active, user))}</p>}
-      {!row?.saysLines && text && !isTwice && (
+      {words && (
         <p>
-          <GameText text={text} />
+          <GameText text={words} />
         </p>
       )}
       {(lines.length > 0 || inVain) && <EffectLines effects={lines} never={inVain} />}

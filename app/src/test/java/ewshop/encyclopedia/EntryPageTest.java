@@ -73,7 +73,7 @@ class EntryPageTest {
                         "What takes it away Hand Mirror from itself and friendly Units beside it Units Drifter",
                         "Together with others No effect while the Unit has Dazzled, badly");
         assertThat(page("Status_Dazzled")).startsWith("<header><p class=\"kicker\"><a href=\"/encyclopedia/bonuses\">Negative status · on a Unit, in battle</a></p>"
-                + "<h1>Dazzled</h1></header><p class=\"way-in\">").contains("<a href=\"/encyclopedia/units/spark/unit-spark\">Spark</a>");
+                + "<h1 id=\"title\">Dazzled</h1></header><p class=\"way-in\">").contains("<a href=\"/encyclopedia/units/spark/unit-spark\">Spark</a>");
     }
 
     @ParameterizedTest
@@ -174,7 +174,7 @@ class EntryPageTest {
     void whatTheGameSaysIsNeverATag() {
         Entry entry = rope().text(Optional.of(text("Ties <b>two</b> & more"))).build();
 
-        assertThat(pages.of(entry).code()).contains("<h1>Rope &amp; &lt;Knot&gt;</h1>", "Ties &lt;b&gt;two&lt;/b&gt; &amp; more").doesNotContain("<b>", "<Knot>");
+        assertThat(pages.of(entry).code()).contains("<h1 id=\"title\">Rope &amp; &lt;Knot&gt;</h1>", "Ties &lt;b&gt;two&lt;/b&gt; &amp; more").doesNotContain("<b>", "<Knot>");
     }
 
     @Test

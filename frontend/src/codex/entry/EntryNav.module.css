@@ -28,6 +28,13 @@
   scroll-margin-top: 100px;
 }
 
+/* The names stand under each other, also those of things without an icon. */
+.list ul:has(i) a:not(:has(i))::before {
+  content: "";
+  flex: none;
+  width: 1.15em;
+}
+
 .list small {
   display: block;
   font-size: var(--note-size);

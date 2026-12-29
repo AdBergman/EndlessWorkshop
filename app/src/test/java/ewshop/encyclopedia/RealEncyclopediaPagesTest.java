@@ -72,7 +72,7 @@ class RealEncyclopediaPagesTest {
             assertThat(page.description().orElseThrow()).isNotBlank().hasSizeLessThanOrEqualTo(155);
             boolean itsOwn = codex.find(thing.key()).filter(encyclopedia::hasItsOwnAddress).isPresent();
             assertThat(page.address().equals(Optional.of(addresses.of(thing)))).isEqualTo(itsOwn);
-            assertThat(page.content()).containsOnlyOnce("<h1>");
+            assertThat(page.content()).containsOnlyOnce("<h1 id=\"title\">");
             assertThat(TAGS.matcher(page.content()).replaceAll(" ")).doesNotContainPattern(NOT_FOR_PLAYERS);
             assertThat(page.title() + " " + page.description().orElseThrow()).doesNotContainPattern(NOT_FOR_PLAYERS);
         });

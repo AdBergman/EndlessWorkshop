@@ -2,9 +2,11 @@
   line-height: 1.35;
 }
 
-/* It stands between the edges of the window, beside what has a margin of its own. */
+/* At the edge of the window, however short the page is. */
 .line.line {
-  margin-inline: 0;
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0;
 }
 
 /* What it says comes first; the keyboard is here only to go on from here. */
@@ -18,4 +20,17 @@
 
 .line button:last-child {
   margin-left: auto;
+}
+
+/* Over what stands at the right end of the title line: nothing moves for it. */
+@media (min-width: 1300px) {
+  .line.inTitle {
+    position: absolute;
+    inset: calc(var(--header-height) + 8px) var(--pad) auto auto;
+    max-width: 600px;
+    min-height: 45px;
+    padding: 5px 6px 5px 14px;
+    border: 1px solid var(--button-line-strong);
+    border-radius: 6px;
+  }
 }

@@ -3,28 +3,6 @@
   min-width: 0;
 }
 
-.button {
-  display: flex;
-  align-items: center;
-  max-width: 100%;
-  padding: 0 9px;
-  color: var(--orange);
-  white-space: nowrap;
-}
-
-.button::after {
-  content: "";
-  flex: none;
-  margin-left: 7px;
-  border: 4.5px solid transparent;
-  border-top-color: currentColor;
-  border-bottom-width: 0;
-}
-
-.button[aria-expanded="true"]::after {
-  rotate: 180deg;
-}
-
 /* Where there is no room the name is cut short, never the Era. */
 .name {
   overflow: hidden;
@@ -114,10 +92,6 @@
 }
 
 @media (max-width: 1100px) {
-  .button {
-    min-height: 41px;
-  }
-
   .factions button,
   .foot > div button {
     min-height: 44px;
@@ -138,20 +112,12 @@
     display: none;
   }
 
-  .button > .era:nth-child(1) {
+  .era:nth-child(1) {
     display: inline;
   }
 }
 
 @media (max-width: 430px) {
-  .button {
-    padding-inline: 8px;
-  }
-
-  .button::after {
-    margin-left: 5px;
-  }
-
   .name {
     max-width: 88px;
   }
@@ -159,7 +125,7 @@
 
 /* The emblem speaks for the name, which the button still has for a screen reader. */
 @media (max-width: 389px) {
-  .button > i + .name {
+  i + .name {
     display: none;
   }
 }
