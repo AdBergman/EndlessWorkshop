@@ -103,7 +103,7 @@ describe("the map of a story", () => {
 
     expect(row(/Stand at the door$/)).toContain("or another task, the game decidesDepends on the task:Stand at the doorHeron joins you");
     expect(row(/Stand at the door$/)).toContain("WaitAn army appears: 2 × Heron, 2 Units that the game picks");
-    expect(row(/Use action "Hush" and pay$/)).toContain("pay −1 Songs Sulking, a loss, 3 turns, Old Pike");
+    expect(row(/Use action "Hush" and pay$/)).toContain("pay −1 Songs Sulking, a loss, 3 turns, on Old Pike");
     expect(row(/Use action "Hush" and pay$/)).toContain("The game does not show this:−1 Songs Sulking, a loss, for good");
   });
 

@@ -9,7 +9,7 @@ import { names } from "./walkNames";
 const taken = { affinity: null, units: null, battle: null, take: null };
 
 /** These values of an address open or unfold something, or say what is taken. The rows stay as they are. */
-const besideTheList = { open: null, compare: null, at: null, view: null, pets: null, veterancy: null, explain: null, ...taken };
+const besideTheList = { open: null, compare: null, at: null, levels: null, view: null, pets: null, veterancy: null, explain: null, ...taken };
 
 /** The steps of the history that have shown a list. */
 const seen = new Set<string>();

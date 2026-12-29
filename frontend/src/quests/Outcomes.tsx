@@ -42,6 +42,9 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
   /** What it does stands before its name: a name alone tells nothing. */
   const withLines = (...small: ReactNode[]): Told => (lines ? { what: lines, small: [name, moodOf(outcome), ...small] } : { what: name, small });
   const much = amount && amountInWords(amount, era);
+  const inPlace = where && `in ${where}`;
+  const onIt = where && `on ${where}`;
+  const forIt = where && `for ${where}`;
 
   switch (sort) {
     case "amount":
@@ -51,27 +54,28 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
             <GameText text={[{ icon: iconOfThing(things[0]) }]} /> {much} {name}
           </>
         ),
-        small: [amount && inThisEra(amount, era), where],
+        small: [amount && inThisEra(amount, era), inPlace],
       };
     case "population":
       return {
         what: (
           <>
-            {much} {name} Population
+            {much} {name}
+            {!/ Population$/.test(things[0]?.name ?? "") && " Population"}
           </>
         ),
-        small: [!name && "which one: Not known", where],
+        small: [!name && "which one: Not known", inPlace],
       };
     case "status":
-      return withLines(lasts(outcome), where);
+      return withLines(lasts(outcome), onIt);
     case "statusEnds":
     case "unitAbilityEnds":
-      return { what: <>{name ?? "A status"} ends</>, small: [where, lines && <>no longer: {lines}</>] };
+      return { what: <>{name ?? "A status"} ends</>, small: [onIt, lines && <>no longer: {lines}</>] };
     case "trait":
       return withLines("Trait, for good", outcome.counts && <>victory path: {nameOf(outcome.counts)}</>);
     case "empireEffect":
     case "priceChange":
-      return { what: lines, small: [moodOf(outcome), where] };
+      return { what: lines, small: [moodOf(outcome), onIt] };
     case "equipment":
       return outcome.oneOf ? { what: `One of ${things.length} pieces of equipment` } : withLines("Equipment");
     case "technology":
@@ -108,11 +112,11 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
     case "heroJoins":
       return { what: <>{name ?? where ?? "A Hero"} joins you</>, small: ["Hero", level && levelInWords(level, era)] };
     case "heroLevel":
-      return { what: `${much} Hero level`, small: ["with its Hero Point", where ?? "all your Heroes"] };
+      return { what: `${much} Hero level`, small: [forIt ?? "for all your Heroes", "with its Hero Point"] };
     case "heroTrait":
-      return withLines("Trait of a Hero", where);
+      return withLines(`Trait of ${where ?? "a Hero"}`);
     case "experience":
-      return { what: `${much} Experience`, small: [where] };
+      return { what: `${much} Experience`, small: [forIt] };
     case "notableJoins":
       return { what: lines ? <>In the Council: {lines}</> : name, small: [lines && name, "Notable"] };
     case "notableLost":
@@ -122,7 +126,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
     case "unitDies":
       return { what: `1 Unit ${where ? `of ${where} ` : ""}dies` };
     case "health":
-      return { what: `${much} Health`, small: [where] };
+      return { what: `${much} Health`, small: [forIt] };
     case "settlement":
       return { what: "A new Camp or City", small: [where && `at ${where}`] };
     case "tileSterile":

@@ -5,6 +5,7 @@ import { nameOfYield } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
+import { NoFixedEra } from "@/game/NoFixedEra";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { Technology } from "@/game/technologyTypes";
 import type { MajorFaction, Ref } from "@/game/types";
@@ -133,7 +134,7 @@ export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
       lowestFirst: true,
       place: "top",
       sortValue: ({ era }) => era,
-      cell: ({ era }) => era ?? <span className="muted">None</span>,
+      cell: ({ era }) => era ?? <NoFixedEra />,
     }),
     ...only(!faction, {
       id: "faction",

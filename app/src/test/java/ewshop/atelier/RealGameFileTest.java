@@ -280,6 +280,18 @@ class RealGameFileTest {
         assertThat(districts.stream().flatMap(RealGameFileTest::onlyOnThePage).map(RealGameFileTest::words).filter(this::isRaw)).isEmpty();
     }
 
+    /** Whose traits change something about a kind of District. The other traits about Districts are about City Halls and Ministries. */
+    @Test
+    void theTraitsThatChangeADistrictAreFound() {
+        List<District> districts = game.cities().districts();
+        assertThat(districts.stream().flatMap(district -> district.traits().stream().filter(traits -> !traits.lines().isEmpty())
+                .map(traits -> district.building().ref().name() + ": " + traits.faction().name())))
+                .containsExactlyInAnyOrder("Communal Habitations: Severed Claws", "Keep: Kin of Sheredyn", "Keep: Order of Zelevas",
+                        "Pacified Village: Aspects", "Pacified Village: Severed Claws");
+        assertThat(districts.stream().flatMap(district -> district.building().effects().stream()).flatMap(line -> line.notFor().stream())
+                .flatMap(List::stream).map(Ref::name)).containsExactly("Severed Claws");
+    }
+
     /** What a District says that is not in its tooltip. */
     private static Stream<List<Piece>> onlyOnThePage(District district) {
         Stream<List<Piece>> placement = district.placement().stream().map(District.Rule::text).filter(Objects::nonNull);

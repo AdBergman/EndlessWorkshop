@@ -115,6 +115,7 @@ final class DistrictReader {
     private final GrowthReader growth;
     private final DistrictIndex index;
     private final AdjacencyReader adjacency;
+    private final DistrictTraits traits;
     private final BadRecords bad;
     private final Map<String, List<Step>> steps;
     private final Map<String, Set<String>> ownPrices;
@@ -124,7 +125,7 @@ final class DistrictReader {
     private final Map<String, String> titles;
 
     DistrictReader(Export export, Catalogue catalogue, RichText texts, Factions factions, EffectReader effects, BuildingReader buildings,
-                   GrowthReader growth, DistrictIndex index, AdjacencyReader adjacency) {
+                   GrowthReader growth, DistrictIndex index, AdjacencyReader adjacency, DistrictTraits traits) {
         export.needs("priceChanges", "levelUp");
         this.catalogue = catalogue;
         this.texts = texts;
@@ -134,6 +135,7 @@ final class DistrictReader {
         this.growth = growth;
         this.index = index;
         this.adjacency = adjacency;
+        this.traits = traits;
         bad = export.bad();
         steps = export.sql(STEPS).query(Step.class).stream().collect(groupingBy(Step::path));
         ownPrices = export.sql(RAISES_ITS_OWN_PRICE).query(PriceChange.class).stream()
@@ -208,8 +210,8 @@ final class DistrictReader {
         if (conditions(path).anyMatch(Condition::isBuiltNowhere)) {
             building = building.toBuilder().costs(List.of()).build(); // the game puts it there, and nobody pays the price in the file
         }
-        return new District(building, Optional.ofNullable(gates.get(path)).map(Gate::words), adjacency.of(path), effects.linesOf(ownPrice),
-                placement(path), levels(path, building.onlyFor()));
+        return traits.addTo(path, new District(building, Optional.ofNullable(gates.get(path)).map(Gate::words), adjacency.of(path),
+                effects.linesOf(ownPrice), placement(path), levels(path, building.onlyFor()), List.of()));
     }
 
     /** The Holy Oculum says how it changes the price of another District on the change, and once more on a record of its own. */

@@ -47,6 +47,7 @@ export function MajorIndex({ tabs }: ViewProps) {
         rows={sorted(rows, columns, sorting)}
         rowKey={({ ref }) => ref.key}
         hasKeys
+        roomForKeys={1180}
         sorting={sorting}
         onSort={(sort) => adjust({ sort })}
         empty={<Waiting path={path} of="factions" />}
@@ -70,12 +71,20 @@ const columnsFor = (isMine: (faction: MajorFactionLine) => boolean): Column<Majo
       />
     ),
   },
-  { id: "archetype", title: "What they are", place: "top", sortValue: ({ archetype }) => archetype, cell: ({ archetype }) => archetype },
+  {
+    id: "archetype",
+    title: "What they are",
+    leavesBelow: 930,
+    foldsInto: "name",
+    place: "top",
+    sortValue: ({ archetype }) => archetype,
+    cell: ({ archetype }) => archetype,
+  },
   { id: "difficulty", title: "Difficulty", place: "value", lowestFirst: true, sortValue: howHard, cell: ({ difficulty }) => difficulty },
   {
     id: "plays",
     title: "How they play",
-    wraps: 320,
+    wraps: 295,
     place: "text",
     className: styles.plays,
     cell: ({ summary }) => <GameText text={beginningOf(summary)} />,
@@ -83,7 +92,7 @@ const columnsFor = (isMine: (faction: MajorFactionLine) => boolean): Column<Majo
   {
     id: "start",
     title: "They start with",
-    wraps: 240,
+    wraps: 220,
     place: "text",
     cell: ({ startsWith }) => {
       const those = (kind: Ref["kind"]) => startsWith.filter((thing) => thing.kind === kind);

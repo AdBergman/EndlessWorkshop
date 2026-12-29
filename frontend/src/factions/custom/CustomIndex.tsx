@@ -15,11 +15,12 @@ import { useOpened } from "@/parts/useOpened";
 import { views, type ViewProps } from "../views";
 import { HowItCounts } from "./HowItCounts";
 import { LinkToRow } from "./LinkToRow";
-import { costOf, ownFactionOf } from "./ownFaction";
+import { costOf, hasBegun, ownFactionOf, usedInWords } from "./ownFaction";
 import { PartDetails } from "./PartDetails";
 import { findParts, groupsOf, isShown, takingOf } from "./partsForSale";
 import { PartTable, tableName } from "./PartTable";
-import { StartAs, YourFaction } from "./YourFaction";
+import { MoreThanAPlayerHas, NeedALook, StartAs, SumInView, YourParts } from "./YourFaction";
+import styles from "./YourFaction.module.css";
 
 const path = "/custom-faction";
 const shows: Record<string, string> = { mine: "What you have", fitting: "What fits" };
@@ -46,12 +47,28 @@ export function CustomIndex({ tabs }: ViewProps) {
   const found = leftIn(only);
   const ofTheComputer = answer?.forTheComputer.find(({ key }) => key === gone);
   const hasFilters = !!only || !!show;
+  const isBegun = hasBegun(params);
+  const amount = found.length < parts.length ? `${found.length} of ${parts.length} parts` : `${parts.length} parts`;
   return (
     <>
       <Filtered
-        title={!answer ? views.custom.name : found.length < parts.length ? `${found.length} of ${parts.length} parts` : `${parts.length} parts for ${answer.points} points`}
+        title={!cost ? views.custom.name : isBegun ? usedInWords(cost) : found.length < parts.length ? amount : `${amount} for ${answer.points} points`}
+        left={isBegun ? amount : undefined}
         tabs={tabs}
-        inLine={answer && <StartAs answer={answer} own={own} />}
+        inLine={
+          answer && (
+            <LinkToRow parts={parts}>
+              {isBegun ? (
+                <>
+                  <YourParts answer={answer} own={own} />
+                  <NeedALook answer={answer} own={own} words="need a look" />
+                </>
+              ) : (
+                <StartAs answer={answer} own={own} />
+              )}
+            </LinkToRow>
+          )
+        }
         search={
           <SearchBox
             label="Search parts and what they do"
@@ -78,44 +95,43 @@ export function CustomIndex({ tabs }: ViewProps) {
         {answer && <PageIsThere />}
         {answer && <SearchNotes result={result} inside="here" all="parts" onShowMore={() => go(noFilters)} />}
         <LinkToRow parts={parts}>
-          <PartTable
-            answer={answer}
-            groups={groups}
-            shown={found}
-            own={own}
-            onTake={(part) => adjust(takingOf(part, own))}
-            sorting={sortingFrom(params.get("sort"))}
-            onSort={(sort) => adjust({ sort })}
-            openKey={shown?.ref.key}
-            onOpen={opened.open}
-            opened={
-              <Opened kind="Part" opened={opened} inPlaces={2}>
-                {shown && <PartDetails key={shown.ref.key} part={shown} own={own} />}
-                {gone && (
-                  <p>
-                    {ofTheComputer
-                      ? `${ofTheComputer.name} says how the computer plays a faction. These are the parts for a player.`
-                      : "The part of this address is not in the game any more. These are all of today."}
-                  </p>
-                )}
-              </Opened>
-            }
-            empty={
-              answer ? (
-                <NothingFound one="part" question={question} onWithoutFilters={hasFilters ? () => adjust({ group: null, show: null }) : undefined} />
-              ) : (
-                <Waiting path={path} of="parts" />
-              )
-            }
-          />
+          <div className={styles.list}>
+            {answer && isBegun && <SumInView answer={answer} own={own} />}
+            {answer && <MoreThanAPlayerHas answer={answer} own={own} />}
+            <PartTable
+              answer={answer}
+              groups={groups}
+              shown={found}
+              own={own}
+              onTake={(part) => adjust(takingOf(part, own))}
+              sorting={sortingFrom(params.get("sort"))}
+              onSort={(sort) => adjust({ sort })}
+              openKey={shown?.ref.key}
+              onOpen={opened.open}
+              opened={
+                <Opened kind="Part" opened={opened} inPlaces={2}>
+                  {shown && <PartDetails key={shown.ref.key} part={shown} own={own} />}
+                  {gone && (
+                    <p>
+                      {ofTheComputer
+                        ? `${ofTheComputer.name} says how the computer plays a faction. These are the parts for a player.`
+                        : "The part of this address is not in the game any more. These are all of today."}
+                    </p>
+                  )}
+                </Opened>
+              }
+              empty={
+                answer ? (
+                  <NothingFound one="part" question={question} onWithoutFilters={hasFilters ? () => adjust({ group: null, show: null }) : undefined} />
+                ) : (
+                  <Waiting path={path} of="parts" />
+                )
+              }
+            />
+          </div>
         </LinkToRow>
         {answer && <HowItCounts answer={answer} />}
       </Filtered>
-      {answer && (
-        <LinkToRow parts={parts}>
-          <YourFaction answer={answer} own={own} />
-        </LinkToRow>
-      )}
     </>
   );
 }

@@ -1,0 +1,74 @@
+/* As high as --above says, so the head of the table stays right under it. */
+.picked {
+  position: sticky;
+  z-index: 4;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding-inline: 10px;
+  background: var(--ground);
+  white-space: nowrap;
+}
+
+.list:has(> .picked) {
+  --above: 46px;
+}
+
+.units {
+  display: flex;
+  gap: 8px;
+}
+
+.next:empty {
+  display: none;
+}
+
+.from {
+  margin-left: auto;
+}
+
+/* Four long names go by in their own place. */
+@media (max-width: 1240px) {
+  .units {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .units button {
+    flex: none;
+  }
+}
+
+/* The names, and under them what to do next. */
+@media (max-width: 850px) {
+  .list:has(> .picked) {
+    --above: 84px;
+  }
+
+  .picked {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 6px 10px;
+    height: 84px;
+    padding-inline: 0;
+  }
+
+  .units {
+    width: 100%;
+  }
+
+  .next {
+    font-size: var(--note-size);
+  }
+
+  :is(.compare, .from > span) {
+    display: none;
+  }
+
+  .from select {
+    max-width: 150px;
+  }
+}

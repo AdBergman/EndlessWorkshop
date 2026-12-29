@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { changed, useAddress } from "@/app/useAddress";
+import { usePopup } from "@/app/usePopup";
 import type { CustomFactionAnswer } from "@/game/factionTypes";
 import { Names } from "@/game/Names";
 import { copyText } from "@/parts/copyText";
 import { LinkNews } from "@/parts/LinkNews";
-import bar from "@/parts/PickedBar.module.css";
 import { thenToCount } from "@/parts/thenToCount";
 import { Choice } from "@/parts/Toolbar";
 import {
@@ -27,7 +27,7 @@ interface YourFactionProps {
   own: OwnFaction;
 }
 
-/** Beside the title: takes what a faction of the game begins with. */
+/** Beside the title, and later with what is chosen: takes what a faction of the game begins with. */
 export function StartAs({ answer, own }: YourFactionProps) {
   const { go } = useAddress();
   const { affinity } = own;
@@ -46,14 +46,33 @@ export function StartAs({ answer, own }: YourFactionProps) {
   );
 }
 
-/** Stays at the lower edge while a player goes through the table: what the own faction costs, and what of it cannot be together. */
-export function YourFaction({ answer, own }: YourFactionProps) {
+/** Says beside the sum that the parts cannot stay as they are. What that is stands with them. */
+export function NeedALook({ answer, own, words }: YourFactionProps & { words: string }) {
+  const { params } = useAddress();
+  const isThere = goneFrom(params, own).length + conflictsIn(own).length + oneOfTheseIsMissing(answer, own).length > 0;
+  return <small role="status" className={styles.look}>{isThere && words}</small>;
+}
+
+/** Opens what a player has chosen. */
+export function YourParts({ answer, own }: YourFactionProps) {
+  const { button, popup, isOpen, toggle } = usePopup();
+  return (
+    <div className={styles.chosen}>
+      <button ref={button} aria-expanded={isOpen} onClick={toggle}>
+        Your parts
+      </button>
+      <section ref={popup} aria-label="Your own faction" hidden={!isOpen} className={styles.panel}>
+        {isOpen && <Chosen answer={answer} own={own} />}
+      </section>
+    </div>
+  );
+}
+
+/** What each part costs, what cannot be together, and what can be done with all of it. */
+function Chosen({ answer, own }: YourFactionProps) {
   const { params, adjust, go } = useAddress();
   const [copied, setCopied] = useState<{ link: string; isDone: boolean }>();
-  const { affinity, units, battleAffinity, traits } = own;
-  const gone = goneFrom(params, own);
-  const hasBegun = !!(affinity ?? units ?? battleAffinity) || traits.length > 0;
-  if (!hasBegun && gone.length === 0) return null;
+  const { affinity, units, battleAffinity } = own;
   const cost = costOf(answer, own);
   const missing = oneOfTheseIsMissing(answer, own);
   // The address has it all, so nothing has to be saved.
@@ -63,35 +82,9 @@ export function YourFaction({ answer, own }: YourFactionProps) {
   const show = params.get("show");
   const toggle = (value: string) => adjust({ show: show === value ? null : value });
   return (
-    <section aria-label="Your own faction" className={`${bar.bar} ${styles.bar}`}>
-      <strong aria-live="polite">{usedInWords(cost)}</strong>
-      <ul className={styles.costs}>
-        <Cost of="Affinity" name={affinity?.faction.name} points={affinity?.points} />
-        <Cost of="Units" name={units?.ref.name} points={cost.units} />
-        <Cost of="Battle Affinity" name={battleAffinity?.trait.ref.name} points={cost.battleAffinity} />
-        <li>
-          Traits <b>{pointsInWords(cost.traits)}</b>
-          {cost.givenBack < 0 && cost.givenBack !== cost.traits && `, of which ${pointsInWords(cost.givenBack)}`}
-        </li>
-        {/* Nobody has seen the game count. */}
-        <li>by our count</li>
-      </ul>
-      <div className={styles.buttons}>
-        <button aria-pressed={show === "mine"} onClick={() => toggle("mine")}>
-          Mine
-        </button>
-        <button aria-pressed={show === "fitting"} onClick={() => toggle("fitting")}>
-          What fits
-        </button>
-        <button onClick={async () => setCopied({ link, isDone: await copyText(Promise.resolve(link)) })}>Copy link</button>
-        {/* A step of its own: Back brings it all back. */}
-        <button onClick={() => thenToCount(() => void go({ ...NOTHING_CHOSEN, show: null }))}>Clear</button>
-      </div>
-      <LinkNews link={isSaid && !copied.isDone ? link : undefined} label="Link to this faction">
-        {isSaid && (copied.isDone ? "Link copied. Later changes need a new link." : "Your browser did not copy the link, so here it is.")}
-      </LinkNews>
+    <>
       <ul className={styles.news}>
-        {gone.map((words) => (
+        {goneFrom(params, own).map((words) => (
           <li key={words}>{words}</li>
         ))}
         {missing.length > 0 && (
@@ -104,13 +97,35 @@ export function YourFaction({ answer, own }: YourFactionProps) {
             {words} <button onClick={() => thenToCount(() => adjust(without))}>Take it out</button>
           </li>
         ))}
-        {isLikeTheGames(answer, own) && cost.left < 0 && (
-          <li>
-            The game's own {affinity?.faction.name} come to {cost.used} by this count. Whether the game counts the same way is not known.
-          </li>
-        )}
       </ul>
-    </section>
+      <ul className={styles.costs}>
+        <Cost of="Affinity" name={affinity?.faction.name} points={affinity?.points} />
+        <Cost of="Units" name={units?.ref.name} points={cost.units} />
+        <Cost of="Battle Affinity" name={battleAffinity?.trait.ref.name} points={cost.battleAffinity} />
+        <li>
+          <span>Traits</span>
+          <span>{cost.givenBack < 0 && cost.givenBack !== cost.traits && `of which ${pointsInWords(cost.givenBack)}`}</span>
+          <b>{pointsInWords(cost.traits)}</b>
+        </li>
+      </ul>
+      {/* Nobody has seen the game count. */}
+      <small>By our count.</small>
+      <div className={styles.buttons}>
+        <button aria-pressed={show === "mine"} onClick={() => toggle("mine")}>
+          Mine
+        </button>
+        <button aria-pressed={show === "fitting"} onClick={() => toggle("fitting")}>
+          What fits
+        </button>
+        <button onClick={async () => setCopied({ link, isDone: await copyText(Promise.resolve(link)) })}>Copy link</button>
+        {/* A step of its own: Back brings it all back. */}
+        <button onClick={() => thenToCount(() => void go({ ...NOTHING_CHOSEN, show: null }))}>Clear</button>
+        <StartAs answer={answer} own={own} />
+        <LinkNews link={isSaid && !copied.isDone ? link : undefined} label="Link to this faction">
+          {isSaid && (copied.isDone ? "Link copied. Later changes need a new link." : "Your browser did not copy the link, so here it is.")}
+        </LinkNews>
+      </div>
+    </>
   );
 }
 
@@ -123,8 +138,50 @@ interface CostProps {
   points?: number;
 }
 
-const Cost = ({ of, name = "not chosen", points }: CostProps) => (
+const Cost = ({ of, name, points }: CostProps) => (
   <li>
-    {of} <span className={styles.name}>{name}</span> {points !== undefined && <b>{pointsInWords(points)}</b>}
+    <span>{of}</span>
+    <span className={name ? undefined : "muted"}>{name ?? "not chosen"}</span>
+    <b>{points !== undefined && pointsInWords(points)}</b>
   </li>
 );
+
+/** The game's own faction can come to more than a player has. */
+export function MoreThanAPlayerHas({ answer, own }: YourFactionProps) {
+  const cost = costOf(answer, own);
+  if (!isLikeTheGames(answer, own) || cost.left >= 0) return null;
+  return (
+    <p className={styles.theirs}>
+      The game's own {own.affinity?.faction.name} come to {cost.used} by this count. Whether the game counts the same way is not known.
+    </p>
+  );
+}
+
+/**
+ * The sum again, at the upper edge, as soon as the title line with it has gone by. It lies over the table and takes no room, or the rows
+ * would jump when it comes.
+ */
+export function SumInView({ answer, own }: YourFactionProps) {
+  const line = useRef<HTMLDivElement>(null);
+  const [isBelow, setBelow] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([{ isIntersecting, boundingClientRect }]) => setBelow(!isIntersecting && boundingClientRect.top < 0));
+    observer.observe(line.current!);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <>
+      <div ref={line} />
+      {isBelow && (
+        <div className={styles.inView}>
+          <div>
+            <p>
+              <strong>{usedInWords(costOf(answer, own))}</strong> <NeedALook answer={answer} own={own} words="Some parts need a look" />
+            </p>
+            <YourParts answer={answer} own={own} />
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
