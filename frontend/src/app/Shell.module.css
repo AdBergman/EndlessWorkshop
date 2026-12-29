@@ -8,15 +8,3 @@ p.notKept {
   background: var(--raised);
   color: var(--worse);
 }
-
-.footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 24px;
-  margin-top: 48px;
-  padding: 16px var(--pad) 24px;
-  border-top: 1px solid var(--rule);
-  /* A page that grows above it would push the reader down to it, and a reload would end at the bottom. */
-  overflow-anchor: none;
-}

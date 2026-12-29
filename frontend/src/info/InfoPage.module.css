@@ -1,9 +1,17 @@
 .words {
-  padding: 8px var(--pad) 48px;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 48px var(--pad);
+  text-align: center;
+  text-wrap: balance;
 }
 
 .words > * + * {
   margin-top: 16px;
+}
+
+.words p {
+  max-width: none;
 }
 
 .words strong {
@@ -11,34 +19,70 @@
   font-weight: 600;
 }
 
-.lead {
-  color: var(--head);
-  font-size: var(--name-size);
+.words h1 {
+  color: var(--orange);
+  font: 400 var(--title-size)/1.12 Audiowide, var(--sans);
 }
 
-.official,
-.official ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 20px;
+.words::before,
+.words::after,
+.words hr {
+  content: "";
+  display: block;
+  width: min(76%, 620px);
+  height: 1px;
+  margin: 24px auto;
+  border: 0;
+  background: linear-gradient(90deg, transparent, var(--orange), transparent);
+  opacity: 0.75;
 }
 
-.official ul {
-  list-style: none;
+.words hr {
+  width: 45%;
+  margin-block: 32px;
 }
 
-.words .rights {
-  margin-top: 32px;
+.rights {
+  font-style: italic;
+}
+
+.words .rights + .rights {
+  margin-top: 4px;
+}
+
+.words .official {
+  margin-top: 24px;
+}
+
+/* Its line is there before the number comes. */
+.version {
+  min-height: 24px;
   color: var(--muted);
 }
 
-@media (max-width: 850px) {
-  .official {
-    align-items: baseline;
-  }
+.words ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 16px;
+  list-style: none;
+}
 
-  .official a {
-    display: inline-block;
-    padding: 8px 0;
-  }
+/* The small dark buttons of the bar, as high as a finger needs them. */
+.words li a {
+  display: grid;
+  align-content: center;
+  min-height: var(--finger);
+  padding: 0 14px;
+  border: 1px solid var(--button-line);
+  border-radius: 5px;
+  background-color: var(--button);
+  color: var(--orange);
+  text-decoration: none;
+}
+
+.words li a:hover {
+  border-color: var(--button-line-strong);
+  background-image: var(--pointed);
+  color: var(--orange-soft);
 }

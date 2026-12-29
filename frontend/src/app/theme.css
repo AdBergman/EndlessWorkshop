@@ -88,9 +88,10 @@ body {
   background: var(--ground);
 }
 
-/* At least as high as the window, also while it waits for its answer, or the footer would jump. */
+/* At least as high as the window. Nothing comes after it, so it ends with some air. */
 main.page {
   min-height: calc(100dvh - var(--header-height));
+  padding-bottom: 48px;
 }
 
 .page {
