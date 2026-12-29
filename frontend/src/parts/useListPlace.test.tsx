@@ -88,4 +88,14 @@ describe("a list that was scrolled", () => {
     expect(moves).toHaveLength(1);
     vi.unstubAllGlobals();
   });
+
+  it("takes the keyboard from the title to the row of a link, if the rows came after the page", async () => {
+    const { go } = await openAt("/other");
+    const title = document.body.appendChild(document.createElement("h1"));
+    title.tabIndex = -1;
+    title.focus();
+    await go("/list?open=Moss");
+    expect(screen.getByRole("button", { name: "Moss" })).toHaveFocus();
+    title.remove();
+  });
 });
