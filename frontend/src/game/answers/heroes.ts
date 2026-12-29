@@ -222,6 +222,40 @@ export const heroes: HeroesAnswer = {
       ]
     }
   ],
+  "unitClasses": [
+    {
+      "ref": {
+        "kind": "unitClass",
+        "key": "Class_Torch_Hero",
+        "name": "Torchbearer"
+      },
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "When attacking after moving at least 4 Tiles:"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "Long Stride",
+              "link": {
+                "kind": "status",
+                "key": "Status_Long_Stride",
+                "name": "Long Stride"
+              }
+            },
+            {
+              "text": " removes the Retaliation of the target"
+            }
+          ],
+          "under": true
+        }
+      ]
+    }
+  ],
   "attributes": [
     {
       "number": "might",

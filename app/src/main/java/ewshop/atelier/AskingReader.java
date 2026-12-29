@@ -74,7 +74,7 @@ final class AskingReader {
             if (words == null || words.isBlank()) {
                 throw new IllegalStateException("has no words");
             }
-            return saysThatItFails ? words : "If " + words;
+            return Conditions.withChosenThings(saysThatItFails ? words : "If " + words);
         }
     }
 

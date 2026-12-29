@@ -369,7 +369,7 @@ class QuestReaderTest {
                 "{\"plain\": \"the settlement of yours the event picked\"}", "%Event_Echo%");
 
         assertThat(outcomes(GameFile.read(file), "Quest_Marsh_1").flatMap(outcome -> outcome.where().stream()))
-                .contains("the settlement of yours the quest picks");
+                .contains("your settlement chosen by the quest");
     }
 
     @ParameterizedTest

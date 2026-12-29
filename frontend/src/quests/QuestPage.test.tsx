@@ -213,7 +213,7 @@ describe("a task", () => {
   it("has a higher number for those who have more", async () => {
     await openAt("/quests/Story_Reed_1");
 
-    expect(page().getByText(/the higher the number/)).toHaveTextContent("3 / 5The more you already have when the quest begins, the higher the number.");
+    expect(page().getByText(/when the quest begins\.$/)).toHaveTextContent("3 / 5Rises with the Flame Wicks you have when the quest begins.");
   });
 
   it("says which Territories the game can mark for it", async () => {
@@ -264,7 +264,7 @@ describe("a task", () => {
 
     expect(words).toContain("The game picks one of these 2 when the quest begins:Stand at the door");
     expect(words).toContain("If the map has no place for it:Wait");
-    expect(words).toContain("An army appears: 2 × Heron, 2 Units that the game picks whose side it takes: Not known");
+    expect(words).toContain("An army appears: 2 × Heron, 2 Units that the game picks, whose side it takes: Not known");
     expect(page().getAllByText("The story ends here")).toHaveLength(1);
   });
 
@@ -416,7 +416,7 @@ describe("the rewards", () => {
     const noUseFor = quests.stories.map(({ faction }) => faction);
     await openWith({ gives: { shown: [{ ...learned, noUseFor }], notShown: [] } });
 
-    expect(lines().shown).toBe("Reward+40 Experience does nothing for the Reed Folk");
+    expect(lines().shown).toBe("Reward+40 Experience, does nothing for the Reed Folk");
   });
 
   it("do not say it of somebody whom the condition leaves out", async () => {

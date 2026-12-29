@@ -8,4 +8,8 @@ import java.util.Optional;
  *
  * @param never what only its tooltip says
  */
-public record UnitClass(Ref ref, List<EffectLine> effects, Optional<List<EffectLine>> never) {}
+public record UnitClass(Ref ref, List<EffectLine> effects, Optional<List<EffectLine>> never) {
+    public static UnitClass of(Thing thing) {
+        return new UnitClass(thing.ref(), thing.effects(), thing.neverHappens());
+    }
+}

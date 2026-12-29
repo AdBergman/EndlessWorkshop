@@ -25,6 +25,7 @@ export default function HeroesPage() {
 const nothingYet: HeroesAnswer = {
   heroes: [],
   classes: [],
+  unitClasses: [],
   attributes: [],
   traits: [],
   councilorEffects: [],

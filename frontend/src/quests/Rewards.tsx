@@ -27,7 +27,7 @@ export function Rewards({ gives: { shown, notShown }, faction, pacifies, ofEvent
   const [{ gives, hidden }] = linesOf({ tasks: [], gives: { shown: others, notShown } });
   const usual = besides ? "No other reward" : "No reward";
   return (
-    <div className={ofEvent && styles.ofEvent}>
+    <div>
       <h3 className="heard">{ofEvent ? "Effect" : "Reward"}</h3>
       <RewardList
         gives={without(gives, besides?.gives)}

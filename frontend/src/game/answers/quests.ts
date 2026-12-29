@@ -11,7 +11,94 @@ export const quests: QuestsAnswer = {
       },
       "chapters": 3,
       "quests": 3,
-      "choices": 1
+      "choices": 1,
+      "begins": [
+        {
+          "tasks": [
+            {
+              "objective": null,
+              "atOnce": true,
+              "numbers": [ ],
+              "price": [ ],
+              "when": [ ],
+              "needs": [ ],
+              "leadsTo": {
+                "quest": {
+                  "kind": "quest",
+                  "key": "Story_Lantern_2",
+                  "name": "A Longer One"
+                },
+                "place": {
+                  "faction": {
+                    "kind": "majorFaction",
+                    "key": "Faction_Lantern",
+                    "name": "Lantern Guild"
+                  },
+                  "chapter": 2,
+                  "step": 1,
+                  "after": [ ]
+                }
+              },
+              "failsWhen": [ ]
+            }
+          ],
+          "gives": {
+            "shown": [
+              {
+                "sort": "trait",
+                "things": [
+                  {
+                    "kind": "trait",
+                    "key": "Trait_Lantern_Shoes",
+                    "name": "New Shoes"
+                  }
+                ],
+                "names": [ ],
+                "forGood": true,
+                "does": [
+                  {
+                    "text": [
+                      {
+                        "text": "Comes with:"
+                      }
+                    ]
+                  },
+                  {
+                    "text": [
+                      {
+                        "text": "+1 Shoes"
+                      }
+                    ],
+                    "under": true,
+                    "really": {
+                      "amount": "+1 Left Shoe, +1 Right Shoe"
+                    }
+                  },
+                  {
+                    "text": [
+                      {
+                        "text": "+2 Jars"
+                      }
+                    ],
+                    "under": true,
+                    "really": {
+                      "amount": "+2 Jars per Shelf"
+                    }
+                  }
+                ],
+                "moreLines": 1,
+                "opens": [ ],
+                "counts": {
+                  "kind": "victoryPath",
+                  "key": "Path_Bright",
+                  "name": "Outshine"
+                }
+              }
+            ],
+            "notShown": [ ]
+          }
+        }
+      ]
     },
     {
       "faction": {
@@ -21,7 +108,75 @@ export const quests: QuestsAnswer = {
       },
       "chapters": 1,
       "quests": 3,
-      "choices": 0
+      "choices": 0,
+      "begins": [
+        {
+          "tasks": [
+            {
+              "objective": [
+                {
+                  "text": "Get hungry"
+                }
+              ],
+              "numbers": [ ],
+              "price": [ ],
+              "when": [ ],
+              "needs": [ ],
+              "leadsTo": {
+                "quest": {
+                  "kind": "quest",
+                  "key": "Story_Owl_Break",
+                  "name": "Court Takes a Break"
+                },
+                "place": {
+                  "faction": {
+                    "kind": "majorFaction",
+                    "key": "Faction_Owl",
+                    "name": "Owl Court"
+                  },
+                  "chapter": 1,
+                  "step": 2,
+                  "after": [ ]
+                }
+              },
+              "failsWhen": [ ]
+            },
+            {
+              "objective": [
+                {
+                  "text": "Stay in your seat"
+                }
+              ],
+              "numbers": [ ],
+              "price": [ ],
+              "when": [ ],
+              "needs": [ ],
+              "leadsTo": {
+                "quest": {
+                  "kind": "quest",
+                  "key": "Story_Owl_Verdict",
+                  "name": "Court Has Decided"
+                },
+                "place": {
+                  "faction": {
+                    "kind": "majorFaction",
+                    "key": "Faction_Owl",
+                    "name": "Owl Court"
+                  },
+                  "chapter": 1,
+                  "step": 3,
+                  "after": [ ]
+                }
+              },
+              "failsWhen": [ ]
+            }
+          ],
+          "gives": {
+            "shown": [ ],
+            "notShown": [ ]
+          }
+        }
+      ]
     },
     {
       "faction": {
@@ -31,7 +186,86 @@ export const quests: QuestsAnswer = {
       },
       "chapters": 3,
       "quests": 7,
-      "choices": 3
+      "choices": 3,
+      "begins": [
+        {
+          "tasks": [
+            {
+              "objective": [
+                {
+                  "text": "Have at least 3 "
+                },
+                {
+                  "text": "Flame Wicks for 1 turn",
+                  "icon": "Flame"
+                }
+              ],
+              "numbers": [
+                {
+                  "number": 3,
+                  "turns": 1
+                },
+                {
+                  "number": 5,
+                  "turns": 1
+                }
+              ],
+              "price": [ ],
+              "when": [ ],
+              "needs": [ ],
+              "leadsTo": {
+                "quest": {
+                  "kind": "quest",
+                  "key": "Story_Reed_1_Next",
+                  "name": "Lights Out"
+                },
+                "place": {
+                  "faction": {
+                    "kind": "majorFaction",
+                    "key": "Faction_Reed",
+                    "name": "Reed Folk"
+                  },
+                  "chapter": 1,
+                  "step": 2,
+                  "after": [ ]
+                }
+              },
+              "failsWhen": [ ]
+            }
+          ],
+          "gives": {
+            "shown": [
+              {
+                "sort": "amount",
+                "things": [
+                  {
+                    "kind": "term",
+                    "key": "GameDust",
+                    "name": "Copper"
+                  }
+                ],
+                "names": [ ],
+                "amount": {
+                  "by": {
+                    "count": "era",
+                    "from": 1,
+                    "values": [
+                      100,
+                      200,
+                      400
+                    ],
+                    "lastHolds": true
+                  }
+                },
+                "gain": true,
+                "does": [ ],
+                "opens": [ ]
+              }
+            ],
+            "notShown": [ ]
+          }
+        }
+      ]
     }
   ],
   "others": [

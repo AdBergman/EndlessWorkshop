@@ -87,7 +87,7 @@ export const questWithATask: QuestAnswer = {
           ],
           "when": [ ],
           "needs": [
-            "if the Hero the quest picks is Old Pike"
+            "if the Hero chosen by the quest is Old Pike"
           ],
           "leadsTo": {
             "quest": {

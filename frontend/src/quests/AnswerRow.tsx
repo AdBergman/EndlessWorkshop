@@ -38,7 +38,7 @@ export function AnswerRow({ step, word, lines, nothing, later, id }: AnswerRowPr
           objective: word || index > 0 ? objectives : link(objectives),
           later: (
             <>
-              {back && <p className="muted">{back}.</p>}
+              {back && <p>{back}.</p>}
               {index === 0 && later}
             </>
           ),

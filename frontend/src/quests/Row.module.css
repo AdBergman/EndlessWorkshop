@@ -29,6 +29,11 @@
   margin-top: 8px;
 }
 
+/* When the game asks for it decides as much as what it asks. */
+.line > p small {
+  color: inherit;
+}
+
 /* The "or" before a task begins a line. */
 .task,
 .territory {
