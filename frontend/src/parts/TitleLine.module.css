@@ -47,9 +47,7 @@
   }
 
   .titleFirst h1 {
-    align-content: center;
     min-width: 0;
-    min-height: 41px;
   }
 }
 
@@ -62,6 +60,11 @@
 
   .line > nav + h1 {
     margin-left: 0;
+  }
+
+  /* A long one takes two lines beside the button, not two under it. */
+  .side + h1 {
+    flex: 1 1 200px;
   }
 
   /* The parts stand under the title and what is beside it. */

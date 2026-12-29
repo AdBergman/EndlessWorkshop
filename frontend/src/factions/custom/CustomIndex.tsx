@@ -77,6 +77,7 @@ export function CustomIndex({ tabs }: ViewProps) {
           <SearchBox
             label="Search parts by name or effect"
             example="Name or effect: Dust"
+            short="Search"
             value={question}
             onChange={(q) => filterBy({ q })}
           />
