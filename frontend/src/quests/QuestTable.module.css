@@ -3,7 +3,7 @@
   white-space: normal;
 }
 
-.name a {
+.name [data-opens] {
   text-decoration: none;
 }
 

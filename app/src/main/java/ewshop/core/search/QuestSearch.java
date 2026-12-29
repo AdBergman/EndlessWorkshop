@@ -23,8 +23,6 @@ import java.util.stream.Stream;
 
 /** Finds the quest or event that is open in front of a player, by any words that stand in it, and those that give what he looks for. */
 public final class QuestSearch {
-    private static final int MOST_HITS = 20;
-
     public record Hit<T>(T row, Spot spot) {}
 
     /** @param found how many there are. Only the best of them are here */
@@ -97,10 +95,13 @@ public final class QuestSearch {
                 .thenComparing(quest -> quest.ref().name());
     }
 
-    /** @param faction the key of the one that the player has chosen, or nothing: of equally good hits, those that it can get come first */
-    public Found find(String typed, String faction) {
+    /**
+     * @param faction the key of the one that the player has chosen, or nothing: of equally good hits, those that it can get come first
+     * @param most    of the best quests, and as many events
+     */
+    public Found find(String typed, String faction, int most) {
         List<Finding> found = Question.ask(typed, knownWords, this::matches).stream().sorted(bestFirst(faction)).toList();
-        return new Found(hits(found, quests), hits(found, events));
+        return new Found(hits(found, quests, most), hits(found, events, most));
     }
 
     private List<Finding> matches(Question question) {
@@ -112,9 +113,9 @@ public final class QuestSearch {
                 .thenComparing(finding -> !faction.isEmpty() && !finding.subject.isFor.test(faction)).thenComparing(Finding::fit);
     }
 
-    private static <T> Hits<T> hits(List<Finding> found, Map<String, T> rows) {
+    private static <T> Hits<T> hits(List<Finding> found, Map<String, T> rows, int most) {
         List<Hit<T>> all = found.stream().flatMap(finding -> Optional.ofNullable(rows.get(finding.subject.entry.ref().key()))
                 .map(row -> new Hit<>(row, finding.spot)).stream()).toList();
-        return new Hits<>(all.size(), all.stream().limit(MOST_HITS).toList());
+        return new Hits<>(all.size(), all.stream().limit(most).toList());
     }
 }

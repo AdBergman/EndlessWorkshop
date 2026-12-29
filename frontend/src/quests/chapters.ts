@@ -1,6 +1,7 @@
 import type { Outcome, Outcomes, QuestAnswerOption, QuestPlace, QuestRoad, QuestStep, QuestStoryAnswer } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
 import { givesOf, sameFor } from "./gives";
+import { endInWords } from "./tasks";
 
 /** What stands over the first step of a chapter on the map. */
 export interface ChapterHead {
@@ -87,6 +88,19 @@ function endsOf(steps: QuestStep[]): QuestStep[] {
   const last = steps.at(-1);
   if (!last) return [];
   return last.roads.length > 0 ? last.roads.flatMap((road) => endsOf(road.steps)) : [last];
+}
+
+/** Where the story can end on this road while others go on: "in chapter 5, step 2 with “Impose”, if the game has less than 3 major empires". */
+export function earlyEndsOf({ steps }: QuestRoad): string[] {
+  const last = endsOf(steps);
+  return withRoads(steps).filter((step) => !last.includes(step)).flatMap(({ place, answers }) =>
+    answers.flatMap(({ word, tasks }) => {
+      const ends = endInWords(tasks);
+      if (ends === undefined) return [];
+      const condition = ends && `, ${ends[0].toLowerCase()}${ends.slice(1)}`;
+      return `in chapter ${place.chapter}, step ${place.step}${word ? ` with “${word}”` : ""}${condition}`;
+    }),
+  );
 }
 
 /** Whether one chooses a stance in it. */

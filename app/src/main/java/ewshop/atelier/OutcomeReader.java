@@ -93,6 +93,13 @@ final class OutcomeReader {
     /** The same where the game hides it: what a map shows, and how strong the armies are that a task asks to beat. */
     private static final Set<Sort> SETS_THE_SCENE_WHEN_HIDDEN = Set.of(Sort.VISION, Sort.EXPERIENCE, Sort.HEALTH);
 
+    /** Whom an effect reaches by its name alone, where the file says no more. "Then": what is founded or built later goes without. */
+    private static final Map<String, String> REACHED = Map.of(
+            "_ApplyStatusOnEmpireSettlements", "all Cities and Camps that you have then",
+            "_ApplyStatusOnEmpireArmiesUnits", "all armies that you have then",
+            "_ApplyStatusOnArmyUnits", "an army, which one: Not known",
+            "_RemoveStatus", "a unit, which one: Not known");
+
     /** By the export's word for the effect. A resource is a record of its own. */
     private static final Map<String, String> CURRENCIES = Map.of("_AddOrRemoveMoney", "GameDust", "_AddOrRemoveInfluence", "GameInfluence",
             "_AddResearch", "GameScience", "_AddFoodStock", "GameFood");
@@ -336,7 +343,7 @@ final class OutcomeReader {
         }
         Sort sort = sortOf(SORTS.get(word), found);
         Effect effect = found.effect;
-        List<EffectLine> does = does(sort, found.records);
+        List<EffectLine> does = sort == Sort.NOTABLE_LOST ? whatGoesWith(effect.on(), together.picks) : does(sort, found.records);
         List<Ref> things = CURRENCIES.containsKey(word) ? List.of(catalogue.withKey(CURRENCIES.get(word))) : thingsOf(found);
         boolean hasAPage = !things.isEmpty() && things.stream().noneMatch(thing -> thing.kind() == Kind.NOTABLE);
         List<EffectLine> first = hasAPage ? firstOf(does) : does;
@@ -351,7 +358,8 @@ final class OutcomeReader {
                 .level(Optional.ofNullable(effect.level()).map(level -> amount(level, found.level)))
                 .more(Optional.ofNullable(effect.openUnits()).orElse(0))
                 .noUseFor(Optional.of(noUseFor(sort, found, does)).filter(some -> !some.isEmpty()))
-                .where(Optional.ofNullable(effect.on()).map(target -> reached(target, together.picks)).or(() -> unitsOf(found)))
+                .where(Optional.ofNullable(effect.on()).map(target -> reached(target, together.picks)).or(() -> unitsOf(found))
+                        .or(() -> Optional.ofNullable(REACHED.get(word))))
                 .turns(turns(sort, found))
                 .forGood(isForGood(sort, found) && !together.ended.containsAll(found.keys))
                 .gain(gain(sort, found, amount, does))
@@ -449,10 +457,17 @@ final class OutcomeReader {
             case TRAIT -> thingAt(path).map(_ -> traits.read(path, things)).map(Trait::effects).orElseGet(() -> effects.appliedByTrait(path));
             case EMPIRE_EFFECT -> effects.shownBy(path);
             case PRICE_CHANGE -> effects.linesOf(List.of(path));
-            case NOTABLE_JOINS, NOTABLE_LOST -> linesAt(behind.get(path));
+            case NOTABLE_JOINS -> linesAt(behind.get(path));
             case AMOUNT, POPULATION, ARMY, ENEMY_ARMY, OTHER_ARMY, UNIT_JOINS, HERO_JOINS, COUNCIL_SEAT -> List.of();
             default -> linesAt(path);
         };
+    }
+
+    /** What a Notable gave in the Council. Who it is, only the quest says that picks him: "the Notable the quest picks is Eudi'emil". */
+    private List<EffectLine> whatGoesWith(Effect.@Nullable Target notable, List<Condition> picks) {
+        return picks.stream().filter(condition -> notable != null && !condition.absent() && condition.plain().startsWith(notable.plain() + " " + IS))
+                .flatMap(condition -> condition.records().stream()).flatMap(key -> catalogue.pathOf(key).stream())
+                .flatMap(path -> linesAt(behind.get(path)).stream()).toList();
     }
 
     private List<EffectLine> linesAt(@Nullable String path) {
@@ -491,7 +506,7 @@ final class OutcomeReader {
     }
 
     private static boolean says(Pattern pattern, EffectLine line) {
-        return pattern.matcher(line.words()).find();
+        return pattern.matcher(line.rightWords()).find();
     }
 
     private Optional<Thing> thingAt(@Nullable String path) {

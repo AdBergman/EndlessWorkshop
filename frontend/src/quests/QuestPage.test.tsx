@@ -223,6 +223,13 @@ describe("a task", () => {
     expect(page().getByText("The Territory is unclaimed, with a river.")).toBeInTheDocument();
   });
 
+  it("says that a slip of the game keeps its trait back", async () => {
+    const [task] = questWithATask.answers[0].tasks;
+    await openWith({ tasks: [{ ...task, slip: true }] });
+
+    expect(page().getByText(/^Its trait comes only to those who have it already\./)).toBeInTheDocument();
+  });
+
   it("says of the usual one that it comes most often", async () => {
     const [task] = questWithATask.answers[0].tasks;
     await openWith({ tasks: [{ ...task, mostOften: true }, task] });
@@ -249,6 +256,16 @@ describe("a task", () => {
     expect(words).toContain("No reward");
   });
 
+  it("says of each when it comes, where the game never draws one", async () => {
+    const [task] = questWithATask.answers[0].tasks;
+    await openWith({ decided: true, tasks: [{ ...task, onlyIf: ["it is dark"] }, { ...task, onlyIf: ["it is not dark"] }] });
+    const words = wordsOf(page().getByRole("article"));
+
+    expect(words).toContain("Only if it is dark.");
+    expect(words).toContain("Only if it is not dark.");
+    expect(words).not.toMatch(/the game (picks|gives)/i);
+  });
+
   it("does not say otherwise where no condition stands above it", async () => {
     const [task] = questWithATask.answers[0].tasks;
     const bed: QuestTask = { ...task, objective: [{ text: "Go to bed" }], onlyIf: [], instead: "otherwise" };
@@ -264,20 +281,24 @@ describe("a task", () => {
     expect(page().getByText(/^What makes it fail:/)).toHaveTextContent("What makes it fail: Not known");
   });
 
-  it("keeps the long conditions of several tasks behind a press", async () => {
+  it("has the condition below its task, and what the others need on the map behind a press", async () => {
     const [task] = questWithATask.answers[0].tasks;
-    await openWith({ tasks: [{ ...task, onlyIf: ["it is dark", "it is late"] }, { ...task, objective: [{ text: "Go home" }] }] });
+    const home: QuestTask = { ...task, objective: [{ text: "Go home" }], onlyIf: [], needs: [] };
+    const door: QuestTask = { ...home, objective: [{ text: "Knock" }], needs: ["the tile has a door"] };
+    await openWith({ tasks: [{ ...task, onlyIf: ["it is dark", "it is late"] }, home, door] });
 
-    const which = page().getByText("When the game gives which").closest("details");
+    expect(page().getByText("Only if it is dark or it is late.")).toBeInTheDocument();
+    const which = page().getByText("When the game gives the others").closest("details");
     expect(which).not.toHaveAttribute("open");
-    expect(wordsOf(which)).toContain("only if it is dark or it is late");
+    expect(wordsOf(which)).not.toContain("it is dark");
     expect(wordsOf(which)).toContain("Go home: can always come");
+    expect(wordsOf(which)).toContain("Knock: only if the tile has a door");
   });
 
   it("keeps them open for who goes on and comes back", async () => {
     const [task] = questWithATask.answers[0].tasks;
     await openWith({ tasks: [{ ...task, onlyIf: ["it is dark"] }, task] });
-    const which = () => page().getByText("When the game gives which").closest("details")!;
+    const which = () => page().getByText("When the game gives the other one").closest("details")!;
     await act(async () => {
       which().open = true;
       which().dispatchEvent(new Event("toggle"));
@@ -289,11 +310,11 @@ describe("a task", () => {
     expect(which()).toHaveAttribute("open");
   });
 
-  it("can end the story while the others go on, and says when", async () => {
+  it("can end the story while the others go on", async () => {
     const [task] = questWithATask.answers[0].tasks;
     await openWith({ tasks: [task, { ...task, leadsTo: undefined, last: true, onlyIf: ["it is late"] }] });
 
-    expect(wordsOf(page().getByText("the story ends here").parentElement)).toBe("If it is late: the story ends here");
+    expect(wordsOf(page().getByText("The story ends here").closest("li"))).toMatch(/Only if it is late\..*The story ends here$/);
     expect(page().getByRole("link", { name: "chapter 3, step 1" })).toBeInTheDocument();
   });
 

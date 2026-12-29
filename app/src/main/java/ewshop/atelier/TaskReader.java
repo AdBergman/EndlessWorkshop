@@ -2,7 +2,6 @@ package ewshop.atelier;
 
 import static java.util.Comparator.comparing;
 import static java.util.function.Predicate.not;
-import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
@@ -31,6 +30,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -54,7 +54,7 @@ final class TaskReader {
     private static final Set<String> TOLD = Set.of("text", "unfilled");
     /** The conditions for a place that can be about the player instead: whom he plays, and how he stands with others. */
     private static final Set<String> ABOUT_THE_PLAYER = Set.of("relation", "empireAffinity", "empireFaction", "inTheGame", "partnership", "treaty",
-            "playedByAi");
+            "playedByAi", Condition.EARLIER_STEP);
     /** What the game asks of a place that it looks for on the map. */
     private static final Set<String> ABOUT_A_PLACE = Set.of("tile", "territory", "reachable", "fortress", "biome");
     /** These can be about a place, too, and also about an army. */
@@ -65,6 +65,9 @@ final class TaskReader {
             """;
     /** "Defeat the <b>Guild's Army</b> <a=BattleArmy>Army</a>": the name in the sentence ends with the word that comes next. */
     private static final Pattern WORD_TWICE = Pattern.compile(" (\\w+)</b> (<a=\\w+>\\1</a>)");
+    private static final Pattern IS_NOT = Pattern.compile("(.* is not) (the .*)");
+    private static final Pattern LINK = Pattern.compile("<a=(\\w+)>");
+    private static final String NO_OTHER = "no other task is possible";
     /** The game gives such a small weight to a task that is only there when no other is possible. */
     private static final int WAY_OUT = 100;
     /** As many times as heavy as the next one is a task that comes most often. */
@@ -104,6 +107,47 @@ final class TaskReader {
             return all.stream().allMatch(version -> !aboutThePlayer(version).isEmpty());
         }
 
+        /** Any one of these is enough. A version without a condition can always come, and then the others say nothing. */
+        List<String> anyOf(Function<Version, List<Condition>> conditions) {
+            List<List<Condition>> each = drawn().stream().map(conditions).toList();
+            if (each.stream().anyMatch(List::isEmpty)) {
+                return List.of();
+            }
+            Stream<String> words = (task.numbers().isEmpty() ? each : List.of(forAnyNumber(each))).stream()
+                    .map(Joined::inWords).distinct().filter(not(String::isEmpty));
+            return Stream.concat(words, drawn().size() < all.size() ? Stream.of(NO_OTHER) : Stream.empty()).toList();
+        }
+
+        private static String inWords(List<Condition> all) {
+            var words = new LinkedHashMap<String, String>();
+            for (Condition one : all) {
+                if (all.stream().noneMatch(other -> Opposites.saysMore(other, one))) {
+                    // "The faction is not A and the faction is not B" is one sentence about the faction.
+                    Matcher isNot = IS_NOT.matcher(one.inPlainWords());
+                    words.merge(isNot.matches() ? isNot.group(1) : one.inPlainWords(), one.inPlainWords(),
+                            (before, _) -> isNot.matches() ? before + " or " + isNot.group(2) : before);
+                }
+            }
+            return String.join(" and ", words.values());
+        }
+
+        /** Without weight it is only there for when nothing else is possible, and then it asks for less. */
+        private List<Version> drawn() {
+            return weight() == 0 ? all : all.stream().filter(version -> version.weight() > 0).toList();
+        }
+
+        /** Never are both possible. */
+        boolean excludes(Joined other) {
+            return drawn().stream().allMatch(here -> other.drawn().stream().allMatch(there -> aboutThePlayer(here).stream()
+                    .anyMatch(one -> aboutThePlayer(there).stream().anyMatch(another -> Opposites.are(one, another)))));
+        }
+
+        /** Where one number ends the next one begins. So only who has too little for the lowest or too much for the highest gets none. */
+        private static List<Condition> forAnyNumber(List<List<Condition>> rising) {
+            return Stream.concat(rising.getFirst().stream().filter(not(Condition::isALimitAbove)),
+                    rising.getLast().stream().filter(Condition::isALimitAbove)).toList();
+        }
+
         Joined with(Joined other) {
             return new Joined(task, Stream.of(versions, other.versions).flatMap(List::stream).toList(),
                     Stream.of(all, other.all).flatMap(List::stream).toList());
@@ -118,15 +162,17 @@ final class TaskReader {
     private final RichText texts;
     private final SpokenTexts spoken;
     private final OutcomeReader outcomes;
+    private final EarlierSteps earlier;
     private final Map<String, String> actions;
     /** The Hero of the world that a quest brings, by the path of the quest. */
     private final Map<String, String> worldHeroes;
 
-    TaskReader(Export export, Catalogue catalogue, RichText texts, SpokenTexts spoken, OutcomeReader outcomes) {
+    TaskReader(Export export, Catalogue catalogue, RichText texts, SpokenTexts spoken, OutcomeReader outcomes, EarlierSteps earlier) {
         this.catalogue = catalogue;
         this.texts = texts;
         this.spoken = spoken;
         this.outcomes = outcomes;
+        this.earlier = earlier;
         actions = export.sql(ACTIONS_BY_THEIR_WORDS).query(Action.class).stream()
                 .collect(toMap(Action::words, Action::action, (first, _) -> first));
         worldHeroes = export.sql(WORLD_HEROES).query(WorldHero.class).stream().collect(toMap(WorldHero::quest, WorldHero::hero, (first, _) -> first));
@@ -142,20 +188,33 @@ final class TaskReader {
         var same = new LinkedHashMap<Task, Joined>();
         for (int version : quest.versions(answer)) {
             Task task = task(quest, answer, version, stops);
-            same.merge(task, new Joined(task, List.of(version), List.of(quest.flow().choices().get(answer).steps().get(version))), Joined::with);
+            Version read = earlier.named(quest.flow().choices().get(answer).steps().get(version), quest, stops);
+            same.merge(task, new Joined(task, List.of(version), List.of(read)), Joined::with);
         }
         List<Joined> tasks = joinNumbers(same.values()).stream().sorted(comparing(Joined::weight, Comparator.reverseOrder())).toList();
         return withTheUsualOne(tasks.stream().map(task -> task.as(whenItComes(task, tasks))).toList());
     }
 
-    /** The game draws one of those that are possible, by weight. One that needs something besides is not usual, however heavy it is. */
+    /** The game draws one of those that are possible, by weight. Two that never are possible at once are no rivals. */
     private static List<Joined> withTheUsualOne(List<Joined> tasks) {
-        List<Joined> drawn = tasks.stream().filter(task -> task.task().instead().isEmpty()).toList();
-        if (drawn.size() < 2 || drawn.get(0).weight() < MOST * drawn.get(1).weight() || !drawn.getFirst().task().onlyIf().isEmpty()) {
+        List<Joined> drawn = drawnFrom(tasks);
+        if (drawn.isEmpty()) {
             return tasks;
         }
         Joined usual = drawn.getFirst();
-        return tasks.stream().map(task -> task == usual ? task.as(task.task().toBuilder().mostOften(true).build()) : task).toList();
+        List<Joined> rivals = drawn.stream().skip(1).filter(not(usual::excludes)).toList();
+        boolean isUsual = !rivals.isEmpty() && rivals.stream().allMatch(rival -> usual.weight() >= MOST * rival.weight());
+        return tasks.stream().map(task -> task == usual ? task.as(task.task().toBuilder().mostOften(isUsual).build()) : task).toList();
+    }
+
+    private static List<Joined> drawnFrom(List<Joined> tasks) {
+        return tasks.stream().filter(task -> task.task().instead().isEmpty()).toList();
+    }
+
+    /** What the player has or did decides, and the game never has a choice. */
+    static boolean areDecided(List<Joined> tasks) {
+        List<Joined> drawn = drawnFrom(tasks);
+        return drawn.size() > 1 && drawn.stream().allMatch(one -> drawn.stream().allMatch(other -> one == other || one.excludes(other)));
     }
 
     private Task task(Quest quest, int answer, int number, Function<String, Optional<Stop>> stops) {
@@ -172,6 +231,7 @@ final class TaskReader {
                 .action(completion.flatMap(what -> actionOf(what, place + ".completion[0]", quest.links())))
                 .price(completion.map(what -> prices(what, place + ".completion[0]", quest.links())).orElse(List.of()))
                 .onlyIf(List.of())
+                .needs(List.of())
                 .territory(Optional.empty())
                 .instead(Optional.empty())
                 .leadsTo(Optional.ofNullable(quest.next(answer, number)).flatMap(stops))
@@ -179,6 +239,8 @@ final class TaskReader {
                 .ifItFails(Optional.ofNullable(quest.fail(answer, number)).flatMap(stops))
                 .failsWhen(version.failureConditions().stream().filter(failure -> !Boolean.TRUE.equals(failure.never()))
                         .map(QuestFlow.Failure::plain).toList())
+                .slip(Stream.of(version.rewards(), version.conditionalRewards(), version.hiddenRewards()).flatMap(List::stream)
+                        .anyMatch(Effect::isOnlyForThoseWhoHaveIt))
                 .gives(Optional.of(outcomes.read(Stream.of(
                         OutcomeReader.Found.in(quest.path(), version.rewards(), place + ".rewards", quest.links()),
                         OutcomeReader.Found.in(quest.path(), version.conditionalRewards(), place + ".conditionalRewards", quest.links()),
@@ -269,15 +331,27 @@ final class TaskReader {
                 || !withoutObjective(one).equals(withoutObjective(other))) {
             return Optional.empty();
         }
-        List<Parameter> left = here.get().sentence().parameters();
-        List<Parameter> right = there.get().sentence().parameters();
-        if (!left.stream().map(Parameter::withoutAmount).toList().equals(right.stream().map(Parameter::withoutAmount).toList())) {
+        List<Parameter> left = withoutTurns(here.get());
+        List<Parameter> right = withoutTurns(there.get());
+        if (!thingsIn(one).equals(thingsIn(other))
+                || !left.stream().map(Parameter::withoutAmount).toList().equals(right.stream().map(Parameter::withoutAmount).toList())) {
             return Optional.empty();
         }
         List<@Nullable String> fields = IntStream.range(0, left.size())
                 .filter(index -> !Objects.equals(left.get(index).amount(), right.get(index).amount()))
-                .mapToObj(index -> left.get(index).field()).filter(field -> !TURNS.equals(field)).distinct().toList();
+                .mapToObj(index -> left.get(index).field()).distinct().toList();
         return fields.size() == 1 ? Optional.ofNullable(fields.getFirst()) : Optional.empty();
+    }
+
+    /** What the sentence links to. "Have 7 Works" and "Have 10 Forums" are two tasks, even if the game counts the same for both. */
+    private static List<String> thingsIn(Joined task) {
+        return LINK.matcher(task.words().orElse("")).results().map(link -> link.group(1)).toList();
+    }
+
+    /** How long it has to hold differs from number to number, or stands only with the highest one. */
+    private static List<Parameter> withoutTurns(Completion completion) {
+        return completion.sentence().parameters().stream()
+                .filter(parameter -> !TURNS.equals(parameter.field()) && parameter.atRunTime() == null).toList();
     }
 
     private static Task withoutObjective(Joined joined) {
@@ -288,8 +362,10 @@ final class TaskReader {
         List<Version> likely = all.stream().flatMap(one -> one.all().stream())
                 .filter(version -> version.weight() * WAY_OUT > all.getFirst().weight()).toList();
         boolean isWayOut = !likely.isEmpty() && task.all().stream().noneMatch(likely::contains) && !task.hasCondition();
+        List<String> onlyIf = task.anyOf(TaskReader::aboutThePlayer);
         return task.task().toBuilder()
-                .onlyIf(task.task().numbers().isEmpty() ? whenItCanCome(task) : List.of())
+                .onlyIf(onlyIf)
+                .needs(onlyIf.isEmpty() ? task.anyOf(TaskReader::withAName) : List.of())
                 .territory(task.words()
                         .flatMap(words -> TerritoryWords.of(words, task.all().stream().map(version -> Conditions.of(version.picks())).toList())))
                 .instead(isWayOut ? insteadOf(task, likely) : Optional.empty())
@@ -317,16 +393,14 @@ final class TaskReader {
                 && conditions.stream().allMatch(condition -> ABOUT_A_PLACE.contains(condition.type()) || BESIDE_A_PLACE.contains(condition.type()));
     }
 
-    /** Any one of these is enough. A version without a condition can always come, and then the others say nothing. */
-    private static List<String> whenItCanCome(Joined task) {
-        List<List<Condition>> all = task.all().stream().map(TaskReader::aboutThePlayer).toList();
-        return all.stream().anyMatch(List::isEmpty) ? List.of()
-                : all.stream().map(one -> one.stream().map(Condition::plain).collect(joining(" and "))).distinct().toList();
-    }
-
     private static List<Condition> aboutThePlayer(Version version) {
         return Stream.concat(Conditions.of(version.onlyIf()).stream(),
                 Conditions.of(version.picks()).stream().filter(condition -> ABOUT_THE_PLAYER.contains(condition.type()))).toList();
+    }
+
+    /** Those that a player can look for himself. */
+    private static List<Condition> withAName(Version version) {
+        return all(version).filter(condition -> !condition.isAMark() && !condition.isBetweenTwoPicks()).toList();
     }
 
     /** What all tasks of an answer give, if it is the same for the player. What no page says of it can still differ. */

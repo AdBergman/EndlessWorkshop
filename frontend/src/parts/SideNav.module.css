@@ -46,6 +46,10 @@
   color: var(--head);
 }
 
+.line a[aria-current="location"] {
+  color: var(--orange);
+}
+
 .line {
   position: sticky;
   z-index: 4;
@@ -117,5 +121,10 @@
 }
 
 .popup li a {
-  padding-block: 8px;
+  min-height: 44px;
+}
+
+/* A count. */
+.popup li a > small {
+  margin-left: auto;
 }

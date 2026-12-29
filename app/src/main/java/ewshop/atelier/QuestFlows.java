@@ -3,8 +3,8 @@ package ewshop.atelier;
 import static java.util.stream.Collectors.toCollection;
 
 import ewshop.atelier.QuestFlow.Choice;
-import ewshop.atelier.QuestFlow.Version;
 import ewshop.core.Ref;
+import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -47,8 +47,7 @@ final class QuestFlows {
 
         /** The numbers of the versions that can come after an answer. */
         List<Integer> versions(int answer) {
-            List<Version> all = flow.choices().get(answer).steps();
-            return IntStream.range(0, all.size()).filter(index -> all.get(index).canCome()).boxed().toList();
+            return flow.choices().get(answer).versions();
         }
 
         /** The path of what comes after this version of an answer; null when the story ends. An event can bring it, too. */
@@ -190,6 +189,20 @@ final class QuestFlows {
     Set<Quest> afterFailing(Quest quest) {
         return quest.answers().flatMap(answer -> quest.versions(answer).stream().flatMap(version -> find(quest.fail(answer, version)).stream()))
                 .collect(toCollection(LinkedHashSet::new));
+    }
+
+    boolean isRightBefore(Quest quest, Quest later) {
+        return after(quest).contains(later) || afterFailing(quest).contains(later);
+    }
+
+    /** There is a way from the one to the other. A quest does not lead to itself. */
+    boolean leadsTo(Quest quest, Quest later) {
+        var known = new LinkedHashSet<>(List.of(quest));
+        for (var open = new ArrayDeque<>(known); !open.isEmpty();) {
+            Quest next = open.remove();
+            Stream.concat(after(next).stream(), afterFailing(next).stream()).filter(known::add).forEach(open::add);
+        }
+        return !quest.equals(later) && known.contains(later);
     }
 
     /** With one version of its answers, the story ends. */

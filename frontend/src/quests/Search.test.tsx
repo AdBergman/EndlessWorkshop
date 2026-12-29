@@ -125,13 +125,38 @@ describe("the search in quests and events", () => {
     expect((await hits("Quests")).getByText("Marsh Boots is one of the pieces")).toBeInTheDocument();
   });
 
-  it("says when these are not all", async () => {
+  it("says when these are not all, shows the others on a press and goes on there", async () => {
     const [hit] = found.quests.hits;
-    const many = Array.from({ length: 20 }, (_, index) => ({ ...hit, row: { ...hit.row, ref: { ...hit.row.ref, key: `Quest_${index}` } } }));
-    found.quests = { found: 31, hits: many };
+    const { place } = questStory.steps[0];
+    const many = Array.from({ length: 31 }, (_, index) => ({
+      ...hit,
+      row: { ...hit.row, ref: { ...hit.row.ref, key: `Quest_${index}` }, place: { ...place, step: index } },
+    }));
+    search.mockImplementation((params) => {
+      const most = Number(params.get("most") ?? 20);
+      return Response.json({ ...found, q: params.get("q"), quests: { found: 31, hits: many.slice(0, most) } });
+    });
+    const router = await openAt("/quests?q=marsh");
+
+    expect((await hits("Quests")).getByText(/^These are the best 20 of 31\. With more words there are fewer\./)).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Show all 31" }));
+    expect((await hits("Quests")).getAllByRole("row")).toHaveLength(32);
+    expect((await hits("Quests")).getAllByRole("row")[21]).toContainElement(document.activeElement as HTMLElement);
+    expect(screen.queryByText(/These are the best/)).not.toBeInTheDocument();
+    expect(router.state.location.search).toBe("?q=marsh");
+  });
+
+  it("puts a step of the road after a failure behind the same step of the story", async () => {
+    const [hit] = found.quests.hits;
+    const { place } = questStory.steps[0];
+    const copy = { ...hit.row, ref: { ...hit.row.ref, key: "Quest_Again" }, place: { ...place, afterFailure: true as const } };
+    const alone = { ...copy, ref: { ...copy.ref, key: "Quest_Alone" }, place: { ...copy.place, step: 9 } };
+    found.quests = { found: 3, hits: [{ ...hit, row: copy }, { ...hit, row: { ...hit.row, place } }, { ...hit, row: alone }] };
     await openAt("/quests?q=marsh");
 
-    expect((await hits("Quests")).getByText("These are the best 20 of 31. With more words there are fewer.")).toBeVisible();
+    const [, both, other] = (await hits("Quests")).getAllByRole("row");
+    expect(within(both).getByRole("link", { name: "Also after a failure" })).toHaveAttribute("href", "/quests/Quest_Again");
+    expect(other).toHaveTextContent("step 9, after a failure");
   });
 
   it("looks first for whom the reader plays, or whose story is open", async () => {

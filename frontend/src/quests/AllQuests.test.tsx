@@ -140,6 +140,7 @@ describe("the way in to the quests", () => {
 
     expect(wordsOf(row("The Third Voice").querySelector("th"))).toBe("The Third VoiceMarsh Choir");
     expect(tasksOf("The Third Voice")).toEqual([
+      "The game picks one:",
       "Ring the bell Only the Pacification",
       "Carry the bell Fails if the bell falls.+40 Experience",
       "Sell the bell With this task no Pacification.+40 Experience",
