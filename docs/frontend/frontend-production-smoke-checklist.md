@@ -37,7 +37,7 @@ Use the configured API target for the environment being checked.
 - No chunk-load or route-render error appears in the console.
 - Primary page content is visible and not hidden behind loading text.
 - SPA shell routes return a revalidating HTML cache header such as `Cache-Control: no-cache`.
-- Missing generated SEO routes still return `404`; they should not fall back to the SPA.
+- An address that nothing has, such as `/encyclopedia/tech/not-a-real-page`, answers `404` and shows "Page not found".
 - Recent visual changes have no obvious text overlap, clipped labels, missing icons, or unreadable token colors.
 - If the change is visual, capture a screenshot and mention it in the PR or implementation summary.
 

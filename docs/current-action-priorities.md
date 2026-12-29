@@ -194,9 +194,9 @@ Status: completed for the current documentation pass.
 
 Current result:
 
-1. `docs/frontend/routing-diagnosis.md` is a historical diagnosis and completed
+1. `docs/archive/old-site-2026-12-29/routing-diagnosis.md` is a historical diagnosis and completed
    cleanup record.
-2. `docs/backend/seo-backend-review.md` is a historical review and completed
+2. `docs/archive/old-site-2026-12-29/seo-backend-review.md` is a historical review and completed
    cleanup record.
 3. `docs/frontend/public-route-contract.md` remains the active public route
    ownership matrix.

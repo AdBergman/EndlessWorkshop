@@ -94,7 +94,7 @@ After the start of the new site, one fault brings the site from before back:
 | | |
 | --- | --- |
 | Start | `/actuator/health` is 200 within 180 s, and the container has not started twice |
-| Answers and pages | Ten answers of `/api/game`, every page of the menu, the sitemap, one page of the encyclopedia, one that leads on (301), three addresses that must be 404, no API documentation. The exact list is `check_pages` |
+| Answers and pages | Ten answers of `/api/game`, every page of the menu, the sitemap, one faction, one address of the old encyclopedia that leads on (301), two that must be 404, no API documentation. The exact list is `check_pages` |
 | Caching | Browsers ask again for a page every time |
 
 Then it only reports: the game version, how much of the game data could not be read (above 0 is a warning of the run), the free disk space.
@@ -104,7 +104,7 @@ Then it only reports: the game version, how much of the game data could not be r
 **In the log of the run:** the time the site was away; no warning.
 
 **In a browser, on a computer and on a phone:** the start page and each page of the menu; an old link to a saved plan (`/tech?share=<id>`), which
-opens the technologies and says that saved plans are gone; five old addresses from a search engine; the sitemap at the public address, because
+opens the technologies and says that saved plans are gone; five old addresses from a search engine, each of which leads on; the sitemap at the public address, because
 the script does not see the proxy.
 
 **After 10, 30 and 60 minutes:** the site has not started again, and its memory is below 600 MB. On the server:
