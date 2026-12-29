@@ -338,7 +338,10 @@ describe("the details of a hero", () => {
     expect(details().queryByText("Patience")).not.toBeInTheDocument();
     expect(fact("Gear")).toBe("Silver Snuffer");
     // It fights as the units of its class do.
-    expect(fact("Good against")).toBe("Torchbearer and Heroes9% more Damage to them");
+    expect(fact("Good against")).toBe("Torchbearer and Heroes9% more Damage to them16% less with an enemy beside it");
+    expect(brings("Every Torchbearer Unit")).toBe(
+      "Every Torchbearer Unit When attacking after moving at least 4 Tiles:Long Stride removes the Retaliation of the target",
+    );
     expect(fact("Weak against")).toBe("Torchbearer9% more Damage from them Torchbearer9% more Damage from them to every Hero");
   });
 
@@ -389,7 +392,6 @@ describe("the details of a hero", () => {
         "Shield: 3 per Patience + 2 per WitHats help" +
         "By the game's rules this never happens:Can stare again",
     );
-    expect(brings("Every Torchbearer Unit")).toBe("Every Torchbearer Unit When it burns:Adds 3 Flames+2 Copper per Turn");
   });
 });
 

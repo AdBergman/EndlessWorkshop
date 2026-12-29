@@ -62,8 +62,7 @@ final class UnitReader {
         List<Unit> units = catalogue.listed(Kind.UNIT).stream()
                 .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "unit", () -> unit(entry)).stream())
                 .sorted(Comparator.comparing(Unit::ref, Ref.BY_NAME)).toList();
-        List<UnitClass> classes = things.behind(units.stream().map(Unit::unitClass)).stream()
-                .map(one -> new UnitClass(one.ref(), one.effects(), one.neverHappens())).toList();
+        List<UnitClass> classes = things.behind(units.stream().map(Unit::unitClass)).stream().map(UnitClass::of).toList();
         Optional.ofNullable(fight.besideEnemy()).ifPresent(rule -> compareWithTheTexts(rule, classes));
         return new Units(units, classes,
                 abilities.explain(units.stream().flatMap(unit -> unit.abilities().stream()), things),

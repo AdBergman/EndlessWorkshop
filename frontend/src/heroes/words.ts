@@ -15,7 +15,7 @@ export const plural = (name: string) => `${name}s`;
 
 export const lineInWords = (line: EffectLine) => line.text.map((piece) => piece.text ?? "").join("").trim();
 
-/** The abilities of a class can say the same: each condition once, and under it each line once. */
+/** The text of a class can say the same twice: each condition once, and under it each line once. */
 export function withoutRepeats(effects: EffectLine[]): EffectLine[] {
   const sentences = new Map<string, Map<string, EffectLine>>();
   for (const sentence of sentencesOf(effects)) {

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { abilityIcon } from "@/game/abilityIcons";
 import { AbilityName } from "@/game/AbilityName";
-import { goodAgainst, weakAgainst, withoutBonuses } from "@/game/against";
+import { goodAgainst, lossBesideEnemy, weakAgainst, withoutBonuses } from "@/game/against";
 import { Classes } from "@/game/Classes";
 import { Emblem } from "@/game/Emblem";
 import { EffectLines, GameText } from "@/game/GameText";
@@ -13,7 +13,7 @@ import { heroClassIcon, unitClassIcon } from "@/game/icons";
 import { useExtra } from "@/game/load";
 import { ThingLink } from "@/game/ThingLink";
 import type { Source } from "@/game/types";
-import type { UnitsAnswer } from "@/game/unitTypes";
+import type { UnitClass, UnitsAnswer } from "@/game/unitTypes";
 import { WithStatusWords } from "@/game/WithStatusWords";
 import { Icon } from "@/parts/Icon";
 import { Drawing, Facts, ForModders, NameAlone } from "@/parts/Opened";
@@ -39,9 +39,10 @@ export function HeroDetails({ hero, heroes, answer, outsideFilters }: HeroDetail
   const { ref, lore } = hero;
   // The row has the icon of the class already.
   const portrait = markOf(ref.key) ?? (use(StandsAlone) ? heroClassIcon(hero.heroClass) : undefined);
-  const abilities = hero.abilities.flatMap(({ key }) => answer.abilities.find((one) => one.ref.key === key) ?? []);
+  const abilities = hero.abilities.flatMap(({ key }) => answer.abilities.find((one) => one.ref.key === key) ?? []).filter(({ ofClass }) => !ofClass);
+  const unitClass = answer.unitClasses.find((one) => one.ref.key === hero.unitClass.key);
   return (
-    <WithStatusWords lines={abilities.flatMap(({ effects }) => effects)}>
+    <WithStatusWords lines={[...abilities, ...(unitClass ? [unitClass] : [])].flatMap(({ effects }) => effects)}>
       <NameAlone name={ref.name} isOutside={outsideFilters} />
       <div className={styles.look}>
         {portrait && <Drawing src={portrait} />}
@@ -53,7 +54,7 @@ export function HeroDetails({ hero, heroes, answer, outsideFilters }: HeroDetail
         )}
       </div>
       <div>
-        <Brings hero={hero} abilities={abilities} traits={answer.traits} rules={answer.rules} />
+        <Brings hero={hero} abilities={abilities} unitClass={unitClass} traits={answer.traits} rules={answer.rules} />
         <Skills hero={hero} {...answer} />
       </div>
       <div>
@@ -64,12 +65,16 @@ export function HeroDetails({ hero, heroes, answer, outsideFilters }: HeroDetail
   );
 }
 
+interface BringsProps extends Pick<HeroesAnswer, "abilities" | "traits" | "rules"> {
+  hero: KnownHero;
+  unitClass?: UnitClass;
+}
+
 /** To the Council, to a Haven and to the army. */
-function Brings({ hero, abilities, traits, rules }: { hero: KnownHero } & Pick<HeroesAnswer, "abilities" | "traits" | "rules">) {
-  const { councilor, unitClass } = hero;
+function Brings({ hero, abilities, unitClass, traits, rules }: BringsProps) {
+  const { councilor } = hero;
   const isInRow = useIsCouncilInRow(hero);
-  const own = abilities.filter(({ ofClass }) => !ofClass);
-  const ofClass = withoutBonuses(withoutRepeats(abilities.filter((ability) => ability.ofClass).flatMap(({ effects }) => effects)));
+  const ofClass = withoutBonuses(withoutRepeats(unitClass?.effects ?? []));
   return (
     <SignedList>
       {councilor && !isInRow && (
@@ -85,14 +90,14 @@ function Brings({ hero, abilities, traits, rules }: { hero: KnownHero } & Pick<H
             {isOnHaven(trait) && rules.havenLevel !== null && <small>A Hero needs level {rules.havenLevel} to build a Haven.</small>}
           </Signed>
         ))}
-      {own.map(({ ref, effects, never }) => (
+      {abilities.map(({ ref, effects, never }) => (
         <Signed key={ref.key} icon={abilityIcon(ref.key)} title={ref.name} note="Ability">
           <EffectLines effects={effects} never={never} />
         </Signed>
       ))}
       {ofClass.length > 0 && (
-        <Signed icon={unitClassIcon(classOfUnits(hero).key)} title={`Every ${unitClass.name} Unit`}>
-          <EffectLines effects={ofClass} />
+        <Signed icon={unitClassIcon(classOfUnits(hero).key)} title={`Every ${hero.unitClass.name} Unit`}>
+          <EffectLines effects={ofClass} never={unitClass?.never} />
         </Signed>
       )}
     </SignedList>
@@ -144,7 +149,8 @@ function Skills({ hero, trees, skills }: { hero: KnownHero } & Pick<HeroesAnswer
 
 function HeroFacts({ hero, hirePrices, rules }: { hero: KnownHero } & Pick<HeroesAnswer, "hirePrices" | "rules">) {
   const { addressWith } = useAddress();
-  const bonuses = useExtra<UnitsAnswer>("/units")?.fight.classBonuses;
+  const fight = useExtra<UnitsAnswer>("/units")?.fight;
+  const bonuses = fight?.classBonuses;
   const isAlone = use(StandsAlone);
   const isCouncilInRow = useIsCouncilInRow(hero);
   const unitClass = classOfUnits(hero);
@@ -164,7 +170,16 @@ function HeroFacts({ hero, hirePrices, rules }: { hero: KnownHero } & Pick<Heroe
     // The row says what it gives there, but not what the game calls it.
     ["Council", isCouncilInRow && <><ThingLink thing={hero.councilor!.ref} />, works in any seat</>],
     ["Gear", hero.gear.length > 0 ? hero.gear.map((item) => <div key={item.key}><ThingLink thing={item} /></div>) : "None"],
-    ["Good against", bonuses && <Classes of={goodAgainst(unitClass, bonuses)} says="more Damage to them" />],
+    [
+      "Good against",
+      fight && (
+        <Classes
+          of={goodAgainst(unitClass, fight.classBonuses)}
+          says="more Damage to them"
+          besideEnemy={lossBesideEnemy(unitClass, fight)}
+        />
+      ),
+    ],
     [
       "Weak against",
       bonuses && (

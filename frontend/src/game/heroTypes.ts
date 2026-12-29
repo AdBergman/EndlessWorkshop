@@ -1,6 +1,7 @@
 /** The answer for the tabs Heroes and Skills. The rules at the top of types.ts hold here too. */
 import type { Yield } from "./cityTypes";
 import type { Ability, Active, EffectLine, Ref, Source, Text, ThingWithFiles } from "./types";
+import type { UnitClass } from "./unitTypes";
 
 /** GET /api/game/heroes: everything these two tabs show. What heroes share stands once; a hero names it by Ref. */
 export interface HeroesAnswer {
@@ -8,6 +9,8 @@ export interface HeroesAnswer {
   heroes: Hero[];
   /** By name. A hero and a skill tree say the name. */
   classes: HeroClass[];
+  /** What the `unitClass` of a hero does. */
+  unitClasses: UnitClass[];
   /** Might, Determination, Intuition and Resilience, in this order. */
   attributes: HeroAttribute[];
   traits: HeroTrait[];
