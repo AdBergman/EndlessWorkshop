@@ -29,10 +29,20 @@ export const PlanEraHeading = ({ era, after, steps, children }: PlanEraHeadingPr
   </GroupHeading>
 );
 
-/** "8 technologies for 3,114 Science". A sum without all of its prices would be wrong, so then only how many they are. */
+/**
+ * "8 technologies for 3,114 Science, 2 too early". A sum without all of its prices would be wrong, so then only how many they are.
+ * Those of a later Era stand here too, and are not of this one: their rows say what they wait for.
+ */
 function costOf(steps: Step[]): string {
   const counted = steps.filter(({ place }) => place);
   const prices = counted.flatMap(({ price }) => price ?? []);
   const isWhole = prices.length === counted.length;
-  return `${technologies(counted.length)}${isWhole ? ` for ${science(prices.reduce((sum, price) => sum + price, 0))}` : ""}`;
+  const early = counted.filter(({ warnings }) => warnings.some(({ kind }) => kind === "early")).length;
+  return [
+    technologies(counted.length),
+    isWhole && ` for ${science(prices.reduce((sum, price) => sum + price, 0))}`,
+    early > 0 && `, ${early > 1 && early === counted.length ? "all" : early} too early`,
+  ]
+    .filter(Boolean)
+    .join("");
 }

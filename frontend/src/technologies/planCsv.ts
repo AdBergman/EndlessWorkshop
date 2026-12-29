@@ -97,10 +97,11 @@ async function buildingRows(list: "improvements" | "districts", plan: WorkedOut,
   });
 }
 
-/** "Tier I" for a first form. The Necrophage begin with their Larvae, so those are "Tier 0". */
-function tierOf({ tier, faction }: Unit): string {
-  const beginsAtNought = faction?.key === "Faction_Necrophage";
-  return `Tier ${["0", "I", "II", "III", "IV", "V"][beginsAtNought ? tier : tier + 1]}`;
+/** "Tier I" for the furthest form that a faction begins with. The Necrophage begin with one before it, the Larva: "Tier 0". */
+function tierOf({ tier, faction }: Unit, units: Unit[]): string {
+  const fromTheStart = units.filter((one) => one.fromTheStart && one.faction?.key === faction?.key);
+  const first = Math.max(0, ...fromTheStart.map((one) => one.tier));
+  return `Tier ${["0", "I", "II", "III", "IV", "V"][Math.max(0, tier - first + 1)]}`;
 }
 
 async function unitRows(plan: WorkedOut): Promise<CsvValue[][]> {
@@ -112,7 +113,7 @@ async function unitRows(plan: WorkedOut): Promise<CsvValue[][]> {
       technology.era,
       thing.name,
       unit?.unitClass.name,
-      unit && tierOf(unit),
+      unit && tierOf(unit, units),
       combat?.health,
       combat?.defense,
       combat?.damageMax,

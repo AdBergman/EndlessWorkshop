@@ -1,0 +1,6 @@
+/* Over the table, because its rows say the two words from the first one on. */
+.adjacency {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: var(--note-size);
+}

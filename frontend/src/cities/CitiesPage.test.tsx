@@ -375,6 +375,7 @@ describe("the list of Districts", () => {
     await openAt("/cities?view=districts");
     expect(cell("Lamp Post", "Adjacency")).toBe("Each Bog +1 Food; First Lamp Post −2 Food; Town Hall +5 Dust");
     expect(within(table()).getAllByText("First")).toHaveLength(1);
+    expect(screen.getByText("Adjacency: “First” counts one, “Each” counts all.")).toBeInTheDocument();
   });
 
   it("shows a faction its own Era, and its own way to unlock", async () => {

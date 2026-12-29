@@ -39,6 +39,7 @@ const inEra = (era: 1 | 2 | 3, name: string, more: Partial<Technology> = {}): Te
   lowestPrice: [6, 30, 124][era - 1],
   unlocks: [],
   gives: [],
+  makesResearchCheaper: [],
   effects: [],
   requires: [],
   excludes: [],

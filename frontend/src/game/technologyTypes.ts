@@ -49,6 +49,8 @@ export interface Technology extends ThingWithFiles {
   lowestPrice?: number;
   unlocks: Unlock[];
   gives: Gift[];
+  /** The technology itself or what it opens, where research costs less with it. No price here counts that in. */
+  makesResearchCheaper: Ref[];
   /** What it does. An unlock or a gift has a line here only where the game has a sentence for it. */
   effects: EffectLine[];
   /** All of them. */

@@ -364,6 +364,8 @@ describe("the plan", () => {
     await click(button("Move it before"));
     expect(keptNames()).toEqual(["Rope", "Twin Mirror"]);
     expect(rowOf("Twin Mirror")).not.toHaveTextContent("Requires");
+    // Rope opens the one, and Twin Mirror is the other.
+    expect(screen.getByText("Soup Kitchen and Twin Mirror make research cheaper. Not included here.")).toBeInTheDocument();
   });
 
   it("counts one of two that exclude each other", async () => {

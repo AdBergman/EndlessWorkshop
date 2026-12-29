@@ -27,6 +27,7 @@ export const technologies: TechnologiesAnswer = {
           }
         }
       ],
+      "makesResearchCheaper": [ ],
       "effects": [ ],
       "requires": [ ],
       "excludes": [ ],
@@ -78,6 +79,7 @@ export const technologies: TechnologiesAnswer = {
         }
       ],
       "gives": [ ],
+      "makesResearchCheaper": [ ],
       "effects": [
         {
           "text": [
@@ -179,6 +181,13 @@ export const technologies: TechnologiesAnswer = {
         }
       ],
       "gives": [ ],
+      "makesResearchCheaper": [
+        {
+          "kind": "improvement",
+          "key": "Improvement_Soup",
+          "name": "Soup Kitchen"
+        }
+      ],
       "effects": [ ],
       "requires": [ ],
       "excludes": [ ],
@@ -232,6 +241,7 @@ export const technologies: TechnologiesAnswer = {
           "dust": "7 + 3 × Era"
         }
       ],
+      "makesResearchCheaper": [ ],
       "effects": [ ],
       "requires": [ ],
       "excludes": [ ],
@@ -287,6 +297,13 @@ export const technologies: TechnologiesAnswer = {
             "key": "Equipment_Snuffer",
             "name": "Silver Snuffer"
           }
+        }
+      ],
+      "makesResearchCheaper": [
+        {
+          "kind": "technology",
+          "key": "Tech_Mirror",
+          "name": "Twin Mirror"
         }
       ],
       "effects": [

@@ -187,7 +187,7 @@ describe("a shared plan", () => {
     expect(await screen.findByRole("heading", { name: "Bright, for the Lantern Guild" })).toBeInTheDocument();
     expect(screen.getByText("Made on 3 November 2025.")).toBeInTheDocument();
     expect(rows()).toEqual([
-      "Era 1 1 technology for 44 Science Start: Rope",
+      "Era 1 1 technology for 44 Science, 1 too early Start: Rope",
       expect.stringMatching(/^1Ground Lens/),
       expect.stringContaining("Era 2 begins after 44 Science"),
       expect.stringMatching(/^–Endless Wick.*Not for the Lantern Guild/),

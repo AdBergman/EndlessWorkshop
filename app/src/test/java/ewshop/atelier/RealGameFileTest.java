@@ -231,6 +231,9 @@ class RealGameFileTest {
                 .toList();
         System.out.println("technologies: Dust that they give " + dust);
         assertThat(dust).isNotEmpty();
+        // One does it itself, and one opens a building that does. With another export format there would be none, and no plan would warn.
+        assertThat(technologies.stream().flatMap(technology -> technology.makesResearchCheaper().stream()).map(Ref::kind))
+                .contains(Kind.TECHNOLOGY, Kind.IMPROVEMENT);
     }
 
     /** The example of the game summary: eight orders of research from February 2026, with many keys that are gone since. */
