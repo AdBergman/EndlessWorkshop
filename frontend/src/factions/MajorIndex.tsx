@@ -117,7 +117,7 @@ const columnsFor = (isMine: (faction: MajorFactionLine) => boolean): Column<Majo
 ];
 
 /** "Units Larva (2) and Necrodrone". */
-export const Start = ({ name, things }: { name: string; things: Ref[] }): ReactNode =>
+const Start = ({ name, things }: { name: string; things: Ref[] }): ReactNode =>
   things.length > 0 && (
     <div>
       <span className="muted">{name}</span>{" "}

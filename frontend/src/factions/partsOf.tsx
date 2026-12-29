@@ -69,7 +69,6 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
       behind: namesOf(technologies),
       more: { to: `/tech?${chosen}&own=1`, words: "Prices and requirements" },
       content: <Research faction={faction} others={others} />,
-      isFolded: "onPhone",
     },
     buildings.length + sharedBuildings.length > 0 && {
       id: "buildings",
@@ -78,7 +77,6 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
       behind: namesOf([...buildings, ...sharedBuildings]),
       more: { to: `/cities?${chosen}`, words: "Prices and all other buildings" },
       content: <Buildings faction={faction} others={others} />,
-      isFolded: "onPhone",
     },
     { id: "story", title: "Story", behind: inStory(faction), content: <StoryOf faction={faction} /> },
   ];
@@ -87,7 +85,7 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
 
 const namesOf = (things: { ref: Ref }[]) => someOf(things.map(({ ref }) => ref.name));
 
-/** "6 chapters, 3 side quests and lore". */
+/** "6 chapters, 3 side quests, lore". */
 function inStory({ story: { chapters, sideQuests } }: MajorFactionAnswer): string {
   const several = (amount: number, word: string) => (amount > 0 ? [`${amount} ${word}${amount === 1 ? "" : "s"}`] : []);
   return [...several(chapters.length, "chapter"), ...several(sideQuests.length, "side quest"), "lore"].join(", ");

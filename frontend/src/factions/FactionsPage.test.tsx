@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, within, fireEvent } from "@testing-library/react";
+import { act, cleanup, render, screen, within, fireEvent, renderHook } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
@@ -9,7 +9,7 @@ import { majorFaction } from "@/game/answers/majorFaction";
 import { units } from "@/game/answers/units";
 import type { BuildingRow, FactionAction, MajorFactionAnswer, TechnologyRow, UnitRow, UnitsCompared } from "@/game/factionTypes";
 import { forgetAll } from "@/game/load";
-import { closeAllParts } from "./Part";
+import { closeAllParts } from "./openParts";
 import type { EffectLine, Ref, Source } from "@/game/types";
 import type { Combat, Unit } from "@/game/unitTypes";
 
@@ -93,6 +93,32 @@ const itemsOf = (name: string) =>
 /** The factions in the list of all, in its order. */
 const listed = () => rowsOf("Major factions").map(([name]) => name);
 
+const ref = (kind: Ref["kind"], name: string): Ref => ({ kind, key: name, name });
+const line = (...text: EffectLine["text"]): EffectLine => ({ text });
+const industry = ref("term", "Sweat");
+const technology = (name: string, era: number | undefined, more: Partial<TechnologyRow> = {}): TechnologyRow => ({
+  ref: ref("technology", name),
+  era,
+  lowestPrice: era && era * 100,
+  opens: [],
+  opensToo: [],
+  gives: [],
+  effects: [],
+  requires: [],
+  excludes: [],
+  sources: [],
+  ...more,
+});
+
+const building = (name: string, more: Partial<BuildingRow> = {}): BuildingRow => ({
+  ref: ref("improvement", name),
+  costs: [{ purpose: "build", amount: 1500, currency: industry }],
+  effects: [line({ text: "+2 Naps" }), line({ text: "+1 Yawn" })],
+  givesUnits: [],
+  sources: [],
+  ...more,
+});
+
 describe("the list of all factions", () => {
   it("begins with those that are easy to play, says what each one does and has, and opens one with a press anywhere on its row", async () => {
     const router = await openAt("/factions?as=table");
@@ -137,6 +163,9 @@ describe("the first page of the site", () => {
     expect(router.state.location.pathname).toBe("/factions");
     expect(page().getAllByRole("listitem")).toHaveLength(3);
     expect(page().getByRole("link", { name: /^Lantern Guild/ })).toHaveAttribute("href", "/factions/Faction_Lantern");
+    await press(button("Compare"));
+    expect(router.state.location.search).toBe("?compare=choose");
+    await act(() => router.navigate(-1));
     await press(page().getByRole("link", { name: "As a table" }));
     expect(page().getByRole("table", { name: "Major factions" })).toBeInTheDocument();
     await press(page().getByRole("link", { name: "Overview" }));
@@ -232,26 +261,73 @@ describe("the page of a faction", () => {
     expect(await screen.findByRole("heading", { name: "Traits 5" })).toHaveFocus();
   });
 
-  it("has its later parts as lines that open, and leaves them open for the next faction", async () => {
-    await openAt("/factions/Faction_Reed");
-    const line = () => page().getByRole("heading", { name: /^Story/ }).closest("details")!;
-    expect(line()).not.toHaveAttribute("open");
-    expect(wordsOf(line().querySelector("summary"))).toBe("Story 3 chapters, 1 side quest, lore");
-    line().open = true;
-    await act(async () => fireEvent(line(), new Event("toggle")));
-    await press(others().getByRole("link", { name: "Owl Court" }));
-    expect(line()).toHaveAttribute("open");
-    expect(document.getElementById("systems")!.closest("details")).not.toHaveAttribute("open");
-  });
+  describe("with parts that open", () => {
+    const fold = (id: string) => document.getElementById(id)!.closest("details");
+    const open = (id: string) =>
+      act(async () => {
+        fold(id)!.open = true;
+        fireEvent(fold(id)!, new Event("toggle"));
+      });
+    const scrollTo = (id: string) =>
+      act(async () => {
+        reached = id;
+        window.dispatchEvent(new Event("scroll"));
+      });
 
-  it("opens all parts at once, also those of the next faction", async () => {
-    const router = await openAt("/factions/Faction_Reed");
-    await press(page().getByRole("link", { name: "Open all parts" }));
-    expect(page().getByRole("heading", { name: /^Story/ }).closest("details")).toBeNull();
-    await press(others().getByRole("link", { name: "Owl Court" }));
-    expect(router.state.location.search).toBe("?all=1");
-    await press(page().getByRole("link", { name: "Close the parts" }));
-    expect(router.state.location.search).toBe("");
+    it("says in one line what is in each of them, and leaves it open for the next faction", async () => {
+      await openAt("/factions/Faction_Reed");
+      expect(fold("story")).not.toHaveAttribute("open");
+      expect(wordsOf(fold("story")!.querySelector("summary"))).toBe("Story 3 chapters, 1 side quest, lore");
+      await open("story");
+      await press(others().getByRole("link", { name: "Owl Court" }));
+      expect(fold("story")).toHaveAttribute("open");
+      expect(fold("systems")).not.toHaveAttribute("open");
+    });
+
+    it("opens none for the next faction that nobody has opened", async () => {
+      const router = await openAt("/factions/Faction_Reed");
+      // At the end of the page, where the lines of all of them are in view.
+      vi.stubGlobal("scrollY", 500);
+      await scrollTo("systems");
+      expect(contents().getByRole("link", { name: "Unique" })).toHaveAttribute("aria-current", "location");
+      await press(others().getByRole("link", { name: "Owl Court" }));
+      expect(router.state.location.hash).toBe("");
+      for (const id of ["systems", "story"]) expect(fold(id)).not.toHaveAttribute("open");
+    });
+
+    it("stays at the place in an open one that a reader has reached", async () => {
+      const router = await openAt("/factions/Faction_Reed");
+      expect(contents().queryByRole("link", { name: "Not available 1" })).not.toBeInTheDocument();
+      await open("systems");
+      await scrollTo("cannot-have");
+      expect(contents().getByRole("link", { name: "Not available 1" })).toHaveAttribute("aria-current", "location");
+      await press(others().getByRole("link", { name: "Lantern Guild" }));
+      expect(router.state.location.hash).toBe("#cannot-have");
+    });
+
+    it("opens all of them at once, on a phone too, and closes also those that were opened one by one", async () => {
+      onPhone();
+      Object.assign(reedFolk, { technologies: [technology("Rope", 1)], buildings: [building("Loft", { era: 1 })] });
+      const router = await openAt("/factions/Faction_Reed");
+      await open("story");
+      await press(page().getByRole("link", { name: "Open all parts" }));
+      for (const id of ["systems", "words", "research", "buildings", "story"]) expect(fold(id)).toBeNull();
+      expect(router.state.location.search).toBe("?all=1");
+      await press(page().getByRole("link", { name: "Close the parts" }));
+      expect(router.state.location.search).toBe("");
+      expect(fold("story")).not.toHaveAttribute("open");
+    });
+
+    it("has those open again when the window is loaded again", async () => {
+      await openAt("/factions/Faction_Reed");
+      await open("story");
+      window.dispatchEvent(new Event("pagehide"));
+      expect(sessionStorage.getItem("left-faction parts")).toBe('["story"]');
+      vi.spyOn(performance, "getEntriesByType").mockReturnValue([{ type: "reload" }] as unknown as PerformanceEntryList);
+      vi.resetModules();
+      const { useOpenParts } = await import("./openParts");
+      expect(renderHook(() => useOpenParts()).result.current).toEqual(["story"]);
+    });
   });
 
   it("begins at the top, and leaves the place to the browser when a reader goes back", async () => {
@@ -303,8 +379,6 @@ describe("the page of a faction", () => {
 });
 
 describe("what a faction is", () => {
-  const ref = (kind: "hero" | "unit" | "unitClass" | "technology" | "improvement", name: string) => ({ kind, key: name, name });
-
   it("starts with a hero, an army and technologies", async () => {
     const moth = { ref: ref("unit", "Moth"), unitClass: ref("unitClass", "Flying"), tier: 0, health: 30, fromTheStart: true };
     reedFolk.startsWith = [ref("hero", "Old Gran"), ref("unit", "Moth"), ref("unit", "Moth"), ref("unit", "Newt")];
@@ -473,30 +547,6 @@ describe("a version of another faction", () => {
 });
 
 describe("what only one faction has", () => {
-  const ref = (kind: Ref["kind"], name: string): Ref => ({ kind, key: name, name });
-  const line = (...text: EffectLine["text"]): EffectLine => ({ text });
-  const industry = ref("term", "Sweat");
-  const technology = (name: string, era: number | undefined, more: Partial<TechnologyRow> = {}): TechnologyRow => ({
-    ref: ref("technology", name),
-    era,
-    lowestPrice: era && era * 100,
-    opens: [],
-    opensToo: [],
-    gives: [],
-    effects: [],
-    requires: [],
-    excludes: [],
-    sources: [],
-    ...more,
-  });
-  const building = (name: string, more: Partial<BuildingRow> = {}): BuildingRow => ({
-    ref: ref("improvement", name),
-    costs: [{ purpose: "build", amount: 1500, currency: industry }],
-    effects: [line({ text: "+2 Naps" }), line({ text: "+1 Yawn" })],
-    givesUnits: [],
-    sources: [],
-    ...more,
-  });
   const quest = (name: string, more: Partial<Source> = {}): Source => ({ way: "quest", from: ref("quest", name), sometimes: false, onlyFor: [], ...more });
   it("says what each of its people brings, and what enough of them bring", async () => {
     reedFolk.actions = [{ ref: ref("factionAction", "Hum"), text: [], costs: [], numbers: [] }];

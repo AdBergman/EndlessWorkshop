@@ -42,7 +42,7 @@ export const publicRouteSeo: Record<PublicRouteSeoKey, PublicRouteSeoConfig> = {
         path: "/",
         title: "Endless Workshop | Endless Legend 2 Tools and References",
         description:
-            "Interactive Endless Legend 2 tools and references for technologies, unit evolution, codex browsing, mods, and end-game report analysis.",
+            "Endless Legend 2 factions, units, heroes, technologies, cities, quests and codex, with mods and end-game report analysis.",
         robots: "noindex, follow",
         indexable: false,
     },

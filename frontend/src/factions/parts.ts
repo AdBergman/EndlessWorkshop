@@ -13,9 +13,15 @@ export interface Part {
   content: ReactNode;
   /** Parts of this part. */
   own?: Part[];
-  /** Closed until a reader opens it, or goes there. On a phone also what is long and stands on a page of its own as well. */
-  isFolded?: true | "onPhone";
+  /** Closed until a reader opens it or goes there, though nothing says what is in it. */
+  isFolded?: true;
 }
+
+/** It is one line until a reader opens it. */
+export const isFold = ({ behind, isFolded }: Part) => behind !== undefined || !!isFolded;
+
+/** The same part with everything in it open. */
+export const unfolded = ({ behind: _, isFolded: __, own, ...part }: Part): Part => ({ ...part, own: own?.map(unfolded) });
 
 /** Every part and their parts, in the order of the page. */
 export const withOwn = (parts: Part[]) => parts.flatMap((part) => [part, ...(part.own ?? [])]);

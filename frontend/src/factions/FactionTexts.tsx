@@ -29,8 +29,9 @@ export function Summary({ text }: { text: Text }) {
 /** The cards of the game's own introduction, and what it says about factions of this kind. */
 export const HowItPlays = ({ faction: { howItPlays, archetype, archetypeText } }: { faction: MajorFactionAnswer }) => (
   <div className={styles.cards}>
-    {[...howItPlays, { title: archetype, text: archetypeText }].map(({ title, text }) => (
-      <section key={title}>
+    {[...howItPlays, { title: archetype, text: archetypeText }].map(({ title, text }, index) => (
+      // A card can have the name of its kind of faction.
+      <section key={index}>
         <h3>{title}</h3>
         <p>
           <GameText text={text} />

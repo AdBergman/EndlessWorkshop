@@ -11,6 +11,7 @@ import { useMyGame } from "@/game/myGame";
 import { Waiting } from "@/game/Waiting";
 import { Icon } from "@/parts/Icon";
 import { TitleLine } from "@/parts/TitleLine";
+import { comparing } from "./compare/address";
 import type { ViewProps } from "./views";
 import { howHard, inShort, withoutLinks } from "./words";
 import styles from "./MajorOverview.module.css";
@@ -24,16 +25,17 @@ export const isTable = (params: URLSearchParams) => params.get("as") === "table"
 
 /** Whom to play: one thing to press for each faction, by how hard it is. What they start with stands in the table and on their pages. */
 export function MajorOverview({ tabs }: ViewProps) {
-  const { addressWith } = useAddress();
+  const { go, addressWith } = useAddress();
   // Whoever sees this goes to one of them next.
   useEffect(() => void pages.faction(), []);
   const factions = useExtraOrFailure<FactionsAnswer>(path).answer?.major ?? [];
   return (
     <>
       <TitleLine title={factions.length > 0 ? `${factions.length} factions` : "Factions"} tabs={tabs}>
-        <Link to={addressWith(asTable)} className={styles.asTable}>
-          As a table
-        </Link>
+        <div className={styles.whole}>
+          <Link to={addressWith(asTable)}>As a table</Link>
+          <button onClick={() => go(comparing([]))}>Compare</button>
+        </div>
       </TitleLine>
       {factions.length === 0 && <Waiting path={path} of="factions" />}
       <ul className={styles.list}>

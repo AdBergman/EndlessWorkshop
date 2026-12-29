@@ -14,8 +14,9 @@ import { ForModders } from "@/game/Opened";
 import type { Ref, Text } from "@/game/types";
 import { textInWords } from "@/game/words";
 import { FactionNav, type FactionNavProps } from "./FactionNav";
+import { closeAllParts, useOpenParts } from "./openParts";
 import { FoldedPart, PartOfPage } from "./Part";
-import type { Part } from "./parts";
+import { isFold, unfolded, withOwn, type Part } from "./parts";
 import styles from "./FactionEntry.module.css";
 
 /** In the address: every part is open. */
@@ -91,25 +92,29 @@ interface EntryProps<Faction> extends FactionEntryProps<Faction> {
 }
 
 function Entry<Faction extends { ref: Ref }>({ line, groups, head, partsOf, known = [], amountsOf, linksOf, faction, children }: EntryProps<Faction>) {
-  const parts = faction ? partsOf(faction) : known;
   const { params, addressWith } = useAddress();
+  const open = useOpenParts();
   const isWhole = params.has(whole);
-  const isFolded = ({ behind }: Part) => behind !== undefined && !isWhole;
-  const firstToFold = parts.find(({ behind }) => behind !== undefined);
+  const all = faction ? partsOf(faction) : known;
+  const firstFold = all.find(isFold)?.id;
+  const parts = isWhole ? all.map(unfolded) : all;
+  const isClosed = (part: Part) => isFold(part) && !open.includes(part.id);
   const content = parts.map((part) => (
     <Fragment key={part.id}>
-      {part === firstToFold && (
+      {part.id === firstFold && (
         <p className={styles.all}>
-          <Link to={addressWith({ [whole]: isWhole ? null : "1" }, "")} state={{ stays: true }}>
+          {/* Closing them closes also what was opened one by one. */}
+          <Link to={addressWith({ [whole]: isWhole ? null : "1" }, "")} state={{ stays: true }} onClick={() => isWhole && closeAllParts()}>
             {isWhole ? "Close the parts" : "Open all parts"}
           </Link>
         </p>
       )}
-      {isFolded(part) ? <FoldedPart part={part} /> : <PartOfPage part={part} />}
+      {isFold(part) ? <FoldedPart part={part} /> : <PartOfPage part={part} />}
     </Fragment>
   ));
   // What stands in a part that is closed is not in the list either.
-  const inList = parts.map((part) => (isFolded(part) ? { ...part, own: undefined } : part));
+  const inList = parts.map((part) => (isClosed(part) ? { ...part, own: undefined } : part));
+  const closed = withOwn(parts).filter(isClosed).map(({ id }) => id);
   const article = (
     <article>
       {head}
@@ -126,7 +131,7 @@ function Entry<Faction extends { ref: Ref }>({ line, groups, head, partsOf, know
   );
   return (
     <>
-      <FactionNav groups={groups} faction={line.ref} parts={inList} search={isWhole ? `?${whole}=1` : ""} />
+      <FactionNav groups={groups} faction={line.ref} parts={inList} closed={closed} search={isWhole ? `?${whole}=1` : ""} />
       {/* It is there from the beginning: the name keeps the keyboard when the rest comes. */}
       <LinkOnThisPage value={(faction && linksOf?.(faction)) ?? noLinks}>{article}</LinkOnThisPage>
     </>

@@ -1,5 +1,15 @@
-.asTable {
+.whole {
+  display: flex;
+  align-items: center;
+  gap: 18px;
   margin-left: auto;
+}
+
+/* It would take a line of its own there. The table and the page of each faction have it too. */
+@media (max-width: 640px) {
+  .whole button {
+    display: none;
+  }
 }
 
 .list {

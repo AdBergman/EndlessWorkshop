@@ -4,12 +4,12 @@ import { NotHere } from "@/components/Seo/NotHere";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo, type AppRouteSeoKey } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
-import { MyGameContext, useKeptGame, useMyGame } from "@/game/myGame";
+import { MyGameContext, useKeptGame } from "@/game/myGame";
 import type { Kind } from "@/game/types";
 import { InsteadOfPage } from "@/parts/InsteadOfPage";
 import { addressOf, contentsAddress, entryAddress } from "./addresses";
 import { pages } from "./pages";
-import { firstSection, openingOf } from "./sections";
+import { firstSection } from "./sections";
 import { Arrival, Shell } from "./Shell";
 import { changed } from "./useAddress";
 import "./theme.css";
@@ -52,7 +52,7 @@ export function AppRoutes() {
     <MyGameContext value={myGame}>
       <Routes>
         <Route element={<Shell />}>
-          <Route index element={<Start />} />
+          <Route index element={<Navigate to={firstSection.address} replace />} />
           <Route path="factions" element={page(<FactionsPage />, "factions", { writesItsHead: true })} />
           <Route path="factions/:key" element={page(<FactionPage />, "factions", { writesItsHead: true })} />
           <Route path="tech" element={page(<TechnologiesPage />, "tech")} />
@@ -69,11 +69,6 @@ export function AppRoutes() {
       </Routes>
     </MyGameContext>
   );
-}
-
-function Start() {
-  const [game] = useMyGame();
-  return <Navigate to={openingOf(firstSection, game)} replace />;
 }
 
 /** What the old Codex had, and the list that has it now. */

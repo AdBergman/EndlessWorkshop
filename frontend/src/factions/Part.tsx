@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { PlaceLink } from "@/app/PlaceLink";
-import { phone, useMedia } from "@/parts/useMedia";
+import { setPartOpen, useOpenParts } from "./openParts";
 import type { Part } from "./parts";
 import styles from "./Part.module.css";
 
@@ -22,21 +22,11 @@ const ContentOf = ({ part: { content, own } }: { part: Part }) => (
   </>
 );
 
-/** Who opens the heroes of one faction finds those of the next open too, and all of it as it was on the way back from another page. */
-const opened = new Set<string>();
-export const closeAllParts = () => opened.clear();
-
 /** One line, with what is in it, until a reader opens it or goes to a place in it. */
 export function FoldedPart({ part }: { part: Part }) {
   const { id, title, count, behind, more, own = [] } = part;
-  const [isOpen, setOpen] = useState(() => opened.has(id));
-  const keep = (isNowOpen: boolean) => {
-    if (isNowOpen) opened.add(id);
-    else opened.delete(id);
-    setOpen(isNowOpen);
-  };
   return (
-    <details open={isOpen} onToggle={({ target, currentTarget }) => target === currentTarget && keep(currentTarget.open)} className={styles.folded}>
+    <Fold id={id} className={styles.folded}>
       <summary>
         <h2 id={id} tabIndex={-1} className={styles.heading}>
           {title} {count !== undefined && <span>{count}</span>}
@@ -56,9 +46,19 @@ export function FoldedPart({ part }: { part: Part }) {
         )}
         <ContentOf part={part} />
       </div>
-    </details>
+    </Fold>
   );
 }
+
+const Fold = ({ id, className, children }: { id: string; className: string; children: ReactNode }) => (
+  <details
+    open={useOpenParts().includes(id)}
+    onToggle={({ target, currentTarget }) => target === currentTarget && setPartOpen(id, currentTarget.open)}
+    className={className}
+  >
+    {children}
+  </details>
+);
 
 interface FoldableProps {
   part: Part;
@@ -69,7 +69,6 @@ interface FoldableProps {
 }
 
 function Foldable({ part: { id, title, count, more, isFolded }, isOwn, className, children }: FoldableProps) {
-  const isPhone = useMedia(phone);
   const Level = isOwn ? "h3" : "h2";
   const heading = (
     <Level id={id} tabIndex={-1} className={styles.heading}>
@@ -77,12 +76,12 @@ function Foldable({ part: { id, title, count, more, isFolded }, isOwn, className
     </Level>
   );
   const link = more && <Link to={more.to}>{more.words}</Link>;
-  return isFolded === true || (isFolded && isPhone) ? (
-    <details className={className}>
+  return isFolded ? (
+    <Fold id={id} className={className}>
       <summary>{heading}</summary>
       {link}
       {children}
-    </details>
+    </Fold>
   ) : (
     <section className={className}>
       <header className={styles.head}>
