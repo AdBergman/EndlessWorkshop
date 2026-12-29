@@ -70,6 +70,7 @@ export function UnitFilters({ units, known, result, whole, children }: UnitFilte
     <Filtered
       title={result ? titleOf(result.found.length, value("faction"), faction, isAll) : "Units"}
       filters={filters}
+      isWaiting={!result}
       others={others}
       search={
         <>

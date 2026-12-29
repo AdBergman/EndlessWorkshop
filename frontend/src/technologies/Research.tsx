@@ -146,7 +146,7 @@ export function Research(props: ResearchProps) {
         opened={opened(rows)}
         empty={
           isThere ? (
-            <NothingFound one="technology" question={q} onWithoutFilters={isHidden ? () => filter({ ...noFilters, q }) : undefined} />
+            <NothingFound question={q} onWithoutFilters={isHidden ? () => filter({ ...noFilters, q }) : undefined} />
           ) : (
             "Loading technologies"
           )
@@ -163,7 +163,7 @@ export function Research(props: ResearchProps) {
 }
 
 const ToEra = ({ eras }: { eras: number[] }) => (
-  <nav aria-label="Eras" className={styles.eras}>
+  <nav aria-label="Eras" className={`${styles.eras} jumps`}>
     Go to Era
     {eras.map((era) => (
       <EraLink key={era} place={placeOfEra(era)} label={`Era ${era}`}>

@@ -60,7 +60,7 @@ export function Skills({ answer, isThere, tabs }: SkillsProps) {
   }
 
   const nothing = question ? (
-    <NothingFound one="skill" question={question} tabs={tabs} />
+    <NothingFound question={question} tabs={tabs} />
   ) : (
     <>
       No {heroClass} among the {whoInWords(faction, "")}. <EveryClass />

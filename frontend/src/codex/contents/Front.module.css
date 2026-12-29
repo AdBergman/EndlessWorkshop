@@ -71,7 +71,7 @@
 }
 
 .groups li a:hover {
-  background: var(--raised);
+  background-image: var(--pointed);
 }
 
 .groups li a:hover :is(strong, i) {

@@ -28,10 +28,11 @@ interface EventTableProps {
   rows?: ToldEvent[];
   /** The same in groups. */
   groups?: RowGroup<ToldEvent>[];
+  empty?: ReactNode;
 }
 
 /** Events with all that each of their answers does. On a phone only with the answers, and what one should know before a press. */
-export function EventTable({ rows, groups }: EventTableProps) {
+export function EventTable({ rows, groups, empty }: EventTableProps) {
   const isPhone = useMedia(phone);
   const asRow = (told: ToldEvent) => rowOf(told, isPhone);
   return (
@@ -40,7 +41,7 @@ export function EventTable({ rows, groups }: EventTableProps) {
       what="Choices"
       rows={rows?.map(asRow)}
       groups={groups?.map((group) => ({ ...group, rows: group.rows.map(asRow) }))}
-      empty="No event matches these filters."
+      empty={empty}
     />
   );
 }

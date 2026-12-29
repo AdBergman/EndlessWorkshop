@@ -248,8 +248,8 @@ describe("a search", () => {
     const router = await openAt("/cities");
     await act(async () => userEvent.type(screen.getByRole("searchbox"), "tall lamp"));
     expect(tabs().getAllByRole("link").map(wordsOf)).toEqual(["Improvements (0)", "Districts (1)", "Resources (0)", "Adjacency", "Approval"]);
-    expect(screen.getByText('No improvement matches "tall lamp".')).toBeInTheDocument();
-    await click(screen.getByRole("link", { name: "1 District does." }));
+    expect(screen.getByText("Nothing found for “tall lamp”.")).toBeInTheDocument();
+    await click(screen.getByRole("link", { name: "1 District matches" }));
     expect(router.state.location.search).toBe("?q=tall+lamp&view=districts");
     expect(button("Lamp Post")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "1 District" })).toHaveFocus();
@@ -271,7 +271,7 @@ describe("a search", () => {
 
   it("leaves the filters that hide everything, and names what finds nothing", async () => {
     const router = await openAt("/cities?view=resources&helps=science&q=honey");
-    expect(screen.getByText('No resource matches "honey" with these filters.')).toBeInTheDocument();
+    expect(screen.getByText("Nothing found for “honey” with these filters.")).toBeInTheDocument();
     await click(button("Without filters"));
     expect(router.state.location.search).toBe("?view=resources&q=honey");
     await act(async () => userEvent.type(screen.getByRole("searchbox"), ", zzz"));

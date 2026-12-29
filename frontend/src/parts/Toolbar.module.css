@@ -18,7 +18,7 @@
 
 .search svg {
   position: absolute;
-  top: 11px;
+  top: calc(50% - 9px);
   left: 11px;
   width: 18px;
   color: var(--muted);

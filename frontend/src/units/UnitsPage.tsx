@@ -158,7 +158,7 @@ function Units() {
             pickedKeys={picked.map(({ ref }) => ref.key)}
             empty={
               answer ? (
-                <NothingFound one="unit" question={q} onWithoutFilters={isHidden ? () => filterBy({ ...noFilters, q }) : undefined} />
+                <NothingFound question={q} onWithoutFilters={isHidden ? () => filterBy({ ...noFilters, q }) : undefined} />
               ) : (
                 "Loading units"
               )

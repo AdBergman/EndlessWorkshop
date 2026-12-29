@@ -72,7 +72,7 @@ describe("Words", () => {
 
   it("leads on to the whole Codex when no word has it", async () => {
     await openAt("/codex?view=words&q=moth%20king");
-    expect(await screen.findByText(/No word matches “moth king”/)).toBeInTheDocument();
+    expect(await screen.findByText("Nothing found for “moth king”.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /in the whole Codex/ })).toHaveAttribute("href", "/codex?q=moth+king");
   });
 

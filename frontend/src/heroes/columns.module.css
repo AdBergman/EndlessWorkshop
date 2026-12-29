@@ -46,7 +46,7 @@
 /* "Determ.", "Intuit.": the room between them goes to the Council. */
 @container list (min-width: 861px) and (max-width: 1500px) {
   tr > .attribute {
-    padding-inline: 5px;
+    --air: 5px;
   }
 
   tr > .attribute + .afterNumbers {
@@ -56,7 +56,7 @@
 
 @container list (min-width: 861px) and (max-width: 1080px) {
   tr > .attribute {
-    padding-inline: 4px;
+    --air: 4px;
   }
 
   tr > .attribute + .afterNumbers {

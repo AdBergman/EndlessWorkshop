@@ -8,6 +8,7 @@ import { Emblem } from "@/game/Emblem";
 import type { EventRow, EventsAnswer } from "@/game/eventTypes";
 import { theFactions } from "@/game/forWhom";
 import { load, useExtra } from "@/game/load";
+import { NothingFound } from "@/game/NothingFound";
 import type { QuestsAnswer } from "@/game/questTypes";
 import { TakeAlong } from "@/game/TakeAlong";
 import type { Ref } from "@/game/types";
@@ -29,6 +30,8 @@ interface AllEventsProps {
   found?: number;
 }
 
+const noFilters = { faction: null, stays: null, takes: null };
+
 /** All events, by what lets them come, with everything that their answers do. */
 export function AllEvents({ tabs, results, found }: AllEventsProps) {
   const { params, filterBy } = useAddress();
@@ -45,7 +48,7 @@ export function AllEvents({ tabs, results, found }: AllEventsProps) {
         filters={results ? [] : filtersWith(filters, events, factions)}
         others={[{ name: "q", words: !!q && `“${q}”` }]}
         search={<QuestSearch />}
-        onReset={() => filterBy({ q: null, faction: null, stays: null, takes: null })}
+        onReset={() => filterBy({ q: null, ...noFilters })}
         whole={
           <>
             <ChooseEra />
@@ -59,7 +62,8 @@ export function AllEvents({ tabs, results, found }: AllEventsProps) {
           </Answer>
         )}
       </Filtered>
-      <PageSeo {...viewSeo.events} isThere={false} />
+      {/* The server has sent the list, and not what a search finds. */}
+      <PageSeo {...viewSeo.events} isThere={!!results} />
     </>
   );
 }
@@ -94,6 +98,7 @@ function filtersWith(filters: EventFilters, events: EventRow[] | undefined, fact
 }
 
 function List({ filters, faction }: { filters: EventFilters; faction?: Ref }) {
+  const { filterBy } = useAddress();
   const { events } = use(load<EventsAnswer>("/events"));
   usePlaceOfAddress(true);
   const { possible, never } = chosenOf(events, filters);
@@ -121,7 +126,10 @@ function List({ filters, faction }: { filters: EventFilters; faction?: Ref }) {
   return (
     <>
       <PageIsThere />
-      <EventTable groups={never.length > 0 ? [...groups, last] : groups} />
+      <EventTable
+        groups={never.length > 0 ? [...groups, last] : groups}
+        empty={<NothingFound question="" onWithoutFilters={() => filterBy(noFilters)} />}
+      />
     </>
   );
 }

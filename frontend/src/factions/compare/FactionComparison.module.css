@@ -162,8 +162,8 @@
 
   .headings button {
     flex: none;
-    min-width: 41px;
-    min-height: 41px;
+    min-width: var(--finger);
+    min-height: var(--finger);
     border: 0;
     background: none;
   }

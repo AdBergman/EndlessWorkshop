@@ -193,7 +193,7 @@ describe("the technologies page", () => {
     await openAt("/tech?q=mirror&field=Trade");
     expect(shown()).toEqual([]);
     expect(title()).toBe("0 technologies");
-    expect(screen.getByText('No technology matches "mirror" with these filters.')).toBeInTheDocument();
+    expect(screen.getByText("Nothing found for “mirror” with these filters.")).toBeInTheDocument();
     await click(button("Without filters"));
     expect(shown()).toEqual(["Twin Mirror"]);
     await type(screen.getByLabelText(/^Search technologies/), ", zzz");

@@ -117,7 +117,7 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
     };
   };
 
-  const nothing = <NothingFound one="item" question={question} tabs={tabs} onWithoutFilters={isHidden ? withoutFilters : undefined} />;
+  const nothing = <NothingFound question={question} tabs={tabs} onWithoutFilters={isHidden ? withoutFilters : undefined} />;
   return (
     <ItemFilters
       answer={heroesAnswer}
