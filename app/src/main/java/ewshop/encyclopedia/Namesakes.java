@@ -71,7 +71,7 @@ record Namesakes(Function<String, Optional<Entry>> codex, Addresses addresses, A
         }
         String otherWords = other.text().map(GameWords::plain).orElse("") + " " + GameWords.sentences(other.effects().orElse(List.of()));
         return it.says().flatMap(lines -> SearchResult.sentencesOf(GameWords.sentences(lines)).filter(not(otherWords::contains)).findFirst())
-                .or(() -> it.whoHas().map(who -> SearchResult.others("Who has it:", who)))
+                .or(() -> it.whoHas().map(who -> SearchResult.others("Owners:", who)))
                 .or(() -> it.broughtBy().map(causes -> SearchResult.others(EntryWords.broughtBy(it.ref().kind()), causes)));
     }
 }

@@ -39,7 +39,7 @@ export function ReportFrame({ loaded, reading, names, title, inLine, whole, chil
   return (
     <Filtered
       {...rest}
-      title={!isExample ? title : view ? `Example: ${title}` : "Summary of an example"}
+      title={!isExample ? title : view ? `Example: ${title}` : "Example game"}
       inLine={
         isExample ? (
           <>

@@ -48,8 +48,8 @@ export default function ContentsPage() {
   const box = (
     <SearchBox
       label={here ? `Search in ${here}` : "Search the Codex"}
-      example={here ? `Search in ${here}` : "Any name of the game, or what it does"}
-      short={here ? `Search in ${here}` : "Name, or what it does"}
+      example={here ? `Search in ${here}` : "Search by name or effect"}
+      short={here ? `Search in ${here}` : "Name or effect"}
       value={typed}
       onChange={type}
       data-searches-all
@@ -67,7 +67,9 @@ export default function ContentsPage() {
         ) : (
           <CodexFrame
             {...frame}
-            count={question && hits.found ? `${hits.found.all} found` : undefined}
+            title={question && hits.found ? `${hits.found.all} ${hits.found.all === 1 ? "result" : "results"}` : frame.title}
+            // Whoever types on the front is among the results with the first letter.
+            widest={frame.title}
             whole={question && <TakeAlong name="found-in-the-codex" table="Found" />}
           >
             {question ? <Hits hits={hits} question={question} list={here} opensFirst={opensFirst} onAll={() => adjust({ all: "1" })} /> : <Front />}

@@ -65,10 +65,10 @@ class TechnologyFacts {
         List<Ref> neededBy = technologies.stream().filter(other -> other.requires().contains(technology.ref())).map(Technology::ref).toList();
         return Facts.builder().numbers(numbers).below(below.isEmpty() ? Html.NOTHING : Html.styled("p", "muted", Html.text(String.join(" ", below))))
                 .parts(List.of(opens(technology.unlocks()),
-                        Parts.part("What it gives at once", 0, Parts.pairs(technology.gives().stream().map(this::gift).toList())),
-                        Parts.part("With other technologies", 0, Parts.pairs(Parts.pair("Prerequisite", names.inOneLine(technology.requires())),
-                                Parts.pair("Exclusive with", names.inOneLine(technology.excludes())), Parts.pair("Needed by", names.inOneLine(neededBy)))),
-                        ways.part(technology.era().isPresent() ? "Other ways to get it" : "How to get it", technology.sources(), technology.onlyFor())))
+                        Parts.part("Immediate effect", 0, Parts.pairs(technology.gives().stream().map(this::gift).toList())),
+                        Parts.part("Related technologies", 0, Parts.pairs(Parts.pair("Prerequisite", names.inOneLine(technology.requires())),
+                                Parts.pair("Exclusive with", names.inOneLine(technology.excludes())), Parts.pair("Required by", names.inOneLine(neededBy)))),
+                        ways.part(technology.era().isPresent() ? "Other sources" : "Source", technology.sources(), technology.onlyFor())))
                 .kind(technology.era().map(era -> "Technology, Era " + era)).description(description(technology, entry)).build();
     }
 
@@ -84,7 +84,7 @@ class TechnologyFacts {
 
     private Html opens(List<Unlock> unlocks) {
         var byKind = unlocks.stream().collect(groupingBy(Lets::of, TreeMap::new, toList()));
-        return Parts.part("What it opens", unlocks.size(), Parts.pairs(byKind.entrySet().stream()
+        return Parts.part("Unlocks", unlocks.size(), Parts.pairs(byKind.entrySet().stream()
                 .map(kind -> Parts.pair(kind.getKey().words, ofOneKind(kind.getValue()))).toList()));
     }
 

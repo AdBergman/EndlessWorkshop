@@ -15,10 +15,10 @@ export const effectColumns = (onOpen: (row: EffectRow) => void): Column<EffectRo
       return <RowName name={row.ref.name} icon={src ? { src } : undefined} note={underName(row)} onOpen={() => onOpen(row)} />;
     },
   },
-  { id: "does", title: "What it does", place: "text", wraps: 300, cell: (row) => <WhatItDoes row={row} /> },
+  { id: "does", title: "Effect", place: "text", wraps: 300, cell: (row) => <WhatItDoes row={row} /> },
   {
     id: "who",
-    title: "Who has or brings it",
+    title: "Source",
     place: "text",
     wraps: 150,
     cell: (row) => whoInWords(row).map((words) => <div key={words}>{words}</div>),

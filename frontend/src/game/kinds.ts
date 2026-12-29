@@ -26,7 +26,7 @@ const names: Record<ListKind, [one: string, all: string]> = {
   partnerEffect: ["Companion effect", "Companion effects"],
   pointOfInterest: ["Anomaly", "Anomalies"],
   population: ["Population", "Populations"],
-  publicOpinion: ["Reason of public opinion", "Reasons of public opinion"],
+  publicOpinion: ["Opinion modifier", "Opinion modifiers"],
   quest: ["Quest", "Quests"],
   resource: ["Resource", "Resources"],
   resourceDeposit: ["Resource deposit", "Resource deposits"],

@@ -9,8 +9,8 @@ const and = new Intl.ListFormat("en-GB");
 export function YourMap({ goals }: { goals: string[] }) {
   const { params, adjust } = useAddress();
   return (
-    <div role="group" aria-label="Your map" className={styles.map}>
-      <strong>Your map</strong>
+    <div role="group" aria-label="Map" className={styles.map}>
+      <strong>Map</strong>
       {choices.map((choice) => (
         <Stepper
           key={choice.name}
@@ -20,8 +20,8 @@ export function YourMap({ goals }: { goals: string[] }) {
         />
       ))}
       <small>
-        For {and.format(goals)}. The Victory screen of your game has the exact number: how the game rounds, and whether Territories under
-        water count, is not known.
+        For {and.format(goals)}. An estimate: the rounding, and whether Territories under water count, are not known. The Victory screen of
+        your game has the exact number.
       </small>
     </div>
   );

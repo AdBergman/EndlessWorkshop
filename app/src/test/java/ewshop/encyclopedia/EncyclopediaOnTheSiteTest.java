@@ -50,11 +50,11 @@ class EncyclopediaOnTheSiteTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"/nonsense", "/units/beacon/more", "/codex/Unit_Beacon", "/graphics/beacon.png", "//", "/encyclopedia///"})
-    void anAddressWithoutAPageIsAPageWithASearchForAVisitorAndStill404(String address) {
+    void anAddressWithoutAPageIsAPageWithAWayOnForAVisitorAndStill404(String address) {
         var answer = site.get().uri(URI.create("http://localhost" + address)).header("Accept", "text/html,application/xhtml+xml,*/*;q=0.8").exchange();
 
         assertThat(answer).hasStatus(404).hasForwardedUrl("/encyclopedia.html");
-        assertThat(((PageHead) answer.getRequest().getAttribute(PageHead.IN_REQUEST)).content()).contains("There is no page here", "role=\"search\"");
+        assertThat(((PageHead) answer.getRequest().getAttribute(PageHead.IN_REQUEST)).content()).contains("Page not found", "href=\"/codex\"");
     }
 
     @Test

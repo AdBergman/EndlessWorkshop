@@ -12,8 +12,8 @@ afterEach(() => vi.unstubAllGlobals());
 const ofOne = () => screen.findByRole("table", { name: "Technologies by turn" });
 const ofAll = () => screen.findByRole("table", { name: "Technologies of all empires" });
 const search = async (words: string) => {
-  await userEvent.clear(screen.getByLabelText(/^Names/));
-  if (words) await userEvent.type(screen.getByLabelText(/^Names/), words);
+  await userEvent.clear(screen.getByLabelText(/^Search by name/));
+  if (words) await userEvent.type(screen.getByLabelText(/^Search by name/), words);
 };
 const details = () => screen.getByRole("region", { name: "Technology details" });
 
@@ -53,7 +53,7 @@ describe("the technologies of one empire", () => {
   it("have no Eras where the report does not say when they began", async () => {
     const [first, ...others] = allStats.empires;
     await open({ allStats: { ...allStats, empires: [{ ...first, firstTurnPerEra: [1, 1, 0, 5] }, ...others] } });
-    expect(rowsOf(await ofOne())[0]).toEqual(["In the order of the game 2"]);
+    expect(rowsOf(await ofOne())[0]).toEqual(["Research order 2"]);
   });
 
   it("are found by both names, and by a turn", async () => {
@@ -90,7 +90,7 @@ describe("the technologies of one empire", () => {
       { faction: "Faction_Lantern", order: "Technology_Zyxmill Tech_Lens" },
     ]);
     await act(() => router.navigate(-1));
-    expect(await screen.findByLabelText(/^Names/)).toHaveValue("3");
+    expect(await screen.findByLabelText(/^Search by name/)).toHaveValue("3");
   });
 
   it("say whose faction goes into the address, and count what the plan will count", async () => {
@@ -114,7 +114,7 @@ describe("the technologies of one empire", () => {
   it("stand there in the words of the report when ours do not come, and with ours after Try again", async () => {
     server.blocked = ["/technologies/dropped"];
     await open();
-    expect(await screen.findByRole("alert")).toHaveTextContent("Our names, and what the technologies open, could not be loaded.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Our names and the effects of the technologies could not be loaded.");
     expect(rowsOf(await ofOne())).toEqual([["Era 1 1"], ["1", "Knotlore"], ["Era 2, from turn 3 2"], ["3", "Technology_Zyxmill"], ["3", "Glasslore"]]);
     server.blocked = [];
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
@@ -144,7 +144,7 @@ describe("the technologies of all empires", () => {
       ["Not in today's game 1"],
       ["Technology_Zyxmill", "3", "3", "–never", "–never"],
     ]);
-    expect(screen.getByText("The turn on which each empire had it. – means never.")).toBeInTheDocument();
+    expect(screen.getByText("Turn of research for each empire. –: not researched")).toBeInTheDocument();
     // Nothing of one is known, and that is not the same as nothing.
     expect(screen.getByText("The report does not say what they researched: Reed Folk 1.")).toBeInTheDocument();
 
@@ -205,7 +205,7 @@ describe("the technologies of all empires", () => {
     await userEvent.click(screen.getByRole("button", { name: "Load another file" }));
     await choose(theFile({ gameId: "Second" }));
     await screen.findByRole("heading", { name: "3 technologies of Lantern Guild (you)" });
-    expect(screen.getByLabelText(/^Names/)).toHaveValue("");
+    expect(screen.getByLabelText(/^Search by name/)).toHaveValue("");
   });
 
   it("have names for empires of which there are no numbers", async () => {

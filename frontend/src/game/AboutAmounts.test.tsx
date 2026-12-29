@@ -17,7 +17,7 @@ const supper = thing("Late Supper", { text: [{ text: "After a late Supper:" }], 
 it("says at the foot of a page what the tooltips of the game say instead, once for each thing and closed at first", async () => {
   render(<AboutAmounts things={[supper, glare, nod, glare]} />, { wrapper: MemoryRouter });
   expect(screen.queryByRole("listitem")).toBeNull();
-  await userEvent.click(screen.getByRole("button", { name: "Where the amounts come from" }));
+  await userEvent.click(screen.getByRole("button", { name: "Source of the amounts" }));
   expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
     "Glare Takes 3 extra Copper per Patience, Takes 1 extra Copper per Wit",
     "Late Supper No amount",

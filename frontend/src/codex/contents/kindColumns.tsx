@@ -40,7 +40,7 @@ export function kindColumns({ rows, onOpen, linkTo, byKey }: Needs): Column<Kind
     has(({ points }) => points) && {
       id: "points",
       title: "Points",
-      hint: "What it costs in a faction of your own. Without a number no such faction can have it.",
+      hint: "Cost in a custom faction. Without a number it is not available there.",
       numeric: true,
       lowestFirst: true,
       place: "top",
@@ -58,16 +58,16 @@ export function kindColumns({ rows, onOpen, linkTo, byKey }: Needs): Column<Kind
     has(({ turns }) => turns) && {
       id: "turns",
       title: "Turns",
-      hint: "How long an empire keeps this opinion.",
+      hint: "How long this opinion lasts.",
       numeric: true,
       place: "top",
       sortValue: ({ turns }) => turns,
       cell: ({ turns }) => turns,
     },
-    { id: "does", title: "What it does", place: "text", wraps: 235, cell: (row) => <WhatItDoes {...row} /> },
+    { id: "does", title: "Effect", place: "text", wraps: 235, cell: (row) => <WhatItDoes {...row} /> },
     has(({ faction, from, origin }) => faction ?? from ?? origin) && {
       id: "from",
-      title: "Where it comes from",
+      title: "Source",
       place: "text",
       wraps: 185,
       sortValue: ({ faction, from }) => faction?.name ?? from?.[0].name,

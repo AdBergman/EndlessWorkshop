@@ -13,12 +13,13 @@ export function Deeds({ deeds }: { deeds: Deed[] }) {
       <Heading id="deeds">
         Deeds <span className="muted">{deeds.length}</span>
       </Heading>
+      <p className={page.under}>Only the first empire to reach the objective gets the reward.</p>
       <table className={styles.table} aria-label="Deeds">
         <thead>
           <tr>
             <th scope="col">Deed</th>
-            <th scope="col">Be the first to</th>
-            <th scope="col">What only the first empire gets</th>
+            <th scope="col">Objective</th>
+            <th scope="col">Reward</th>
           </tr>
         </thead>
         {deedsByTidefall(deeds).map(({ tidefall, deeds }) => (
@@ -43,7 +44,7 @@ export function Deeds({ deeds }: { deeds: Deed[] }) {
         ))}
       </table>
       <div className={page.notes}>
-        <p>A gift on a Unit, a City or a Works is for every one of the empire. Movement Points are for all its Units.</p>
+        <p>A reward on a Unit, a City or a Works goes to every one in the empire. Movement Points go to all Units.</p>
         <p>
           Whether a deed counts before its Tidefall, or still after it: <NotKnown />
         </p>
@@ -54,9 +55,9 @@ export function Deeds({ deeds }: { deeds: Deed[] }) {
 
 const start = "Be the first to ";
 
-/** The heading of the column says how every one of these sentences begins. */
+/** The line over the table says how every one of these sentences begins. */
 function withoutStart([first, ...rest]: Text): Text {
-  return first.text?.startsWith(start) ? [{ ...first, text: first.text.slice(start.length) }, ...rest] : [first, ...rest];
+  return first.text?.startsWith(start) ? [{ ...first, text: capital(first.text.slice(start.length)) }, ...rest] : [first, ...rest];
 }
 
 function Gives({ deed: { effects, protectorateSlots, heroes } }: { deed: Deed }) {

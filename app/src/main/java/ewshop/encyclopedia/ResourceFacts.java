@@ -24,10 +24,10 @@ record ResourceFacts(Names names, GameWords words) {
                 resource.givenBy().stream().map(giver -> maker(giver.ref(), giver.faction().map(Ref::name).orElse(KindNames.of(giver.ref().kind()).one()),
                         words.whatItDoes(giver.ref(), giver.effects(), List.of())))).toList();
         return Facts.builder().numbers(Stream.concat(Stream.of(new Fact("Group", group(resource.group()))),
-                        price.stream().map(first -> new Fact("Its extractor", first))).toList())
+                        price.stream().map(first -> new Fact("Extractor", first))).toList())
                 .onlyATale(true).heading(Optional.of("As a Resource Booster:").filter(_ -> !resource.booster().isEmpty()))
-                .parts(List.of(Parts.part("Who makes it", makers.size(), Parts.rows(makers)),
-                        Parts.part("Pays for", resource.usedBy().size(),
+                .parts(List.of(Parts.part("Produced by", makers.size(), Parts.rows(makers)),
+                        Parts.part("Use", resource.usedBy().size(),
                                 resource.usedBy().isEmpty() ? Html.NOTHING : names.byKind(Named.all(resource.usedBy())))))
                 .description(description(resource, price)).build();
     }
@@ -53,7 +53,7 @@ record ResourceFacts(Names names, GameWords words) {
     Facts of(Extractor extractor, Ref resource) {
         Optional<String> price = Prices.first(extractor.costs());
         return Facts.builder().numbers(price.stream().map(first -> new Fact("Price", first)).toList())
-                .parts(List.of(Parts.part("What it extracts", 0, Html.tag("p", names.inOneLine(List.of(resource))))))
+                .parts(List.of(Parts.part("Resource", 0, Html.tag("p", names.inOneLine(List.of(resource))))))
                 .description(Stream.of(Optional.of(GameWords.sentences(extractor.effects())).filter(does -> !does.isEmpty()),
                         price.map(first -> "Costs " + first + ".")).flatMap(Optional::stream).toList()).build();
     }

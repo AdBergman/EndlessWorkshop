@@ -84,24 +84,24 @@ export function WhatItDoes({ thing }: { thing: ThingAnswer }) {
       <WhoHasIt thing={thing} />
       <WhatBringsIt thing={thing} />
       {spreadBy.length > 0 && (
-        <Part title="What spreads it" note="Only from a Unit that has it already.">
+        <Part title="Spread by" note="Only from a Unit that has it already.">
           <Causes causes={spreadBy} status={status} />
         </Part>
       )}
       {/* What enough of a population open stands above, each with its number. */}
       {!people?.of.collection.length && <Brings thing={thing} />}
       {neededBy.length > 0 && (
-        <Part title={`Only with this ${oneOf(ref.kind).toLowerCase()}`} count={neededBy.length}>
+        <Part title="Required by" count={neededBy.length}>
           <NamesByKind things={neededBy.map((ref) => ({ ref }))} />
         </Part>
       )}
       {notWith.length > 0 && (
-        <Part title={`Not with this ${oneOf(ref.kind).toLowerCase()}`} count={notWith.length}>
+        <Part title="Exclusive with" count={notWith.length}>
           <NamesByKind things={notWith.map((ref) => ({ ref }))} />
         </Part>
       )}
       {takenAwayBy.length > 0 && (
-        <Part title="What takes it away" count={takenAwayBy.length}>
+        <Part title="Removed by" count={takenAwayBy.length}>
           <Causes causes={takenAwayBy} status={status} how="from" />
         </Part>
       )}
@@ -121,7 +121,7 @@ export const WhatBelongsToIt = ({ thing }: { thing: ThingAnswer }) => (
 
 const WhatDependsOnIt = ({ thing: { askedForBy = [] } }: { thing: ThingAnswer }) =>
   askedForBy.length > 0 && (
-    <Part title="What depends on it" count={askedForBy.flatMap(({ by }) => by).length}>
+    <Part title="Interactions" count={askedForBy.flatMap(({ by }) => by).length}>
       <AskedFor askedForBy={askedForBy} />
     </Part>
   );
@@ -214,11 +214,11 @@ function NamedIn({ thing: { ref, namedIn = [] } }: { thing: ThingAnswer }) {
   const helps = ref.kind === "term" ? cityYields.get(ref.key.toLowerCase()) : undefined;
   if (namedIn.length === 0 && !helps) return null;
   return (
-    <Part title="Named in the text of" count={namedIn.length}>
+    <Part title="Mentioned in" count={namedIn.length}>
       <NamesByKind things={namedIn.map((ref) => ({ ref }))} most={8} />
       {helps && (
         <p className={styles.more}>
-          <Link to={`/cities?helps=${helps}`}>What helps with {ref.name}, in Cities</Link>
+          <Link to={`/cities?helps=${helps}`}>{ref.name} sources in Cities</Link>
         </p>
       )}
     </Part>

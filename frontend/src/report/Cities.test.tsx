@@ -78,7 +78,7 @@ describe("the Cities at the end of a game", () => {
     await open([{ empireIndex: 0, name: "Barehill" }]);
     expect(rowsOf(await table())).toEqual([["Barehill", "Lantern Guild (you)", ...Array(7).fill("Not known")]]);
     const { row, facts } = await openedRow("Barehill");
-    expect(facts).toEqual(Object.fromEntries(["Population", "Food", "Food gain", "Builds", "Fortified", "Militia", "To the Capital"].map((fact) => [fact, "Not known"])));
+    expect(facts).toEqual(Object.fromEntries(["Population", "Food", "Food gain", "Production", "Fortified", "Militia", "Distance to Capital"].map((fact) => [fact, "Not known"])));
     expect(row).not.toHaveTextContent("0");
   });
 });
@@ -89,9 +89,9 @@ describe("the opened row of a City", () => {
     const { facts } = await openedRow("Oddhaven");
     // 0.56 is 56%, and not the next higher number.
     expect(facts).toMatchObject({ Population: "+1 Glimmerkin in 2 turns", Food: "10 of 100", "Food gain": "56%", Industry: "44.5" });
-    expect(facts).not.toHaveProperty("To the Capital");
+    expect(facts).not.toHaveProperty("Distance to Capital");
     const other = await openedRow("Wrenmoor");
-    expect(other.facts).toMatchObject({ Population: "+1 Glimmerkin in 1 turn", "Food gain": "9.7%", "To the Capital": "6" });
+    expect(other.facts).toMatchObject({ Population: "+1 Glimmerkin in 1 turn", "Food gain": "9.7%", "Distance to Capital": "6" });
   });
 
   it("says that a City does not grow where the file has two million turns", async () => {
@@ -115,13 +115,13 @@ describe("the opened row of a City", () => {
     await open([oddhaven, { ...oddhaven, ...post, name: "Postham" }, { ...wrenmoor, ...post }]);
     const asked = () => server.sent.filter((request) => request.includes("/cities"));
     expect(asked()).toEqual([]);
-    expect((await openedRow("Oddhaven")).facts.Builds).toBe("Quillworks");
+    expect((await openedRow("Oddhaven")).facts.Production).toBe("Quillworks");
     expect(asked()).toEqual(['/api/game/cities ""']);
     const ofLantern = await openedRow("Postham");
     expect(within(ofLantern.row).getByRole("link", { name: "Lamp Post" })).toHaveAttribute("href", expect.stringContaining("District_Post"));
     // The Reed Folk cannot have ours.
     const ofReed = await openedRow("Wrenmoor");
     expect(within(ofReed.row).queryByRole("link")).not.toBeInTheDocument();
-    expect(ofReed.facts.Builds).toBe("Lamp Post");
+    expect(ofReed.facts.Production).toBe("Lamp Post");
   });
 });
