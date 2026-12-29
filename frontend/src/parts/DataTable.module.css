@@ -551,6 +551,10 @@
   text-overflow: ellipsis;
 }
 
+.blocks .top ~ .top {
+  padding-left: 12px;
+}
+
 .blocks .value {
   order: 2;
   width: calc(100% * var(--share) / var(--all-shares));

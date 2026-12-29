@@ -120,6 +120,7 @@ export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
       numeric: true,
       lowestFirst: true,
       place: "top",
+      className: styles.era,
       sortValue: ({ era }) => era,
       cell: ({ era }) => era ?? <NoFixedEra />,
     }),
