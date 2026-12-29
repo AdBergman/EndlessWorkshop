@@ -2,6 +2,12 @@
   max-width: var(--column);
 }
 
+.summary {
+  max-width: var(--column);
+  margin-bottom: 4px;
+  font: var(--name-size)/1.55 var(--serif);
+}
+
 /* Read slowly, as a story. */
 .lore {
   max-width: var(--column);
