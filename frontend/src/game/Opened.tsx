@@ -70,8 +70,16 @@ export function NameAlone({ name, icon, isOutside }: NameAloneProps) {
   );
 }
 
+type Filed = ThingWithFiles & { ref: { key: string } };
+
+interface ForModdersProps {
+  thing: Filed;
+  /** ValuesInFiles stand under what the thing does. */
+  valuesAreApart?: true;
+}
+
 /** The game's own key, everything the data has of a thing as it is, and what the game's files have besides, if anything. */
-export function ForModders({ thing }: { thing: ThingWithFiles & { ref: { key: string } } }) {
+export function ForModders({ thing, valuesAreApart }: ForModdersProps) {
   return (
     <div className={styles.forModders}>
       <code>
@@ -81,10 +89,20 @@ export function ForModders({ thing }: { thing: ThingWithFiles & { ref: { key: st
         <CopyButton text={() => thing.ref.key}>Copy the key</CopyButton>{" "}
         <CopyButton text={() => JSON.stringify(thing, null, 2)}>Copy its data</CopyButton>
       </p>
-      {thing.inFiles && <FoldedValues key={thing.ref.key} of={thing.ref.key} has={thing.inFiles} />}
+      {!valuesAreApart && <Values of={thing} />}
     </div>
   );
 }
+
+/** What the game's files have of a thing, in the wide place of a row that has little to say there. */
+export const ValuesInFiles = ({ thing }: { thing: Filed }) =>
+  thing.inFiles && (
+    <div className={styles.apart}>
+      <Values of={thing} />
+    </div>
+  );
+
+const Values = ({ of: { ref, inFiles } }: { of: Filed }) => inFiles && <FoldedValues key={ref.key} of={ref.key} has={inFiles} />;
 
 /** The lines of a section. */
 export function OpenedList({ children }: { children: ReactNode }) {
@@ -112,17 +130,16 @@ export function OpenedSection({ title, note, children }: OpenedSectionProps) {
 
 /** Short facts under each other, with their names at the left. One without a value is left out. */
 export function Facts({ facts }: { facts: [name: string, value: ReactNode][] }) {
+  const known = facts.filter(([, value]) => value);
+  if (known.length === 0) return null;
   return (
     <dl className={styles.facts}>
-      {facts.map(
-        ([name, value]) =>
-          value && (
-            <div key={name}>
-              <dt>{name}</dt>
-              <dd>{value}</dd>
-            </div>
-          ),
-      )}
+      {known.map(([name, value]) => (
+        <div key={name}>
+          <dt>{name}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
     </dl>
   );
 }

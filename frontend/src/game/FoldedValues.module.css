@@ -1,7 +1,5 @@
 .values {
   --kind-width: 104px;
-
-  margin-top: 6px;
 }
 
 .values summary {
@@ -15,6 +13,26 @@
 
 .values li + li {
   margin-top: 6px;
+}
+
+/* A small table where the row has room for it: what changes, how, and by how much. Elsewhere each value is a line of words. */
+@container values (min-width: 480px) {
+  .numbers {
+    display: grid;
+    grid-template-columns: fit-content(60%) max-content minmax(0, 1fr);
+    column-gap: 24px;
+  }
+
+  .numbers li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  /* The key of another record is longer than all the rest. */
+  .numbers li > :nth-child(4) {
+    grid-column: 1 / -1;
+  }
 }
 
 .values h3 {

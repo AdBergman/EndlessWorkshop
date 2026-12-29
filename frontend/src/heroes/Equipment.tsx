@@ -140,7 +140,7 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
         openKey={shown?.ref.key}
         opened={
           Details && (
-            <Opened kind="Item" opened={opened} inPlaces={3}>
+            <Opened kind="Item" opened={opened} inPlaces={2}>
               <PanelLinks>
                 {shown && (
                   <Details

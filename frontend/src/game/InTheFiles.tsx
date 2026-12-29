@@ -27,21 +27,28 @@ export function InTheFiles({ of }: { of: string }) {
         <p className="muted">Only this record's own changes. What other records add to it is not listed.</p>
       )}
       {values.length > 0 && (
-        <ul>
+        <ul className={styles.numbers}>
           {inRuns(values).map(({ what, how, value, in: where, last }, index) => (
             <li key={index}>
-              <code>{what}</code>
-              {last && (
-                <>
-                  {" to "}
-                  <code>{last}</code>
-                </>
-              )}{" "}
-              {operations[how]} <code>{value}</code>
+              <span>
+                <code>{what}</code>
+                {last && (
+                  <>
+                    {" to "}
+                    <code>{last}</code>
+                  </>
+                )}
+              </span>{" "}
+              <span>{operations[how]}</span>{" "}
+              <span>
+                <code>{value}</code>
+              </span>
               {where && (
                 <>
-                  {" in "}
-                  <code>{where}</code>
+                  {" "}
+                  <span>
+                    in <code>{where}</code>
+                  </span>
                 </>
               )}
             </li>

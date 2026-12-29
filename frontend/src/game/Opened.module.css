@@ -96,9 +96,28 @@
   margin-top: 20px;
 }
 
-.forModders code {
+.two > div > .forModders:first-child {
+  margin-top: 0;
+}
+
+.apart {
+  container: values / inline-size;
+}
+
+.apart:not(:first-child) {
+  margin-top: 14px;
+}
+
+.forModders > p + details {
+  margin-top: 6px;
+}
+
+:is(.forModders, .apart) code {
   color: var(--muted);
   font: 400 var(--note-size)/1.4 var(--mono);
+}
+
+.forModders code {
   overflow-wrap: break-word;
 }
 

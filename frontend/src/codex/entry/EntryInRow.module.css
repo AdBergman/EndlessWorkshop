@@ -16,6 +16,6 @@
   margin-bottom: 6px;
 }
 
-.page {
+.page:not(:first-child) {
   margin-top: 20px;
 }

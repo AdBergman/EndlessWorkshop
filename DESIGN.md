@@ -131,7 +131,8 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
   from one step to the next is muted.
 - **Opened row:** what it does at the left, price, source and uses at the right. A picture of the game (a unit, a technology) stands
   before it, no larger than it is. **An icon is never enlarged**: it stands beside the name already. The row says nothing again that stands
-  in the one above it, the name least of all; the left may then hold only the game's own words about it.
+  in the one above it, the name least of all; the left may then hold only the game's own words about it. It is as low as what it says: where
+  the left has room, the values of the game's files unfold there as a small table, not in the narrow place at the right.
 - **Round pictures of technologies** (`game/technologies/pictures.ts`): 36 px before the name, reaching into the air of the row so that none
   is higher for them, 84 px in the opened row. Without one the small sign of its field stands there.
 - **How it works:** what is the same for all rows stands closed under the table and costs no line above it. The opened row leads there,

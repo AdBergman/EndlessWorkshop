@@ -142,6 +142,14 @@ describe("the list of the treaties", () => {
     expect(page().queryByRole("region", { name: "Treaty details" })).not.toBeInTheDocument();
   });
 
+  it("has the values of the game's files once, under what follows from one", async () => {
+    answer.treaties[1].inFiles = "values";
+    await openAt(listed);
+    await open("Lamp Loan");
+    const values = details().getByText("Values in the game's files");
+    expect(values.compareDocumentPosition(details().getByText("Copy the key"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it("begins with how its price changes where nothing else follows from one", async () => {
     Object.assign(answer.treaties[1], { opinions: [], ends: [], notCertain: [], tribute: undefined, truce: undefined });
     await openAt(listed);

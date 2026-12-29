@@ -555,7 +555,10 @@ describe("the details of a resource", () => {
     // What it gives stands in the row above, and here only what is so for every booster.
     expect(cell("Night Honey", "Use")).toContain("+2 Songs");
     expect(section("Resource Booster")).not.toContain("+2 Songs");
-    expect(section("Source")).toContain("Honey Press, 25 Labour and 2 Lamp Oil+1 Night Honey per Level");
+    // So does the price of the Extractor, and the heading of the group says what kind of resource it is.
+    expect(cell("Night Honey", "Extractor")).toBe("25 Labour and 2 Lamp Oil");
+    expect(section("Source")).toContain("Honey Press+1 Night Honey per Level");
+    expect(hasFact("Type")).toBe(false);
     expect(fact("Price")).toBe("50 Dust at 0 in stock30 Dust at 20 in stock22 Dust at 60 in stock");
     expect(fact("Marketplace")).toBe("Falls as the stock grows, but not below 22 Dust. Each one bought in the last 7 turns adds 2 Dust.");
 
@@ -612,7 +615,9 @@ describe("the plan", () => {
     await click(button("Moth Shrine"));
     await click(button("+ Add Ground Lens to plan"));
     expect(planned()).toEqual([{ key: "Tech_Lens", name: "Ground Lens" }]);
-    expect(fact("Unlocked by")).toContain("Place 1 in your plan");
+    // The row says its place already.
+    expect(cell("Moth Shrine", "Unlocked by")).toBe("Ground Lens; Place 1 in your plan");
+    expect(hasFact("Unlocked by")).toBe(false);
     expect(screen.getByRole("status")).toHaveTextContent("Ground Lens added at place 1");
     expect(button("Remove Ground Lens from plan")).toHaveFocus();
 
@@ -628,7 +633,8 @@ describe("the plan", () => {
     others["/api/game/technologies"] = technologies;
     await openAt(`/cities?faction=${reed.key}`);
     await click(button("Knot Loft"));
-    expect(fact("Unlocked by")).toContain("You start with it");
+    expect(cell("Knot Loft", "Unlocked by")).toBe("Rope");
+    expect(details().getByText("You start with it")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /to plan/ })).not.toBeInTheDocument();
   });
 
@@ -641,7 +647,7 @@ describe("the plan", () => {
     expect(hasAsked()).toBe(false);
     await act(() => router.navigate(`/cities?faction=${lantern.key}&open=Improvement_Moth+Shrine`));
     expect(hasAsked()).toBe(true);
-    expect(fact("Unlocked by")).toBe("Technology: Ground Lens, Era 2");
+    expect(cell("Moth Shrine", "Unlocked by")).toBe("Ground Lens");
     expect(screen.queryByRole("button", { name: /to plan/ })).not.toBeInTheDocument();
 
     cleanup();
@@ -798,13 +804,47 @@ describe("the details", () => {
 
     await click(button("Moth Shrine"));
     expect(router.state.location.search).toBe("?open=Improvement_Moth+Shrine");
-    expect(fact("Unlocked by")).toBe("Technology: Ground Lens, Era 2");
-    // The columns say them.
-    expect([hasFact("Price"), hasFact("Limit")]).toEqual([false, false]);
+    // The row says them.
+    expect(["Unlocked by", "Faction", "Price", "Limit"].filter(hasFact)).toEqual([]);
 
     await click(button("Close details"));
     expect(screen.queryByRole("region", { name: /details$/ })).not.toBeInTheDocument();
     expect(button("Moth Shrine")).toHaveFocus();
+  });
+
+  it("say how an improvement is unlocked where the row has no room for all of it", async () => {
+    const [source] = shrine.sources;
+    answer = more({ ...shrine, sources: [{ ...source, onlyFor: [reed] }, { ...source, era: 3, onlyFor: [lantern] }] });
+    await openAt("/cities?open=Improvement_Moth+Shrine");
+    expect(cell("Moth Shrine", "Unlocked by")).toBe("Ground Lens");
+    expect(fact("Unlocked by")).toBe("Technology: Ground Lens, Era 2, only for the Reed FolkTechnology: Ground Lens, Era 3, only for the Lantern Guild");
+    cleanup();
+    forgetAll();
+
+    // A phone says only the Era in the row.
+    onPhone();
+    answer = more(shrine);
+    await openAt("/cities?open=Improvement_Moth+Shrine");
+    expect(fact("Unlocked by")).toBe("Technology: Ground Lens, Era 2");
+  });
+
+  it("say who cannot have an improvement only where the row does not, which leads to them", async () => {
+    const router = await openAt("/cities?open=Improvement_Perch");
+    expect(within(rowAbove() as HTMLElement).getByRole("link", { name: reed.name })).toBeInTheDocument();
+    expect(hasFact("Faction")).toBe(false);
+    await act(() => router.navigate(`/cities?open=Improvement_Perch&faction=${lantern.key}`));
+    expect(fact("Faction")).toBe("All but Reed Folk");
+  });
+
+  it("have the values of the game's files once, under what a thing does", async () => {
+    const [oil] = backendAnswer.resources;
+    answer = { ...more({ ...shrine, inFiles: "values" }), resources: [{ ...oil, inFiles: "values" }] };
+    for (const { ref } of [shrine, oil]) {
+      await openAt(`/cities?open=${ref.key.replaceAll(" ", "+")}`);
+      const values = details().getByText("Values in the game's files");
+      expect(values.compareDocumentPosition(details().getByText("Copy the key"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      cleanup();
+    }
   });
 
   it("have the icon of a thing only over its name where no row above has it", async () => {
@@ -821,14 +861,14 @@ describe("the details", () => {
 
   it("lead from a building to the version of a faction, and back", async () => {
     await openAt("/cities?open=Improvement_Soup");
-    expect(fact("Unlocked by")).toContain("Technology: Rope, Era 1");
     await click(within(details().getByText("Other versions").parentElement!).getByRole("button", { name: "Reed Folk" }));
     // It shares the row of the common one, so it says itself whose it is and what it gives.
     expect(details().getByRole("heading", { name: "Reed Folk" })).toBeInTheDocument();
     expect(details().getByText("+15% Soup", { exact: false })).toBeInTheDocument();
     expect(fact("Unlocked by")).toBe("From the start");
     await click(details().getByRole("button", { name: "The common version" }));
-    expect(fact("Unlocked by")).toContain("Technology: Rope, Era 1");
+    expect(details().queryByRole("heading", { name: "Reed Folk" })).not.toBeInTheDocument();
+    expect(hasFact("Unlocked by")).toBe(false);
   });
 
   it("show what is known of a thing that no list has", async () => {
