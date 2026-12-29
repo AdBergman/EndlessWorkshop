@@ -49,8 +49,8 @@ export function ResearchFilters({ tabs, technologies, factions, filters, ask, am
       ? [
           {
             name: "own",
-            title: "Whose",
-            options: [{ value: "1", name: "Only theirs", words: `What only the ${faction.name} have` }],
+            title: "Unique",
+            options: [{ value: "1", name: `Unique to the ${faction.name}` }],
             count: countWith(() => ({ isOwn: true })),
           },
         ]
@@ -64,7 +64,7 @@ export function ResearchFilters({ tabs, technologies, factions, filters, ask, am
     {
       name: "helps",
       title: "Helps with",
-      note: "Gives some, or makes something cheaper",
+      note: "Gains and savings",
       options: yieldsToChoose
         .filter((kind) => !faction?.noUseFor.includes(kind))
         .map((kind) => ({
@@ -83,7 +83,7 @@ export function ResearchFilters({ tabs, technologies, factions, filters, ask, am
         .map((name) => ({ value: name, name })),
       count: countWith((name) => ({ field: name })),
     },
-    { name: "needs", title: "Needs", options: needs, count: countWith((value) => ({ needs: value as Need })) },
+    { name: "needs", title: "Requires", options: needs, count: countWith((value) => ({ needs: value as Need })) },
   ];
   const isAll = !q && !faction && !field && !era && !filters.needs && !question;
   return (
@@ -95,8 +95,8 @@ export function ResearchFilters({ tabs, technologies, factions, filters, ask, am
       search={
         <>
           <SearchBox
-            label="Search technologies and what they open"
-            example="Names and what they open: Bridge"
+            label="Search technologies and unlocks"
+            example="Name or unlock: Bridge"
             value={q}
             onChange={(typed) => onChange({ q: typed })}
           />
@@ -123,17 +123,16 @@ function titleOf(amount: number, isAll: boolean): string {
 function MyAmount() {
   const [{ technologies }, change] = useMyGame();
   return (
-    <div role="group" aria-label="My next price">
-      <h2>My next price</h2>
+    <div role="group" aria-label="Next price">
+      <h2>Next price</h2>
       <label className={styles.amount}>
-        I have
+        Already researched:
         <TypedInput
           type="number"
           min={1}
           value={technologies?.toString() ?? ""}
           onChange={(text) => change((before) => ({ ...before, technologies: readAmount(text) }))}
         />
-        technologies
       </label>
     </div>
   );

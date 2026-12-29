@@ -77,10 +77,10 @@ export function PlanFrame({ title, tabs, plan, list, factions, actions, link, to
             {notes}
             {cheaper.length > 0 && (
               <p>
-                {allOf(cheaper)} {cheaper.length > 1 ? "make" : "makes"} research cheaper. These prices do not count that.
+                {allOf(cheaper)} {cheaper.length > 1 ? "make" : "makes"} research cheaper. Not included here.
               </p>
             )}
-            {hasPrices && <p>List prices, at Normal speed, before discounts.</p>}
+            {hasPrices && <p>Base prices, at Normal speed.</p>}
           </Notes>
         )}
         <HowResearchWorks />

@@ -49,7 +49,7 @@ export const unlocksColumn = <Row,>(of: (row: Row) => Technology | undefined, { 
 /** What it does by itself. In a narrow table it stands under what it opens. */
 export const givesColumn = <Row,>(of: (row: Row) => Technology | undefined, { faction }: CellNeeds): Column<Row> => ({
   id: "gives",
-  title: "Gives",
+  title: "Effect",
   wraps: 190,
   leavesBelow: 900,
   foldsInto: "unlocks",
@@ -73,7 +73,7 @@ function answerColumns(question: Question, { units, faction }: CellNeeds): Colum
     },
     {
       id: "also",
-      title: "Also",
+      title: "Other",
       wraps: 155,
       place: "text",
       cell: (technology) => {
@@ -138,7 +138,7 @@ export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
     }),
     ...only(!faction, {
       id: "faction",
-      title: "For whom",
+      title: "Faction",
       wraps: 120,
       place: "text",
       sortValue: ({ onlyFor }) => whoHas(onlyFor, factions) || undefined,
@@ -158,7 +158,7 @@ export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
     },
     {
       id: "needs",
-      title: "Needs",
+      title: "Requires",
       wraps: 130,
       leavesBelow: 860,
       place: "text",
@@ -166,7 +166,7 @@ export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
     },
     ...only(plan !== undefined, {
       id: "plan",
-      title: "In my plan",
+      title: "Plan",
       className: styles.plan,
       place: "top",
       cell: (technology) => isFor(technology, plan!.faction) && <InMyPlan technology={technology} plan={plan!} />,

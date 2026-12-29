@@ -255,10 +255,10 @@ describe("a shared plan", () => {
   it("can be the order of a game", async () => {
     await openAt(`/tech?faction=${lantern.key}&order=Tech_Rope+Tech_Lens+Tech_Rope`);
     expect(screen.getByRole("heading", { name: "From your game, as the Lantern Guild" })).toBeInTheDocument();
-    expect(screen.getByText("It holds this more than once: Rope. Here it stands once.")).toBeInTheDocument();
+    expect(screen.getByText("More than once in this plan, counted once: Rope.")).toBeInTheDocument();
     // The game is over: nothing in it is missing, and what came early did come.
     expect(screen.getByText("Ground Lens came before Era 2.")).toBeInTheDocument();
-    expect(screen.queryByText(/still missing before/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/needed for/)).not.toBeInTheDocument();
     await click("Keep it");
     expect(plans()[0].name).toBe("Lantern Guild game");
   });

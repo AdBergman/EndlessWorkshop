@@ -1,15 +1,15 @@
 import type { Adjacency, Building } from "@/game/cityTypes";
 
 const limits: Record<NonNullable<Building["limit"]>, string> = {
-  onePerCity: "one in each City",
-  onePerEmpire: "one in the whole empire",
-  onePerSettlement: "one in each City or camp",
-  onePerTerritory: "one in each Territory",
-  onePerWorld: "one in the whole world",
+  onePerCity: "one per City",
+  onePerEmpire: "one per empire",
+  onePerSettlement: "one per City or camp",
+  onePerTerritory: "one per Territory",
+  onePerWorld: "one per world",
 };
 
-/** A City has room for only so many Districts, so none is without any limit. */
-export const limitInWords = ({ limit }: Building) => (limit ? limits[limit] : "no limit of its own");
+/** Undefined where only the room in a City sets one. */
+export const limitInWords = ({ limit }: Building) => limit && limits[limit];
 
 export const oneOf = new Intl.ListFormat("en-GB", { type: "disjunction" });
 

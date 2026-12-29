@@ -148,7 +148,7 @@ code.line {
 }
 
 /* A phone has no such keys. */
-@media (hover: none) {
+@media (hover: none), (max-width: 700px) {
   .keys {
     display: none;
   }

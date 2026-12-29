@@ -7,16 +7,16 @@ const id = "research";
 export const HowResearchWorks = () => (
   <Explained id={id} title="How research works">
     <Part title="Eras">
-      <p>An Era opens once you have so many technologies, your starting ones included.</p>
+      <p>Each Era opens after a number of technologies. Your starting technologies count.</p>
     </Part>
     <Part title="Prices">
-      <p>List prices, at Normal speed, before discounts. They rise with each technology that you have.</p>
-      <p>With a faction chosen, say in the filters how many technologies you have, and you see what your next one costs in each open Era.</p>
+      <p>Base prices, at Normal speed. They rise with each technology you research.</p>
+      <p>Choose a faction and enter your number of technologies in the filters. Each open Era then shows your next price.</p>
     </Part>
-    <Part title="A plan in the middle of a game">
+    <Part title="Plan for a running game">
       <p>
-        A new plan begins where you are: with as many technologies known as you have said in the filters, or as your Era under My faction needs.
-        The number stands in its first line, your starting ones included, and you can change it there.
+        A new plan begins with the number of technologies from the filters, or with as many as your Era under My faction requires. Your
+        starting technologies count. You can change the number at the first Era of the plan.
       </p>
     </Part>
   </Explained>

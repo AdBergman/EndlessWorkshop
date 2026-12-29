@@ -99,7 +99,7 @@ function Technologies() {
           of="buildings"
           failed={(tryAgain) => (
             <p role="alert" className={styles.failed}>
-              What the buildings do could not be loaded. {helps && "Only the technologies' own lines are searched. "}
+              The effects of the buildings could not be loaded. {helps && "Only the technologies' own effects are searched. "}
               <button onClick={tryAgain}>Try again</button>
             </p>
           )}

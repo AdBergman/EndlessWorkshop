@@ -124,7 +124,7 @@ function WhatItDoes(props: TechnologyDetailsProps) {
       {own.effects.length + own.gives.length > 0 && (
         <li>
           <div>
-            <h3>By itself</h3>
+            <h3>Effect</h3>
             {own.effects.length > 0 && (
               <Gives
                 building={{ effects: own.effects.map((line) => ({ ...line, districts: [] })), givesUnits: [], onlyFor: technology.onlyFor }}
@@ -161,7 +161,7 @@ function InPlan({ technology, plan }: { technology: Ref; plan: OpenPlan }) {
   const step = plan.stepOf(technology);
   return (
     <div className={styles.inPlan}>
-      <button onClick={() => (step ? plan.remove(technology) : plan.put(technology))}>{step ? "Remove from my plan" : "Add to my plan"}</button>
+      <button onClick={() => (step ? plan.remove(technology) : plan.put(technology))}>{step ? "Remove from the plan" : "Add to the plan"}</button>
       {step?.place && (
         <p>
           Place {step.place}: {step.price === undefined ? "price not known" : science(step.price)}
@@ -183,7 +183,7 @@ function TechnologyFacts(props: TechnologyDetailsProps) {
       <ul>
         {some.map((other) => {
           const itself = technologies.find((one) => one.ref.key === other.key);
-          const where = [itself?.era && `Era ${itself.era}`, saysWhere && plan && (whereInPlan(plan, other) ?? "not in your plan")];
+          const where = [itself?.era && `Era ${itself.era}`, saysWhere && plan && (whereInPlan(plan, other) ?? "not in the plan")];
           return (
             <li key={other.key}>
               <button className="link" onClick={() => onOpen(other)}>
@@ -208,11 +208,11 @@ function TechnologyFacts(props: TechnologyDetailsProps) {
         ["Era", !isSaid && era],
         // A plan, a phone and a narrow table have no column for it.
         ["Field", !rowSays.has("field") && field],
-        ["For whom", onlyFor.length > 0 && !(isSaid && !faction) && whoHas(onlyFor, factions)],
+        ["Faction", onlyFor.length > 0 && !(isSaid && !faction) && whoHas(onlyFor, factions)],
         [
           "Price",
           questOf(technology)?.isGiven ? (
-            "None: the quest gives it finished"
+            "None, it is a quest reward"
           ) : (
             <>
               {lowestPrice === undefined ? <NotKnown /> : `From ${science(lowestPrice)}, rises with each technology`}
@@ -224,10 +224,10 @@ function TechnologyFacts(props: TechnologyDetailsProps) {
             </>
           ),
         ],
-        ["Needs", others(requires, { saysWhere: true })],
-        ["Not with", others(excludes, { inFull: true })],
-        ["Leads to", others(neededBy.map((other) => other.ref))],
-        [era ? "Also from" : "Comes from", sources.length > 0 && <FirstWays thing={{ sources }} />],
+        ["Requires", others(requires, { saysWhere: true })],
+        ["Exclusive with", others(excludes, { inFull: true })],
+        ["Required by", others(neededBy.map((other) => other.ref))],
+        [era ? "Other source" : "Source", sources.length > 0 && <FirstWays thing={{ sources }} />],
       ]}
     />
   );

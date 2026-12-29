@@ -87,7 +87,7 @@ const list = () => {
   const titles = [...rows[0].children].map((one) => one.textContent ?? "");
   return rows.slice(1).map((row) => {
     const name = row.querySelector("[data-opens]");
-    const cells = ["Helps with", "Unlocks", "Gives", "Also"].flatMap((title) => row.children[titles.findIndex((one) => one.startsWith(title))] ?? []);
+    const cells = ["Helps with", "Unlocks", "Effect", "Other"].flatMap((title) => row.children[titles.findIndex((one) => one.startsWith(title))] ?? []);
     return name ? [name.textContent, ...cells.map((cell) => wordsOf(cell)?.trim())].join(" | ") : wordsOf(row);
   });
 };
@@ -105,7 +105,7 @@ describe("Helps with", () => {
       "Posts | Lamp Post from 40 Labour and Copper, by a rule+4 Copper per Level+3 Copper on Capital | Soup Kitchen improvement+1 Soup on Capital",
       expect.stringMatching(/^Era 2/),
       "Exchange | Moonlighting converter Labour becomes Copper. | ",
-      "Makes something cost less Dust",
+      "Dust savings",
       "Thrift | −20% Copper cost on Posts | ",
     ]);
     expect(answersIn("Posts")).toEqual(["+4 Copper per Level", "+3 Copper on Capital"]);
@@ -147,7 +147,7 @@ describe("Helps with", () => {
     answers = async (path) => (path === "/api/game/cities" ? new Response(null, { status: 503 }) : others(path));
     await openAt("/tech?helps=dust");
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "What the buildings do could not be loaded. Only the technologies' own lines are searched. Try again",
+      "The effects of the buildings could not be loaded. Only the technologies' own effects are searched. Try again",
     );
     expect(answersIn("Posts")).toEqual(["+3 Copper on Capital"]);
 

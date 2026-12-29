@@ -13,7 +13,7 @@ interface OwnLinesProps {
   faction?: MajorFaction;
   /** Its parts that have been said already. */
   without?: unknown[];
-  /** The column with the title "Gives". A phone shows no title. */
+  /** The column with the title "Effect". A phone shows no title. */
   isInGives?: true;
 }
 

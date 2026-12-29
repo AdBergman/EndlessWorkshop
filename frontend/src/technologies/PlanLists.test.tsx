@@ -109,12 +109,12 @@ describe("What a plan gives", () => {
         "1",
         "Postsyou start with it",
         expect.stringMatching(/^\+4 Copper per Level.*Each Bog \+1 Food/),
-        "one in each Territory",
+        "one per Territory",
         expect.stringMatching(/^from 40 Labour/),
       ],
     ]);
     await click(tabs()[1]);
-    expect(rows()).toEqual([["Soup Kitchen", "1", "Rope", "−1 Supper eaten+2 Songs", "one in each City", "80 Labour"]]);
+    expect(rows()).toEqual([["Soup Kitchen", "1", "Rope", "−1 Supper eaten+2 Songs", "one per City", "80 Labour"]]);
     await click(screen.getByRole("button", { name: "Rope" }));
     expect(screen.getByRole("region", { name: "Technology details" })).toHaveTextContent("Rope");
   });
@@ -139,7 +139,7 @@ describe("What a plan gives", () => {
     const { "/api/game/units": later, ...others } = answers;
     answers = others;
     await openAt(`${plan}&list=units`);
-    expect(screen.getByText(/What the units can do could not be loaded/)).toBeInTheDocument();
+    expect(screen.getByText(/The values of the units could not be loaded/)).toBeInTheDocument();
     expect(rows()[0].slice(0, 3)).toEqual(["Beacon", "2", "Ground Lens"]);
     await click(screen.getByRole("button", { name: "Save as CSV" }));
     expect(files).toEqual([]);
@@ -147,11 +147,11 @@ describe("What a plan gives", () => {
 
     answers = { ...others, "/api/game/units": later };
     await click(screen.getAllByRole("button", { name: "Try again" })[0]);
-    expect(screen.queryByText(/What the units can do could not be loaded/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/The values of the units could not be loaded/)).not.toBeInTheDocument();
     expect(rows()[0].join(" ")).toMatch(/^Beacon 2 Ground Lens .*\d–\d/);
   });
 
-  it.each(["What the units can do could not be loaded.", "What the buildings do could not be loaded."])(
+  it.each(["The values of the units could not be loaded.", "The effects of the buildings could not be loaded."])(
     "brings everything back with one press, also beside %s",
     async (words) => {
       vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -195,7 +195,7 @@ describe("Save as CSV", () => {
     await click(known);
     await act(async () => userEvent.keyboard("2{Enter}"));
     const { lines } = await download();
-    expect(lines[0]).toMatch(/"Price","Sum","Known before"$/);
+    expect(lines[0]).toMatch(/"Price","Sum","Already researched"$/);
     expect(lines.slice(1, 3).map((line) => line.split(",").at(-1))).toEqual(["2", "3"]);
   });
 

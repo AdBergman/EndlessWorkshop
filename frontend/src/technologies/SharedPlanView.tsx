@@ -117,7 +117,7 @@ export function SharedPlanView({ shared, answer, cities, factions, plans, tabs, 
           {saved && <span className="muted">Made on {saved.day}.</span>}
           {!faction && (
             <span>
-              {factionWord ? `The game has no faction “${factionWord}” today` : "It does not say for which faction it is"}, so there are no prices.
+              {factionWord ? `The game has no faction “${factionWord}” today` : "This plan names no faction"}, so there are no prices.
             </span>
           )}
         </>
@@ -125,7 +125,7 @@ export function SharedPlanView({ shared, answer, cities, factions, plans, tabs, 
       notes={
         (doubles.length > 0 || isPlayed) && (
           <>
-            {doubles.length > 0 && <p>It holds this more than once: {names(doubles)}. Here it stands once.</p>}
+            {doubles.length > 0 && <p>More than once in this plan, counted once: {names(doubles)}.</p>}
             {plan && isPlayed && <Early plan={plan} />}
           </>
         )

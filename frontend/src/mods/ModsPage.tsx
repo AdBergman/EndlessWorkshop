@@ -99,11 +99,11 @@ export default function ModsPage() {
           onEnlarge={setEnlarged}
         >
           <p>
-            Writes a report at the victory screen, to be opened on the page <Link to="/summary">Summary</Link>.
+            Writes a report at the victory screen. Open it on the page <Link to="/summary">Summary</Link>.
           </p>
           <p>
-            The report has the scores, technologies and Cities of every empire. Your browser reads the file; it is not sent to us. Best treated as a
-            companion utility rather than a gameplay mod.
+            The report has the scores, technologies and Cities of every empire. The file never leaves your computer. Best treated as a companion
+            utility rather than a gameplay mod.
           </p>
         </Mod>
       </section>
