@@ -53,9 +53,10 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
       return {
         what: (
           <>
-            <GameText text={[{ icon: iconOfThing(things[0]) }]} />
-            {"\u00a0"}
-            {much} {name}
+            <span className={styles.together}>
+              <GameText text={[{ icon: iconOfThing(things[0]) }]} /> {much}
+            </span>{" "}
+            {name}
           </>
         ),
         small: [amount && inThisEra(amount, era), inPlace],

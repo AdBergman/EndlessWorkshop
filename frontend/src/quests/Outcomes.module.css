@@ -15,6 +15,11 @@
   font-weight: 400;
 }
 
+/* A line never ends between an icon and its number. */
+.together {
+  display: inline-block;
+}
+
 /* A condition stands before the first line, and the name below the last one. */
 .what > div:first-child {
   display: inline;
