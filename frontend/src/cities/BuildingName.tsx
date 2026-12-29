@@ -5,7 +5,7 @@ import type { Entry } from "./cityList";
 import { isLevel2Doubtful, levelsOf } from "./districtRules";
 import { iconOf } from "./look";
 import { OnlyFor } from "./OnlyFor";
-import { notForInWords, oncePer, otherErasInWords } from "./words";
+import { limitSaid, notForInWords, otherErasInWords } from "./words";
 
 interface BuildingNameProps {
   entry: Entry;
@@ -22,11 +22,11 @@ export function BuildingName({ entry: { building, versions, district }, factions
   const notes = [
     building.onlyFor.length === 1 && <OnlyFor building={building} />,
     // Few Districts have a limit of their own.
-    district && building.limit && `Once per ${oncePer(building)}`,
+    district && limitSaid(building),
     notForInWords(building, versions, factions, faction),
     ...otherErasInWords(building, faction),
     district && building.standsFor && `In place of ${building.standsFor.name}`,
-    district && levelsOf(district, faction).length === 0 && "Stays at level 1",
+    district && levelsOf(district, faction).length === 0 && "Level 1 only",
     district && isLevel2Doubtful(district, faction) && "Level 2 not certain",
     ...also,
   ];

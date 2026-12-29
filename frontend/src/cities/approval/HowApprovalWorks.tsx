@@ -9,7 +9,7 @@ import { Notes, Proof } from "@/parts/HowItWorks";
 import { PageParts } from "@/parts/PageParts";
 import { TitleLine } from "@/parts/TitleLine";
 import { Choice } from "@/parts/Toolbar";
-import { tabsLabel } from "../CityFilters";
+import { tabsOf } from "../CityFilters";
 import type { CityListProps } from "../lists";
 import styles from "./Approval.module.css";
 import { CityCap } from "./CityCap";
@@ -32,21 +32,23 @@ export function HowApprovalWorks({ tabs, ...props }: HowApprovalWorksProps) {
   const { adjust } = useAddress();
   return (
     <>
-      <TitleLine title="Approval" tabs={{ label: tabsLabel, tabs }}>
-        <Choice
-          label="Faction"
-          all="For every faction"
-          options={props.factions.map(({ key, name }) => ({ value: key, name: `For the ${name}` }))}
-          value={props.player.faction?.key ?? ""}
-          onChange={(key) => adjust({ faction: key || null })}
-        />
-        <Choice
-          label="Era"
-          all="Any Era"
-          options={eras.map((era) => ({ value: `${era}`, name: `By Era ${era}` }))}
-          value={`${props.filters.era ?? ""}`}
-          onChange={(era) => adjust({ era: era || null })}
-        />
+      <TitleLine title="Approval" tabs={tabsOf(tabs)}>
+        <div className={styles.choices}>
+          <Choice
+            label="Faction"
+            all="All factions"
+            options={props.factions.map(({ key, name }) => ({ value: key, name }))}
+            value={props.player.faction?.key ?? ""}
+            onChange={(key) => adjust({ faction: key || null })}
+          />
+          <Choice
+            label="Era"
+            all="Any Era"
+            options={eras.map((era) => ({ value: `${era}`, name: `By Era ${era}` }))}
+            value={`${props.filters.era ?? ""}`}
+            onChange={(era) => adjust({ era: era || null })}
+          />
+        </div>
         <PageParts parts={parts} className={styles.parts} />
       </TitleLine>
       <Answer of="rules of Approval">

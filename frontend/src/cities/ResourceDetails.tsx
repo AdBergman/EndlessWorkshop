@@ -11,7 +11,7 @@ import { StandsAlone } from "@/parts/standsAlone";
 import { iconOfResource } from "./look";
 import { PaysFor } from "./PaysFor";
 import { boosterOf } from "./resourceList";
-import { boosterInWords, priceInDust, tradingInWords } from "./words";
+import { boosterInWords, marketInWords, priceInDust, tradingInWords } from "./words";
 import styles from "./details.module.css";
 
 interface ResourceDetailsProps {
@@ -22,7 +22,7 @@ interface ResourceDetailsProps {
   onOpen: (thing: Named) => void;
 }
 
-/** What a resource is, under its row: who makes it, what it pays for, and its price. */
+/** What a resource is, under its row: its sources, its use and its price. */
 export function ResourceDetails({ resource, answer, player, outsideFilters, onOpen }: ResourceDetailsProps) {
   const { ref, group, text, marketPrice, booster, extractor, givenBy, usedBy } = resource;
   const { improvements, districts, resourceRules } = answer;
@@ -34,16 +34,16 @@ export function ResourceDetails({ resource, answer, player, outsideFilters, onOp
       <Drawing {...iconOfResource(resource)} />
       <div className={styles.sections}>
         {booster.length > 0 && (
-          <OpenedSection title="As a Resource Booster">
+          <OpenedSection title="Resource Booster">
             {isAlone && <Gives building={{ ...boosterOf(resource), onlyFor: [] }} player={player} />}
             {boosterInWords(resourceRules) && <p>{boosterInWords(resourceRules)}</p>}
           </OpenedSection>
         )}
-        <OpenedSection title="Who makes it">
+        <OpenedSection title="Source">
           {extractor && (
             <>
               <p>
-                {extractor.ref.name} for <Costs costs={extractor.costs} />
+                {extractor.ref.name}, <Costs costs={extractor.costs} />
               </p>
               <EffectLines effects={extractor.effects} />
             </>
@@ -63,10 +63,10 @@ export function ResourceDetails({ resource, answer, player, outsideFilters, onOp
               </li>
             ))}
           </OpenedList>
-          {!extractor && givenBy.length === 0 && <p className="muted">Nothing by the game's data</p>}
+          {!extractor && givenBy.length === 0 && <p className="muted">None in the game's data</p>}
         </OpenedSection>
         {usedBy.length > 0 && (
-          <OpenedSection title="Pays for">
+          <OpenedSection title="Use">
             <PaysFor {...{ resource, answer, buildings, player, onOpen }} />
           </OpenedSection>
         )}
@@ -79,9 +79,9 @@ export function ResourceDetails({ resource, answer, player, outsideFilters, onOp
       <div>
         <Facts
           facts={[
-            ["Kind", group === "strategic" ? "Strategic resource" : "Luxury resource"],
+            ["Type", group === "strategic" ? "Strategic resource" : "Luxury resource"],
             [
-              "Its price",
+              "Price",
               marketPrice
                 ? marketPrice.atStock.map(({ stock, price }) => (
                     <div key={stock}>
@@ -90,7 +90,7 @@ export function ResourceDetails({ resource, answer, player, outsideFilters, onOp
                   ))
                 : "Not known",
             ],
-            ["Marketplace", marketPrice && marketPrice.rule],
+            ["Marketplace", marketPrice && marketInWords(marketPrice)],
             ["Trading", marketPrice && tradingInWords(resourceRules)],
           ]}
         />

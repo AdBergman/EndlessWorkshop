@@ -22,7 +22,7 @@ const wordsOf = (element: Element): string =>
     .filter(Boolean)
     .join("; ");
 
-const blocks = "li, p, small, dd, ul, div";
+const blocks = "li, p, small, dl, ul, div";
 
 function linesOf(node: Node): string[] {
   const lines = [""];
@@ -30,8 +30,18 @@ function linesOf(node: Node): string[] {
     // The key of the row has been said.
     if (child instanceof Element && child.matches("[data-folded=key]")) continue;
     // A line that stands for several has each of them in words.
-    if (child instanceof HTMLElement && child.dataset.each) lines.push(child.dataset.each, "");
-    else if (child instanceof Element && (child.matches(blocks) || child.querySelector(blocks))) lines.push(...linesOf(child), "");
+    if (child instanceof HTMLElement && child.dataset.each) {
+      lines.push(child.dataset.each, "");
+      continue;
+    }
+    if (child instanceof Element && child.matches("dd")) {
+      // Its term stands once, before the first of its lines: "Beside a Farm +3 Food; Works +3 Industry".
+      const [first = "", ...others] = linesOf(child).filter((words) => words.trim());
+      lines[lines.length - 1] += ` ${first}`;
+      lines.push(...others, "");
+      continue;
+    }
+    if (child instanceof Element && (child.matches(blocks) || child.querySelector(blocks))) lines.push(...linesOf(child), "");
     else lines[lines.length - 1] += child.textContent;
   }
   return lines;

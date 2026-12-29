@@ -4,6 +4,7 @@ import static java.util.Comparator.comparing;
 import static java.util.stream.Collectors.toMap;
 
 import ewshop.core.Building;
+import ewshop.core.Cities.Booster;
 import ewshop.core.Cities.ResourceRules;
 import ewshop.core.Cost;
 import ewshop.core.Cost.Purpose;
@@ -42,11 +43,12 @@ final class ResourceReader {
             """;
 
     private static final String RULES = """
-            SELECT price.value ->> '$.price' AS name, price.value ->> '$.words' AS words, price.value ->> '$.numbers.times' AS times,
-                   price.value ->> '$.numbers.perCity' AS for_each_city,
+            SELECT price.value ->> '$.price' AS name, price.value ->> '$.numbers.times' AS times,
+                   price.value ->> '$.numbers.perCity' AS for_each_city, price.value ->> '$.numbers.leastCities' AS least_cities,
+                   price.value ->> '$.numbers.perOtherTerritory' AS for_each_other_territory, price.value ->> '$.numbers.turns' AS turns,
                    price.value ->> '$.gameSpeed' IS NOT NULL AS follows_speed
             FROM derived_fields rules, json_each(rules.value) price
-            WHERE rules.field = 'basePrices' AND words IS NOT NULL
+            WHERE rules.field = 'basePrices'
             """;
 
     /** So many of it on the market: none, some and many. */
@@ -55,17 +57,24 @@ final class ResourceReader {
     private record Deposit(String resource, String extractor) {}
 
     /**
-     * @param times        what the market's price is taken by, only for buying and selling
-     * @param forEachCity  only of a booster
-     * @param followsSpeed the speed of the game has a factor for this price, which the words do not say
+     * @param times        what the market's price is taken by, only for buying and selling. The others are only of a booster
+     * @param followsSpeed the speed of the game has a factor for this price
      */
-    private record Rule(String name, String words, @Nullable BigDecimal times, @Nullable Integer forEachCity, boolean followsSpeed) {}
+    private record Rule(String name, @Nullable BigDecimal times, @Nullable Integer forEachCity, @Nullable Integer leastCities,
+                        @Nullable Integer forEachOtherTerritory, @Nullable Integer turns, boolean followsSpeed) {
+        Optional<Booster> booster() {
+            if (forEachCity == null || leastCities == null || forEachOtherTerritory == null || turns == null) {
+                return Optional.empty();
+            }
+            return Optional.of(new Booster(forEachCity, leastCities, forEachOtherTerritory, turns, followsSpeed));
+        }
+    }
 
     /** @param slot the game shows them in this order */
     private record Row(String kind, int slot, boolean allowBooster) {}
 
     /** @param least it never falls below this */
-    private record Price(int first, int least, int base, String words) {
+    private record Price(int first, int least, int base, int perBought, int turns) {
         /** The game's own formula, from the export's manual, while nobody has bought any. */
         BigDecimal at(int stock) {
             BigDecimal fallen = BigDecimal.valueOf((base - 5) * 40L).divide(BigDecimal.valueOf(stock + 20L), 2, RoundingMode.HALF_UP);
@@ -99,9 +108,10 @@ final class ResourceReader {
     }
 
     ResourceRules rules() {
+        Optional<Booster> booster = rule("resourceBooster").flatMap(Rule::booster);
+        bad.reportIfNone("price of a Resource Booster, with its numbers", booster.stream());
         return new ResourceRules(rule("marketBuying").map(Rule::times).orElse(null), rule("marketSelling").map(Rule::times).orElse(null),
-                rule("resourceBooster").map(Rule::words).orElse(null), rule("resourceBooster").map(Rule::forEachCity).orElse(null),
-                rule("resourceBooster").map(Rule::followsSpeed).orElse(false));
+                booster.orElse(null));
     }
 
     private Optional<Rule> rule(String name) {
@@ -136,7 +146,7 @@ final class ResourceReader {
     /** If the formula ever changes, it no longer gives the first price that the file has. */
     private static MarketPrice marketPrice(Price price) {
         boolean isTheFormula = price.at(0).compareTo(BigDecimal.valueOf(price.first)) == 0;
-        return new MarketPrice(price.first, price.words,
+        return new MarketPrice(price.first, price.least, price.perBought, price.turns,
                 isTheFormula ? STOCKS.stream().map(stock -> new AtStock(stock, price.at(stock))).toList() : List.of());
     }
 

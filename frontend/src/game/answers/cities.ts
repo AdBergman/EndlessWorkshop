@@ -988,7 +988,9 @@ export const cities: CitiesAnswer = {
       ],
       "marketPrice": {
         "first": 50,
-        "rule": "Its price starts at 50 Copper and rises by 2 for each one bought.",
+        "least": 22,
+        "forEachBought": 2,
+        "turns": 7,
         "atStock": [
           {
             "stock": 0,
@@ -1179,8 +1181,12 @@ export const cities: CitiesAnswer = {
   "resourceRules": {
     "buying": 2,
     "selling": 0.25,
-    "booster": "A booster costs 4 of its resource and lasts 6 Turns.",
-    "boosterForEachCity": 4,
-    "boosterFollowsSpeed": true
+    "booster": {
+      "forEachCity": 4,
+      "leastCities": 2,
+      "forEachOtherTerritory": 5,
+      "turns": 6,
+      "followsSpeed": true
+    }
   }
 };
