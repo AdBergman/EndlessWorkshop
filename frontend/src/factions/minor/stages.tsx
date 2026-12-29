@@ -57,7 +57,7 @@ export function stagesOf({ joining, winningOver, factions, quests }: StagesProps
       content: (
         <>
           <strong>Pacifies one Village and gives you one of its units.</strong>{" "}
-          {bribe ? `${risingPrice(bribe, "Village bribed before")}.` : "What it costs is not known."}
+          {bribe ? `${risingPrice(bribe, "Village bribed before")}.` : "Cost: Not known."}
           {notFor(cannotBribe)}
           {bribe && (
             <PriceChanges changes={bribe.changedBy} factions={factions.filter((one) => !isAmong(cannotBribe, one))}>
@@ -80,7 +80,7 @@ export function stagesOf({ joining, winningOver, factions, quests }: StagesProps
       content: (
         <>
           <strong>Pacifies one Village:</strong> attack it, then rebuild it from a City. That is only possible in your own
-          Territories. {rebuilding ? `It costs ${risingPrice(rebuilding)}.` : "What it costs is not known."}
+          Territories. {rebuilding ? `It costs ${risingPrice(rebuilding)}.` : "Cost: Not known."}
           {onlyByForce.length > 0 && ` The only way for ${theFactions(onlyByForce)}: they cannot bribe or parley.`}
           {rebuilding && <PriceChanges changes={rebuilding.changedBy} factions={factions} />}
         </>
@@ -92,7 +92,7 @@ export function stagesOf({ joining, winningOver, factions, quests }: StagesProps
       title: "Assimilation",
       content: (
         <>
-          <strong>{assimilation ? risingPrice(assimilation, "one before") : "What it costs is not known."}</strong>
+          <strong>{assimilation ? risingPrice(assimilation, "one before") : "Cost: Not known."}</strong>
           <br />
           You get its trait, its Units and one Population for each pacified Village.
           {assimilation && <PriceChanges changes={assimilation.changedBy} factions={factions} />}

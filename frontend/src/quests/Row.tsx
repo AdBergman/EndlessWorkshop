@@ -44,7 +44,7 @@ interface RowLine extends Pick<Line, "gives" | "hidden" | "ends"> {
 export const Row = ({ word, lines, nothing, className }: RowProps) => (
   <li className={[styles.row, word && styles.withWord, className].filter(Boolean).join(" ")}>
     {word && <p className={styles.word}>{word}</p>}
-    <div className={styles.lines}>
+    <div>
       {lines.map(({ objective, later, before, ...line }, index) => (
         <div key={index} className={styles.line}>
           {objective && <p>{objective}</p>}

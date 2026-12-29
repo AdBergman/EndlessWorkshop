@@ -341,6 +341,11 @@
   --group: 36px;
 }
 
+/* Without values under each other one line is enough. */
+.blocks:not(:has(thead:global(.heard), thead .value)) {
+  --head-height: 37px;
+}
+
 .blocks :is(table, thead, tbody) {
   display: block;
 }

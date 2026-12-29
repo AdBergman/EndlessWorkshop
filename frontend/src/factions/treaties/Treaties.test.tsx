@@ -96,7 +96,7 @@ describe("the list of the treaties", () => {
         "Free",
         "Free",
       ],
-      ["War 1 only during a war, none can be revoked, each brings a truce of 4 turns"],
+      ["War 1 only during a war, none can be revoked, each gives a truce of 4 turns"],
       [
         "Loud Bell",
         "Everybody stops to listen.+1.5 Dust for you and −3 Influence for the other empire per Coral that the non-Aspect empire exploits" +

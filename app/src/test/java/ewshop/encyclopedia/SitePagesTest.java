@@ -33,7 +33,7 @@ class SitePagesTest {
         PageHead head = at(address);
 
         assertThat(site.get().uri(address)).hasForwardedUrl("/factions.html");
-        assertThat(head.title()).isEqualTo("Reed Folk · Faction, how it plays | Endless Legend 2");
+        assertThat(head.title()).isEqualTo("Reed Folk · Faction, playstyle and traits | Endless Legend 2");
         assertThat(head.description()).contains("Turns light off.");
         assertThat(head.address()).contains("/factions/Faction_Reed");
         assertThat(head.listed()).isTrue();

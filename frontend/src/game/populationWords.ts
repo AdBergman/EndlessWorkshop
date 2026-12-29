@@ -13,7 +13,7 @@ export function workInWords(peoples: Population[]): string | undefined {
 
 /** "4 Food each turn". Null: not known. */
 export const mealOf = ({ eats }: Population) => eats && `${eats.amount} ${eats.of.name} each turn`;
-export const eatsInWords = (people: Population) => (people.eats ? `Eats ${mealOf(people)}` : "What it eats is not known");
+export const eatsInWords = (people: Population) => (people.eats ? `Eats ${mealOf(people)}` : "Food upkeep: Not known");
 
 /** For a reader who has not said which faction he plays. */
 export function otherMealsInWords(meals: OtherMeal[]): string | undefined {

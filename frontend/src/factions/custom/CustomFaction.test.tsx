@@ -209,8 +209,8 @@ describe("the traits for a custom faction", () => {
 describe("what else a player chooses", () => {
   it("is an affinity, the Units and a Battle Affinity, each with its price and what goes with it", async () => {
     await openAt(listed);
-    expect(cellsOf("Lantern Guild")).toEqual(["Lantern Guild", "Lantern Guild keeps the Flame light on.", "Its only Units: Lamp Crew", "20 points"]);
-    expect(cellsOf("Owl Court").at(-2)).toBe("Its only Units: Lamp CrewBrings Stare, so you cannot buy Borrowed Stare.");
+    expect(cellsOf("Lantern Guild")).toEqual(["Lantern Guild", "Lantern Guild keeps the Flame light on.", "Only Units: Lamp Crew", "20 points"]);
+    expect(cellsOf("Owl Court").at(-2)).toBe("Only Units: Lamp CrewGives Stare, so you cannot buy Borrowed Stare.");
     expect(within(rowOf("Owl Court")).getByRole("link", { name: "Stare" })).toBeInTheDocument();
     expect(cellsOf("Bird Crew")).toEqual(["Bird Crew", "The units of the Reed Folk", "Reed Folk", "Only with the affinity of the Reed Folk", "10 points"]);
     expect(page().getByRole("link", { name: "The units of the Reed Folk" })).toHaveAttribute("href", "/units?faction=Faction_Reed");

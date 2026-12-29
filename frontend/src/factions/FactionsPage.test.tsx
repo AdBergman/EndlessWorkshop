@@ -176,12 +176,12 @@ describe("the page of a faction", () => {
   it("has its own title, description and address for the search engines, and each of them once", async () => {
     await openAt("/factions/Faction_Reed");
     const head = (selector: string) => [...document.querySelectorAll(selector)];
-    expect(head("title").map((tag) => tag.textContent)).toEqual(["Reed Folk · Faction, how it plays | Endless Legend 2"]);
+    expect(head("title").map((tag) => tag.textContent)).toEqual(["Reed Folk · Faction, playstyle and traits | Endless Legend 2"]);
     expect(head("meta[name='description']").map((tag) => tag.getAttribute("content"))).toEqual(["Turns light off."]);
     expect(head("link[rel='canonical']").map((tag) => tag.getAttribute("href"))).toEqual(["https://endlessworkshop.dev/factions/Faction_Reed"]);
 
     await press(others().getByRole("link", { name: "All major factions" }));
-    expect(head("title").map((tag) => tag.textContent)).toEqual(["Factions, how each one plays | Endless Legend 2"]);
+    expect(head("title").map((tag) => tag.textContent)).toEqual(["Factions, playstyle and difficulty | Endless Legend 2"]);
     expect(head("link[rel='canonical']").map((tag) => tag.getAttribute("href"))).toEqual(["https://endlessworkshop.dev/factions"]);
   });
 
@@ -490,7 +490,7 @@ describe("what only one faction has", () => {
       expect(page().getByRole("link", { name })).toHaveAttribute("href", "/factions/Faction_Reed#actions");
     }
     expect(page().getByRole("link", { name: "Reed Bed" })).toHaveAttribute("href", "/cities?open=Reed%20Bed");
-    expect(part("Mist")).toBe("MistPer Population Comes and goes.What it eats is not known");
+    expect(part("Mist")).toBe("MistPer Population Comes and goes.Food upkeep: Not known");
     expect(contents().getByRole("link", { name: "Population 2" })).toBeInTheDocument();
   });
 

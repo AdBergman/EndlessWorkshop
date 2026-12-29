@@ -65,7 +65,7 @@ describe("the list of the minor factions", () => {
       ["Gentle 1 Opens the door."],
       ["Marsh Choir", "+4 Songs", "+2 Songs", "+1 Lamp Cap", ""],
       ["Grumpy 1 Does not."],
-      ["Bog Drummers", "+2 Noise", "−1 Copper on Reed Torch+2 Naps on LoafersWhat it eats is not known", "With 6+1 Lamp Cap", "DrummerDrums"],
+      ["Bog Drummers", "+2 Noise", "−1 Copper on Reed Torch+2 Naps on LoafersFood upkeep: Not known", "With 6+1 Lamp Cap", "DrummerDrums"],
     ]);
     expect(page().getByText(/Each Population/).parentElement).toHaveTextContent(
       "Each Population eats 8 Soup each turn.Not every faction feeds them: with the Lantern Guild each eats nothing, with the Owl Court " +
@@ -231,9 +231,9 @@ describe("the page of a minor faction", () => {
     list.winningOver.cannotBribe.push(ref("majorFaction", "Moth"));
     delete list.sameForAll.joining;
     await openAt("/factions/Minor_Marsh");
-    expect(beside("Bribe")).toContain("What it costs is not known. Not for the Moth.");
-    expect(beside("Attack")).toContain("What it costs is not known.");
-    expect(beside("Assimilation")).toContain("What it costs is not known.");
+    expect(beside("Bribe")).toContain("Cost: Not known. Not for the Moth.");
+    expect(beside("Attack")).toContain("Cost: Not known.");
+    expect(beside("Assimilation")).toContain("Cost: Not known.");
     expect(page().queryByText(/Prices are the same/)).toBeNull();
   });
 
