@@ -93,9 +93,10 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
   `saysAll` that its entry has nothing besides, so the page has nothing to open under it.
   `/api/game/effects` has all abilities and statuses in one list, because a player who sees an icon cannot know which of the two it is.
   The export knows a picture only by a number of the game's own, so the browser finds the icon by the key, as it does for unit classes.
-- **For who makes mods** there is `/api/game/things/{key}/files`, asked for only when somebody opens it: each number that the words for
-  a player say in another way (0.2 for 20%, the rule behind a price or a reward), with the names of the file, and of a thing with a page
-  of its own also `askedForBy`. It says nothing about what the page does not show, and it is not the raw record. A thing for which there
+- **For who makes mods** there is `/api/game/things/{key}/files`, asked for only when somebody opens it: all that the
+  thing changes, plain numbers too, and the rule behind a price or a reward, with the names and the numbers of the file (0.2 for 20%). Of
+  a thing with a page of its own also `askedForBy`. What the game hides from players is in it. A unit is the exception: its row has its
+  numbers already, so only those are here that the words say in another way. It is not the raw record. A thing for which there
   is something says so with `inFiles` in its own answer (`Filed`), and only then does its page offer it.
 - **Search is on the server,** `/api/game/search?q=`. The browser holds no list of keys. The answer repeats `q`, so an old
   answer never replaces a newer one. It says how many hits there are, in all and by kind, and sends the part that `from=` and `most=`

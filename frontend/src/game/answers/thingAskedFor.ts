@@ -60,5 +60,6 @@ export const thingAskedFor: ThingAnswer = {
       "key": "Status_Dazzled",
       "name": "Dazzled"
     }
-  ]
+  ],
+  "inFiles": "values"
 };

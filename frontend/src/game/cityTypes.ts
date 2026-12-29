@@ -102,6 +102,8 @@ export interface District extends ThingWithFiles {
     byGame?: true;
   }[];
   levels: DistrictLevel[];
+  /** The sentence about the levels with needs that are notConfirmed. Absent: there are none. */
+  doubt?: string;
   /** What a faction's traits add, only for factions whose traits do. What they take away stands on the lines of the building, as notFor. */
   traits: DistrictTraits[];
 }
@@ -144,7 +146,7 @@ export interface DistrictLevel {
     of?: Ref;
     /** Empty: for all factions. */
     onlyFor: Ref[];
-    /** Written only when true: the game data does not say that these factions can have this level. Say "not certain" beside it. */
+    /** Written only when true: the game data does not say that these factions can have this level. District.doubt says it in a sentence. */
     notConfirmed?: true;
   }[];
   /** On top of the levels below it. The same line once more means: the same again. */

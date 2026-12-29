@@ -122,19 +122,23 @@ function InOneLine({ names, most }: { names: OneName[]; most: number }) {
   const [isAll, setAll] = useState(false);
   // A button for a single name would take more room than the name.
   const isLong = names.length > most + 1;
-  const shown = isLong && !isAll ? names.slice(0, most) : names;
-  const words = [...shown.map(({ ref }) => ref.name), ...(isLong ? ["more"] : [])];
+  const isShort = isLong && !isAll;
+  const shown = isShort ? names.slice(0, most) : names;
+  const words = [...shown.map(({ ref }) => ref.name), ...(isShort ? ["more"] : [])];
+  // The same button for both, or the keyboard would lose it: "and 7 more" is the last of the list, "Show fewer" stands behind it.
+  const button = (
+    <button key="more" className="link" aria-expanded={isAll} onClick={() => setAll(!isAll)}>
+      {isAll ? "Show fewer" : `${names.length - most} more`}
+    </button>
+  );
   let next = 0;
-  return and.formatToParts(words).map(({ type, value }, index) => {
+  const list = and.formatToParts(words).map(({ type, value }, index) => {
     if (type === "literal") return <Fragment key={index}>{value}</Fragment>;
     const name = shown[next++];
-    if (name) return <OneThing key={index} {...name} />;
-    return (
-      <button key="more" className="link" aria-expanded={isAll} onClick={() => setAll(!isAll)}>
-        {isAll ? "fewer" : `${names.length - most} more`}
-      </button>
-    );
+    return name ? <OneThing key={index} {...name} /> : button;
   });
+  // A wider space than between two names, and one that a line can end with.
+  return isLong && isAll ? [...list, <Fragment key="space">{"\u2002"}</Fragment>, button] : list;
 }
 
 function OneThing({ ref: thing, keys, notes, children }: OneName & { children?: string }) {

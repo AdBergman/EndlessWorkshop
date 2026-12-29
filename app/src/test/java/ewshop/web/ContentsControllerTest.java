@@ -102,7 +102,7 @@ class ContentsControllerTest {
         assertThat(JsonPath.<List<String>>read(json("/codex/rows?kind=trait"), "$.rows[?(@.ref.key=='Trait_Rope')].from[*].name")).contains("Lantern Guild");
     }
 
-    /** The page does not open such a row, so nothing may be left that only the entry has. */
+    /** The page does not open such a row: its name leads to the entry. There only the values for who makes mods may stand besides. */
     @ParameterizedTest
     @CsvSource({"/codex/rows?kind=trait, $.rows", "/words, $.words"})
     void aRowThatSaysAllHasNothingLeftInItsEntry(String address, String rows) throws IOException {
@@ -111,7 +111,7 @@ class ContentsControllerTest {
         assertThat(keys).isNotEmpty();
         for (String key : keys) {
             assertThat(JsonPath.<Map<String, Object>>read(json("/things/" + key), "$").keySet()).as(key)
-                    .isSubsetOf("ref", "faction", "text", "effects", "whoHas", "broughtBy", "brings", "sameName", "files");
+                    .isSubsetOf("ref", "faction", "text", "effects", "whoHas", "broughtBy", "brings", "sameName", "inFiles");
         }
     }
 

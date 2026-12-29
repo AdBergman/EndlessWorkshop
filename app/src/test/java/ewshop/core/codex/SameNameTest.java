@@ -61,6 +61,27 @@ class SameNameTest {
     }
 
     @Test
+    void ofALongTextOnlyTheParagraphsThatAreNotHereStandThere() {
+        name("StatusDefinition/Status_Forgotten.json", "Dim the Lamps");
+        text("ActionTypeUIMappers/Action_Dim.json", "Everybody sits down.\nThe lamps go out. Good night.");
+        text("StatusDefinition/Status_Forgotten.json", "Good night. Everybody sits down.\nThe lamps go on. Good night.");
+
+        assertThat(others("Action_Dim")).singleElement().satisfies(status ->
+                assertThat(words(status)).containsExactly("The lamps go on. Good night."));
+    }
+
+    @Test
+    void ofTwoOthersThatSayTheSameOneIsEnough() {
+        says(FLASH, "Everybody blinks.");
+        for (String ability : List.of(MIRROR, LOST)) {
+            says(ability, "Nobody blinks.");
+            name(ability, "Sudden Flash");
+        }
+
+        assertThat(others("Ability_Flash")).singleElement().satisfies(other -> assertThat(words(other)).containsExactly("Nobody blinks."));
+    }
+
+    @Test
     void aStatusSaysWhatItIsOn() {
         name("StatusDefinition/Status_Night_Shift.json", "Shaded");
 
@@ -73,6 +94,10 @@ class SameNameTest {
 
     private void name(String path, String name) {
         TestGameFile.change(file, "UPDATE texts SET text = ? WHERE text_key = '%' || ? || ' title'", name, path);
+    }
+
+    private void text(String path, String text) {
+        TestGameFile.change(file, "UPDATE texts SET text = ? WHERE text_key = '%' || ? || ' description'", text, path);
     }
 
     private void says(String path, String... lines) {

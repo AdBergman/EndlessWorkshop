@@ -105,7 +105,8 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('UnitAbility/Ability_Haggle.json', '/DescriptorReferences/0/serializableElementName', 'Descriptor/Effect_Haggle.json');
 INSERT INTO records (path, json) VALUES
-    ('Descriptor/Effect_Haggle.json', '{"Effects": [{"PropertyEffects": [{"TargetProperty": "ArmyBribeActionCostMultiplier"}]}]}');
+    ('Descriptor/Effect_Haggle.json', '{"Effects": [{"PropertyEffects": [{"TargetProperty": "ArmyBribeActionCostMultiplier", "ToTargetOperation": 2,
+        "ConstantStack": [{"RawValue": 500}]}]}]}');
 
 -- A village that was destroyed: what gives the Reed Folk their Sweet Talk rebuilds it for nothing.
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES

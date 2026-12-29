@@ -442,7 +442,7 @@ describe("the details of a District", () => {
     expect(section("Faction traits")).toBe(
       "Lantern Guild:Posts hold no Night Honey.+3 Wicks per Level+2 Moths on Districts of level 2 or higher",
     );
-    expect(section("Levels")).toContain("+8 DustMore Honey slots, how many is not known+4 Copper");
+    expect(section("Levels")).toContain("Level 2 or higherMore Honey slots, how many is not knownLevel 2+8 Dust+4 Copper");
     await act(() => router.navigate(`/cities?open=District_Post&view=districts&faction=${lantern.key}`));
     expect(section("Traits of the Lantern Guild")).toBe("+2 Moths on Districts of level 2 or higher");
     expect(section("Levels")).not.toContain("Honey");

@@ -62,7 +62,23 @@ export const search: SearchAnswer = {
         "key": "Faction_Lantern",
         "name": "Lantern Guild"
       },
-      "line": "Torchbearer; Glow"
+      "line": "Torchbearer; Glow",
+      "sources": [
+        {
+          "way": "gauge",
+          "name": "Oil Level",
+          "opens": "evolution",
+          "step": 2,
+          "sometimes": false,
+          "onlyFor": [
+            {
+              "kind": "majorFaction",
+              "key": "Faction_Lantern",
+              "name": "Lantern Guild"
+            }
+          ]
+        }
+      ]
     },
     {
       "ref": {

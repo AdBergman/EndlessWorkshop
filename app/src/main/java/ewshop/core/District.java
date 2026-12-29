@@ -12,11 +12,12 @@ import org.jspecify.annotations.Nullable;
  * @param adjacency    what its neighbours add
  * @param priceChanges what one that stands in the City does to the price of the next one there
  * @param placement    where it can stand; all of these hold
+ * @param doubt        a sentence about the levels that are not sure for somebody: {@link Neighbours#notConfirmed}
  * @param traits       only for factions whose traits change something about it; first those about this kind of District
  */
 @With
 public record District(Building building, Optional<String> builtBy, List<Adjacency> adjacency, List<EffectLine> priceChanges,
-                       List<Rule> placement, List<Level> levels, List<TraitChanges> traits) {
+                       List<Rule> placement, List<Level> levels, Optional<String> doubt, List<TraitChanges> traits) {
 
     /**
      * What the traits change that a faction begins with. What they take away stands on the lines of the building.

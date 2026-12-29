@@ -1,4 +1,7 @@
+import { isFor } from "./isFor";
+import type { Named } from "./named";
 import type { Source } from "./types";
+import { anyOf } from "./words";
 
 const wayWords: Record<Source["way"], string> = {
   ability: "Ability",
@@ -49,4 +52,23 @@ export function sourceInWords(source: Source): string {
   const name = isUnlock(source) ? (source.from?.name ?? source.name) : undefined;
   if (!name) return wayOf(source);
   return source.step ? `${name}, step ${source.step}` : name;
+}
+
+/**
+ * "Unlocked by Scientific Charter, Era 1 or 2", or "Population: Last Lord". Only the surest way, and of a technology all that do it: the
+ * thing itself tells the rest. For the faction that a reader plays, where it can have the thing.
+ *
+ * @param withEra not where the Era stands beside it already
+ */
+export function surestInWords(sources: Source[], mine?: Named, withEra = true): string | undefined {
+  const own = mine ? sources.filter((source) => isFor(source, mine)) : [];
+  const [first, ...others] = sourcesOf({ sources: own.length > 0 ? own : sources });
+  if (!first) return undefined;
+  if (first.way !== "technology") {
+    const name = first.from?.name ?? first.name;
+    return isUnlock(first) ? `Unlocked by ${sourceInWords(first)}` : [wayOf(first), name].filter(Boolean).join(": ");
+  }
+  const same = [first, ...others.filter(({ way }) => way === "technology")];
+  const eras = withEra ? [...new Set(same.flatMap(({ era }) => era ?? []))].sort() : [];
+  return `Unlocked by ${anyOf([...new Set(same.map(sourceInWords))])}${eras.length > 0 ? `, Era ${anyOf(eras.map(String))}` : ""}`;
 }
