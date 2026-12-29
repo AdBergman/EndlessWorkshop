@@ -162,10 +162,10 @@ export function conditionLines({ conditions, instead }: Pick<Treaty, "conditions
   ].map((text) => text.filter((piece) => piece.text));
 }
 
-/** Why a faction can never propose a treaty: "Never yours to declare: only for the Reed Folk". */
+/** Why a faction can never propose a treaty: "You cannot declare it: only for the Reed Folk". */
 export function neverInWords({ signedByBoth }: Pick<Treaty, "signedByBoth">, condition: TreatyCondition): Text {
   const { thing, mustNot, factions, givenBy } = condition;
-  const never = `Never yours to ${signedByBoth ? "sign" : "declare"}: `;
+  const never = `You cannot ${signedByBoth ? "sign" : "declare"} it: `;
   if (mustNot) return thing ? sentence(never, "you have the trait ", thing) : sentence(`${never}its rule shuts out ${oneOfTheFactions(factions)}`);
   if (!thing) return sentence(`${never}only for ${theFactions(factions)}`);
   const getIt = theFactions([...new Map(givenBy.flatMap((giver) => giver.factions).map((faction) => [faction.key, faction])).values()]);
@@ -178,14 +178,14 @@ export function neverInWords({ signedByBoth }: Pick<Treaty, "signedByBoth">, con
   );
 }
 
-/** "3 of the 22 treaties are never yours to propose, and their rows say why. Others can still declare 2 of them to you; the other one is muted." */
+/** "You cannot propose 3 of the 22 treaties, their rows say why. Others can still declare 2 of them to you, the other one is muted." */
 export function closedInWords(all: number, never: number, reaching: number): string {
-  const [are, their, theyAre] = never === 1 ? ["is", "its row says", "It is"] : ["are", "their rows say", "They are"];
+  const [their, theyAre] = never === 1 ? ["its row says", "It is"] : ["their rows say", "They are"];
   const whichReach = reaching < never ? `${reaching} of them` : never === 1 ? "it" : "all of them";
   const others = never - reaching;
   const muted = others === 1 ? ", the other one is muted" : others > 1 ? `, the other ${others} are muted` : "";
   const rest = reaching > 0 ? `Others can still declare ${whichReach} to you${muted}.` : `${theyAre} muted.`;
-  return `${never} of the ${all} treaties ${are} never yours to propose, and ${their} why. ${rest}`;
+  return `You cannot propose ${never} of the ${all} treaties, ${their} why. ${rest}`;
 }
 
 /** For a treaty that asks for less than others: "Also in a truce". Nothing for one that needs a war. */
@@ -197,7 +197,7 @@ export function alsoIn({ notIn }: Pick<Treaty, "notIn">): string | undefined {
 
 /** "30 turns". Nothing where something else begins at once. */
 export function howLong({ turns, turnsNotKnown, truce }: Pick<Treaty, "turns" | "turnsNotKnown" | "truce">): string | undefined {
-  if (turnsNotKnown) return "How long: Not known";
+  if (turnsNotKnown) return "Duration: Not known";
   if (turns) return `${turns} turns`;
   return truce ? undefined : "No set end";
 }
@@ -206,7 +206,7 @@ const ordinals = new Intl.PluralRules("en", { type: "ordinal" });
 const endings: Partial<Record<Intl.LDMLPluralRule, string>> = { one: "st", two: "nd", few: "rd" };
 const ordinal = (number: number) => `${number}${endings[ordinals.select(number)] ?? "th"}`;
 
-/** "Public opinion of you: −20 for 10 turns with them", "When you revoke it: +5 for 10 turns with them" */
+/** "Of you: −20 for 10 turns with them", "After revoking it: +5 for 10 turns with them", under a heading that says what it is about. */
 export function opinionsInWords(opinions: OpinionChange[]): string[] {
   const changeOf = ({ change, turns }: OpinionChange) => `${change < 0 ? "−" : "+"}${Math.abs(change)} for ${turns} turns`;
   const line = (start: string, some: OpinionChange[], end = "") => (some.length > 0 ? [`${start}: ${some.map(changeOf).join(", ")}${end}`] : []);
@@ -216,9 +216,9 @@ export function opinionsInWords(opinions: OpinionChange[]): string[] {
     .filter(({ whose }) => whose !== "both")
     .map((one) => `${changeOf(one)} with ${one.whose === "theirs" ? "them" : "all others"}`);
   return [
-    ...(ofYou.length > 0 ? [`Public opinion of you: ${ofYou.join(", ")}`] : []),
-    ...(first ? line("Public opinion of each other", [first], later.map((one) => `, ${changeOf(one)} from the ${ordinal(one.from)} recent one on`).join("")) : []),
-    ...line("When you revoke it", opinions.filter(({ revoked }) => revoked), " with them"),
+    ...(ofYou.length > 0 ? [`Of you: ${ofYou.join(", ")}`] : []),
+    ...(first ? line("Of each other", [first], later.map((one) => `, ${changeOf(one)} from the ${ordinal(one.from)} recent one on`).join("")) : []),
+    ...line("After revoking it", opinions.filter(({ revoked }) => revoked), " with them"),
   ];
 }
 
@@ -245,7 +245,7 @@ export function discountsInWords(discounts: TreatyDiscount[], treaties: Treaty[]
 }
 
 export interface PriceLine {
-  /** "To propose". Absent: the amount says it all. */
+  /** "Revoke". Absent: the amount says it all. */
   label?: string;
   amount: string;
   notes: string[];
@@ -260,17 +260,17 @@ export function pricesInWords(treaty: Treaty, answer = { lowestOpinion: 0, highe
   };
   const { toPropose, toRevoke } = treaty;
   return {
-    toPropose: isFree(toPropose) ? { amount: "Free", notes: [] } : line("To propose", toPropose),
+    toPropose: isFree(toPropose) ? { amount: "Free", notes: [] } : line("Propose", toPropose),
     toRevoke: !toRevoke
       ? { amount: "Cannot be revoked", notes: [] }
       : isFree(toRevoke)
-        ? { amount: "Free to revoke", notes: [] }
-        : line("To revoke", toRevoke),
+        ? { label: "Revoke", amount: "Free", notes: [] }
+        : line("Revoke", toRevoke),
   } satisfies Record<string, PriceLine>;
 }
 
-/** "Ends your Close Borders with them" */
-export const endsInWords = (other: Ref) => sentence("Ends your ", other, " with them");
+/** "Your Close Borders with them": what ends with a treaty. */
+export const endsInWords = (other: Ref) => sentence("Your ", other, " with them");
 
 /** All that the row of a treaty says, for the search. */
 export function linesOf(treaty: Treaty, answer: TreatiesAnswer): string[] {
@@ -279,13 +279,14 @@ export function linesOf(treaty: Treaty, answer: TreatiesAnswer): string[] {
   return [
     ...(text ? [textInWords(text)] : []),
     ...notCertain,
-    ...ends.map((other) => textInWords(endsInWords(other))),
+    ...ends.map((other) => `Ends: ${textInWords(endsInWords(other))}`),
     ...whoInWords(treaty),
     ...conditionLines(treaty).map(textInWords),
-    ...opinionsInWords(opinions),
+    ...opinionsInWords(opinions).map((words) => `Public opinion. ${words}`),
     ...(tribute ? [tributeInWords(tribute)] : []),
     ...[toPropose, toRevoke].flatMap(({ label, amount, notes }: PriceLine) => [`${label ?? ""} ${amount}`, ...notes]),
     ...(toPropose.amount === "Free" ? ["Free to propose"] : []),
-    ...[howLong(treaty), alsoIn(treaty), signedByBoth ? "Both sides sign" : "You decide alone"].flatMap((words) => words ?? []),
+    ...(toRevoke.amount === "Free" ? ["Free to revoke"] : []),
+    ...[howLong(treaty), alsoIn(treaty), signedByBoth ? "Both sides sign" : "One side alone"].flatMap((words) => words ?? []),
   ];
 }

@@ -9,9 +9,8 @@ import { Icon } from "@/parts/Icon";
 import { comparing } from "./compare/address";
 import { OpenComparison } from "./compare/OpenComparison";
 import { FactionEntry } from "./FactionEntry";
-import { Summary } from "./FactionTexts";
 import { linksOf } from "./linksOf";
-import { howItPlays, partsOf } from "./partsOf";
+import { knownParts, partsOf } from "./partsOf";
 import styles from "./FactionEntry.module.css";
 
 interface MajorEntryProps {
@@ -23,7 +22,7 @@ interface MajorEntryProps {
 
 /** The page of a faction that a player can choose. */
 export function MajorEntry({ line, factions, path }: MajorEntryProps) {
-  const { ref, difficulty, archetype, variantOf, summary } = line;
+  const { ref, difficulty, archetype, variantOf } = line;
   const emblem = emblemOf(ref);
   return (
     <FactionEntry<MajorFactionAnswer>
@@ -46,7 +45,7 @@ export function MajorEntry({ line, factions, path }: MajorEntryProps) {
           <Play faction={ref} />
         </header>
       }
-      known={[{ ...howItPlays, content: <Summary text={summary} /> }]}
+      known={knownParts(line)}
       partsOf={(faction) => partsOf(faction, factions.length - 1)}
       amountsOf={({ traits }) => traits}
       linksOf={linksOf}

@@ -5,11 +5,11 @@ import { linesOf } from "./words";
 
 const needsWar = ({ notIn }: Treaty) => notIn.includes("Peace");
 
-/** By when one can use them and who decides. */
+/** By when one can use them and who decides. The game calls what both sign a treaty, and what one side says alone a declaration. */
 export const whens = [
-  { value: "signed", title: "In peace, both sides sign", holds: (treaty: Treaty) => !needsWar(treaty) && treaty.signedByBoth },
-  { value: "declared", title: "In peace, you decide alone", holds: (treaty: Treaty) => !needsWar(treaty) && !treaty.signedByBoth },
-  { value: "war", title: "During a war", holds: needsWar },
+  { value: "signed", title: "Treaties", note: "in peace, both sides sign", holds: (treaty: Treaty) => !needsWar(treaty) && treaty.signedByBoth },
+  { value: "declared", title: "Declarations", note: "in peace, one side alone", holds: (treaty: Treaty) => !needsWar(treaty) && !treaty.signedByBoth },
+  { value: "war", title: "War", note: "only during a war", holds: needsWar },
 ];
 
 /**
@@ -44,20 +44,21 @@ export interface TreatyGroup {
   /** What all of them share, so that no row says it. */
   isFreeToPropose: boolean;
   isForever: boolean;
-  /** The same in words, with the truce that each of them brings. */
+  /** The same in words, after when they can be used, and with the truce that each of them brings. */
   shared: string[];
 }
 
 /** The treaties by when one can use them and who decides. */
 export function groupsOf(treaties: Treaty[]): TreatyGroup[] {
   return whens
-    .map(({ title, holds }) => ({ title, treaties: treaties.filter(holds) }))
+    .map(({ title, note, holds }) => ({ title, note, treaties: treaties.filter(holds) }))
     .filter((group) => group.treaties.length > 0)
-    .map(({ title, treaties }) => {
+    .map(({ title, note, treaties }) => {
       const isFreeToPropose = treaties.every(({ toPropose }) => toPropose.highest === 0);
       const isForever = treaties.every(({ toRevoke }) => !toRevoke);
       const [{ truce }] = treaties;
       const shared = [
+        note,
         isFreeToPropose && "all free to propose",
         isForever && "none can be revoked",
         truce && treaties.every((treaty) => treaty.truce === truce) && `each brings a truce of ${truce} turns`,

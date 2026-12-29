@@ -121,7 +121,7 @@ function Chosen({ answer, own }: YourFactionProps) {
           Mine
         </button>
         <button aria-pressed={show === "fitting"} onClick={() => toggle("fitting")}>
-          What fits
+          Fitting
         </button>
         <button onClick={async () => setCopied({ link, isDone: await copyText(Promise.resolve(link)) })}>Copy link</button>
         {/* A step of its own: Back brings it all back. */}

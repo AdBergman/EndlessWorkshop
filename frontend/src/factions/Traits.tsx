@@ -4,8 +4,21 @@ import { NotKnown } from "@/game/NotKnown";
 import type { EffectLine } from "@/game/types";
 import { Rows } from "./Rows";
 
-export const Traits = ({ traits }: { traits: FactionTrait[] }) => (
-  <Rows rows={traits.map((trait) => ({ title: trait.ref.name, content: <WhatItDoes trait={trait} /> }))} />
+interface TraitsProps {
+  traits: FactionTrait[];
+  /** Of the faction. It stands before them, because it says most. */
+  affinity?: { name: string; effects: EffectLine[] };
+}
+
+export const Traits = ({ traits, affinity }: TraitsProps) => (
+  <Rows
+    rows={[
+      ...(affinity && affinity.effects.length > 0
+        ? [{ id: "affinity", title: affinity.name, note: "Affinity", content: <AllEffects effects={affinity.effects} /> }]
+        : []),
+      ...traits.map((trait) => ({ title: trait.ref.name, content: <WhatItDoes trait={trait} /> })),
+    ]}
+  />
 );
 
 /** What the game says about a trait, its lines, and the statuses that they name. */
@@ -38,7 +51,7 @@ export function AllEffects({ effects }: { effects: EffectLine[] }) {
       {shown.length > 0 && <EffectLines effects={shown} />}
       {hidden.length > 0 && (
         <div>
-          <small>The game does not show this:</small>
+          <small>Not shown in the game:</small>
           <EffectLines effects={hidden} />
         </div>
       )}

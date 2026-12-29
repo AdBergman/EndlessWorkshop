@@ -28,7 +28,7 @@ const linesOf = (text: Text): Text[] =>
     .reduce<Text[]>((lines, { isNew, piece }) => (isNew ? [...lines, [piece]] : [...lines.slice(0, -1), [...(lines.at(-1) ?? []), piece]]), []);
 
 /**
- * What the text of a gauge has to add. Where "How it plays" has a card of the same name, that has said what the gauge is, so the first line goes.
+ * What the text of a gauge has to add. Where the playstyle has a card of the same name, that has said what the gauge is, so the first line goes.
  * So does every other line that names only what the card names, or each of the actions: what some of them say is not said for all.
  */
 export function notSaidYet({ name, text }: Gauge, { howItPlays, actions }: Pick<MajorFactionAnswer, "howItPlays" | "actions">): Text | undefined {
@@ -48,7 +48,7 @@ export const oncePerName = (things: Ref[]) =>
     .filter(({ key }, index) => things.findIndex((other) => other.key === key) === index)
     .map((thing) => ({ thing, amount: things.filter(({ key }) => key === thing.key).length }));
 
-/** Such a trait is a technology that is known from the first turn. It stands in "You start with". */
+/** Such a trait is a technology that is known from the first turn. It stands in the start. */
 export const isTechnologyFromTheStart = ({ gives }: FactionTrait) => gives.some(({ kind }) => kind === "technology");
 
 export const lineInWords = (line: EffectLine) => textInWords(line.text);

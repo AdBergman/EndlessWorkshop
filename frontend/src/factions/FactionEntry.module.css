@@ -29,7 +29,7 @@
 }
 
 /* The first part begins right under the name. */
-.head + section {
+.head + :is(section, .beside) {
   margin-top: 20px;
 }
 
@@ -59,6 +59,29 @@
   max-width: var(--column);
   margin-top: 18px;
   font: var(--name-size)/1.55 var(--serif);
+}
+
+/* Two parts of short texts. Beside each other the pictures of the units come into view without scrolling. */
+@media (min-width: 1181px) {
+  .beside {
+    --row-title: 156px;
+    --row-air: 8px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+    gap: 0 44px;
+  }
+
+  .beside > section {
+    margin-top: 0;
+  }
+
+  .beside + section {
+    margin-top: 34px;
+  }
+
+  .beside > section + section {
+    --row-title: 112px;
+  }
 }
 
 .key {

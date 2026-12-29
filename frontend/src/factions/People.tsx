@@ -31,7 +31,7 @@ function OnePeople({ people, faction }: { people: Population; faction: MajorFact
     <Rows
       rows={[
         {
-          title: "Each one",
+          title: "Per Population",
           content: (
             <>
               <AllEffects effects={effects} />
@@ -46,14 +46,14 @@ function OnePeople({ people, faction }: { people: Population; faction: MajorFact
             <>
               {opens.length > 0 && (
                 <p>
-                  Opens <Names things={opens} />
+                  Unlocks <Names things={opens} />
                 </p>
               )}
               <AllEffects effects={effects} />
             </>
           ),
         })),
-        ...(madeBy.length > 0 ? [{ title: "Made by", content: <Names things={madeBy} /> }] : []),
+        ...(madeBy.length > 0 ? [{ title: "Produced by", content: <Names things={madeBy} /> }] : []),
       ]}
     />
   );

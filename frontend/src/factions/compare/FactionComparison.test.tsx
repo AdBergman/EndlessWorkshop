@@ -107,8 +107,27 @@ describe("factions side by side", () => {
     different.Faction_Reed = { traits: [trait("Whispers"), trait("Cold Feet")], cannotHave: { count: 1, technologies: [technology("a", "Rope")], buildings: [], openedByPeoples: [technology("b", "Bell")] } };
     different.Faction_Lantern = { traits: [trait("Cold Feet")], cannotHave: { count: 0, technologies: [], buildings: [], openedByPeoples: [] } };
     await openAt("/factions?compare=Faction_Reed,Faction_Lantern,Nobody");
-    expect(await beside("Traits")).toEqual([expect.stringContaining("Whispers"), "Nothing else", expect.stringMatching(/^Both: ?Cold Feet/)]);
-    expect(await beside("Cannot have")).toEqual(["RopeBuildings that other peoples open, 1 in number", "None"]);
+    expect(await beside("Traits")).toEqual([expect.stringContaining("Whispers"), "–", expect.stringMatching(/^Both: ?Cold Feet/)]);
+    expect(await beside("Not available")).toEqual(["RopeBuildings unlocked by other Populations: 1", "–"]);
+  });
+
+  it("begins with what each one has at the start", async () => {
+    await openAt("/factions?compare=Faction_Reed,Faction_Lantern");
+    const titles = (await comparison()).getAllByRole("rowheader").map(wordsOf);
+    expect(titles.slice(0, 4)).toEqual(["Start", "Playstyle", "Affinity", "Traits"]);
+  });
+
+  it("names two factions once on a phone, over their columns, and three in each cell", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    await openAt("/factions?compare=Faction_Reed,Faction_Lantern,Faction_Owl");
+    const opened = await comparison();
+    const heads = () => opened.getAllByRole("columnheader").map(wordsOf);
+    expect(heads()[2]).toMatch(/^Owl Court.*difficulty/);
+    await press(opened.getByRole("button", { name: "Remove Owl Court from comparison" }));
+    expect(opened.getByRole("group", { name: "Compared factions" })).toHaveFocus();
+    expect(heads().slice(0, 2)).toEqual(["Reed Folk", "Lantern Guild"]);
+    expect(within(opened.getByRole("group")).getAllByRole("link").map(wordsOf)).toEqual(["Reed Folk", "Lantern Guild"]);
+    expect((await beside("Type"))[0]).toContain("difficulty");
   });
 
   it("has the units with their numbers, and does without the treaties when they cannot be had", async () => {

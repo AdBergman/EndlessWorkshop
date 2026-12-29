@@ -39,13 +39,13 @@ export function Stances({ stances, actions, highestLevel }: StancesProps) {
               </>
             ),
           })),
-          ...(same.length > 0 ? [{ title: "In all of them", content: <Lines lines={same} of={0} /> }] : []),
+          ...(same.length > 0 ? [{ title: "All stances", content: <Lines lines={same} of={0} /> }] : []),
         ]}
       />
       {later.length > 0 && (
         <details className={styles.later}>
           <summary>
-            What a stance can become later in the story <small>{later.length}, only what changes</small>
+            Later forms <small>{later.length}, with only what changes</small>
           </summary>
           <div className={styles.forms}>
             {later.map(({ name, first, form }, index) => (

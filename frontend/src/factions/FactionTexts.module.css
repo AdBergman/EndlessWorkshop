@@ -11,6 +11,16 @@
 /* Read slowly, as a story. */
 .lore {
   max-width: var(--column);
+  scroll-margin-top: var(--place-top);
+}
+
+.lore:focus {
+  outline: 0;
+}
+
+/* After the names of the quests. */
+* + .lore {
+  margin-top: 26px;
 }
 
 .lore p {

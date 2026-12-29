@@ -39,7 +39,7 @@ export function stagesOf({ joining, winningOver, factions, quests }: StagesProps
 
   const pacify: Row[] = [
     {
-      title: "By its quest",
+      title: "Quest",
       content: (
         <>
           {quests && quests.length > 0 && (
@@ -53,7 +53,7 @@ export function stagesOf({ joining, winningOver, factions, quests }: StagesProps
       ),
     },
     {
-      title: "By a bribe",
+      title: "Bribe",
       content: (
         <>
           <strong>Pacifies one Village and gives you one of its units.</strong>{" "}
@@ -76,12 +76,12 @@ export function stagesOf({ joining, winningOver, factions, quests }: StagesProps
       ),
     },
     {
-      title: "By force",
+      title: "Attack",
       content: (
         <>
           <strong>Pacifies one Village:</strong> attack it, then rebuild it from a City. That is only possible in your own
           Territories. {rebuilding ? `It costs ${risingPrice(rebuilding)}.` : "What it costs is not known."}
-          {onlyByForce.length > 0 && ` The only way for ${theFactions(onlyByForce)}: they can neither bribe nor parley.`}
+          {onlyByForce.length > 0 && ` The only way for ${theFactions(onlyByForce)}: they cannot bribe or parley.`}
           {rebuilding && <PriceChanges changes={rebuilding.changedBy} factions={factions} />}
         </>
       ),
@@ -94,17 +94,16 @@ export function stagesOf({ joining, winningOver, factions, quests }: StagesProps
         <>
           <strong>{assimilation ? risingPrice(assimilation, "one before") : "What it costs is not known."}</strong>
           <br />
-          You get its trait, its
-          units, and its people: one for each pacified Village.
+          You get its trait, its Units and one Population for each pacified Village.
           {assimilation && <PriceChanges changes={assimilation.changedBy} factions={factions} />}
         </>
       ),
     },
     {
-      title: "A free Protectorate Slot",
+      title: "Protectorate Slot",
       content: (
         <>
-          Each one takes a slot. You get them:
+          Each Protectorate takes one. Sources:
           <ul className={styles.slots}>
             {protectorateSlots.map(({ amount, by, fromTheStart, era, asks, onlyFor }, index) => (
               <li key={index}>
@@ -125,10 +124,10 @@ export function stagesOf({ joining, winningOver, factions, quests }: StagesProps
   ];
   if (without.length > 0) {
     join.push({
-      title: "Who cannot have its people",
+      title: "Population",
       content: (
         <>
-          They cannot live in the cities of {theFactions(without)}
+          Cannot live in the Cities of {theFactions(without)}
           {joining.closedBy.length > 0 && (
             <>
               {" "}
@@ -141,7 +140,7 @@ export function stagesOf({ joining, winningOver, factions, quests }: StagesProps
     });
   }
   return [
-    { title: "First pacify its Villages", rows: pacify },
-    { title: "Then make it your Protectorate", note: "in a Territory of yours", rows: join },
+    { title: "Pacification", rows: pacify },
+    { title: "Protectorate", note: "after that, in one of your Territories", rows: join },
   ];
 }

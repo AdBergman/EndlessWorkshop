@@ -19,7 +19,7 @@ import { WholeWindow } from "@/parts/WholeWindow";
 import { linksOf } from "../linksOf";
 import { beginningOf } from "../words";
 import { comparedIn, comparing, mostCompared, noComparison } from "./address";
-import { groupsFor, type ComparedGroup, type ComparedRow } from "./rows";
+import { groupsFor, knownRows, type ComparedGroup, type ComparedRow } from "./rows";
 import styles from "./FactionComparison.module.css";
 
 const pathOf = (faction: MajorFactionLine | undefined) => faction && `/factions/${encodeURIComponent(faction.ref.key)}`;
@@ -32,38 +32,44 @@ export function FactionComparison() {
   const compared = comparedIn(params, all);
   const left = all.filter((one) => !compared.includes(one));
   const chosen = useRef<HTMLDivElement>(null);
+  const isPhone = useMedia(phone);
+  const areHeadings = isPhone && compared.length === 2;
   function change(some: MajorFactionLine[]) {
     adjust(comparing(some.map(({ ref }) => ref)));
     // The button that was pressed goes.
     chosen.current?.focus();
   }
   const add = (faction: MajorFactionLine) => change([...compared, faction]);
+  const another = compared.length > 1 && compared.length < mostCompared && (
+    <Choice
+      label="Add to comparison"
+      all="Add a faction"
+      options={left.map(({ ref: { key, name } }) => ({ value: key, name }))}
+      value=""
+      onChange={(key) => left.filter(({ ref }) => ref.key === key).forEach(add)}
+    />
+  );
   return (
     <WholeWindow
       label="Compare factions"
       title="Compare"
+      beside={isPhone && another && <div className={styles.another}>{another}</div>}
       head={
         <>
-          <div ref={chosen} role="group" aria-label="Compared factions" tabIndex={-1} className={styles.chosen}>
+          <div ref={chosen} role="group" aria-label="Compared factions" tabIndex={-1} className={areHeadings ? styles.headings : styles.chosen}>
             {compared.map((faction) => (
-              <button
-                key={faction.ref.key}
-                aria-label={`Remove ${faction.ref.name} from comparison`}
-                onClick={() => change(compared.filter((other) => other !== faction))}
-              >
-                {faction.ref.name} <span className="muted">×</span>
-              </button>
+              <div key={faction.ref.key}>
+                {areHeadings && <Link to={addressOf(faction.ref) ?? ""}>{faction.ref.name}</Link>}
+                <button
+                  aria-label={`Remove ${faction.ref.name} from comparison`}
+                  onClick={() => change(compared.filter((other) => other !== faction))}
+                >
+                  {!areHeadings && faction.ref.name} <span className="muted">×</span>
+                </button>
+              </div>
             ))}
           </div>
-          {compared.length > 1 && compared.length < mostCompared && (
-            <Choice
-              label="Add to comparison"
-              all="Add a third faction"
-              options={left.map(({ ref: { key, name } }) => ({ value: key, name }))}
-              value=""
-              onChange={(key) => left.filter(({ ref }) => ref.key === key).forEach(add)}
-            />
-          )}
+          {!isPhone && another}
         </>
       }
       onClose={() => go({ ...noComparison, explain: null })}
@@ -120,39 +126,41 @@ function SideBySide({ compared }: { compared: MajorFactionLine[] }) {
   const treaties = useExtra<TreatiesAnswer>("/treaties");
   const factions = answers.filter((answer) => answer !== undefined);
   const areAllThere = factions.length === compared.length;
+  // Two stand beside each other on a phone too. Their names are in the head of the window there, which stays in view.
+  const areNamed = useMedia(phone) && compared.length === 2;
   return (
     <>
-      <table aria-label="Factions side by side" className={styles.table}>
-        <thead>
+      <table aria-label="Factions side by side" className={compared.length === 2 ? `${styles.table} ${styles.two}` : styles.table}>
+        <thead className={areNamed ? "heard" : undefined}>
           <tr>
             <td />
             {compared.map((faction) => (
               <th key={faction.ref.key} scope="col">
-                <WhoTheyAre faction={faction} />
+                {areNamed ? faction.ref.name : <WhoTheyAre faction={faction} />}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>
-          <tr>
-            <th scope="row">How they play</th>
-            {compared.map(({ ref, summary }) => (
-              <td key={ref.key}>
-                <NameOnPhone faction={ref} />
-                <GameText text={summary} />
-              </td>
+        {areNamed && (
+          <tbody>
+            <Row row={{ title: "Type", cells: compared.map((faction) => <KindInWords faction={faction} />) }} factions={compared} />
+          </tbody>
+        )}
+        {areAllThere ? (
+          groupsFor(factions, { units, treaties }).map((group) => <Group key={group.title ?? ""} group={group} factions={factions} />)
+        ) : (
+          <tbody>
+            {knownRows(compared).map((row) => (
+              <Row key={row.title} row={row} factions={compared} />
             ))}
-          </tr>
-          {!areAllThere && (
             <tr>
               <td />
               {compared.map((faction, index) => (
                 <td key={faction.ref.key}>{!answers[index] && <Waiting path={pathOf(faction)!} of={faction.ref.name} />}</td>
               ))}
             </tr>
-          )}
-        </tbody>
-        {areAllThere && groupsFor(factions, { units, treaties }).map((group) => <Group key={group.title ?? ""} group={group} factions={factions} />)}
+          </tbody>
+        )}
       </table>
       <AboutAmounts things={factions.flatMap(({ traits }) => traits)} />
     </>
@@ -160,7 +168,7 @@ function SideBySide({ compared }: { compared: MajorFactionLine[] }) {
 }
 
 function WhoTheyAre({ faction }: { faction: MajorFactionLine }) {
-  const { ref, variantOf } = faction;
+  const { ref } = faction;
   const emblem = emblemOf(ref);
   return (
     <div className={styles.who}>
@@ -170,15 +178,17 @@ function WhoTheyAre({ faction }: { faction: MajorFactionLine }) {
           <Link to={addressOf(ref) ?? ""}>{ref.name}</Link>
         </h3>
         <p>
-          {kindInWords(faction)}
-          {variantOf && `, a version of the ${variantOf.name}`}
+          <KindInWords faction={faction} />
         </p>
       </div>
     </div>
   );
 }
 
-/** A phone has the columns one below the other, so each says whose it is. The head of the table has told a screen reader. */
+const KindInWords = ({ faction }: { faction: MajorFactionLine }) =>
+  `${kindInWords(faction)}${faction.variantOf ? `, a version of the ${faction.variantOf.name}` : ""}`;
+
+/** For a phone, where cells stand one below the other. The head of the table has told a screen reader. */
 const NameOnPhone = ({ faction }: { faction: Ref }) => (
   <div aria-hidden="true" className={styles.whose}>
     <Emblem faction={faction} />
@@ -215,8 +225,13 @@ function Group({ group: { title, rows }, factions }: GroupProps) {
   );
 }
 
+interface RowProps {
+  row: ComparedRow;
+  factions: (MajorFactionLine | MajorFactionAnswer)[];
+}
+
 /** What all of them have alike stands once and muted, like a number on Units that has not changed. */
-function Row({ row: { title, note, cells, shared }, factions }: { row: ComparedRow; factions: MajorFactionAnswer[] }) {
+function Row({ row: { title, note, cells, shared, isWide }, factions }: RowProps) {
   const isDifferent = cells.some(Boolean);
   const head = (
     <th scope="row" rowSpan={shared && isDifferent ? 2 : undefined}>
@@ -225,18 +240,17 @@ function Row({ row: { title, note, cells, shared }, factions }: { row: ComparedR
     </th>
   );
   // Its actions stand on the page of a faction.
-  const of = (faction: MajorFactionAnswer, content: ReactNode) => (
-    <LinkOnThisPage value={linksOf(faction, addressOf(faction.ref))}>{content}</LinkOnThisPage>
-  );
+  const of = (faction: MajorFactionLine | MajorFactionAnswer, content: ReactNode) =>
+    "gauges" in faction ? <LinkOnThisPage value={linksOf(faction, addressOf(faction.ref))}>{content}</LinkOnThisPage> : content;
   return (
     <>
       {isDifferent && (
-        <tr>
+        <tr className={isWide ? styles.wide : undefined}>
           {head}
           {cells.map((cell, index) => (
             <td key={factions[index].ref.key}>
               <NameOnPhone faction={factions[index].ref} />
-              {cell ? of(factions[index], cell) : <span className="muted">{shared ? "Nothing else" : "None"}</span>}
+              {cell ? of(factions[index], cell) : <span className="muted">–</span>}
             </td>
           ))}
         </tr>
