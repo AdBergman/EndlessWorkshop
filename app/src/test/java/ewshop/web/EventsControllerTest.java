@@ -117,7 +117,7 @@ class EventsControllerTest {
     @Test
     void aStatusSaysOnWhatItIsAlsoWhereTheFileHasOnlyTheNameOfTheEffect() throws IOException {
         assertThat(this.<String>all(VISIT, "$.answers[0].gives.shown[2:].where"))
-                .containsExactly("all Cities and Camps that you have then", "an army, which one: Not known");
+                .containsExactly("all your Cities and Camps", "an army, which one: Not known");
     }
 
     @Test

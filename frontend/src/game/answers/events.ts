@@ -84,7 +84,7 @@ export const events: EventsAnswer = {
                   }
                 ],
                 "names": [ ],
-                "where": "all Cities and Camps that you have then",
+                "where": "all your Cities and Camps",
                 "forGood": true,
                 "gain": false,
                 "does": [
