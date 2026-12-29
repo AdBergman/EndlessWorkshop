@@ -341,7 +341,7 @@ describe("the details of a hero", () => {
 
   it("says what it gives to the Council only where the row has no room for all of it", async () => {
     await openAt("/heroes?open=Hero_Ember");
-    expect(fact("In the Council")).toBe("Oil for All");
+    expect(fact("In the Council")).toBe("Oil for All, works in any seat");
     await click(button("Wick"));
     expect(rowOf("Wick").cells[5]).toContain("more");
     expect(brings("Long Naps")).toContain("+4 Slippers");
