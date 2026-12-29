@@ -10,7 +10,7 @@ export default function InfoPage() {
       <div className={styles.words}>
         <h1>Endless Workshop</h1>
         <p>
-          Endless Workshop is an independent fan-made reference and planning tool for <strong>Endless Legend 2</strong>.
+          Endless Workshop is an independent fan-made reference for <strong>Endless Legend 2</strong>.
         </p>
         <p>
           It currently includes tools for factions, units, heroes, technologies, cities, quests, codex data, mods, and end-game report analysis.

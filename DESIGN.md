@@ -183,8 +183,8 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
 - **Steps with choices** (a story): a muted line begins the step and says when it comes ("Step 2, if you chose Search in step 1"), then each
   choice with what to do. What every choice brings stands once beside them ("Either choice: ..."), and in a row only what it brings besides
   ("Also: ..."). The thing comes first, then its condition.
-- **A head that sorts** has a small double triangle beside it, the sorted one its arrow. Not on Units, before the owner has seen it, and not where
-  the table is narrow (`--sort-sign`).
+- **A head that sorts** has a small double triangle beside it, the sorted one its arrow. Not where the table is
+  narrow.
 - **Column titles** of a long page stay in view. Where the columns stand under each other, each line says what it is ("Objective: ...").
 - **A label for several lines** stands once in its cell, muted before them ("Each", "First"), or over them where the column is narrow
   (`Lines`).
