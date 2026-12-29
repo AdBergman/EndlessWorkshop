@@ -654,20 +654,20 @@
   right: 12px;
 }
 
-@media (min-width: 851px) {
+/* Beside the first of several lines. */
+.table:has(.text) tbody tr > :last-child::after {
+  top: calc(var(--row-air, 10px) + 0.5lh - 6px);
+}
+
+@media (min-width: 1041px) {
   .table:has(tbody button[data-opens]) tr:not(.group, .details) > :last-child {
     position: relative;
     padding-right: 28px;
   }
-
-  /* Beside the first of several lines. */
-  .table:has(.text) tbody tr > :last-child::after {
-    top: calc(var(--row-air, 10px) + 0.5lh - 6px);
-  }
 }
 
-/* A phone has no room for it in a row, but in the air beside it. */
-@media (max-width: 850px) {
+/* A narrow window has no room for it in a row, but in the air beside it. */
+@media (max-width: 1040px) {
   .table tbody tr:has(button[data-opens]) {
     position: relative;
   }

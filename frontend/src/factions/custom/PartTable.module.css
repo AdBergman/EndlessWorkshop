@@ -5,6 +5,12 @@
   white-space: normal;
 }
 
+@container list (min-width: 1340px) {
+  tr > .parts.parts {
+    min-width: 268px;
+  }
+}
+
 /* As large as an icon in other tables, so that a finger hits it. */
 .part label {
   display: grid;

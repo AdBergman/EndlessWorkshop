@@ -33,7 +33,7 @@
 /* Most names take one line. Few technologies require anything, so that column has no more than it needs. */
 @container list (min-width: 1340px) {
   [data-key]:not([data-keys] *) > .name.name {
-    min-width: 270px;
+    min-width: 272px;
   }
 
   tr > .needs {
