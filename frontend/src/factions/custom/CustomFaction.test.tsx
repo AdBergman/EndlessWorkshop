@@ -86,6 +86,7 @@ describe("the traits for a custom faction", () => {
       "Affinity 3 one, 10 to 20 points",
       "Units 2 those of one faction, 10 points",
       "Battle Affinity 2 one, 10 points",
+      "Population 2 one, 0 points",
       "Traits: Kitchen 3 no faction of the game begins with one",
       "Traits: School 2 you start with it, and without the trait you research it",
       "Traits: Owl Court 2 for any affinity",
@@ -103,13 +104,15 @@ describe("the traits for a custom faction", () => {
     expect(cellsOf("A Chair at the Top")[2]).toBe("No faction");
   });
 
-  it("say what is left for them, as far as anybody knows", async () => {
+  it("say what is left for them", async () => {
     await openAt(listed);
-    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("15 parts for 60 points");
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("17 parts for 60 points");
     await press(page().getByRole("button", { name: "How a custom faction works" }));
     expect(page().getByText(/^A custom faction has 60 points/).closest("section")).toHaveTextContent(
       "A custom faction has 60 points. An affinity costs 10 to 20, Units 10, a Battle Affinity 10. " +
-        "If the game counts them all, 20 to 30 points are left for traits. Not yet seen in the game." +
+        "With one of each, 20 to 30 points are left for traits." +
+        "Only what you have chosen counts here: the faction that the game starts from has no Units and no Battle Affinity. " +
+        "The game's file does not say whether a faction can go without them." +
         "A drawback costs points too. Only No Lamps gives points back.",
     );
   });
@@ -167,7 +170,7 @@ describe("the traits for a custom faction", () => {
     await act(async () => userEvent.type(page().getByRole("searchbox"), "songs"));
     // The affinity does something with them too.
     expect(names()).toEqual(["Reed Folk", "Heavy Boots"]);
-    expect(page().getByText("2 of 15 parts")).toBeInTheDocument();
+    expect(page().getByText("2 of 17 parts")).toBeInTheDocument();
     await act(async () => userEvent.clear(page().getByRole("searchbox")));
     await act(async () => userEvent.type(page().getByRole("searchbox"), "soup"));
     expect(names()).toEqual(["No Lamps", "Rope at Once"]);
@@ -183,7 +186,7 @@ describe("the traits for a custom faction", () => {
     await press(points());
     expect(traitNames()[0]).toBe("Borrowed Stare");
     await press(points());
-    expect(headings()).toHaveLength(7);
+    expect(headings()).toHaveLength(8);
   });
 
   it("have a place that a link can open", async () => {
@@ -216,11 +219,17 @@ describe("what else a player chooses", () => {
     expect(cellsOf("Late Prize")[3]).toBe("A quest gives it. Whether you can choose it is Not known");
   });
 
-  it("is a population, and no quests", async () => {
-    await openAt(listed);
+  it("is a Population and a Leader, and no quests", async () => {
+    const router = await openAt(listed);
+    expect(cellsOf("Toads")).toEqual(["Toads", "−1 Copper on Reed Torch+2 Naps on Loafers", "Marsh Choir", "", "0 points"]);
+    await press(table().getByRole("checkbox", { name: "Take Toads" }));
+    await press(table().getByRole("checkbox", { name: "Take Wicks" }));
+    expect(router.state.location.search).toBe("?view=custom&people=Population_Wicks");
     await press(page().getByRole("button", { name: "How a custom faction works" }));
     const populations = page().getByRole("link", { name: "Populations" });
-    expect(populations.closest("p")).toHaveTextContent("You choose one of 2 Populations, and none costs a point. You also choose a Leader.");
+    expect(populations.closest("p")).toHaveTextContent(/^You choose one of 2 Populations\./);
+    const leaders = page().getByText(/^You also choose a Leader/).nextElementSibling!;
+    expect([...leaders.children].map(wordsOf)).toEqual(["Keeper Oda (Lantern Guild)", "Old Rushes (Reed Folk)"]);
     expect(page().getByText("Nobody tells a story about you.")).toBeInTheDocument();
   });
 
@@ -230,7 +239,7 @@ describe("what else a player chooses", () => {
     await press(page().getByRole("button", { name: "Battle Affinity 2" }));
     expect(names()).toEqual(["Night Eyes", "Late Prize"]);
     await press(page().getByRole("button", { name: "Take all filters off" }));
-    expect(names()).toHaveLength(15);
+    expect(names()).toHaveLength(17);
   });
 });
 
@@ -247,7 +256,7 @@ describe("a faction of one's own", () => {
   const sum = () => page().getByRole("heading", { level: 1 }).textContent;
   const costs = async () => {
     await look();
-    return ["Affinity", "Units", "Battle Affinity", "Traits"].map((of) => wordsOf(own().getByText(of).closest("li")));
+    return ["Affinity", "Units", "Battle Affinity", "Population", "Traits"].map((of) => wordsOf(own().getByText(of).closest("li")));
   };
   const pressInParts = async (name: string) => {
     await look();
@@ -261,18 +270,29 @@ describe("a faction of one's own", () => {
     await press(box("Lantern Guild"));
     await press(box("A Chair at the Top"));
     await press(box("Heavy Boots"));
-    expect(sum()).toBe("55 of 60 points, 5 left");
-    expect(await costs()).toEqual(["AffinityLantern Guild20", "Unitsnot chosen10", "Battle Affinitynot chosen10", "Traits15"]);
+    expect(sum()).toBe("35 of 60 points, 25 left");
+    // What is not chosen says what it will cost, and does not count.
+    expect(await costs()).toEqual([
+      "AffinityLantern Guild20",
+      "Unitsnot chosen, 10 points",
+      "Battle Affinitynot chosen, 10 points",
+      "Populationnot chosen, 0 points",
+      "Traits15",
+    ]);
     expect(router.state.location.search).toBe("?view=custom&affinity=Faction_Lantern&take=Trait_Chair%2CTrait_Boots");
     await press(box("Heavy Boots"));
-    expect(sum()).toBe("50 of 60 points, 10 left");
+    expect(sum()).toBe("30 of 60 points, 30 left");
   });
 
   it("has the Units of one faction and the Battle Affinity of another", async () => {
     answer.battleAffinities[0].points = 20;
     const router = await openAt(listed);
     await press(box("Lamp Crew"));
-    expect(await costs()).toEqual(["Affinitynot chosen", "UnitsLamp Crew10", "Battle Affinitynot chosen10", "Traits0"]);
+    expect((await costs()).slice(0, 3)).toEqual([
+      "Affinitynot chosen, 10 to 20 points",
+      "UnitsLamp Crew10",
+      "Battle Affinitynot chosen, 10 to 20 points",
+    ]);
     await press(box("Night Eyes"));
     expect((await costs())[2]).toBe("Battle AffinityNight Eyes20");
     expect(sum()).toBe("30 of 60 points, 30 left");
@@ -284,13 +304,14 @@ describe("a faction of one's own", () => {
 
   it("says which Units cannot go with its affinity, until the player takes them out", async () => {
     await openAt(`${listed}&units=Faction_Reed&affinity=Faction_Lantern`);
-    expect(page().getByText("need a look")).toBeInTheDocument();
+    const besideTheSum = () => page().queryByText("One part does not fit");
+    expect(besideTheSum()).toBeInTheDocument();
     await look();
     expect(own().getByText(/^Bird Crew need the affinity of the Reed Folk/)).toBeInTheDocument();
     // Another affinity takes the place of the first.
     await press(box("Reed Folk"));
     expect(ticked()).toEqual(["Reed Folk", "Bird Crew"]);
-    expect(page().queryByText("need a look")).not.toBeInTheDocument();
+    expect(besideTheSum()).not.toBeInTheDocument();
     await look();
     expect(own().queryByText(/^Bird Crew need/)).not.toBeInTheDocument();
     expect(box("Lamp Crew")).toHaveAccessibleDescription("Not with the Reed Folk, your affinity");
@@ -302,15 +323,15 @@ describe("a faction of one's own", () => {
   });
 
   it("can cost too much: that locks nothing", async () => {
-    await openAt(`${listed}&affinity=Faction_Lantern&take=Trait_Anybody,Trait_Chair`);
+    await openAt(`${listed}&affinity=Faction_Lantern&take=Trait_Anybody,Trait_Chair,Trait_Borrowed`);
     expect(sum()).toBe("65 of 60 points, 5 over");
     expect(box("Heavy Boots")).not.toHaveAttribute("aria-disabled");
   });
 
   it("says what a trait gives back, and which affinity is missing", async () => {
     await openAt(`${listed}&take=Trait_NoLamps,Trait_Chair`);
-    expect(await costs()).toEqual(["Affinitynot chosen", "Unitsnot chosen10", "Battle Affinitynot chosen10", "Traitsof which −55"]);
-    expect(sum()).toBe("25 of 60 points, 35 left");
+    expect((await costs()).at(-1)).toBe("Traitsof which −55");
+    expect(sum()).toBe("5 of 60 points, 55 left");
   });
 
   it("locks what cannot go with a trait that it has, and says why where the keyboard is", async () => {
@@ -358,7 +379,11 @@ describe("a faction of one's own", () => {
     const moss: TraitForSale = { ...rushes, trait: { ...rushes.trait, ref: { kind: "trait", key: "Trait_Moss", name: "Moss" } }, notWith: [rushes.trait.ref] };
     rushes.notWith = [moss.trait.ref];
     reeds.traits.push(moss);
-    await openAt(`${listed}&affinity=Faction_Reed`);
+    await openAt(`${listed}&affinity=Faction_Reed&units=Faction_Lantern`);
+    expect(page().getByText("2 things to sort out")).toBeInTheDocument();
+    await look();
+    await press(own().getByRole("button", { name: "Take it out" }));
+    expect(page().getByText("One trait still to choose")).toBeInTheDocument();
     await look();
     expect(own().getByText(/^Choose one:/)).toHaveTextContent("Choose one: Rushes, Moss");
     await press(box("Moss"));
@@ -366,10 +391,10 @@ describe("a faction of one's own", () => {
     expect(own().queryByText(/^Choose one:/)).not.toBeInTheDocument();
   });
 
-  it("has the Units and the Battle Affinity too when it starts as a faction of the game", async () => {
+  it("has the Units, the Battle Affinity and the Population too when it starts as a faction of the game", async () => {
     const router = await openAt(listed);
     await start("Lantern Guild");
-    expect(router.state.location.search).toContain("affinity=Faction_Lantern&units=Faction_Lantern&battle=Faction_Lantern");
+    expect(router.state.location.search).toContain("affinity=Faction_Lantern&units=Faction_Lantern&battle=Faction_Lantern&people=Population_Wicks");
     await look();
     expect(startAs()).toHaveDisplayValue("Lantern Guild");
     await press(box("Lamp Crew"));
@@ -396,35 +421,36 @@ describe("a faction of one's own", () => {
   it("says when the game's own faction comes to more than a player has", async () => {
     trait("Anything Goes").factions = [affinity(1)];
     trait("Heavy Boots").factions = [affinity(1)];
-    trait("A Chair at the Top").factions = [affinity(1)];
+    Object.assign(trait("A Chair at the Top"), { factions: [affinity(1)], points: 40 });
     await openAt(listed);
     await start("Owl Court");
-    const words = "The game's own Owl Court come to 65 by this count. Whether the game counts the same way is not known.";
+    const words = "The game's own Owl Court come to 75 by this count. Whether the game counts the same way is not known.";
     expect(page().getByText(words)).toBeInTheDocument();
     await press(box("No Lamps"));
     expect(page().queryByText(words)).not.toBeInTheDocument();
   });
 
   it("can be all that the table shows, or what still fits", async () => {
+    trait("A Chair at the Top").points = 25;
     await openAt(`${listed}&affinity=Faction_Owl&take=Trait_Anybody`);
     await pressInParts("Mine");
     expect(names()).toEqual(["Owl Court", "Anything Goes"]);
-    expect(page().getByText("2 of 15 parts")).toBeInTheDocument();
+    expect(page().getByText("2 of 17 parts")).toBeInTheDocument();
     await pressInParts("What fits");
     expect(own().getByRole("button", { name: "Mine" })).toHaveAttribute("aria-pressed", "false");
-    // 10 points are left. The cheapest Units and the cheapest Battle Affinity are paid already.
-    expect(names()).toEqual(["Lamp Crew", "Night Eyes", "Heavy Boots", "No Lamps", "Rope at Once", "A Chair at the Top"]);
+    // 30 points are left, and then 5.
+    expect(names()).toEqual(["Lamp Crew", "Night Eyes", "Wicks", "Toads", "Heavy Boots", "No Lamps", "Rope at Once", "A Chair at the Top"]);
     await press(box("A Chair at the Top"));
-    expect(names()).toEqual(["Lamp Crew", "Night Eyes", "No Lamps"]);
+    expect(names()).toEqual(["Wicks", "Toads", "Heavy Boots", "No Lamps"]);
     await press(page().getByRole("button", { name: "Remove the filter What fits" }));
-    expect(names()).toHaveLength(15);
+    expect(names()).toHaveLength(17);
   });
 
   it("says so when the filter leaves nothing", async () => {
     await openAt(`${listed}&show=mine`);
     expect(page().getByText("No part with these filters.")).toBeInTheDocument();
     await press(page().getByRole("button", { name: "Without filters" }));
-    expect(names()).toHaveLength(15);
+    expect(names()).toHaveLength(17);
   });
 
   it("can be cleared", async () => {
@@ -435,11 +461,12 @@ describe("a faction of one's own", () => {
   });
 
   it("says what a link has that the game has not", async () => {
-    await openAt(`${listed}&affinity=Faction_Gone&units=Faction_Gone&battle=Faction_Gone&take=Trait_Boots,Trait_Gone`);
+    await openAt(`${listed}&affinity=Faction_Gone&units=Faction_Gone&battle=Faction_Gone&people=Gone&take=Trait_Boots,Trait_Gone`);
     await look();
     expect(own().getByText("The affinity of this link is not in the game any more.")).toBeInTheDocument();
     expect(own().getByText("The Units of this link are not in the game any more.")).toBeInTheDocument();
     expect(own().getByText("The Battle Affinity of this link is not in the game any more.")).toBeInTheDocument();
+    expect(own().getByText("The Population of this link is not in the game any more.")).toBeInTheDocument();
     expect(own().getByText("One trait of this link is not in the game any more.")).toBeInTheDocument();
     expect(ticked()).toEqual(["Heavy Boots"]);
   });
@@ -522,28 +549,28 @@ describe("a faction of one's own", () => {
     await openAt(listed);
     expect(parts()).not.toBeInTheDocument();
     await press(box("Heavy Boots"));
-    expect(sum()).toBe("25 of 60 points, 35 left");
+    expect(sum()).toBe("5 of 60 points, 55 left");
     await pressInParts("Mine");
     expect(own().getByText("By our count.")).toBeInTheDocument();
     expect(names()).toEqual(["Heavy Boots"]);
     // The title does not say any more how much is left.
-    expect(page().getByRole("list", { name: "Filters that are on" })).toHaveTextContent("1 of 15 parts");
+    expect(page().getByRole("list", { name: "Filters that are on" })).toHaveTextContent("1 of 17 parts");
     await pressInParts("Clear");
     expect(parts()).not.toBeInTheDocument();
-    expect(names()).toHaveLength(15);
+    expect(names()).toHaveLength(17);
   });
 
   it("keeps its sum in view when the title has gone by, with all that opens from there", async () => {
     await openAt(`${listed}&affinity=Faction_Lantern&units=Faction_Reed`);
-    const words = "40 of 60 points, 20 left";
+    const words = "30 of 60 points, 30 left";
     expect(page().getAllByText(words)).toHaveLength(1);
     act(() => goBy(true));
     expect(page().getAllByText(words)).toHaveLength(2);
-    expect(page().getByText("Some parts need a look")).toBeInTheDocument();
+    expect(page().getAllByText("One part does not fit")).toHaveLength(2);
     await press(page().getAllByRole("button", { name: "Your parts" })[1]);
     await press(own().getByRole("button", { name: "Take it out" }));
     expect(ticked()).toEqual(["Lantern Guild"]);
     act(() => goBy(false));
-    expect(page().getAllByText(words)).toHaveLength(1);
+    expect(page().getAllByText("20 of 60 points, 40 left")).toHaveLength(1);
   });
 });

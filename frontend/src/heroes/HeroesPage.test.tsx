@@ -163,11 +163,22 @@ describe("the heroes", () => {
   it("can be asked where they help: a Haven is no use to who looks for a councilor", async () => {
     const router = await openAt("/heroes?helps=dust");
     expect(shown()).toContain("Wick");
-    expect(button("In battle 0")).toBeDisabled();
+    expect(button("Has a battle trait 0")).toBeDisabled();
     await choose("Where it helps", "In a Haven");
     expect(router.state.location.search).toBe("?helps=dust&where=haven");
     expect(shown()).toContain("Wick");
     await choose("Where it helps", "In the Council");
+    expect(shown()).not.toContain("Wick");
+  });
+
+  it("have a battle trait unless they only learn faster", async () => {
+    const stories = (icon: string) => [{ text: [{ text: "+10% " }, { text: " Stories on Hero", icon }] }];
+    const drowsy = { ref: { kind: "trait" as const, key: "HeroTrait_Drowsy", name: "Drowsy" }, effects: stories("Health"), counted: false };
+    const reader = invented.traits.at(-1)!;
+    vi.stubGlobal("fetch", async () => Response.json({ ...invented, traits: [drowsy, { ...reader, effects: stories("Experience") }] }));
+    await openAt("/heroes?where=battle");
+
+    expect(shown()).toContain("Ember");
     expect(shown()).not.toContain("Wick");
   });
 
@@ -341,7 +352,7 @@ describe("the details of a hero", () => {
 
   it("says what it gives to the Council only where the row has no room for all of it", async () => {
     await openAt("/heroes?open=Hero_Ember");
-    expect(fact("In the Council")).toBe("Oil for All");
+    expect(fact("In the Council")).toBe("Oil for All, works in any seat");
     await click(button("Wick"));
     expect(rowOf("Wick").cells[5]).toContain("more");
     expect(brings("Long Naps")).toContain("+4 Slippers");

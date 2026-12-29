@@ -1,10 +1,11 @@
 import { PlaceLink } from "@/app/PlaceLink";
 import { usePartInView } from "@/app/place";
 import type { QuestStep, QuestStoryAnswer, QuestStop } from "@/game/questTypes";
-import { anyOf, textInWords } from "@/game/words";
+import { anyOf } from "@/game/words";
 import { chaptersOf, flatSteps, headsOf, type Chapter } from "./chapters";
 import { useQuestInView } from "./partInBook";
 import { StepLink } from "./StepLink";
+import { taskInWords } from "./tasks";
 import styles from "./StoryChapters.module.css";
 
 interface StoryChaptersProps {
@@ -100,5 +101,6 @@ const Road = ({ after }: { after: string[] }) => after.length > 0 && <p classNam
 function stepInWords({ place, answers }: QuestStep, road: string[]): string {
   const words = answers.flatMap(({ word }) => word ?? []);
   const after = place.after.join() !== road.join() && `after ${anyOf(place.after)}`;
-  return [after, words.length > 0 && anyOf(words)].filter(Boolean).join(": ") || textInWords(answers[0]?.tasks[0]?.objective ?? []) || "No task";
+  const task = answers.at(0)?.tasks.at(0);
+  return [after, words.length > 0 && anyOf(words)].filter(Boolean).join(": ") || (task && taskInWords(task)) || "No task";
 }

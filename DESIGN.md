@@ -65,6 +65,8 @@ the rows.
 4. **The left side is for filters**, and it is closed at first. Closed it takes no room. What is on also stands in the title, with an
    x to take it off, so nobody wonders where the rows went. On pages made for reading and in the Codex the chapters or
    kinds stand there instead, open at first; they can be closed too.
+   In a small window the parts of a page to read are behind one button in a line that stays in view (`PagePartsLine`), so that every
+   part is two touches away.
 5. **The factions are a dropdown in the bar**, in the same style as its buttons.
 6. **What changes every row belongs to the table**, such as veterancy, and never to a single unit.
 7. **"Good against" is a filter and a line in the opened row**, never a row of icons at the top.

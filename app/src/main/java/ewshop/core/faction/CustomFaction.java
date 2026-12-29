@@ -15,13 +15,14 @@ import java.util.Optional;
  * @param affinities      by name; a player takes one
  * @param rosters         of Units, by the name of their faction
  * @param battleAffinities by the name of their faction; those that a quest gives come last
- * @param populations     that its Cities can begin with
+ * @param peoples         that its Cities can begin with: those of the factions that a player can choose come first, each by name
+ * @param leaders         that can stand for it, by name
  * @param noQuests        what the game says about the quests of such a faction; empty when it says nothing
  * @param groups          of traits, in the order of the game
  * @param forTheComputer  traits that say how the computer plays the faction, by name
  */
 public record CustomFaction(int points, List<Affinity> affinities, List<Roster> rosters, List<BattleAffinity> battleAffinities,
-                            Populations populations, Optional<List<Piece>> noQuests, List<Group> groups, List<Ref> forTheComputer) {
+                            List<People> peoples, List<Leader> leaders, Optional<List<Piece>> noQuests, List<Group> groups, List<Ref> forTheComputer) {
 
     /**
      * @param effects all that it does for the whole empire, as on the page of its faction
@@ -56,8 +57,15 @@ public record CustomFaction(int points, List<Affinity> affinities, List<Roster> 
     /** @param faction that begins with it; empty for one that a quest gives. The game file does not say whether a player can choose that */
     public record BattleAffinity(Trait trait, Optional<Ref> faction, int points) {}
 
-    /** @param points the most that one of them costs */
-    public record Populations(int count, int points) {}
+    /** @param faction major or minor, that begins with it */
+    public record People(Ref ref, Optional<Ref> faction, int points, List<EffectLine> effects) {}
+
+    /**
+     * The game file has no price and no effect for one.
+     *
+     * @param faction that has it as its own
+     */
+    public record Leader(String name, Optional<Ref> faction) {}
 
     /**
      * @param title   in the words of the game, such as Defense

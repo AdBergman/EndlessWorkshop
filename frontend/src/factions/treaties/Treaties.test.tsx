@@ -28,6 +28,12 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, "scrollIntoView");
 });
 
+/** The list comes when its tab is opened. */
+async function arrived() {
+  await screen.findByRole("button", { name: /^Filters/ });
+  await act(async () => undefined);
+}
+
 async function openAt(address: string) {
   const router = createMemoryRouter([{ path: "*", element: <AppRoutes /> }], { initialEntries: [address] });
   await act(async () =>
@@ -38,7 +44,7 @@ async function openAt(address: string) {
     ),
   );
   await screen.findByRole("heading", { level: 1 });
-  await act(async () => undefined);
+  if (address !== "/factions") await arrived();
   return router;
 }
 
@@ -63,6 +69,7 @@ describe("the list of the treaties", () => {
     const paidIn = answer.treaties[0].toPropose.paidIn.name;
     await openAt("/factions");
     await press(page().getByRole("link", { name: "Treaties" }));
+    await arrived();
     expect(rows()).toEqual([
       ["Treaty", "What it does", "What it needs first", "To propose", "To revoke"],
       ["In peace, both sides sign 1 all free to propose"],

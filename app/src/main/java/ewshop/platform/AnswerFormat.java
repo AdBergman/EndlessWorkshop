@@ -19,6 +19,7 @@ import ewshop.core.codex.EffectRow;
 import ewshop.core.codex.Entry;
 import ewshop.core.codex.Status;
 import ewshop.core.quest.Amount;
+import ewshop.core.quest.Answer;
 import ewshop.core.quest.Event;
 import ewshop.core.quest.Outcome;
 import ewshop.core.quest.Outcomes;
@@ -84,6 +85,7 @@ class AnswerFormat implements WebMvcConfigurer {
                 .addMixIn(QuestRow.class, OnlyWhenTrue.class)
                 .addMixIn(Place.class, OnlyWhenTrue.class)
                 .addMixIn(Step.class, OnlyWhenTrue.class)
+                .addMixIn(Answer.class, OnlyWhenTrue.class)
                 .addMixIn(Task.class, OnlyWhenTrue.class)
                 .addMixIn(Amount.class, OnlyWhenTrue.class)
                 .addMixIn(Amount.Table.class, OnlyWhenTrue.class)
@@ -127,8 +129,10 @@ class AnswerFormat implements WebMvcConfigurer {
         @JsonInclude(Include.NON_DEFAULT) boolean afterFailure();
         @JsonInclude(Include.NON_DEFAULT) boolean canBeSkipped();
         @JsonInclude(Include.NON_DEFAULT) boolean atOnce();
+        @JsonInclude(Include.NON_DEFAULT) boolean decided();
         @JsonInclude(Include.NON_DEFAULT) boolean mostOften();
         @JsonInclude(Include.NON_DEFAULT) boolean last();
+        @JsonInclude(Include.NON_DEFAULT) boolean slip();
         @JsonInclude(Include.NON_DEFAULT) boolean negative();
         @JsonInclude(Include.NON_DEFAULT) boolean endsEarlier();
         @JsonInclude(Include.NON_DEFAULT) boolean percent();

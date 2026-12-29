@@ -616,8 +616,10 @@ export interface CustomFactionAnswer {
   rosters: { ref: Ref; faction: Ref; points: number; onlyFor: Ref[]; notFor: Ref[] }[];
   /** Without a faction a quest gives it, and the game data does not say whether a player can choose it. Those are last. */
   battleAffinities: { trait: FactionTrait; faction?: Ref; points: number }[];
-  /** That its Cities can begin with. `points` is the most that one of them costs. */
-  populations: { count: number; points: number };
+  /** That its Cities can begin with; a player takes one. Those of the major factions come first, each by name. `faction` begins with it. */
+  peoples: { ref: Ref; faction?: Ref; points: number; effects: EffectLine[] }[];
+  /** That can stand for it, by name. The game data has no price and no effect for one. */
+  leaders: { name: string; faction?: Ref }[];
   /** What the game says about the quests of such a faction. */
   noQuests?: Text;
   /** Of traits, in the order of the game. Those for the affinity of one faction come last. */

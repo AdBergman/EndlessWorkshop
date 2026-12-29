@@ -413,11 +413,11 @@ describe("the details of a District", () => {
     );
   });
 
-  it("does not say again what its row says of the neighbours, only where it has no row", async () => {
+  it("says of the neighbours in its row only how they count, and all of it where it has no row", async () => {
     answer = besideAPost;
     const router = await openAt("/cities?open=District_HeroDen");
     expect(cell("Attic", "From its neighbours")).toBe("Beside a Lamp Post +1 Dust");
-    expect(details().queryByRole("heading", { name: "Gains from its neighbours" })).not.toBeInTheDocument();
+    expect(section("Gains from its neighbours")).toBe("A second Lamp Post adds nothing");
     await act(() => router.navigate("/cities?open=District_HeroDen&q=nothing"));
     expect(section("Gains from its neighbours")).toBe("Beside a Lamp Post +1 Dust A second one adds nothing");
     await click(details().getByRole("button", { name: "Lamp Post" }));
@@ -897,6 +897,17 @@ describe("Approval, a page to read", () => {
     expect(screen.getByText("Every City starts with 35 Approval.")).toBeInTheDocument();
     await click(within(screen.getByRole("navigation", { name: "On this page" })).getByRole("link", { name: "Too many Cities" }));
     expect(router.state.location.hash).toBe("#too-many-cities");
+    expect(screen.getByRole("heading", { level: 2, name: "Too many Cities" })).toHaveFocus();
+  });
+
+  it("has its chapters behind the one that is read, on a phone", async () => {
+    onPhone();
+    await openAt(at);
+    // jsdom draws nothing, so here a reader has always reached the last one.
+    const chapters = screen.getByRole("button", { name: "All that costs Approval" });
+    await click(chapters);
+    await click(within(screen.getByRole("navigation", { name: "On this page" })).getByRole("link", { name: "Too many Cities" }));
+    expect(chapters).toHaveAttribute("aria-expanded", "false");
     expect(screen.getByRole("heading", { level: 2, name: "Too many Cities" })).toHaveFocus();
   });
 

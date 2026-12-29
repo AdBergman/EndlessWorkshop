@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { QuestSearchAnswer, QuestSpot } from "@/game/questSearchTypes";
 import type { QuestRow } from "@/game/questTypes";
 import { Notes } from "@/parts/HowItWorks";
@@ -17,19 +17,20 @@ interface HitsProps {
   answer: QuestSearchAnswer;
   /** The tab that is open. What it is about stands first. */
   isEvents: boolean;
+  showAll: () => void;
 }
 
 /** What has the words of a search, each with everything that its row says elsewhere: the hit is the answer. */
-export function Hits({ answer: { q, quests, events }, isEvents }: HitsProps) {
+export function Hits({ answer: { q, quests, events }, isEvents, showAll }: HitsProps) {
   const place = useRef<HTMLDivElement>(null);
   useMarks(place, q);
   const ofQuests = (
-    <Found key="quests" name="Quests" isOfTab={!isEvents} {...quests}>
-      <QuestTable one="Quest" what="What to do and what you get" rows={quests.hits.map(questRow)} />
+    <Found key="quests" name="Quests" isOfTab={!isEvents} showAll={showAll} {...quests}>
+      <QuestTable one="Quest" what="What to do and what you get" rows={withTheirCopies(quests.hits).map(questRow)} />
     </Found>
   );
   const ofEvents = (
-    <Found key="events" name="Events" isOfTab={isEvents} {...events}>
+    <Found key="events" name="Events" isOfTab={isEvents} showAll={showAll} {...events}>
       <EventTable rows={events.hits.map(({ row, spot }) => ({ event: row, above: <Sentence spot={spot} /> }))} />
     </Found>
   );
@@ -47,29 +48,64 @@ interface FoundProps {
   isOfTab: boolean;
   found: number;
   hits: unknown[];
+  showAll: () => void;
   children: ReactNode;
 }
 
-const Found = ({ name, isOfTab, found, hits, children }: FoundProps) =>
-  found > 0 && (
-    <section aria-labelledby={`found-${name}`} className={styles.found}>
+function Found({ name, isOfTab, found, hits, showAll, children }: FoundProps) {
+  const section = useRef<HTMLElement>(null);
+  /** How many rows there were when somebody asked for all: the keyboard goes on with the first new one. */
+  const before = useRef(0);
+  const rows = () => section.current?.querySelectorAll<HTMLElement>("[data-opens]") ?? [];
+  useEffect(() => {
+    if (before.current > 0 && document.activeElement === document.body) rows()[before.current]?.focus({ preventScroll: true });
+    before.current = 0;
+  }, [hits.length]);
+  if (found === 0) return null;
+  return (
+    <section ref={section} aria-labelledby={`found-${name}`} className={styles.found}>
       <h2 id={`found-${name}`} className={isOfTab ? "heard" : undefined}>
         {name} <small>{found}</small>
       </h2>
       {children}
       {found > hits.length && (
         <Notes>
-          These are the best {hits.length} of {found}. With more words there are fewer.
+          These are the best {hits.length} of {found}. With more words there are fewer.{" "}
+          <button
+            className="link"
+            onClick={() => {
+              before.current = rows().length;
+              showAll();
+            }}
+          >
+            Show all {found}
+          </button>
         </Notes>
       )}
     </section>
   );
+}
 
 /** Where the words stand in something that no row says. */
 const Sentence = ({ spot }: { spot: QuestSpot }) =>
   (spot.in === "story" || spot.in === "talk") && spot.line && <p className={styles.sentence}>“{spot.line.replace(/…\.+/g, "…")}”</p>;
 
-function questRow({ row, spot }: { row: QuestRow; spot: QuestSpot }): NameRow {
+type Hit = QuestSearchAnswer["quests"]["hits"][number] & { copies?: QuestRow[] };
+
+/** The road after a failure has most steps of a story once more. Such a step stands with the first one, and not in a row of its own. */
+function withTheirCopies(hits: Hit[]): Hit[] {
+  const isCopyOf = ({ place: copy }: QuestRow, { place }: QuestRow) =>
+    !!copy?.afterFailure &&
+    !!place &&
+    !place.afterFailure &&
+    copy.faction.key === place.faction.key &&
+    placeInWords({ ...copy, afterFailure: undefined }) === placeInWords(place);
+  return hits
+    .filter(({ row }) => !hits.some((other) => isCopyOf(row, other.row)))
+    .map((hit) => ({ ...hit, copies: hits.map(({ row }) => row).filter((row) => isCopyOf(row, hit.row)) }));
+}
+
+function questRow({ row, spot, copies = [] }: Hit): NameRow {
   const { ref, place, factions, answers } = row;
   // The row only says "One of 38 pieces of equipment".
   const isInLot = answers.flatMap(givesOf).some(({ shown, notShown }) =>
@@ -83,7 +119,14 @@ function questRow({ row, spot }: { row: QuestRow; spot: QuestSpot }): NameRow {
         {ref.name}
       </StepLink>
     ),
-    says: place ? [place.faction.name, placeInWords(place)] : kindInWords(row),
+    says: [
+      ...(place ? [place.faction.name, placeInWords(place)] : kindInWords(row)),
+      ...copies.map((copy) => (
+        <StepLink key={copy.ref.key} stop={{ quest: copy.ref, place: copy.place }}>
+          Also after a failure
+        </StepLink>
+      )),
+    ],
     what: (
       <>
         <Sentence spot={spot} />
@@ -92,9 +135,9 @@ function questRow({ row, spot }: { row: QuestRow; spot: QuestSpot }): NameRow {
           <ul className={table.lines}>
             {answers.map((answer, index) => {
               const { word, tasks } = answer;
-              // The task with the words goes first.
+              // The task with the words goes first, but not a way out: it stands behind what it is the way out of.
               const task = index === spot.answer && spot.task !== undefined ? tasks[spot.task] : undefined;
-              const lines = linesOf(task ? { ...answer, tasks: [task, ...tasks.filter((other) => other !== task)] } : answer);
+              const lines = linesOf(task && !task.instead ? { ...answer, tasks: [task, ...tasks.filter((other) => other !== task)] } : answer);
               return (
                 <Row
                   key={index}

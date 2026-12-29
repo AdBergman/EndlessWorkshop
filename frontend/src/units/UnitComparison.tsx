@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useAddress } from "@/app/useAddress";
 import { abilityIcon } from "@/game/abilityIcons";
 import { Emblem } from "@/game/Emblem";
@@ -13,7 +13,7 @@ import { signed } from "@/game/words";
 import { Fold } from "@/parts/HowItWorks";
 import { Icon } from "@/parts/Icon";
 import { NumberChoice } from "@/parts/NumberChoice";
-import { thenToCount } from "@/parts/thenToCount";
+import { WholeWindow } from "@/parts/WholeWindow";
 import { AbilitySigns } from "./AbilitySigns";
 import { figures, isBetter, type Figure } from "./figures";
 import { HowAFightWorks } from "./HowAFightWorks";
@@ -66,10 +66,6 @@ const inAddress = (some: AtLevel[]) => ({ compare: some.map(({ ref }) => ref.key
 /** Units beside each other, as large as the window. */
 function Compared({ compared, units, veterancy, ...known }: UnitComparisonProps & { compared: AtLevel[] }) {
   const { params, go, adjust } = useAddress();
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
-  }, []);
   // Never the Era of the reader's own game: a link shows the same to everyone.
   const era = readEra(params.get("at")) ?? firstEraOf(...compared);
   const isPair = compared.length === 2;
@@ -87,48 +83,36 @@ function Compared({ compared, units, veterancy, ...known }: UnitComparisonProps 
     />
   );
   return (
-    <dialog
-      ref={dialog}
-      className={`${styles.dialog} ${isPair ? styles.pair : ""}`}
+    <WholeWindow
+      label="Compare units"
+      title="Compare"
+      onClose={() => go(noComparison)}
+      className={`${styles.content} ${isPair ? styles.pair : ""}`}
       style={{ "--many": compared.length } as CSSProperties}
-      aria-label="Compare units"
-      onClose={() => {
-        // Opened by its address, it has no button to go back to.
-        if (document.activeElement === document.body) thenToCount(() => go(noComparison));
-        else go(noComparison);
-      }}
     >
-      <div className={styles.head}>
-        <h2>Compare</h2>
-        <button className={styles.close} aria-label="Close" onClick={() => dialog.current?.close()}>
-          ✕
-        </button>
-      </div>
-      <div className={styles.content}>
-        <Numbers
-          compared={compared}
-          shown={[...figures, ...priceFigures(compared, era)]}
-          sideOf={sideOf}
-          percent={known.criticalDamagePercent}
-        >
-          <NumberChoice
-            label="Prices in Era"
-            numbers={Array.from({ length: erasToChoose }, (_, index) => index + 1)}
-            chosen={era}
-            onChoose={(one) => adjust({ at: `${one}` })}
-          />
-          {!isPair && <p>The differences are from the {compared[0].ref.name}. Press another name to measure from that one.</p>}
-          {levels.map((level) => (
-            <p key={level}>{gainedInWords(level, gainedAt(level, veterancy))}</p>
-          ))}
-          <p>This does not say who wins: class, ground and striking back are not counted.</p>
-        </Numbers>
-        <Fold title="How a fight works">
-          <HowAFightWorks {...known} units={units} />
-        </Fold>
-        <WhatTheyDo compared={compared} {...known} />
-      </div>
-    </dialog>
+      <Numbers
+        compared={compared}
+        shown={[...figures, ...priceFigures(compared, era)]}
+        sideOf={sideOf}
+        percent={known.criticalDamagePercent}
+      >
+        <NumberChoice
+          label="Prices in Era"
+          numbers={Array.from({ length: erasToChoose }, (_, index) => index + 1)}
+          chosen={era}
+          onChoose={(one) => adjust({ at: `${one}` })}
+        />
+        {!isPair && <p>The differences are from the {compared[0].ref.name}. Press another name to measure from that one.</p>}
+        {levels.map((level) => (
+          <p key={level}>{gainedInWords(level, gainedAt(level, veterancy))}</p>
+        ))}
+        <p>This does not say who wins: class, ground and striking back are not counted.</p>
+      </Numbers>
+      <Fold title="How a fight works">
+        <HowAFightWorks {...known} units={units} />
+      </Fold>
+      <WhatTheyDo compared={compared} {...known} />
+    </WholeWindow>
   );
 }
 

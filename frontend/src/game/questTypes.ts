@@ -98,6 +98,8 @@ export interface QuestAnswerOption {
   word?: string;
   /** The game picks one of them when the quest begins. The way out, for when no other is possible, stands last. */
   tasks: QuestTask[];
+  /** Nothing is drawn: what the player has or did decides, and never are two of the tasks possible at once. Those that are `instead` stand apart. */
+  decided?: true;
   /** What the answer brings. Absent: it depends on the task, and each task has its own `gives`. */
   gives?: Outcomes;
 }
@@ -105,7 +107,7 @@ export interface QuestAnswerOption {
 export interface QuestTask {
   /** What counts, in the words of the game's own window. Null: with `atOnce` there is nothing to do; otherwise the file does not say it. */
   objective: Text | null;
-  /** Nothing to do: the answer decides at once, or the quest goes on by itself as soon as `onlyIf` holds. */
+  /** Nothing to do: the answer decides at once, or the quest goes on by itself. */
   atOnce?: true;
   /**
    * The same task with a higher number for those who have more already, the lowest first. The objective has the lowest. Empty: only one number.
@@ -119,7 +121,9 @@ export interface QuestTask {
   price: QuestPrice[];
   /** The game picks this task only if one of these holds. Empty: it can always come. */
   onlyIf: string[];
-  /** The game picks it at least twice as often as any other. How often it is, nobody can say. */
+  /** The same where `onlyIf` is empty, about places on the map and others. Both empty: it can always come. */
+  needs: string[];
+  /** Where it is possible, the game picks it at least twice as often as any other. How often it is, nobody can say. */
   mostOften?: true;
   /** What the Territory is like that the game marks for it, behind "The Territory is". Absent: it is about none, or the file does not say it. */
   territory?: string;
@@ -135,6 +139,8 @@ export interface QuestTask {
   ifItFails?: QuestStop;
   /** What makes it fail, where the file says it. */
   failsWhen: string[];
+  /** It gives a trait only to those who have it already, so nobody gets it: a slip of the game, as it seems. */
+  slip?: true;
   /** Only where it depends on the task. */
   gives?: Outcomes;
 }

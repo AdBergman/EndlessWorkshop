@@ -25,7 +25,7 @@ export function HowHeroesWork({ rules, hirePrices, attributes, classes }: Rules)
       )}
       <Mercenaries {...mercenaries} prices={hirePrices} />
       <Part title="Council">
-        <p>A Hero in the Council stays on the map.</p>
+        <p>A Hero in the Council stays on the map. What a Councilor gives works in any seat, not only in the one of the same name.</p>
         {seats && <Seats seats={seats} />}
         <p>
           Changes are free when a Monsoon starts.

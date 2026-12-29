@@ -8,18 +8,20 @@ export type Affinity = CustomFactionAnswer["affinities"][number];
 export type Roster = CustomFactionAnswer["rosters"][number];
 
 export type BattleAffinity = CustomFactionAnswer["battleAffinities"][number];
+export type People = CustomFactionAnswer["peoples"][number];
 
 /** What a player has put together so far. All of it stands in the address, so a link has it too. */
 export interface OwnFaction {
   affinity?: Affinity;
   units?: Roster;
   battleAffinity?: BattleAffinity;
+  people?: People;
   /** In the order of the table. */
   traits: TraitForSale[];
 }
 
 /** The values of the address that hold it. The first three name a faction of the game. */
-const PLACES = ["affinity", "units", "battle", "take"];
+const PLACES = ["affinity", "units", "battle", "people", "take"];
 export const NOTHING_CHOSEN: AddressChanges = Object.fromEntries(PLACES.map((place) => [place, null]));
 /** For a link that leads somewhere else on the page. */
 export const chosenIn = (params: URLSearchParams): AddressChanges => Object.fromEntries(PLACES.map((place) => [place, params.get(place)]));
@@ -30,6 +32,7 @@ export function ownFactionOf(answer: CustomFactionAnswer, params: URLSearchParam
     affinity: answer.affinities.find(({ faction }) => faction.key === params.get("affinity")),
     units: answer.rosters.find(({ faction }) => faction.key === params.get("units")),
     battleAffinity: answer.battleAffinities.find(({ faction }) => faction?.key === params.get("battle")),
+    people: answer.peoples.find(({ ref }) => ref.key === params.get("people")),
     traits: traitsOf(answer).filter(({ trait }) => keys.includes(trait.ref.key)),
   };
 }
@@ -43,12 +46,13 @@ const keysIn = (params: URLSearchParams) => [...new Set(params.get("take")?.spli
 export const taking = (traits: TraitForSale[]) => traits.map(({ trait }) => trait.ref.key).join(",");
 
 /** What an old link has and the game has not. */
-export function goneFrom(params: URLSearchParams, { affinity, units, battleAffinity, traits }: OwnFaction): string[] {
+export function goneFrom(params: URLSearchParams, { affinity, units, battleAffinity, people, traits }: OwnFaction): string[] {
   const gone = keysIn(params).length - traits.length;
   return [
     ...(params.get("affinity") && !affinity ? ["The affinity of this link is not in the game any more."] : []),
     ...(params.get("units") && !units ? ["The Units of this link are not in the game any more."] : []),
     ...(params.get("battle") && !battleAffinity ? ["The Battle Affinity of this link is not in the game any more."] : []),
+    ...(params.get("people") && !people ? ["The Population of this link is not in the game any more."] : []),
     ...(gone === 1 ? ["One trait of this link is not in the game any more."] : []),
     ...(gone > 1 ? [`${gone} traits of this link are not in the game any more.`] : []),
   ];
@@ -114,28 +118,30 @@ export function theGames(answer: CustomFactionAnswer, faction: string): AddressC
     affinity: affinity && faction,
     units: answer.rosters.some(isIts) ? faction : null,
     battle: answer.battleAffinities.some(isIts) ? faction : null,
+    people: answer.peoples.find(isIts)?.ref.key ?? null,
     take: taking(its),
   };
 }
 
 /** Whether a player has what the game's own faction has, no more and no less. */
-export function isLikeTheGames(answer: CustomFactionAnswer, { affinity, units, battleAffinity, traits }: OwnFaction): boolean {
+export function isLikeTheGames(answer: CustomFactionAnswer, { affinity, units, battleAffinity, people, traits }: OwnFaction): boolean {
   if (!affinity) return false;
   const like = theGames(answer, affinity.faction.key);
-  return (units?.faction.key ?? null) === like.units && (battleAffinity?.faction?.key ?? null) === like.battle && taking(traits) === like.take;
+  return (
+    (units?.faction.key ?? null) === like.units &&
+    (battleAffinity?.faction?.key ?? null) === like.battle &&
+    (people?.ref.key ?? null) === like.people &&
+    taking(traits) === like.take
+  );
 }
 
-const lowest = (parts: { points: number }[]) => Math.min(...parts.map(({ points }) => points));
 const sumOf = (traits: TraitForSale[]) => traits.reduce((sum, { points }) => sum + points, 0);
 
-/** Units and a Battle Affinity count as soon as anything does: every faction has them. Until a player has chosen, the cheapest count. */
-export function costOf({ points, rosters, battleAffinities }: CustomFactionAnswer, own: OwnFaction) {
-  const { affinity, traits } = own;
-  const units = own.units?.points ?? lowest(rosters);
-  const battleAffinity = own.battleAffinity?.points ?? lowest(battleAffinities);
+/** Only of what a player has chosen: the faction that the game starts from has no Units and no Battle Affinity. */
+export function costOf({ points }: CustomFactionAnswer, { affinity, units, battleAffinity, people, traits }: OwnFaction) {
   const forTraits = sumOf(traits);
-  const used = (affinity?.points ?? 0) + units + battleAffinity + forTraits;
-  return { units, battleAffinity, traits: forTraits, givenBack: sumOf(traits.filter((one) => one.points < 0)), used, left: points - used };
+  const used = [affinity, units, battleAffinity, people].reduce((sum, part) => sum + (part?.points ?? 0), forTraits);
+  return { traits: forTraits, givenBack: sumOf(traits.filter((one) => one.points < 0)), used, left: points - used };
 }
 
 export type Cost = ReturnType<typeof costOf>;

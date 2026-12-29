@@ -71,7 +71,8 @@ export function heroColumns(needs: ColumnNeeds): Column<KnownHero>[] {
     })),
     {
       id: "council",
-      title: "In the Council",
+      // "Discovery Councilor" is the kind of its effect, and no seat it has to have.
+      title: "In the Council, any seat",
       className: styles.afterNumbers,
       wraps: 190,
       place: "text",

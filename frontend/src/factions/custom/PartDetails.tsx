@@ -17,12 +17,12 @@ interface PartDetailsProps {
 
 /** Under the row of a part: of an affinity all that comes and goes with it, of the others what the file leaves open. */
 export function PartDetails({ part, own }: PartDetailsProps) {
-  const { ref, affinity, units, battleAffinity, trait } = part;
+  const { ref, affinity, units, battleAffinity, people, trait } = part;
   const from = useWhereFrom();
   return (
     <>
       <div>
-        {affinity ? <OfAffinity affinity={affinity} own={own} /> : <NotCertain {...part} />}
+        {affinity ? <OfAffinity affinity={affinity} own={own} /> : !people && <NotCertain {...part} />}
       </div>
       <div>
         <p>
@@ -31,7 +31,7 @@ export function PartDetails({ part, own }: PartDetailsProps) {
           </Link>
         </p>
         {/* As the data has it: an affinity goes by the name of its faction there. */}
-        <ForModders thing={{ ...(affinity ?? units ?? battleAffinity ?? trait), ref }} />
+        <ForModders thing={{ ...(affinity ?? units ?? battleAffinity ?? people ?? trait), ref }} />
       </div>
     </>
   );

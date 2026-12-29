@@ -10,7 +10,7 @@ import { leftForTraits, rangeOf, traitsOf } from "./words";
 
 /** Under the table: what holds for every faction that a player puts together. */
 export function HowItCounts({ answer }: { answer: CustomFactionAnswer }) {
-  const { points, affinities, rosters, battleAffinities, populations, noQuests, forTheComputer } = answer;
+  const { points, affinities, rosters, battleAffinities, peoples, leaders, noQuests, forTheComputer } = answer;
   const price = (parts: { points: number }[]) => rangeOf(parts.map((part) => part.points));
   const givingBack = traitsOf(answer).filter((one) => one.points < 0).map(({ trait }) => trait.ref.name);
   return (
@@ -18,7 +18,11 @@ export function HowItCounts({ answer }: { answer: CustomFactionAnswer }) {
       <Part title="Points">
         <p>
           A custom faction has {points} points. An affinity costs {price(affinities)}, Units {price(rosters)}, a Battle Affinity{" "}
-          {price(battleAffinities)}. If the game counts them all, {leftForTraits(answer)} points are left for traits. Not yet seen in the game.
+          {price(battleAffinities)}. With one of each, {leftForTraits(answer)} points are left for traits.
+        </p>
+        <p>
+          Only what you have chosen counts here: the faction that the game starts from has no Units and no Battle Affinity. The game's file does not
+          say whether a faction can go without them.
         </p>
         <p>
           A drawback costs points too.
@@ -30,9 +34,18 @@ export function HowItCounts({ answer }: { answer: CustomFactionAnswer }) {
       </Part>
       <Part title="Population and Leader">
         <p>
-          You choose one of {populations.count} <Link to={contentsAddress({ kind: "population" })}>Populations</Link>
-          {populations.points === 0 ? ", and none costs a point." : `, for up to ${populations.points} points.`} You also choose a Leader.
+          You choose one of {peoples.length} <Link to={contentsAddress({ kind: "population" })}>Populations</Link>. The game can refuse one with some
+          traits, and its file does not say with which.
         </p>
+        <p>You also choose a Leader. The file has no price and no effect for them:</p>
+        {/* Some names have a comma. */}
+        <ul>
+          {leaders.map(({ name, faction }) => (
+            <li key={name}>
+              {name} {faction && <span className="muted">({faction.name})</span>}
+            </li>
+          ))}
+        </ul>
       </Part>
       {noQuests && (
         <Part title="Quests">

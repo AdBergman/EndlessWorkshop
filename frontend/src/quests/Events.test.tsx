@@ -166,6 +166,15 @@ describe("an event", () => {
     expect(within(page().getByRole("navigation", { name: "Other quests" })).getByRole("link", { current: "page" })).toHaveTextContent("The Long Storm");
   });
 
+  it("says of an answer that nobody gets it, and has no column for it", async () => {
+    await openAt("/quests/events/Event_Storm");
+
+    expect(page().getByText(/^Nobody gets/)).toHaveTextContent(
+      "Nobody gets the answer “Sit in the dark”: it is only for the Owl Court, and the event never comes to them.",
+    );
+    expect(page().queryByRole("region", { name: "Sit in the dark" })).not.toBeInTheDocument();
+  });
+
   it("says first of all that the faction one plays never gets it", async () => {
     localStorage.setItem("myGame", JSON.stringify({ faction: owl }));
     await openAt("/quests/events/Event_Storm");
@@ -204,6 +213,10 @@ describe("an event", () => {
     ["100 Health refilled for the lost army", { sort: "health", amount: { value: 100 }, gain: true, where: "the lost army" }],
     ["The wet tile becomes sterile", { sort: "tileSterile", where: "the wet tile" }],
     ["You lose the Notable Old Pike for good", { sort: "notableLost", where: "Old Pike" }],
+    [
+      "You lose the Notable Old Pike for good Its effect in the Council goes too: +2 Lamps",
+      { sort: "notableLost", where: "Old Pike", does: [{ text: [{ text: "+2 Lamps" }] }] },
+    ],
     ["You lose the old Notable for good", { sort: "notableLost", where: "the old Notable" }],
     ["A new Camp or City at the wet tile", { sort: "settlement", where: "the wet tile" }],
   ])("has words for what no quest does: %s", async (words, what) => {

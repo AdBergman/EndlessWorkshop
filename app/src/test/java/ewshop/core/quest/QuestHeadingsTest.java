@@ -36,7 +36,7 @@ class QuestHeadingsTest {
 
     private static Quest awakening(String key, String next) {
         return quest(key, "The Bell").group(Optional.of(Group.AWAKENING)).factions(List.of(REED))
-                .answers(List.of(new Answer(Optional.empty(), List.of(task("Ring the bell", next)), Optional.empty()))).build();
+                .answers(List.of(new Answer(Optional.empty(), List.of(task("Ring the bell", next)), false, Optional.empty()))).build();
     }
 
     private static Task task(String objective, String next) {
@@ -58,12 +58,13 @@ class QuestHeadingsTest {
         List<Event.Choice> choices = Stream.of(answers)
                 .map(word -> new Event.Choice(word, Optional.empty(), List.of(), List.of(), List.of(), null, false, false)).toList();
         var event = new Event(new Ref(Kind.NARRATIVE_EVENT, "E", "Storm"), Event.Moment.TURN_BEGINS, List.of(), List.of(), List.of(), Optional.empty(), false,
-                List.of(), choices, List.of(), List.of());
+                List.of(), choices, List.of(), List.of(), List.of());
         return new QuestHeadings(new Quests(List.of(), List.of(), List.of())).of(event).description();
     }
 
     private static Answer answer(String word, String... objectives) {
-        return new Answer(Optional.ofNullable(word), Arrays.stream(objectives).map(objective -> task(objective, null)).toList(), Optional.empty());
+        return new Answer(Optional.ofNullable(word), Arrays.stream(objectives).map(objective -> task(objective, null)).toList(), false,
+                Optional.empty());
     }
 
     @Test

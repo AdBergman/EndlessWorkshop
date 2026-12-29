@@ -3,8 +3,8 @@ import type { EventRow } from "./eventTypes";
 import type { QuestRow } from "./questTypes";
 
 /**
- * GET /api/game/search/quests?q=&faction=. From two letters on. `faction` is the key of the one that the player has chosen: of equally good
- * hits, those that it can get come first.
+ * GET /api/game/search/quests?q=&faction=&most=. From two letters on. `faction` is the key of the one that the player has chosen: of equally
+ * good hits, those that it can get come first. `most`: how many of the quests and of the events, 20 if it is not said.
  */
 export interface QuestSearchAnswer {
   /** The question as it was typed. */
@@ -15,7 +15,7 @@ export interface QuestSearchAnswer {
 
 /** The best first: a name or a button, then a faction, a task, what an answer gives, the story, and in the end what somebody says. */
 export interface QuestHits<Row> {
-  /** How many there are. `hits` has the best 20 of them. */
+  /** How many there are. `hits` has the best of them. */
   found: number;
   hits: { row: Row; spot: QuestSpot }[];
 }

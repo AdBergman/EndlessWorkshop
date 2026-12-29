@@ -3,7 +3,7 @@
 }
 
 /* A screen reader knows it before it says something, and then it takes no room. */
-.look:empty {
+.toSortOut:empty {
   position: absolute;
 }
 

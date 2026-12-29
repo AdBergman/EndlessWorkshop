@@ -159,6 +159,7 @@ final class EffectReader {
     private static final String WRITTEN_BY_ATELIER = "propertyEffect";
     private static final Pattern ONE_NUMBER = Pattern.compile("\\d+(\\.\\d+)?( per [^+]+)?");
     private static final String WRITTEN_BY_HAND = "mapperLine";
+    private static final Pattern MORE_COST = Pattern.compile("\\+[\\d.]+%? (.*\\bCost)");
     private static final Pattern NOTHING = Pattern.compile("[+-]0%? ");
     /** "+1 Movement Points on Outside of battle". In its own lines the game says "Movement Points outside battle". */
     private static final Pattern OUTSIDE_BATTLE = Pattern.compile("( on| if)? Outside of battle\\b");
@@ -242,6 +243,7 @@ final class EffectReader {
                 .flatMap(line -> Stream.ofNullable(line.words)).filter(words -> UnknownForEachLevel.formulaOf(words).isPresent()));
         tooltips = export.sql(TOOLTIPS).query(Tooltip.class).stream().collect(toMap(Tooltip::path, Tooltip::target));
         correctTheTooltips(export);
+        sayWhatIsTakenOffACost();
         export.sql(GIVEN_AT_AN_EVENT).query(AtAnEvent.class).stream().forEach(this::sayTheAmount);
         new TraitLineReader(export, texts).wholeAmounts().forEach(this::sayTheWholeAmounts);
         applied = Stream.of(APPLIED, IN_BATTLE).flatMap(sql -> export.sql(sql).query(Applied.class).list().stream())
@@ -268,6 +270,17 @@ final class EffectReader {
         amounts.forEach((ability, found) -> Optional.ofNullable(tooltips.get(ability)).filter(lines::containsKey).ifPresent(tooltip ->
                 export.bad().leaveOutIfBad(ability, "tooltipAmounts", () -> nouns.name(ability, found.correct(lines.get(tooltip))))
                         .ifPresent(right -> lines.put(tooltip, right))));
+    }
+
+    /** "+0.5 Population Buyout Cost" is a discount: the price is "1.5 - Population Buyout Cost". */
+    private void sayWhatIsTakenOffACost() {
+        List<String> differences = lines.values().stream().flatMap(Stream::of).map(Line::text)
+                .filter(text -> text != null && text.contains(" - ")).toList();
+        lines.replaceAll((_, tooltip) -> Stream.of(tooltip).map(line -> Optional.ofNullable(line.text)
+                .map(MORE_COST::matcher).filter(Matcher::matches)
+                .filter(cost -> differences.stream().anyMatch(text -> text.contains(" - " + cost.group(1) + ")")))
+                .map(_ -> line.saying(line.text, new Amount(Optional.empty(), "-" + split(line.text).getFirst().words().substring(1))))
+                .orElse(line)).toArray(Line[]::new));
     }
 
     /**

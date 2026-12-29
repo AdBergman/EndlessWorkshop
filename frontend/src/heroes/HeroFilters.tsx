@@ -17,7 +17,8 @@ import { SearchBox } from "@/parts/Toolbar";
 import { findHeroes, kindsOfCouncilor, noFilters, partsOf, places, type KnownHero } from "./heroList";
 
 const ways: Source["way"][] = ["market", "draw", "quest"];
-const namesOfPlaces = { council: "In the Council", haven: "In a Haven", battle: "In battle" };
+/** Every Hero helps in battle, by its attributes. */
+const namesOfPlaces = { council: "In the Council", haven: "In a Haven", battle: "Has a battle trait" };
 
 interface HeroFiltersProps {
   answer: HeroesAnswer;

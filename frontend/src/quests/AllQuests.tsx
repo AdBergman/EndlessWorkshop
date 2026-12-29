@@ -140,8 +140,8 @@ function HowTheyWork({ group, quests }: { group: GroupOfQuests; quests: QuestRow
 function inShort(answers: QuestAnswerOption[]) {
   const words = answers.flatMap(({ word }) => word ?? []);
   if (words.length > 0) return words.join(" or ");
-  const [{ tasks }] = answers;
-  const others = tasks.length > 0 && otherTasksInWords(tasks);
+  const [{ tasks, decided }] = answers;
+  const others = tasks.length > 0 && otherTasksInWords(tasks, decided);
   return (
     <>
       <Objective task={tasks.at(0)} isAnswer={false} /> {others && <small>{others}</small>}
@@ -154,8 +154,13 @@ const nothing: Outcomes = { shown: [], notShown: [] };
 /** One row for each task of each answer. */
 const Lines = ({ quest: { answers }, ofVillages }: { quest: QuestRow; ofVillages: boolean }) => (
   <ul className={styles.lines}>
-    {answers.flatMap(({ word, tasks, gives }, answer) =>
-      tasks.map((task, index) => {
+    {answers.flatMap(({ word, tasks, decided, gives }, answer) => [
+      tasks.length > 1 && !decided && (
+        <li key={answer} className="muted">
+          The game picks one{word && ` after “${word}”`}:
+        </li>
+      ),
+      ...tasks.map((task, index) => {
         const { shown, notShown } = gives ?? task.gives ?? nothing;
         const others = ofVillages ? shown.filter(({ sort }) => sort !== "pacification") : shown;
         const pacifies = others.length < shown.length;
@@ -180,6 +185,6 @@ const Lines = ({ quest: { answers }, ofVillages }: { quest: QuestRow; ofVillages
           />
         );
       }),
-    )}
+    ])}
   </ul>
 );

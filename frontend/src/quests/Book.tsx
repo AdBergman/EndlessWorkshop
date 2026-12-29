@@ -62,7 +62,7 @@ function LoadedPart({ quest, reading, read, ruledOut }: Omit<PartProps, "stop"> 
   const before = linesOf(version?.talk?.before ?? [], as, opening.ruledOut);
   const after = linesOf(version?.talk?.after ?? [], as, before.ruledOut);
   const next = version && nextOf(quest, answer!, version);
-  const others = version && version.tasks.length > 0 && otherTasksInWords(version.tasks);
+  const others = version && version.tasks.length > 0 && otherTasksInWords(version.tasks, answers[answer!].decided);
 
   /** The address goes along with what the reader opens, and a step back leaves the book. */
   const pick = (answer: number, version: number) => {

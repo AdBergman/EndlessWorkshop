@@ -1,7 +1,7 @@
 import type { QuestRoad, QuestStep } from "@/game/questTypes";
 import { anyOf } from "@/game/words";
 import { AnswerRow } from "./AnswerRow";
-import { endingsOf, type ChapterHead } from "./chapters";
+import { earlyEndsOf, endingsOf, type ChapterHead } from "./chapters";
 import { bringsNothing, linesOf, rowsOf } from "./gives";
 import { Brings, Row } from "./Row";
 import { StepLink } from "./StepLink";
@@ -93,18 +93,28 @@ function Answers({ step, goesOn, meets }: { step: QuestStep; goesOn: boolean; me
   return (
     <ul>
       {!bringsNothing(always) && <Row className={styles.always} lines={[{ ...always, objective: <span className="muted">Whatever you do</span> }]} />}
-      {answers.map(({ word }, index) => (
-        <AnswerRow
-          key={index}
-          step={step}
-          word={word}
-          // Where it ends for all, the sign below says it.
-          lines={goesOn ? rows[index] : rows[index].map((line) => ({ ...line, ends: undefined }))}
-          nothing={nothing}
-          later={!meets && <Endings road={roads.find(({ after }) => after.some((one) => one === word))} roads={roads} />}
-          id={index === 0 ? quest.key : undefined}
-        />
-      ))}
+      {answers.map(({ word }, index) => {
+        const road = roads.find(({ after }) => after.some((one) => one === word));
+        return (
+          <AnswerRow
+            key={index}
+            step={step}
+            word={word}
+            // Where it ends for all, the sign below says it.
+            lines={goesOn ? rows[index] : rows[index].map((line) => ({ ...line, ends: undefined }))}
+            nothing={nothing}
+            later={
+              road && (
+                <>
+                  <EarlyEnds road={road} />
+                  {!meets && <Endings road={road} roads={roads} />}
+                </>
+              )
+            }
+            id={index === 0 ? quest.key : undefined}
+          />
+        );
+      })}
     </ul>
   );
 }
@@ -138,8 +148,8 @@ export const Roads = ({ roads, heads, meets = false }: RoadsProps) => (
 );
 
 /** What one has at the end of a road that never meets the others: it stands with the answer that leads there. */
-export function Endings({ road, roads }: { road?: QuestRoad; roads: QuestRoad[] }) {
-  const endings = road ? endingsOf(road, roads.filter((other) => other !== road)) : [];
+export function Endings({ road, roads }: { road: QuestRoad; roads: QuestRoad[] }) {
+  const endings = endingsOf(road, roads.filter((other) => other !== road));
   if (endings.length === 0) return null;
   return (
     <div className={styles.endings}>
@@ -157,6 +167,14 @@ export function Endings({ road, roads }: { road?: QuestRoad; roads: QuestRoad[] 
     </div>
   );
 }
+
+/** Said where one chooses: later it is too late. */
+export const EarlyEnds = ({ road }: { road: QuestRoad }) =>
+  earlyEndsOf(road).map((end) => (
+    <p key={end} className={`muted ${styles.endings}`}>
+      The story can end early {end}.
+    </p>
+  ));
 
 /** The end of a road. One that begins with a failure can also lead back into the story. */
 function End({ step: { answers, place } }: { step: QuestStep }) {

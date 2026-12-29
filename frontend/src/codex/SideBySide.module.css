@@ -89,6 +89,11 @@
     margin-inline: calc(var(--pad) * -1);
   }
 
+  /* Or the names of four columns would touch each other. */
+  .box table {
+    min-width: 460px;
+  }
+
   .box :is(th, td) {
     padding: 8px 7px;
   }

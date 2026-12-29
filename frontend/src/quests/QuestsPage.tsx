@@ -1,5 +1,5 @@
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { changed, useAddress } from "@/app/useAddress";
+import { changed, useAddress, useStep } from "@/app/useAddress";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { Answer, Loading } from "@/game/Answer";
@@ -45,7 +45,9 @@ function useBothTabs(isEvents: boolean) {
   const [{ faction: mine }] = useMyGame();
   const faction = params.get("faction");
   const q = params.get("q");
-  const { path, found } = useQuestSearch(q ?? "", faction ?? mine?.key);
+  // The words that all hits are shown for: with other words these are again the best of them.
+  const { params: kept, adjust } = useStep();
+  const { path, found } = useQuestSearch(q ?? "", faction ?? mine?.key, !!q && kept.get("all") === q);
   const whose = faction ? { key: faction } : undefined;
   const tabs = {
     label: "Quests and events",
@@ -55,7 +57,7 @@ function useBothTabs(isEvents: boolean) {
     ],
   };
   const results = found ? (
-    <Hits answer={found} isEvents={isEvents} />
+    <Hits answer={found} isEvents={isEvents} showAll={() => adjust({ all: q })} />
   ) : (
     path && (
       <Answer key={path} of="search">

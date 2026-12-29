@@ -1,7 +1,6 @@
 import { Navigate } from "react-router-dom";
 import { entryAddress } from "@/app/addresses";
 import { usePartInView, usePlaceOfAddress } from "@/app/place";
-import { PlaceLink } from "@/app/PlaceLink";
 import { useAddress } from "@/app/useAddress";
 import { PlaceName } from "@/app/whereFrom";
 import PageSeo, { PageIsThere } from "@/components/Seo/PageSeo";
@@ -9,6 +8,7 @@ import { viewSeo } from "@/components/Seo/routeSeo";
 import { useExtraOrFailure } from "@/game/load";
 import { Waiting } from "@/game/Waiting";
 import type { WinningAnswer } from "@/game/winningTypes";
+import { PageParts, PagePartsLine } from "@/parts/PageParts";
 import { useMedia } from "@/parts/useMedia";
 import { CodexFrame } from "./CodexFrame";
 import nav from "./CodexNav.module.css";
@@ -27,7 +27,7 @@ export default function WinningPage() {
   const winning = useExtraOrFailure<WinningAnswer>(path).answer;
   usePlaceOfAddress(!!winning);
   const { place } = useAddress();
-  // Beside the text, and where there is no room for that, above it: these are the chapters of a page that is read.
+  // Beside the text, and where there is no room for that, in a line above it: these are the chapters of a page that is read.
   const isSmall = useMedia("(max-width: 1000px)");
   const chapters = winning && <Chapters winning={winning} isBeside={!isSmall} />;
 
@@ -67,24 +67,12 @@ function listAt(place: string): string {
 
 function Chapters({ winning: { paths, otherWays, deeds, difficulties, speeds }, isBeside }: { winning: WinningAnswer; isBeside: boolean }) {
   const all = [
-    { id: "paths", name: `${capital(inWords(paths.length))} paths` },
-    { id: "other-ways", name: `${capital(inWords(otherWays.length))} other ways` },
-    { id: "deeds", name: "Deeds", count: deeds.length },
-    { id: "difficulty", name: "Difficulty", count: difficulties.length },
-    { id: "speed", name: "Game speed", count: speeds.length },
+    { id: "paths", title: `${capital(inWords(paths.length))} paths` },
+    { id: "other-ways", title: `${capital(inWords(otherWays.length))} other ways` },
+    { id: "deeds", title: "Deeds", count: deeds.length },
+    { id: "difficulty", title: "Difficulty", count: difficulties.length },
+    { id: "speed", title: "Game speed", count: speeds.length },
   ];
   const here = usePartInView(all.map(({ id }) => id));
-  return (
-    <nav aria-label="On this page" className={isBeside ? `${nav.nav} ${styles.beside}` : styles.jumps}>
-      <ul>
-        {all.map(({ id, name, count }) => (
-          <li key={id}>
-            <PlaceLink id={id} aria-current={isBeside && id === here ? "location" : undefined}>
-              <span>{name}</span> {count && <small>{count}</small>}
-            </PlaceLink>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
+  return isBeside ? <PageParts parts={all} here={here} className={`${nav.nav} ${styles.beside}`} /> : <PagePartsLine parts={all} here={here} />;
 }
