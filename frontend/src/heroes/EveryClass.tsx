@@ -3,6 +3,6 @@ import { thenToCount } from "@/parts/thenToCount";
 
 /** For a faction or a kind of Councilor that has nobody of the chosen class. */
 export function EveryClass() {
-  const { adjust } = useAddress();
-  return <button onClick={() => thenToCount(() => adjust({ class: null }))}>Show every class</button>;
+  const { filterBy } = useAddress();
+  return <button onClick={() => thenToCount(() => filterBy({ class: null }))}>Show every class</button>;
 }

@@ -129,7 +129,7 @@ describe("an entry of the Codex", () => {
     expect(rows.map((row) => row.textContent)).toEqual([
       expect.stringMatching(/^Sudden Flash/),
       "Slapon the target, until the Battle endsWho has it: Not known.",
-      "Bitefor the Battle RoundNothing in the game's files gives it.",
+      "Bitefor the Battle RoundWho has it: Not known.",
       "Darkfor the Battle RoundA rule of battle: every Unit has it.",
     ]);
   });
@@ -152,7 +152,7 @@ describe("an entry of the Codex", () => {
     expect(under(/^The same name/)).toHaveTextContent(
       "AbilityNobody blinks." +
         "AbilityThe game says the same about it.Who has it: Ember" +
-        "Status on a Unit, in battleThe game says nothing about it.Nothing in the game's files gives it." +
+        "Status on a Unit, in battleThe game says nothing about it.Who has it: Not known." +
         "AbilityNot known: the game's own text is a draft.",
     );
   });
@@ -162,7 +162,7 @@ describe("an entry of the Codex", () => {
     await openAt(entryOf(thingStatus.ref));
     expect(await screen.findByText("Status on an Empire, for 3 turns")).toBeInTheDocument();
     expect(screen.getByText("The game says nothing about it.")).toBeInTheDocument();
-    expect(under(/^What brings it/)).toHaveTextContent("Nothing in the game's files gives it.");
+    expect(under(/^What brings it/)).toHaveTextContent("Not known. Nothing in the game's files gives it");
   });
 
   it("does not say that the game is silent where it has a draft", async () => {

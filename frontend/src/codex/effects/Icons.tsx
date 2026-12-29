@@ -51,7 +51,7 @@ function ToEntry({ row }: { row: EffectRow }) {
       <strong>{ref.name}</strong>
       <p className="muted">{underName(row)}</p>
       <WhatItDoes row={row} />
-      <p className="muted">{allOf(whoInWords(row))}</p>
+      <p className="muted">{allOf(whoInWords(row)) || "Not known"}</p>
     </>
   );
   return (

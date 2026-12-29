@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useAddress } from "@/app/useAddress";
+import { Amounts } from "@/game/AboutAmounts";
 import { Emblem } from "@/game/Emblem";
 import type { HeroesAnswer } from "@/game/heroTypes";
 import { NothingFound, type ListTab } from "@/game/NothingFound";
@@ -23,6 +24,7 @@ import { HowHeroesWork } from "./HowHeroesWork";
 import { NotListed } from "./NotListed";
 import { PanelLinks } from "./PanelLinks";
 import { heroRows } from "./taken";
+import { ownLinesOf } from "./words";
 
 // What an open row says: most readers look at the list first.
 const loadDetails = () => import("./HeroDetails");
@@ -106,11 +108,20 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
       {isThere && (
         <Explained id="heroes" title="How Heroes work">
           <HowHeroesWork {...answer} />
+          <Amounts things={thingsOf(answer)} />
         </Explained>
       )}
     </HeroFilters>
   );
 }
+
+/** All that says an amount on this page. The attributes begin with words that they share. */
+const thingsOf = ({ skills, traits, abilities, attributes }: HeroesAnswer) => [
+  ...skills,
+  ...traits,
+  ...abilities,
+  ...attributes.map(({ ref, text = [], really }) => ({ ref, effects: [{ text: ownLinesOf(text, attributes.map((other) => other.text ?? [])), really }] })),
+];
 
 /** Only the group of the chosen faction stays when the filters empty it: that is an answer too. */
 const rowGroups = (groups: HeroGroup[], own: HeroGroup | undefined, onPhone: boolean): RowGroup<KnownHero>[] =>
@@ -152,13 +163,13 @@ function useMissing(): string | undefined {
 }
 
 function Nobody({ heroes, tabs }: { heroes: KnownHero[]; tabs: ListTab[] }): ReactNode {
-  const { params, adjust } = useAddress();
+  const { params, filterBy } = useAddress();
   const [heroClass, council] = [params.get("class"), params.get("council")];
   if (!heroClass || !council || ["q", "way", "helps", "where", "with"].some((name) => params.get(name))) {
     const q = params.get("q") ?? "";
     const isHidden = findHeroes(heroes, new URLSearchParams({ q }), undefined).found.length > 0;
     // A faction hides nobody, so it stays.
-    const withoutFilters = () => adjust({ ...noFilters, q, faction: params.get("faction") });
+    const withoutFilters = () => filterBy({ ...noFilters, q, faction: params.get("faction") });
     return <NothingFound one="hero" question={q} tabs={tabs} onWithoutFilters={isHidden ? withoutFilters : undefined} />;
   }
   return (

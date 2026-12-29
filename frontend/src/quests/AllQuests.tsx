@@ -40,7 +40,7 @@ export const AllQuests = (props: AllQuestsProps) => (
 function Lists({ kind, factionKey }: AllQuestsProps) {
   const quests = use(load<QuestsAnswer>("/quests"));
   const isBeside = useIsBeside();
-  const { adjust } = useAddress();
+  const { filterBy } = useAddress();
   const onPhone = useMedia(phone);
   usePlaceOfAddress(true);
   const group = groupWith(kind);
@@ -52,7 +52,7 @@ function Lists({ kind, factionKey }: AllQuestsProps) {
     <>
       {group && faction && (
         <p className={styles.whose}>
-          <button className="link" onClick={() => thenToCount(() => adjust({ faction: null }))}>
+          <button className="link" onClick={() => thenToCount(() => filterBy({ faction: null }))}>
             Show those of every faction
           </button>
         </p>

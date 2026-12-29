@@ -91,7 +91,7 @@ describe("the equipment", () => {
   it("stands by type, the best first, and last what the chosen faction cannot get by itself", async () => {
     await openAt(`${tab}&faction=Faction_Lantern`);
     expect(shown()).toEqual([
-      "One-handed weapons 1 for Lamplighters only; most start with Silver Snuffer",
+      "One-handed weapons 1 for Lamplighters only, most start with Silver Snuffer",
       "Silver Snuffer",
       ...bows,
       "Fishing Rod",
@@ -102,7 +102,7 @@ describe("the equipment", () => {
       "Bottled Flash",
       "Only from quests of other factions 1",
       "Reed Rod",
-      "Pets 1 only a look, from your player profile; they cannot be sold Show them",
+      "Pets 1 only a look from your player profile, and they cannot be sold Show them",
     ]);
     expect(screen.getByText("6 items, 1 pet")).toBeInTheDocument();
   });
@@ -117,7 +117,7 @@ describe("the equipment", () => {
     await choose("Class", "Lamplighters");
     expect(router.state.location.search).toBe("?view=equipment&class=Lamplighter");
     expect(shown().slice(0, -1)).toEqual([
-      "One-handed weapons 1 for Lamplighters only; most start with Silver Snuffer",
+      "One-handed weapons 1 for Lamplighters only, most start with Silver Snuffer",
       "Silver Snuffer",
       "Armor 1 for every class",
       "Tin Coat",
@@ -275,6 +275,16 @@ describe("the details of an item", () => {
     expect(details().queryByText("Sells for")).not.toBeInTheDocument();
   });
 
+  it("does not say again what the row above says", async () => {
+    const abilities = () => details().getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent);
+    // Sorted, no heading says what all of a type do.
+    await openAt(`${tab}&sort=name&open=Reed Rod`);
+    expect(rowOf("Reed Rod")["What it does"]).toContain("At night:Shines");
+    expect(abilities()).toEqual(["Splash"]);
+    expect(details().queryByText("Where from")).not.toBeInTheDocument();
+    expect(within(button("Reed Rod").closest("tr")!).getByRole("link", { name: "Low Water" })).toHaveAttribute("href", "/quests/Low%20Water");
+  });
+
   it("says also what the row would say where the filters hide the row", async () => {
     await openAt(`${tab}&type=armor&open=Equipment_Snuffer`);
     expect(details().getByText("Outside the current filters")).toBeInTheDocument();
@@ -302,7 +312,8 @@ describe("the details of an item", () => {
   it("says of a quest that gives one of many how many there are, in the row and in the details", async () => {
     equipment = structuredClone(inventedItems);
     const rod = equipment.items.find(({ ref }) => ref.name === "Reed Rod")!;
-    rod.sources = rod.sources.map((source) => ({ ...source, oneOfSeveral: true, oneOf: 38 }));
+    // The row does not say that only some versions of the quest have it, so the details name the quest again.
+    rod.sources = rod.sources.map((source) => ({ ...source, oneOfSeveral: true, oneOf: 38, sometimes: true }));
     await openAt(`${tab}&open=${rod.ref.key}`);
 
     expect(rowOf("Reed Rod")["Where from"]).toBe("One of 38 from the quest Low Water (Reed Folk)");
@@ -325,13 +336,11 @@ describe("the details of an item", () => {
     expect(button("Silver Snuffer")).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("prints the right amount first, and what the tooltip says below it", async () => {
+  it("prints the right amount alone, and what the tooltip says at the foot of the page", async () => {
     await openAt(`${tab}&open=Equipment_Snuffer`);
     expect(does("Blinding Glare")).toBe(
-      "Blinding Glare Active, once in a battle; up to 2 tiles away, grows with Patience and WitWhen looked at:" +
-        "Shield: 3 per Patience + 2 per WitThe game's tooltip says: Takes 3 extra Copper per Patience; Takes 1 extra Copper per Wit" +
-        "Hats helpThe game's tooltip says: Ignores hats" +
-        "This amount comes from the game's own rules; not yet seen in play." +
+      "Blinding Glare Active, once in a battle, up to 2 tiles away, grows with Patience and WitWhen looked at:" +
+        "Shield: 3 per Patience + 2 per WitHats help" +
         "By the game's rules this never happens:Can stare again",
     );
   });

@@ -87,7 +87,7 @@ describe("the traits for a custom faction", () => {
       "Units 2 those of one faction, 10 points",
       "Battle Affinity 2 one, 10 points",
       "Traits: Kitchen 3 no faction of the game begins with one",
-      "Traits: School 2 you start with it; without the trait you research it",
+      "Traits: School 2 you start with it, and without the trait you research it",
       "Traits: Owl Court 2 for any affinity",
       "Traits: Reed Folk 1 1 only for the Reed Folk, the others for any affinity",
     ]);

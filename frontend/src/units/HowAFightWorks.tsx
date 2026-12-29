@@ -88,10 +88,10 @@ export function HowAFightWorks({ fight, criticalDamagePercent, units, onAgainst 
         <p>
           All enemies are dead, or your Unit ends a Battle Round on their Command Post
           {commandPostHealth !== null && `: then the Units of the loser also lose ${commandPostHealth}% of their highest Health`}.
-          {minorFactionHealth !== null && ` With a minor faction in the fight the data says ${minorFactionHealth}%; whose Units: Not known.`}
+          {minorFactionHealth !== null && ` With a minor faction in the fight the data says ${minorFactionHealth}%. Whose Units: Not known.`}
         </p>
         <p>
-          {mostRounds && `At most ${mostRounds} Battle Rounds, says the game's text; its data has other numbers. `}Who wins after the last one: Not
+          {mostRounds && `At most ${mostRounds} Battle Rounds, says the game's text, but its data has other numbers. `}Who wins after the last one: Not
           known.
         </p>
       </Part>

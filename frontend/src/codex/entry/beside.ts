@@ -8,7 +8,7 @@ import { useExtraOrFailure } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
 import type { Ref, SearchAnswer } from "@/game/types";
-import { allFound } from "@/search/found";
+import { allFound } from "@/search/allFound";
 import { askedFor, searchPath } from "../contents/asked";
 import { filtersOf, found, inGroups } from "../effects/effectList";
 import { useRowsOf, type CodexList } from "../lists";

@@ -276,10 +276,10 @@ describe("what a faction is", () => {
     await openAt("/factions/Faction_Reed");
     expect(beside("Whispers")).toBe("They hear everything.+2 EarsAdds an effect to Reed Torch:+1 Whisper per MothThe game does not show this:+3 Moss on Beds");
     expect(beside("Moss Beds")).toBe("The game does not show this:+3 Moss on Beds");
-    expect(beside("Cold Feet")).toContain("+10 Moss per Boot on Beds, +5 Damp per Boot on BedsThe game's tooltip says: 15 Moss per Boot");
+    expect(beside("Cold Feet")).toContain("+10 Moss per Boot on Beds, +5 Damp per Boot on Beds");
     // This tooltip has no amount, so nothing is wrong in it.
     expect(beside("Late Supper")).toBe(
-      "After a late Supper: +4 Say per CourseThis amount comes from the game's own rules; not yet seen in play.",
+      "After a late Supper: +4 Say per Course",
     );
     expect(beside("Cold Feet")).toContain("Sulking−1 Songs");
     expect(beside("Odd Smell")).toBe("Not known");
@@ -366,7 +366,7 @@ describe("a version of another faction", () => {
 
     await press(page().getByText("1 of 1 units differ"));
     expect(page().getByText("1 of 1 units differ").closest("summary")).toHaveTextContent(
-      "1 of 1 units differ: 1 has less Health, 1 comes earlier; also another price (1). Only the Owl Court have the Judge.",
+      "1 of 1 units differ: 1 has less Health, 1 comes earlier, also another price (1). Only the Owl Court have the Judge.",
     );
     // In the words of the list of its units.
     expect(rowOf("Heron")).toEqual([

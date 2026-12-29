@@ -2,15 +2,16 @@ import type { EquipmentAnswer } from "@/game/equipmentTypes";
 import type { HeroAttribute } from "@/game/heroTypes";
 import { NotKnown } from "@/game/NotKnown";
 import type { FoundIn } from "@/game/sentences";
+import { ThingLink } from "@/game/ThingLink";
 import type { Ability, Ref } from "@/game/types";
 import type { Column } from "@/parts/DataTable";
 import { Hint } from "@/parts/Hint";
 import { RowName } from "@/parts/RowName";
-import { inLines, shortName } from "./columns";
+import { shortName } from "./columns";
 import columnStyles from "./columns.module.css";
 import { placeIcon } from "./heroIcons";
 import { isOnlyForOthers, onlyFrom, type KnownItem } from "./itemList";
-import { whereInWords } from "./itemPlaces";
+import { mostInRow, placesOf, type Place } from "./itemPlaces";
 import { bonusesOf, colorOf, rarityOf, typeOf, type Bonus } from "./itemWords";
 import { WhatItDoes } from "./WhatItDoes";
 import styles from "./WhatItDoes.module.css";
@@ -89,7 +90,7 @@ export function itemColumns(needs: ColumnNeeds): Column<KnownItem>[] {
       title: "Where from",
       wraps: 150,
       leavesBelow: 900,
-      cell: (item) => (isOnlyForOthers(item, faction) ? onlyFrom([item], ownersOf(item).join(", ")) : atMostThree(whereInWords(item, loot, faction))),
+      cell: (item) => (isOnlyForOthers(item, faction) ? onlyFrom([item], ownersOf(item).join(", ")) : someOf(placesOf(item, loot, faction))),
     },
     {
       id: "sale",
@@ -109,13 +110,21 @@ export function itemColumns(needs: ColumnNeeds): Column<KnownItem>[] {
 const ownersOf = ({ sources }: KnownItem) => [...new Set(sources.flatMap(({ onlyFor }) => onlyFor.map(({ name }) => name)))].sort();
 
 /** The details have all of them. */
-function atMostThree(places: string[]) {
-  const more = places.slice(3);
+function someOf(places: Place[]) {
+  const [first, more] = [places.slice(0, mostInRow), places.slice(mostInRow)];
+  const lines = (some: Place[]) =>
+    some.map(({ before, thing, after }, index) => (
+      <div key={index}>
+        {before}
+        {thing && <ThingLink thing={thing} />}
+        {after}
+      </div>
+    ));
   return (
     <>
-      {inLines(places.slice(0, 3))}
+      {lines(first)}
       {more.length > 0 && (
-        <Hint content={inLines(more)}>
+        <Hint content={lines(more)}>
           <span className="muted">and {more.length} more</span>
         </Hint>
       )}

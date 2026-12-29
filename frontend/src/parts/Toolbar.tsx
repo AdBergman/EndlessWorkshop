@@ -1,10 +1,5 @@
-import { useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode, type Ref, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type InputHTMLAttributes, type Ref, type RefObject } from "react";
 import styles from "./Toolbar.module.css";
-
-/** The line of filters above a table. */
-export function Toolbar({ children }: { children: ReactNode }) {
-  return <div className={styles.toolbar}>{children}</div>;
-}
 
 interface TypedInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange"> {
   value: string;

@@ -183,7 +183,7 @@ export function closedInWords(all: number, never: number, reaching: number): str
   const [are, their, theyAre] = never === 1 ? ["is", "its row says", "It is"] : ["are", "their rows say", "They are"];
   const whichReach = reaching < never ? `${reaching} of them` : never === 1 ? "it" : "all of them";
   const others = never - reaching;
-  const muted = others === 1 ? "; the other one is muted" : others > 1 ? `; the other ${others} are muted` : "";
+  const muted = others === 1 ? ", the other one is muted" : others > 1 ? `, the other ${others} are muted` : "";
   const rest = reaching > 0 ? `Others can still declare ${whichReach} to you${muted}.` : `${theyAre} muted.`;
   return `${never} of the ${all} treaties ${are} never yours to propose, and ${their} why. ${rest}`;
 }
@@ -229,15 +229,14 @@ export const tributeInWords = ({ paidIn, base, perPoint, tidefallsPlus, most }: 
 
 const kindInWords: Partial<Record<Ref["kind"], string>> = { councilorEffect: "the councilor effect ", status: "the status ", trait: "the trait " };
 
-/** "Discounts: 50% off all with the trait Sweet Talk for 10 turns". What is free without it needs none. */
-export function discountsInWords(discounts: TreatyDiscount[], treaties: Treaty[]): Text {
+/** "50% off all with the trait Sweet Talk for 10 turns". What is free without it needs none. */
+export function discountsInWords(discounts: TreatyDiscount[], treaties: Treaty[]): Text[] {
   const costs = ({ key }: Ref) => treaties.some(({ ref, toPropose }) => ref.key === key && !isFree(toPropose));
   const useful = discounts.map((one) => ({ ...one, names: one.only.filter(costs).map(({ name }) => name) }));
   return useful
     .filter(({ only, names }) => only.length === 0 || names.length > 0)
-    .flatMap(({ from, percent, turns, names }, index) =>
+    .map(({ from, percent, turns, names }) =>
       sentence(
-        index === 0 ? "Discounts: " : "; ",
         `${percent}% off ${names.length > 0 ? allOf(names) : "all"} with ${kindInWords[from.kind] ?? ""}`,
         from,
         turns !== undefined && ` for ${turns} turns`,

@@ -32,7 +32,7 @@ const placeOf = (letter: string) => `letter-${letter}`;
 
 /** The dictionary of the game: every word that it explains, with the first sentence of what it says, and under its row the rest. */
 export default function WordsPage() {
-  const { params, adjust } = useAddress();
+  const { params, filterBy } = useAddress();
   const answer = useExtraOrFailure<WordsAnswer>(path).answer;
   const words = answer?.words ?? nothingYet;
   const [showsKeys] = useShowsKeys();
@@ -65,7 +65,7 @@ export default function WordsPage() {
         <CodexFrame
           title="Words"
           nav={{ here: "Words", children: !found && <Letters all={letters.map(({ letter }) => letter)} /> }}
-          box={<SearchBox label="Words, and what they mean" value={typed} onChange={(q) => adjust({ q }, "")} />}
+          box={<SearchBox label="Words, and what they mean" value={typed} onChange={(q) => filterBy({ q }, "")} />}
           count={answer && (found ? `${found.length} of ${words.length}` : `${words.length}`)}
           whole={<TakeAlong name="words" table="Words" rows={() => taken(words)} />}
         >

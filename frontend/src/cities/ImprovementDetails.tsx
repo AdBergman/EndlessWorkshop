@@ -11,8 +11,8 @@ import type { Named } from "@/game/named";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction, YieldKind } from "@/game/types";
 import { Drawing, Facts, ForModders, NameAlone } from "@/parts/Opened";
-import { StandsAlone } from "@/parts/standsAlone";
-import { eraFactOf, forWhomOf, limitOf, needsOf } from "./buildingFacts";
+import { RowSays, StandsAlone } from "@/parts/standsAlone";
+import { eraFactOf, forWhomOf, isOnlyForInRow, limitOf, needsOf } from "./buildingFacts";
 import { different } from "./districtRules";
 import { iconOf } from "./look";
 import { Versions } from "./Versions";
@@ -36,6 +36,8 @@ export function ImprovementDetails(props: ImprovementDetailsProps) {
   const { improvement, improvements, factions, player, helps, plan, isVersionOfRow, outsideFilters, onOpen } = props;
   const { ref, costs, effects, lore, onlyFor } = improvement;
   const isAlone = use(StandsAlone);
+  const ofRow = use(RowSays);
+  const rowSays = isVersionOfRow ? new Set<string>() : ofRow;
   const common = improvements.find((other) => other.ref.key === improvement.standsFor?.key);
   const versions = improvements.filter((other) => other.standsFor?.key === ref.key);
   const goesWith = different(effects.flatMap((line) => line.districts)).filter(player.canHave);
@@ -66,11 +68,11 @@ export function ImprovementDetails(props: ImprovementDetailsProps) {
       <div>
         <Facts
           facts={[
-            ["Price", costs.length > 0 ? <Costs costs={costs} /> : "None"],
+            ["Price", !(rowSays.has("industry") && rowSays.has("resources")) && (costs.length > 0 ? <Costs costs={costs} /> : "None")],
             needsOf({ building: improvement, faction: player.faction, plan }),
             ...(isAlone ? [eraFactOf({ building: improvement }, player.faction)] : []),
-            forWhomOf(improvement, factions),
-            limitOf(improvement),
+            ...(isOnlyForInRow(improvement, rowSays) ? [] : [forWhomOf(improvement, factions)]),
+            ...(rowSays.has("limit") ? [] : [limitOf(improvement)]),
             ["In place of", common && link(common.ref, "The common one")],
             ["Another for", versions.length > 0 && listed(versions.map((version) => link(version.ref, whoHas(version.onlyFor, factions))))],
             ["Goes with", goesWith.length > 0 && listed(goesWith.map((district) => link(district, district.name)))],

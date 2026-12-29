@@ -17,14 +17,14 @@ import type { UnitsAnswer } from "@/game/unitTypes";
 import { WithStatusWords } from "@/game/WithStatusWords";
 import { Icon } from "@/parts/Icon";
 import { Drawing, Facts, ForModders, NameAlone } from "@/parts/Opened";
-import { StandsAlone } from "@/parts/standsAlone";
+import { RowSays, StandsAlone } from "@/parts/standsAlone";
 import styles from "./HeroDetails.module.css";
 import { markOf, skillIcon } from "./heroIcons";
 import { isOnHaven, type KnownHero } from "./heroList";
 import { HeroNumbers } from "./HeroNumbers";
 import { Signed, SignedList } from "./Signed";
 import { levelsOf, skillsAddress, skillsOf } from "./skillList";
-import { levelInWords, withoutRepeats } from "./words";
+import { fitsInRow, levelInWords, withoutRepeats } from "./words";
 
 interface HeroDetailsProps {
   hero: KnownHero;
@@ -65,11 +65,12 @@ export function HeroDetails({ hero, heroes, answer, outsideFilters }: HeroDetail
 /** To the Council, to a Haven and to the army. */
 function Brings({ hero, abilities, traits, rules }: { hero: KnownHero } & Pick<HeroesAnswer, "abilities" | "traits" | "rules">) {
   const { councilor, unitClass } = hero;
+  const isInRow = useIsCouncilInRow(hero);
   const own = abilities.filter(({ ofClass }) => !ofClass);
   const ofClass = withoutBonuses(withoutRepeats(abilities.filter((ability) => ability.ofClass).flatMap(({ effects }) => effects)));
   return (
     <SignedList>
-      {councilor && (
+      {councilor && !isInRow && (
         <Signed icon={councilIcon} title={councilor.ref.name} note="In the Council">
           <EffectLines effects={councilor.effects} />
         </Signed>
@@ -95,6 +96,9 @@ function Brings({ hero, abilities, traits, rules }: { hero: KnownHero } & Pick<H
     </SignedList>
   );
 }
+
+/** The row has no room for a long one. */
+const useIsCouncilInRow = ({ councilor }: KnownHero) => use(RowSays).has("council") && !!councilor && fitsInRow(councilor);
 
 const councilIcon = "/svg/common/UI_Common_Council.svg";
 
@@ -140,6 +144,7 @@ function HeroFacts({ hero, hirePrices, rules }: { hero: KnownHero } & Pick<Heroe
   const { addressWith } = useAddress();
   const bonuses = useExtra<UnitsAnswer>("/units")?.fight.classBonuses;
   const isAlone = use(StandsAlone);
+  const isCouncilInRow = useIsCouncilInRow(hero);
   const unitClass = classOfUnits(hero);
   const againstAll = bonuses?.filter(({ against }) => against.length === 0).map(({ percent, by }) => ({ percent, classes: by }));
   const facts: [string, ReactNode][] = [
@@ -154,6 +159,8 @@ function HeroFacts({ hero, hirePrices, rules }: { hero: KnownHero } & Pick<Heroe
         more={({ way }) => <MoreOfWay way={way} hero={hero} hirePrices={hirePrices} rules={rules} />}
       />,
     ],
+    // The row says what it gives there, but not what the game calls it.
+    ["In the Council", isCouncilInRow && <ThingLink thing={hero.councilor!.ref} />],
     ["Wears", hero.gear.length > 0 ? hero.gear.map((item) => <div key={item.key}><ThingLink thing={item} /></div>) : "Nothing"],
     ["Good against", bonuses && <Classes of={goodAgainst(unitClass, bonuses)} says="more Damage to them" />],
     [

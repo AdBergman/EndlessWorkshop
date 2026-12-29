@@ -14,13 +14,13 @@ describe("a hero", () => {
 
 describe("a skill", () => {
   it.each<[Partial<Active>, string]>([
-    [{ range: 3, tiles: 7, around: true }, "up to 3 tiles away; hits 7 tiles"],
+    [{ range: 3, tiles: 7, around: true }, "up to 3 tiles away, hits 7 tiles"],
     [{ range: 1, tiles: 1 }, "1 tile away"],
     [{ range: 0, tiles: 1 }, "where the Hero stands"],
     [{ range: 0, tiles: 7, around: true }, "around the Hero, up to 1 tile away"],
-    [{ tiles: null }, "as far as its own attack; how many tiles it hits is not known"],
+    [{ tiles: null }, "as far as its own attack, how many tiles it hits is not known"],
   ])("with %j is used %s", (active, words) => {
-    expect(activeInWords({ use: "Once in a battle", tiles: 1, growsWith: [], ...active })).toBe(`once in a battle; ${words}`);
+    expect(activeInWords({ use: "Once in a battle", tiles: 1, growsWith: [], ...active })).toBe(`once in a battle, ${words}`);
   });
 
   it("of several minor factions, and not of all, says so", () => {

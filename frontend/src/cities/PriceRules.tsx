@@ -10,15 +10,17 @@ const anyDistrict = "District";
 interface PriceRulesProps {
   building: Building;
   notInPrices: CitiesAnswer["notInPrices"];
+  /** The row above says the first price and what makes it grow. */
+  isInRow: boolean;
 }
 
 /** Every price with what makes it grow, and the first three worked out. */
-export function PriceRules({ building, notInPrices }: PriceRulesProps) {
+export function PriceRules({ building, notInPrices, isInRow }: PriceRulesProps) {
   const { costs } = building;
   if (costs.length === 0) return "None";
   return costs.map((cost) => (
     <div key={cost.currency.key}>
-      <PriceParts cost={cost} building={building} />
+      {isInRow ? <FirstThree cost={cost} building={building} /> : <PriceParts cost={cost} building={building} />}
       {cost.rule && (
         <details>
           <summary>The whole rule</summary>
@@ -32,30 +34,41 @@ export function PriceRules({ building, notInPrices }: PriceRulesProps) {
   ));
 }
 
-function PriceParts({ cost, building }: { cost: Cost; building: Building }) {
+interface PriceProps {
+  cost: Cost;
+  building: Building;
+}
+
+function PriceParts({ cost, building }: PriceProps) {
   const { grows, currency } = cost;
   const { price, from } = firstPrice(cost);
   if (price === undefined) return `${currency.name}, by a rule`;
-  const by = grows?.by ?? [];
-  const prices = firstPrices(cost, building);
-  const other = by.length > 1 ? by.find((part) => part.per === anyDistrict) : undefined;
   return (
     <>
       <div>
         {from}
         {price.toLocaleString("en")} {currency.name}
       </div>
-      {by.map((part) => (
+      {grows?.by.map((part) => (
         <div key={part.per}>
           +{part.amount} for each {part.per} in the City
         </div>
       ))}
-      {prices && (
-        <div>
-          The first three: {prices.map((each) => each.toLocaleString("en")).join(", ")}
-          {other && `, and ${other.amount} more for each other District`}
-        </div>
-      )}
+      <FirstThree cost={cost} building={building} />
     </>
+  );
+}
+
+function FirstThree({ cost, building }: PriceProps) {
+  const prices = firstPrices(cost, building);
+  if (!prices) return null;
+  const by = cost.grows!.by;
+  const other = by.length > 1 ? by.find((part) => part.per === anyDistrict) : undefined;
+  return (
+    <div>
+      The first three: {prices.map((each) => each.toLocaleString("en")).join(", ")}
+      {building.costs.length > 1 && ` ${cost.currency.name}`}
+      {other && `, and ${other.amount} more for each other District`}
+    </div>
   );
 }

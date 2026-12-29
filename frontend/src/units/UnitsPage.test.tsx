@@ -572,7 +572,7 @@ describe("the units page", () => {
     expect(part("Before the fight")).toContain("the game itself calls it Cosy Evening or Long Night.");
     expect(part("Before the fight")).toContain("begins the battle, and each of its Units has 50 Shield.");
     expect(part("How it ends")).toContain(
-      "the Units of the loser also lose 35% of their highest Health. With a minor faction in the fight the data says 90%; whose Units: Not known.",
+      "the Units of the loser also lose 35% of their highest Health. With a minor faction in the fight the data says 90%. Whose Units: Not known.",
     );
     expect(part("How it ends")).toContain("At most seven Battle Rounds, says the game's text");
     expect(part("Against the computer")).toContain("As an Owl+5% Health and +4% Damage+6.5% Health and +2% Damage");

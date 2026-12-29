@@ -79,6 +79,15 @@ const task = (words: string, shown: Outcome[], more: Partial<QuestTask> = {}): Q
   ...more,
 });
 
+it("a link to how quests work opens it, and nothing moves the page to its top after that", async () => {
+  const router = await openAt("/quests?view=events");
+  const toTop = vi.spyOn(Element.prototype, "scrollTop", "set");
+  await act(async () => router.navigate("/quests?explain=quests"));
+  expect(screen.getByRole("button", { name: "How these quests work" })).toHaveFocus();
+  expect(toTop).not.toHaveBeenCalled();
+  toTop.mockRestore();
+});
+
 describe("the way in to the quests", () => {
   it("has the story of every faction, and the other quests by where they come from", async () => {
     const router = await openAt("/quests");

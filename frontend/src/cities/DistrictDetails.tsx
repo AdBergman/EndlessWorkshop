@@ -12,11 +12,11 @@ import type { Named } from "@/game/named";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction, YieldKind } from "@/game/types";
 import { Drawing, Facts, ForModders, NameAlone, OpenedList, OpenedSection } from "@/parts/Opened";
-import { StandsAlone } from "@/parts/standsAlone";
-import { eraFactOf, forWhomOf, limitOf, needsOf } from "./buildingFacts";
+import { RowSays, StandsAlone } from "@/parts/standsAlone";
+import { eraFactOf, forWhomOf, isOnlyForInRow, limitOf, needsOf } from "./buildingFacts";
 import { Change } from "./Change";
 import { asDistrictEntry } from "./cityList";
-import { builderOf, givesTo, hasUsualPlace, improvementsFor, levelsForOthers } from "./districtRules";
+import { builderOf, givesTo, hasPriceRules, hasUsualPlace, improvementsFor, levelsForOthers } from "./districtRules";
 import { Levels } from "./Levels";
 import { LevelsForOthers } from "./LevelsForOthers";
 import { iconOf } from "./look";
@@ -47,6 +47,8 @@ export function DistrictDetails(props: DistrictDetailsProps) {
   const levelled = levelsForOthers(district, districts, faction);
   const helping = improvementsFor(district, improvements, player);
   const isAlone = use(StandsAlone);
+  const rowSays = use(RowSays);
+  const isPriceInRow = rowSays.has("price");
   const versions = districts.filter((other) => other.building.standsFor?.key === ref.key);
   // The row says what is of use, and "each" or "beside a" says how it counts.
   const gains = adjacency.map((line) => ({ line, isUseful: isOfUseToo(line, player) })).filter(({ isUseful }) => isAlone || !isUseful);
@@ -139,11 +141,12 @@ export function DistrictDetails(props: DistrictDetailsProps) {
       <div>
         <Facts
           facts={[
-            ["Price", <PriceRules building={building} notInPrices={notInPrices} />],
+            ["Price", (!isPriceInRow || hasPriceRules(building)) && <PriceRules building={building} notInPrices={notInPrices} isInRow={isPriceInRow} />],
             needsOf({ building, faction, plan, builtBy: builderOf(district) }),
             ...(isAlone ? [eraFactOf(asDistrictEntry(district), faction)] : []),
-            forWhomOf(building, factions),
-            limitOf(building),
+            ...(isOnlyForInRow(building, rowSays) ? [] : [forWhomOf(building, factions)]),
+            // It stands under the name.
+            ...(rowSays.has("name") ? [] : [limitOf(building)]),
             ["In place of", standsFor && link(standsFor)],
             [
               "Another for",
@@ -154,7 +157,12 @@ export function DistrictDetails(props: DistrictDetailsProps) {
                   </div>
                 )),
             ],
-            ["Its place", district.placement.length > 0 && <Place district={district} districts={districts} />],
+            [
+              "Its place",
+              district.placement.some(({ byGame }) => !byGame || !rowSays.has("name")) && (
+                <Place district={district} districts={districts} isInRow={rowSays.has("name")} />
+              ),
+            ],
           ]}
         />
         <ForModders thing={{ ref, ...district }} />
@@ -163,15 +171,20 @@ export function DistrictDetails(props: DistrictDetailsProps) {
   );
 }
 
+interface PlaceProps {
+  district: District;
+  districts: District[];
+  /** The rules that the game has words for stand under the name. */
+  isInRow: boolean;
+}
+
 /** Where it can stand. The rules that the game has words for come first; most of the others are the same for every District. */
-function Place({ district, districts }: { district: District; districts: District[] }) {
+function Place({ district, districts, isInRow }: PlaceProps) {
   const special = district.placement.filter((rule) => rule.byGame);
   const others = district.placement.filter((rule) => !rule.byGame);
   return (
     <>
-      {special.map(({ text }, index) => (
-        <div key={index}>{text && <GameText text={text} />}</div>
-      ))}
+      {!isInRow && special.map(({ text }, index) => <div key={index}>{text && <GameText text={text} />}</div>)}
       {others.length > 0 && (
         <details>
           <summary>
