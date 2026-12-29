@@ -220,6 +220,7 @@ export function OutcomeLine({ outcome, when, isHidden, notWith = [], before, fac
     sort === "stance" && faction && <Link to={`${addressOf(faction)}#actions`}>what it changes</Link>,
     isHidden && "hidden by the game",
     notWith.length > 0 && `not with the task “${notWith.map(taskInWords).join("” or “")}”`,
+    notWith.some(({ slip }) => slip) && "it seems to be a slip of the game",
   ].filter(Boolean);
   const condition = [before, when, conditionOf(outcome)].filter(Boolean).join(", ");
   const besides = small.map((part, index) => (

@@ -132,6 +132,7 @@ class AnswerFormat implements WebMvcConfigurer {
         @JsonInclude(Include.NON_DEFAULT) boolean decided();
         @JsonInclude(Include.NON_DEFAULT) boolean mostOften();
         @JsonInclude(Include.NON_DEFAULT) boolean last();
+        @JsonInclude(Include.NON_DEFAULT) boolean slip();
         @JsonInclude(Include.NON_DEFAULT) boolean negative();
         @JsonInclude(Include.NON_DEFAULT) boolean endsEarlier();
         @JsonInclude(Include.NON_DEFAULT) boolean percent();

@@ -26,13 +26,14 @@ import org.jspecify.annotations.Nullable;
  * @param leadsTo   empty also when the file leads to something without a page
  * @param ifItFails what comes then; empty when the file names nothing, or when the task cannot fail
  * @param failsWhen what makes it fail, where the file says it
+ * @param slip      it gives a trait only to those who have it already, so nobody gets it: a slip of the game, as it seems
  * @param gives     empty when all tasks of the answer give the same
  */
 @Builder(toBuilder = true)
 public record Task(@Nullable List<Piece> objective, boolean atOnce, List<Rung> numbers, Optional<List<Piece>> story, Optional<Ref> action,
                    List<Price> price, List<String> onlyIf, List<String> needs, boolean mostOften, Optional<String> territory,
                    Optional<Instead> instead, boolean last, Optional<Stop> leadsTo, Optional<Stop> ifItFails, List<String> failsWhen,
-                   Optional<Outcomes> gives) {
+                   boolean slip, Optional<Outcomes> gives) {
 
     /** @param turns that it has to hold; empty when once is enough */
     public record Rung(int number, Optional<Integer> turns) {}

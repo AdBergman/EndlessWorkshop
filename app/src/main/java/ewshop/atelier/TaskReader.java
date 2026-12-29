@@ -230,6 +230,8 @@ final class TaskReader {
                 .ifItFails(Optional.ofNullable(quest.fail(answer, number)).flatMap(stops))
                 .failsWhen(version.failureConditions().stream().filter(failure -> !Boolean.TRUE.equals(failure.never()))
                         .map(QuestFlow.Failure::plain).toList())
+                .slip(Stream.of(version.rewards(), version.conditionalRewards(), version.hiddenRewards()).flatMap(List::stream)
+                        .anyMatch(Effect::isOnlyForThoseWhoHaveIt))
                 .gives(Optional.of(outcomes.read(Stream.of(
                         OutcomeReader.Found.in(quest.path(), version.rewards(), place + ".rewards", quest.links()),
                         OutcomeReader.Found.in(quest.path(), version.conditionalRewards(), place + ".conditionalRewards", quest.links()),

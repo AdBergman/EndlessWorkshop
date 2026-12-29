@@ -139,6 +139,8 @@ export interface QuestTask {
   ifItFails?: QuestStop;
   /** What makes it fail, where the file says it. */
   failsWhen: string[];
+  /** It gives a trait only to those who have it already, so nobody gets it: a slip of the game, as it seems. */
+  slip?: true;
   /** Only where it depends on the task. */
   gives?: Outcomes;
 }

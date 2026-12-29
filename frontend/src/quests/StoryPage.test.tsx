@@ -183,6 +183,16 @@ describe("the map of a story", () => {
     expect(row("Chapter 1, step 2, Hit the drum")).toMatch(/unclaimed, with a river ?If there is no such Territory: the story ends here/);
   });
 
+  it("says of a task that it leads back", async () => {
+    const [step] = reedFolk.steps[2].roads[0].steps;
+    const [open, look] = step.answers[0].tasks;
+    open.leadsTo = { quest: step.quest, place: step.place };
+    look.leadsTo = { quest: { ...step.quest, key: "Story_Reed_Before" }, place: { ...step.place, step: step.place.step - 1, after: [] } };
+    await openAt(map);
+
+    expect(row(/Stand at the door/)).toMatch(/Heron joins you ?Then this step comes again\..*Lamp Oil ?Then back to chapter 3, step 0\./);
+  });
+
   it("says which task comes most often", async () => {
     const [step] = reedFolk.steps[2].roads[0].steps;
     const { tasks } = step.answers[0];
@@ -243,13 +253,13 @@ describe("the map of a story", () => {
     blow.gives = undefined;
     blow.tasks = [
       { ...task, atOnce: undefined, objective: open.objective, gives: { shown: [], notShown: [moth] } },
-      { ...task, atOnce: undefined, objective: look.objective, gives: { shown: [], notShown: [] } },
+      { ...task, atOnce: undefined, objective: look.objective, gives: { shown: [], notShown: [] }, slip: true },
     ];
     hit.gives = { shown: [], notShown: [moth] };
     await openAt(map);
 
     expect(wordsOf(page().getByText("Whatever you do").closest("li"))).toMatch(
-      /Hidden by the game: ?A Moth joins you not with the task “Look through the window”$/,
+      /Hidden by the game: ?A Moth joins you not with the task “Look through the window”, it seems to be a slip of the game$/,
     );
     expect(page().getAllByText(/A Moth/)).toHaveLength(1);
   });
