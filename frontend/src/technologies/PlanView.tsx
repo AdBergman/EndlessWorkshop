@@ -83,6 +83,7 @@ export function PlanView({ plans, cities, factions, tabs, notice, onFaction, ope
       plan={open}
       list={shown}
       factions={factions}
+      onBegin={open.beginWith}
       actions={
         <>
           <MyPlans plans={plans} open={open} onFaction={onFaction} />

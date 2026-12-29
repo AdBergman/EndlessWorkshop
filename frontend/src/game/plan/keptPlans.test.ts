@@ -9,7 +9,8 @@ const good: Plan = { id: 4, name: "Dig fast", faction: moles, technologies: [rop
 
 describe("the plans in the browser", () => {
   it("come back as they were kept", () => {
-    expect(readPlans(JSON.parse(JSON.stringify([good])))).toEqual([good]);
+    const later = { ...good, id: 5, known: 8 };
+    expect(readPlans(JSON.parse(JSON.stringify([good, later])))).toEqual([good, later]);
   });
 
   it.each([undefined, null, 7, "plans", {}, [null, 7, "x", {}, { faction: "Moles" }, { faction: { key: "", name: "Moles" } }]])(
@@ -20,6 +21,7 @@ describe("the plans in the browser", () => {
   it("keep what can be read of a damaged one", () => {
     const damaged = { id: "4", name: 12, faction: { ...moles, kind: "x" }, technologies: [rope, null, { key: 3, name: "Lamp" }, rope, "Cart"] };
     expect(readPlans([damaged])).toEqual([{ id: 1, name: "Moles plan", faction: moles, technologies: [rope] }]);
+    expect(readPlans([{ ...good, known: "8" }, { ...good, id: 5, known: -8 }]).map(({ known }) => known)).toEqual([undefined, undefined]);
     expect(readPlans([{ ...good, technologies: "all" }])).toEqual([{ ...good, technologies: [] }]);
   });
 

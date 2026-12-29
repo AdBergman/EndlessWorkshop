@@ -22,8 +22,11 @@ export function useLinks() {
   };
 }
 
-/** What a link to it opens. The same words for the same name, faction and order. */
-export const contentOf = ({ name, faction, technologies }: Plan) => JSON.stringify([name, faction.key, ...technologies.map(({ key }) => key)]);
+/** What the server keeps of a plan. The same words for the same name, faction and order. */
+const contentOf = ({ name, faction, technologies }: Plan) => JSON.stringify([name, faction.key, ...technologies.map(({ key }) => key)]);
+
+/** What a link to it opens. With how many technologies known a plan begins stands in the address, so the server need not know it. */
+export const linkedOf = (plan: Plan) => `${contentOf(plan)} ${plan.known ?? ""}`;
 
 function readLinks(kept: unknown): PlanLink[] {
   return (Array.isArray(kept) ? kept : []).flatMap((one) => {
@@ -49,4 +52,4 @@ export async function save({ name, faction, technologies }: Plan): Promise<strin
   return uuid;
 }
 
-export const addressOfShared = (uuid: string) => `${window.location.origin}/tech?share=${uuid}`;
+export const addressOfShared = (uuid: string, { known }: Plan) => `${window.location.origin}/tech?share=${uuid}${known ? `&known=${known}` : ""}`;

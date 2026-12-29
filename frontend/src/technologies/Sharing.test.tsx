@@ -113,6 +113,14 @@ describe("Copy link", () => {
     expect(await lastCopied()).toMatch(/uuid-1$/);
   });
 
+  it("carries in the address with how many technologies known the plan begins", async () => {
+    keep("plans", [{ ...mine, known: 2 }]);
+    await openAt(myPlan);
+    await click("Copy link");
+    expect(saved).toEqual([{ name: "Mine", selectedFaction: lantern.key, techIds: ["Tech_Mirror"] }]);
+    expect(await lastCopied()).toMatch(/\/tech\?share=uuid-1&known=2$/);
+  });
+
   it("saves once however often it is pressed, and says so when the plan is another one by then", async () => {
     const other = { ...mine, id: 2, name: "Other" };
     keep("plans", [mine, other]);
@@ -213,6 +221,23 @@ describe("a shared plan", () => {
     await click("Keep it");
     expect(said()).toContain("You have this plan already: Bright.");
     expect(plans()).toHaveLength(2);
+  });
+
+  it("begins in the middle of a game when its link says so, and is kept like that", async () => {
+    const router = await openAt("/tech?share=old&known=2");
+    expect(screen.getByText("With 2 technologies known")).toBeInTheDocument();
+    expect(rows()[0]).toMatch(/^Era 2 1 technology for 44 Science/);
+    await click("Keep it");
+    expect(router.state.location.search).toBe(`?view=plan&faction=${lantern.key}`);
+    expect(plans()[0]).toMatchObject({ name: "Bright", known: 2 });
+    await click("Copy link");
+    expect(await lastCopied()).toMatch(/share=5a1f0c1e-0000-4000-8000-000000000001&known=2$/);
+
+    await act(async () => router.navigate("/tech?share=old"));
+    expect(screen.queryByText(/known$/)).not.toBeInTheDocument();
+    await click("Keep it");
+    // The same order from the beginning is another plan.
+    expect(plans().map(({ name }) => name)).toEqual(["Bright 2", "Bright", "Mine"]);
   });
 
   it("is taken over for the faction of My game, and says what fell out", async () => {

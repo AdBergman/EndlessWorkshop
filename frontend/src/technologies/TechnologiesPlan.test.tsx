@@ -204,6 +204,53 @@ describe("the plan", () => {
     expect(era(2)).toHaveFocus();
   });
 
+  it("begins where the reader is, and says so where it can be changed", async () => {
+    localStorage.setItem("myGame", JSON.stringify({ faction: lantern, era: 2 }));
+    await openAt(research);
+    await click(button("Add Ground Lens to the plan"));
+    expect(said()).toContain("Ground Lens is place 1 of 1: 44 Science");
+    expect(kept()[0]).toMatchObject({ known: 2 });
+    await click(screen.getByRole("link", { name: "Plan (1)" }));
+    expect(order()).toEqual([
+      expect.stringMatching(/^Era 2 1 technology for 44 Science/),
+      "Ground Lens",
+      expect.stringMatching(/^Era 3 begins after 44 Science/),
+    ]);
+    expect(rowOf("Ground Lens")).not.toHaveTextContent("opens at");
+
+    const known = screen.getByRole("spinbutton", { name: "Technologies known when the plan begins" });
+    expect(known).toHaveValue(2);
+    await click(known);
+    await press("1{Enter}");
+    expect(said()).toContain("With 1 technology known: 44 Science");
+    expect(kept()[0]).toMatchObject({ known: 1 });
+    expect(rowOf("Ground Lens")).toHaveTextContent("Era 2 opens at 2, here you have 1");
+    // Leaving takes it too, and nothing known is what every plan had before.
+    await press("{Backspace}0");
+    await click(title());
+    expect(said()).toContain("From the beginning of a game");
+    expect(kept()[0]).not.toHaveProperty("known");
+    await click(button("Undo"));
+    expect(kept()[0]).toMatchObject({ known: 1 });
+  });
+
+  it("does not move the beginning of a plan that is there already", async () => {
+    localStorage.setItem("myGame", JSON.stringify({ faction: lantern, era: 2, technologies: 3 }));
+    keep(lantern, "Rope");
+    await openAt(research);
+    await click(button("Add Soap to the plan"));
+    expect(kept()[0]).not.toHaveProperty("known");
+    expect(said()).toContain("26 Science");
+  });
+
+  it("marks the next one from where it begins", async () => {
+    localStorage.setItem("myGame", JSON.stringify({ faction: lantern, technologies: 2 }));
+    keep(lantern, "Soap", "Ground Lens");
+    localStorage.setItem("plans", JSON.stringify([{ ...kept()[0], known: 1 }]));
+    await openAt(plan);
+    expect(rowOf("Ground Lens")).toHaveTextContent("Next, with the 2 you have");
+  });
+
   it("moves a technology to the place that is typed", async () => {
     keep(lantern, "Rope", "Soap", "Twine", "Candle");
     await openAt(plan);

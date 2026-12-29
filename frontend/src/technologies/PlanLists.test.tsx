@@ -189,6 +189,16 @@ describe("Save as CSV", () => {
     expect(lines.at(-1)).toBe('" =1+1",,,,,,,');
   });
 
+  it("says how many are known before each one when the plan begins in the middle of a game", async () => {
+    await openAt(`${plan}`);
+    const known = screen.getByRole("spinbutton", { name: "Technologies known when the plan begins" });
+    await click(known);
+    await act(async () => userEvent.keyboard("2{Enter}"));
+    const { lines } = await download();
+    expect(lines[0]).toMatch(/"Price","Sum","Known before"$/);
+    expect(lines.slice(1, 3).map((line) => line.split(",").at(-1))).toEqual(["2", "3"]);
+  });
+
   it("has the values of the other lists under the headings that they always had", async () => {
     await openAt(`${plan}&list=improvements`);
     expect(await download()).toEqual({

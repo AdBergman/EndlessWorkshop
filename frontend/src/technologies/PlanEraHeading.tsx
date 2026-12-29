@@ -7,7 +7,7 @@ import styles from "./PlanEraHeading.module.css";
 
 interface PlanEraHeadingProps {
   era: number;
-  /** The Science for everything before it. Undefined for the first Era. */
+  /** The Science for everything before it. Undefined for the Era that is open when the plan begins. */
   after?: number;
   /** What is researched while it is the last open one. */
   steps: Step[];
@@ -17,7 +17,7 @@ interface PlanEraHeadingProps {
 /** Where an Era begins in a plan, and what its part of the plan costs. */
 export const PlanEraHeading = ({ era, after, steps, children }: PlanEraHeadingProps) => (
   <GroupHeading
-    title={era === 1 ? "Era 1" : `Era ${era} begins`}
+    title={after === undefined ? `Era ${era}` : `Era ${era} begins`}
     note={
       <span className={styles.facts}>
         {after !== undefined && <span className={styles.after}>after {science(after)} </span>}

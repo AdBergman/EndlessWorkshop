@@ -1,7 +1,7 @@
 import { giftInWords } from "@/game/giftWords";
 import { whoHas } from "@/game/forWhom";
 import { plainText } from "@/game/plainText";
-import type { WorkedOut } from "@/game/plan/plan";
+import { beginsLater, type Step, type WorkedOut } from "@/game/plan/plan";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { Technology } from "@/game/technologyTypes";
 import type { Ref } from "@/game/types";
@@ -38,11 +38,23 @@ export const takenRows = (technologies: Technology[], { factions, plan }: TakenN
 ];
 
 /** The order of a plan, with its sums. */
-export const plannedRows = ({ steps }: WorkedOut): CsvValue[][] => [
-  ["Key", "Place", "Technology", "Field", "Era", "Unlocks", "Price", "Sum"],
-  ...steps.map(({ planned: { key, name }, technology, place, price, sum }) => [
-    ...[key, place, name, technology?.field, technology?.era],
-    technology && inOneCell(inPageOrder(technology.unlocks).map((unlock) => unlock.thing?.name ?? unlock.name)),
-    ...[price, place && sum],
-  ]),
+export const plannedRows = (plan: WorkedOut): CsvValue[][] => [
+  ["Key", "Place", "Technology", "Field", "Era", "Unlocks", "Price", "Sum", ...knownColumn(plan).title],
+  ...plan.steps.map((step) => {
+    const { planned, technology, place, price, sum } = step;
+    return [
+      ...[planned.key, place, planned.name, technology?.field, technology?.era],
+      technology && inOneCell(inPageOrder(technology.unlocks).map((unlock) => unlock.thing?.name ?? unlock.name)),
+      ...[price, place && sum, ...knownColumn(plan).cell(step)],
+    ];
+  }),
 ];
+
+/** How many technologies are known before each one, where nobody would know it: in a plan that begins in the middle of a game. */
+export function knownColumn(plan: WorkedOut) {
+  const isThere = beginsLater(plan);
+  return {
+    title: isThere ? ["Known before"] : [],
+    cell: ({ place }: Step): CsvValue[] => (isThere ? [place && plan.known + place - 1] : []),
+  };
+}

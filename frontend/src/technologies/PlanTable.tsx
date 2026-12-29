@@ -6,7 +6,7 @@ import { useExtra } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
-import { eraAt, nextEra, opensEras, type Step, type WorkedOut } from "@/game/plan/plan";
+import { beginsLater, erasOf, nextEra, opensEras, type Step, type WorkedOut } from "@/game/plan/plan";
 import { warningInWords } from "@/game/plan/planWords";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction } from "@/game/types";
@@ -20,8 +20,8 @@ import { EmptyPlan } from "./EmptyPlan";
 import { EraExtras } from "./EraHeading";
 import { placeInPlan } from "./eraPlace";
 import { Needs } from "./Needs";
+import { NumberField } from "./NumberField";
 import { PlanEraHeading } from "./PlanEraHeading";
-import { PlaceField } from "./PlaceField";
 import styles from "./PlanTable.module.css";
 import { Starting } from "./Starting";
 import type { TechnologyDetailsProps } from "./TechnologyDetails";
@@ -60,7 +60,7 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
   const [game] = useMyGame();
   /** The first that a reader who plays this faction does not have, if the plan was followed. */
   const isNext = ({ place }: Step) =>
-    game.faction?.key === plan.faction.key && game.technologies !== undefined && place === game.technologies - starting.length + 1;
+    game.faction?.key === plan.faction.key && game.technologies !== undefined && place === game.technologies - plan.known + 1;
 
   const idOf = (part: string, step: Step | undefined) => `${part}-${step?.planned.key}`;
   /** In front of the one at that index now, or after it when it comes from above. */
@@ -77,6 +77,15 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
   const inTheWay = (step: Step) => (
     <>
       <Warnings step={step} faction={plan.faction} open={open} />
+      {step.perhapsKnown.map((other) => (
+        <div key={other.key} className="muted">
+          Needs{" "}
+          <button className="link" onClick={() => onOpen(other)}>
+            {other.name}
+          </button>
+          , if you do not have it
+        </div>
+      ))}
       {step.technology && (!onPhone || !canChange) && (
         <Needs
           technology={step.technology}
@@ -109,12 +118,13 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
             </button>
           )}
           {canChange && place ? (
-            <PlaceField
+            <NumberField
               id={idOf("place", step)}
-              name={planned.name}
-              place={place}
-              last={plan.total.technologies}
-              onMove={(to) => moveTo(step, steps.findIndex((other) => other.place === to), idOf("place", step))}
+              label={`Place of ${planned.name}`}
+              value={place}
+              lowest={1}
+              highest={plan.total.technologies}
+              onChange={(to) => moveTo(step, steps.findIndex((other) => other.place === to), idOf("place", step))}
             />
           ) : (
             <span className={styles.place}>{place ?? "–"}</span>
@@ -184,14 +194,16 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
 
   // A plan has more columns than Research, so they fold earlier.
   const does = [unlocksColumn(itself, { units }), { ...givesColumn(itself, { faction }), leavesBelow: 1040 }];
-  const groups = Array.from({ length: eraAt(plan.has, plan.eras) }, (_, index) => index + 1).map((era): RowGroup<Step> => {
+  const eras = erasOf(plan);
+  const groups = eras.map((era): RowGroup<Step> => {
+    const isFirst = era === eras[0];
     const rows = steps.filter((step) => step.openEra === era);
     const brings = plan.eras.find((start) => start.era === era)?.brings.filter((one) => isFor(one, plan.faction)) ?? [];
     const more = (
       <>
-        {era === 1 && starting.length > 0 && <Starting technologies={starting} onOpen={onOpen} />}
+        {isFirst && starting.length > 0 && !beginsLater(plan) && <Starting technologies={starting} onOpen={onOpen} />}
         <EraExtras era={era} brings={brings}>
-          {era === 1 && canChange && (
+          {isFirst && canChange && (
             <>
               <button className="link" onClick={open.makeCheapest}>
                 Cheapest order
