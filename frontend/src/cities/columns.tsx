@@ -3,7 +3,6 @@ import { linesOf, neighbourLinesOf } from "@/game/buildings/linesOf";
 import type { Building, Resource } from "@/game/cityTypes";
 import type { Named } from "@/game/named";
 import { NoFixedEra } from "@/game/NoFixedEra";
-import type { OpenPlan } from "@/game/plan/usePlans";
 import { firstPrice } from "@/game/price";
 import { ShortPrice } from "@/game/ShortPrice";
 import type { MajorFaction, YieldKind } from "@/game/types";
@@ -35,8 +34,6 @@ export interface ColumnNeeds {
   factions: MajorFaction[];
   player: Player;
   helps?: YieldKind;
-  /** Undefined without a faction, and while there is no plan for it. */
-  plan?: OpenPlan;
   onOpen: (thing: Named) => void;
 }
 
@@ -49,7 +46,7 @@ export const givesAnything = ({ effects, givesUnits }: Building) => effects.leng
 export const noPrice = <span className={`muted ${styles.onlyWide}`}>–</span>;
 
 /** What a row says of its building, column by column. */
-export function columnsOf({ factions, player, helps, plan, onOpen }: ColumnNeeds) {
+export function columnsOf({ factions, player, helps, onOpen }: ColumnNeeds) {
   const { faction } = player;
   const name = (title: string): Column<Row> => ({
     id: "name",
@@ -112,7 +109,7 @@ export function columnsOf({ factions, player, helps, plan, onOpen }: ColumnNeeds
       return (
         // On a phone the Era says when it comes, and only what has none, or what no City builds, says how.
         <div className={eraOf(entry, faction) && !builtBy ? styles.hasEra : undefined}>
-          <ComesWith building={entry.building} faction={faction} plan={plan} builtBy={builtBy} />
+          <ComesWith building={entry.building} faction={faction} builtBy={builtBy} />
         </div>
       );
     },

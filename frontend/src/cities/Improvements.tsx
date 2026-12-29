@@ -26,11 +26,11 @@ interface ImprovementsProps extends CityListProps {
 
 /** What a City can build, and also the Districts and Resource Boosters where somebody asks what gives a yield. */
 export function Improvements(props: ImprovementsProps) {
-  const { answer, tabs, factions, filters, player, plan, openKey, opened, onOpen, empty, result, districts } = props;
+  const { answer, tabs, factions, filters, player, openKey, opened, onOpen, empty, result, districts } = props;
   const { params, adjust } = useAddress();
   const onPhone = useMedia(phone);
   const { faction, era, helps } = filters;
-  const columns = improvementColumns({ factions, player, helps, plan, onOpen });
+  const columns = improvementColumns({ factions, player, helps, onOpen });
   const sorting = sortingOf(params.get("sort"), columns, filters);
 
   const entries = [...result.found, ...districts.map(asDistrictEntry)];

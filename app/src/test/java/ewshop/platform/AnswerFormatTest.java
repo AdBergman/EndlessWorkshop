@@ -18,7 +18,7 @@ class AnswerFormatTest {
     @ValueSource(strings = {"application/yaml", "application/xml", "text/html", "not a format"})
     void theNewAnswersAreJsonWhateverIsAskedFor(String format) {
         assertThat(site.get().uri("/api/game/units").header("Accept", format)).hasStatusOk().hasContentTypeCompatibleWith(MediaType.APPLICATION_JSON);
-        assertThat(site.get().uri("/api/builds/00000000-0000-0000-0000-000000000000").header("Accept", format)).hasStatus(404)
+        assertThat(site.get().uri("/api/game/things/nothing/preview").header("Accept", format)).hasStatus(404)
                 .hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
     }
 

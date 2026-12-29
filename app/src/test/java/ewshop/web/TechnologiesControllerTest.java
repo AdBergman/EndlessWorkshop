@@ -40,24 +40,15 @@ class TechnologiesControllerTest {
     }
 
     @Test
-    void aTechnologyNamesWhatMakesResearchCheaperItselfOrWhatItOpens() {
-        assertThat(names("Tech_Rope", "$.makesResearchCheaper[*].name")).containsExactly("Soup Kitchen");
-        assertThat(names("Tech_Mirror", "$.makesResearchCheaper[*].name")).containsExactly("Twin Mirror");
-        assertThat(names("Tech_Lens", "$.makesResearchCheaper[*].name")).isEmpty();
-    }
-
-    @Test
     void thePriceBelongsToTheTechnologyAndNotToItsEra() {
-        assertThat(JsonPath.<List<List<Integer>>>read(json, "$.priceLists"))
-                .containsExactly(List.of(12, 13, 17, 24), List.of(31, 36, 44, 57), List.of(70, 77, 91, 118));
-        assertThat(technology("Tech_Lens")).containsEntry("era", 2).containsEntry("priceList", 1).containsEntry("lowestPrice", 44);
-        assertThat(technology("Tech_Mirror")).containsEntry("era", 3).containsEntry("priceList", 1).containsEntry("lowestPrice", 57);
+        assertThat(technology("Tech_Lens")).containsEntry("era", 2).containsEntry("lowestPrice", 44);
+        assertThat(technology("Tech_Mirror")).containsEntry("era", 3).containsEntry("lowestPrice", 57);
     }
 
     /** Everybody begins with Rope, so nobody ever pays 12. */
     @Test
     void theTechnologiesFromTheStartCountForTheFirstPrice() {
-        assertThat(technology("Tech_Rope")).containsEntry("era", 1).containsEntry("priceList", 0).containsEntry("lowestPrice", 13);
+        assertThat(technology("Tech_Rope")).containsEntry("era", 1).containsEntry("lowestPrice", 13);
     }
 
     @Test
@@ -82,10 +73,10 @@ class TechnologiesControllerTest {
 
     @Test
     void aQuestGivesATechnologyFinishedOrLetsAPlayerResearchIt() {
-        assertThat(technology("Tech_Wick")).doesNotContainKeys("era", "priceList", "lowestPrice");
+        assertThat(technology("Tech_Wick")).doesNotContainKeys("era", "lowestPrice");
         assertThat(names("Tech_Wick", "$.onlyFor[*].name")).containsExactly("Reed Folk");
 
-        assertThat(technology("Tech_Owl")).doesNotContainKeys("era", "lowestPrice").containsEntry("priceList", 2);
+        assertThat(technology("Tech_Owl")).doesNotContainKeys("era", "lowestPrice");
         assertThat(names("Tech_Owl", "$.onlyFor[*].name")).containsExactly("Lantern Guild");
         assertThat(names("Tech_Owl", "$.sources[*].opens")).containsExactly("research");
     }

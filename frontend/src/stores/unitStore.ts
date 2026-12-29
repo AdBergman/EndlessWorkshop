@@ -19,7 +19,6 @@ type UnitStore = {
     lastLoadedAt?: string;
 
     loadUnits: (opts?: LoadOptions) => Promise<void>;
-    refreshUnits: () => Promise<void>;
     invalidateUnits: () => void;
     reset: () => void;
 
@@ -120,10 +119,6 @@ export const useUnitStore = create<UnitStore>((set, get) => ({
         })();
 
         return inflightLoad;
-    },
-
-    refreshUnits: async () => {
-        await get().loadUnits({ force: true });
     },
 
     invalidateUnits: () => {

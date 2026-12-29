@@ -92,7 +92,7 @@ function Choices({ onChosen }: { onChosen: () => void }) {
     <>
       <div className={styles.head}>
         <p>{openWithIt} open with it</p>
-        <button className="quiet" onClick={() => choose({ faction: undefined, era: undefined, technologies: undefined })}>
+        <button className="quiet" onClick={() => choose({ faction: undefined, era: undefined })}>
           Clear
         </button>
       </div>

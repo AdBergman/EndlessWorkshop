@@ -43,7 +43,7 @@ Use the configured API target for the environment being checked.
 
 ## Admin Smoke When Relevant
 
-- `/admin/import?admin=1` reads the existing trusted-device token.
+- The site has no admin page. The old import has only its API.
 - `/api/admin/import/check-token` returns `401` without a token and `204` with the valid token.
 
 Do not rely on hidden routes or obscurity for security; this smoke only checks deployment behavior.

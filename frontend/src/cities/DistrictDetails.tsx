@@ -10,7 +10,6 @@ import { EffectLines, GameText } from "@/game/GameText";
 import { isFor } from "@/game/isFor";
 import type { Named } from "@/game/named";
 import { Facts, ForModders, NameAlone, OpenedList, OpenedSection } from "@/game/Opened";
-import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction, YieldKind } from "@/game/types";
 import { RowSays, StandsAlone } from "@/parts/standsAlone";
 import { eraFactOf, forWhomOf, isOnlyForInRow, limitOf, needsOf } from "./buildingFacts";
@@ -31,14 +30,13 @@ interface DistrictDetailsProps {
   factions: MajorFaction[];
   player: Player;
   helps?: YieldKind;
-  plan?: OpenPlan;
   outsideFilters: boolean;
   onOpen: (building: Named) => void;
 }
 
 /** What a District is, under its row: how it looks, what it does with what stands beside it, and the facts. */
 export function DistrictDetails(props: DistrictDetailsProps) {
-  const { district, answer, factions, player, helps, plan, outsideFilters, onOpen } = props;
+  const { district, answer, factions, player, helps, outsideFilters, onOpen } = props;
   const { building, adjacency } = district;
   const { districts, improvements, notInPrices } = answer;
   const { faction } = player;
@@ -151,7 +149,7 @@ export function DistrictDetails(props: DistrictDetailsProps) {
         <Facts
           facts={[
             ["Price", (!isPriceInRow || hasPriceRules(building)) && <PriceRules building={building} notInPrices={notInPrices} isInRow={isPriceInRow} />],
-            needsOf({ building, faction, plan, builtBy: builderOf(district) }),
+            needsOf({ building, faction, builtBy: builderOf(district) }),
             // Only here: the row has no room for whole sentences.
             ["Placement", district.placement.length > 0 && <Place district={district} districts={districts} />],
             ...(isAlone ? [eraFactOf(asDistrictEntry(district), faction)] : []),

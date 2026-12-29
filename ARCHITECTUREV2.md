@@ -144,7 +144,7 @@ coverage, descriptions, reference keys, category browsing, icons, and related
 links.
 
 Rich feature pages own rich domain views:
-- `/tech` owns the tech planner/tree and tech spreadsheet concepts
+- `/tech` owns the technologies: one list by Era, with what each opens, costs and requires
 - `/units` owns unit comparison, unit cards, evolution, and future table views
 - `/quests` owns quests, stories and events: what their answers ask for and give, and what is said in them
 - `/summary` owns imported game summary/report surfaces

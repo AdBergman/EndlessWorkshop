@@ -1,5 +1,5 @@
+import { isFor } from "@/game/isFor";
 import type { Named } from "@/game/named";
-import { nameIn, today } from "@/game/plan/sharedPlan";
 import type { DroppedTechnologiesAnswer, Technology } from "@/game/technologyTypes";
 import { beginOfEra, type EmpireName } from "./empires";
 import type { Empire, Researched } from "./readReport";
@@ -29,9 +29,28 @@ export interface TechnologyRow {
   first: number;
 }
 
+/** The name of a technology by its key, or the one that it had. The key again when nobody knows it. */
+function nameIn({ technologies, dropped }: Today) {
+  const names = new Map([...Object.entries(dropped), ...technologies.map(({ ref }): [string, string] => [ref.key, ref.name])]);
+  return (key: string): Named => ({ key, name: names.get(key) ?? key });
+}
+
+/** What a technology of an older game is today. What only others have is not gone. */
+const today = (faction: Named | undefined, one: Named, technologies: Technology[]): Technology | undefined =>
+  versionFor(faction, one, technologies) ?? versionFor(undefined, one, technologies);
+
+/**
+ * What a faction has in place of a technology: the same one, or one of its own with the same name. A new version of the game
+ * can give a faction its own, and an older report still has the one for all.
+ */
+function versionFor(faction: Named | undefined, { key, name }: Named, technologies: Technology[]): Technology | undefined {
+  const own = technologies.filter((technology) => isFor(technology, faction));
+  return own.find(({ ref }) => ref.key === key) ?? own.find(({ ref }) => ref.name === name);
+}
+
 /** @param know undefined when it could not be loaded: then the report's words are all there is. */
 export function entriesOf(researched: Researched[], names: Map<number, EmpireName>, know: Today | undefined): Entry[] {
-  const nameOf = know && nameIn(know.technologies, know.dropped);
+  const nameOf = know && nameIn(know);
   return researched.map((one, index) => {
     const known: Named | undefined = nameOf?.(one.key);
     const technology = known && today(names.get(one.empire)?.faction, known, know!.technologies);

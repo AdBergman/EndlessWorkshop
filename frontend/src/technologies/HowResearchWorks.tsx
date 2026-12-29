@@ -11,13 +11,6 @@ export const HowResearchWorks = () => (
     </Part>
     <Part title="Prices">
       <p>Base prices, at Normal speed. They rise with each technology you research.</p>
-      <p>Choose a faction and enter your number of technologies in the filters. Each open Era then shows your next price.</p>
-    </Part>
-    <Part title="Plan for a running game">
-      <p>
-        A new plan begins with the number of technologies from the filters, or with as many as your Era under My faction requires. Your
-        starting technologies count. You can change the number at the first Era of the plan.
-      </p>
     </Part>
   </Explained>
 );

@@ -104,14 +104,6 @@
   color: var(--muted);
 }
 
-.asPlan {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-  padding: 8px 10px 14px;
-}
-
 /* ---- the empires on a turn ---- */
 
 /* An emblem, and the name with what there is to say about it. */

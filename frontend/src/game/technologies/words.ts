@@ -1,6 +1,14 @@
+import { isFor } from "@/game/isFor";
+import type { Named } from "@/game/named";
 import type { Technology, Unlock } from "@/game/technologyTypes";
 
 /* What the row and the details of a technology both say. */
+
+export const technologies = (amount: number) => `${amount} ${amount === 1 ? "technology" : "technologies"}`;
+
+/** Every faction begins with some technologies: one of its traits gives them. They cost nothing, and they count for the Eras. */
+export const isStartingFor = (technology: Technology, faction: Pick<Named, "key">) =>
+  isFor(technology, faction) && technology.sources.some((source) => source.way === "trait" && isFor(source, faction));
 
 /**
  * Orders of an army that change a Tile, which is what the game calls Landscaping. Those of a City have a kind of their own;
@@ -21,7 +29,7 @@ const isLandscaping = ({ opens, thing }: Unlock) =>
 export const mostUnits = 5;
 
 /** In the order of the page. */
-export const kindsOfUnlock: { title: string; colon?: ":"; isOne: (unlock: Unlock) => boolean }[] = [
+const kindsOfUnlock: { title: string; colon?: ":"; isOne: (unlock: Unlock) => boolean }[] = [
   { title: "Build", isOne: ({ opens, thing }) => opens === "build" && thing?.kind !== "unit" },
   { title: "Recruit", isOne: ({ opens, thing }) => opens === "build" && thing?.kind === "unit" },
   { title: "Specialize into", isOne: isEvolution },
@@ -44,8 +52,8 @@ export function kindInWords(unlock: Unlock): string {
 }
 
 /** The quest that a technology without an Era comes from, and whether it still has to be researched then. */
-export function questOf({ era, priceList, sources }: Technology) {
+export function questOf({ era, sources }: Technology) {
   if (era) return undefined;
-  const isGiven = priceList === undefined;
-  return { isGiven, source: sources.find(({ way, opens }) => (isGiven ? way === "quest" : opens === "research")) };
+  const research = sources.find(({ opens }) => opens === "research");
+  return { isGiven: !research, source: research ?? sources.find(({ way }) => way === "quest") };
 }

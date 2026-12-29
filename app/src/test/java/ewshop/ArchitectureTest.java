@@ -24,7 +24,6 @@ class ArchitectureTest {
             "atelier", Set.of("core"),
             "web", Set.of("core"),
             "encyclopedia", Set.of("core"),
-            "build", Set.of("core"),
             "platform", Set.of("core", "atelier"));
 
     @Test
@@ -40,7 +39,7 @@ class ArchitectureTest {
                 if (home.equals("core") && FRAMEWORK.matcher(code).find()) {
                     broken.add(file + " uses a framework");
                 }
-                if (Set.of("core", "web", "encyclopedia").contains(home) && SQL.matcher(code).find()) {
+                if (!home.equals("atelier") && SQL.matcher(code).find()) {
                     broken.add(file + " talks to a database");
                 }
             }

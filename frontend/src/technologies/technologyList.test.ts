@@ -1,8 +1,8 @@
 import { technologies as backendAnswer } from "@/game/answers/technologies";
-import { startingOf } from "@/game/plan/plan";
+import { isStartingFor } from "@/game/technologies/words";
 import type { Technology } from "@/game/technologyTypes";
 import type { MajorFaction } from "@/game/types";
-import { factionsOf, findTechnologies, inPageOrder, usualPrice } from "./technologyList";
+import { factionsOf, findTechnologies, inPageOrder } from "./technologyList";
 
 const all = inPageOrder(backendAnswer.technologies);
 const named = (name: string) => all.find((technology) => technology.ref.name === name)!;
@@ -17,15 +17,9 @@ describe("the list of technologies", () => {
 
   it("knows the factions, and what each begins with", () => {
     expect([lantern.name, reed.name]).toEqual(["Lantern Guild", "Reed Folk"]);
-    expect(names(startingOf(all, reed))).toEqual(["Rope"]);
+    expect(names(all.filter((technology) => isStartingFor(technology, reed)))).toEqual(["Rope"]);
     const rope = { ...named("Rope"), sources: [{ way: "trait" as const, sometimes: false, onlyFor: [lantern] }] };
-    expect(startingOf([rope], reed)).toEqual([]);
-  });
-
-  it("takes the price that most of an Era have for the price of the Era", () => {
-    const priced = [58, 44, 44].map((lowestPrice) => ({ ...named("Ground Lens"), lowestPrice }));
-    expect(usualPrice(priced, 2)).toBe(44);
-    expect(usualPrice([], 2)).toBeUndefined();
+    expect([isStartingFor(rope, lantern), isStartingFor(rope, reed)]).toEqual([true, false]);
   });
 });
 

@@ -1,11 +1,7 @@
-.failed {
+.notice {
   padding: 4px 10px 10px;
 }
 
-.failed button {
+.notice button {
   margin-left: 4px;
-}
-
-.words {
-  padding: 8px var(--pad) 48px;
 }

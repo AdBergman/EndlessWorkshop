@@ -184,19 +184,6 @@ vi.mock("@/quests/QuestsPage", async () => {
     };
 });
 
-vi.mock("@/components/AdminImport/AdminImportPage", async () => {
-    const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
-
-    function MockAdminImportRoute() {
-        const location = useLocation();
-        return <main data-testid="route-admin-import">{`${location.pathname}${location.search}`}</main>;
-    }
-
-    return {
-        default: MockAdminImportRoute,
-    };
-});
-
 function renderRoute(initialEntry: string) {
     return render(
         <MemoryRouter initialEntries={[initialEntry]}>
@@ -242,7 +229,6 @@ describe("the addresses of the site", () => {
         ["/summary?old=1", "route-old-summary"],
         ["/mods", "route-mods"],
         ["/info", "route-info"],
-        ["/admin/import?admin=1", "route-admin-import"],
         ["/?share=b1", "route-technologies", "/tech?share=b1"],
         ["/units?share=b1", "route-technologies", "/tech?share=b1"],
     ])("opens the right page for %s", async (initialEntry, testId, expectedEntry = initialEntry) => {

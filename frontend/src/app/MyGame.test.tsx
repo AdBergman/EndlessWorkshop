@@ -123,16 +123,6 @@ describe("My game", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("All 5 units");
   });
 
-  it("is where a plan begins for somebody who has not chosen yet", async () => {
-    answers.mockImplementation((path) => Response.json({ "/api/game/info": info, "/api/game/units": units }[path] ?? technologies));
-    const router = await openAt("/tech");
-    await press(screen.getByRole("button", { name: "Choose a faction to plan" }));
-    expect(headerButton()).toHaveAttribute("aria-expanded", "true");
-    await choose("Lantern Guild");
-    expect(router.state.location.search).toBe("?faction=Faction_Lantern");
-    expect(screen.queryByRole("button", { name: "Choose a faction to plan" })).not.toBeInTheDocument();
-  });
-
   it("translates an old address as for everybody else, and offers the way back to My game", async () => {
     keepGame({ faction: lantern, era: 2 });
     openFilters();

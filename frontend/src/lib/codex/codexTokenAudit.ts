@@ -174,10 +174,6 @@ export function createCodexDiagnosticsReportText(rawEntries: readonly RawCodexEn
     return formatCodexDiagnosticsReport(createCodexDiagnosticsReport(toCodexEntries(rawEntries)));
 }
 
-export function downloadCodexDiagnosticsReportText(reportText: string): boolean {
-    return downloadTextFile(reportText, "codex-diagnostics-report.txt", "codexDiagnostics");
-}
-
 function maybePublishCodexDiagnosticsReport(rawEntries: readonly RawCodexEntry[]): string | null {
     if (!shouldRunCodexDiagnosticsReportFromUrl()) {
         return null;

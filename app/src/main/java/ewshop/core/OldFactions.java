@@ -8,11 +8,10 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Finds the faction that an old link or a saved build means: by its key, by the word in its key, which was the name it had before, or by its
- * name of today.
+ * Finds the faction that an old link means: by its key, by the word in its key, which was the name it had before, or by its name of today.
  */
 public record OldFactions(List<Ref> factions) {
-    /** What builds and links called a faction until June 2026, before they held its key, and what the site understood as well. */
+    /** What links called a faction until June 2026, before they held its key, and what the site understood as well. */
     private static final Map<String, String> OLD_WORDS = Map.of(
             "aspects", "Faction_Aspect",
             "kin", "Faction_KinOfSheredyn",

@@ -67,7 +67,6 @@ admin:
 
 ewshop:
   game-data-file: ${GAME_DATA_FILE:local-data/game-data.sqlite}
-  site-data-file: ${SITE_DATA_FILE:local-data/site.sqlite}
   cors:
     allowed-origins: ${EWSHOP_CORS_ALLOWED_ORIGINS:*}
   local-import:
