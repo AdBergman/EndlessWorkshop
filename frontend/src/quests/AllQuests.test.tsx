@@ -153,6 +153,15 @@ describe("the way in to the quests", () => {
     expect(page().queryByText(/^Cancelled when:/)).not.toBeInTheDocument();
   });
 
+  it("says a task once that all answers share", async () => {
+    const tasks = [task("Open it", [], { gives: undefined })];
+    const answers = ["Left", "Right"].map((word) => ({ word, tasks, gives: { shown: [amount], notShown: [] } }));
+    others = [{ ...curiosity, answers }];
+    await openAt("/quests");
+
+    expect(tasksOf("A Lost Slipper")).toEqual(["Open it", "Left+40 Experience", "Right+40 Experience"]);
+  });
+
   it("tells the steps of an awakening apart, and says for whom it is", async () => {
     const step = (key: string, next?: string): QuestRow => ({
       ...curiosity,

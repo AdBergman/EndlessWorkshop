@@ -8,8 +8,10 @@ import static java.util.stream.Collectors.toSet;
 import ewshop.atelier.Conditions.Condition;
 import ewshop.atelier.QuestFlow.Completion;
 import ewshop.atelier.QuestFlow.Parameter;
+import ewshop.atelier.QuestFlow.Sentence;
 import ewshop.atelier.QuestFlow.Version;
 import ewshop.atelier.QuestFlows.Quest;
+import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.quest.Outcome;
 import ewshop.core.quest.Outcome.Sort;
@@ -208,8 +210,7 @@ final class TaskReader {
         Optional<Completion> completion = version.completion().stream().findFirst();
         boolean atOnce = completion.isEmpty() || completion.filter(TaskReader::holdsAlways).isPresent();
         return Task.builder()
-                .objective(completion.flatMap(what -> Optional.ofNullable(what.sentence())).flatMap(sentence -> Optional.ofNullable(sentence.plain()))
-                        .flatMap(words -> texts.read(WORD_TWICE.matcher(words).replaceAll("</b> $2"))).orElse(null))
+                .objective(completion.flatMap(what -> Optional.ofNullable(what.sentence())).flatMap(this::objective).orElse(null))
                 .atOnce(atOnce)
                 .numbers(List.of())
                 .story(TOLD.contains(version.objectiveState()) ? spoken.read(version.objective()) : Optional.empty())
@@ -233,6 +234,12 @@ final class TaskReader {
                         .flatMap(List::stream).toList(),
                         Conditions.of(version.picks())).map(outcome -> inTheWordsOfAQuest(withItsHero(outcome, quest)))))
                 .build();
+    }
+
+    private Optional<List<Piece>> objective(Sentence sentence) {
+        List<String> names = sentence.parameters().stream().flatMap(parameter -> spoken.written(parameter.key()).stream()).toList();
+        return Optional.ofNullable(sentence.plain())
+                .flatMap(words -> texts.read(WORD_TWICE.matcher(CountedNames.in(words, names)).replaceAll("</b> $2")));
     }
 
     /** The effect only says "the Hero the quest picks", and the Hero says which quest it is. */

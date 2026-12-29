@@ -1,4 +1,4 @@
-import type { ActionNumber, FactionTrait, ForOthers, MajorFactionLine, TechnologyRow } from "@/game/factionTypes";
+import type { ActionNumber, FactionTrait, ForOthers, Gauge, MajorFactionAnswer, MajorFactionLine, TechnologyRow } from "@/game/factionTypes";
 import type { EffectLine, Ref, Source, Text } from "@/game/types";
 import { textInWords, turns } from "@/game/words";
 
@@ -21,6 +21,27 @@ export function beginningOf(text: Text): Text {
   return beginning;
 }
 
+/** The lines of a text, which can begin anywhere in one of its pieces. */
+const linesOf = (text: Text): Text[] =>
+  text
+    .flatMap((piece) => (piece.text ?? "").split("\n").map((words, index) => ({ isNew: index > 0, piece: { ...piece, text: words } })))
+    .reduce<Text[]>((lines, { isNew, piece }) => (isNew ? [...lines, [piece]] : [...lines.slice(0, -1), [...(lines.at(-1) ?? []), piece]]), []);
+
+/**
+ * What the text of a gauge has to add. Where "How it plays" has a card of the same name, that has said what the gauge is, so the first line goes.
+ * So does every other line that names only what the card names, or each of the actions: what some of them say is not said for all.
+ */
+export function notSaidYet({ name, text }: Gauge, { howItPlays, actions }: Pick<MajorFactionAnswer, "howItPlays" | "actions">): Text | undefined {
+  const card = howItPlays.find(({ title }) => title === name);
+  if (!card || !text) return text;
+  const names = (said: Text, key: string) => said.some(({ link }) => link?.key === key);
+  const isSaid = (key: string) => names(card.text, key) || (actions.length > 0 && actions.every(({ text }) => names(text, key)));
+  const left = linesOf(text)
+    .slice(1)
+    .filter((line) => line.some(({ link }) => link && !isSaid(link.key)));
+  return left.length > 0 ? left.flatMap((line, index) => (index > 0 ? [{ text: "\n" }, ...line] : line)) : undefined;
+}
+
 /** The army of the first turn can have the same unit twice. */
 export const oncePerName = (things: Ref[]) =>
   things
@@ -39,9 +60,6 @@ export function usualOf<Value extends string | number | null>(values: Value[]): 
   const howMany = (value: Value) => values.filter((other) => other === value).length;
   return values.toSorted((a, b) => howMany(b) - howMany(a)).at(0);
 }
-
-/** The price of a technology rises with every one that is known. */
-export const fromScience = (price: number) => `from ${price.toLocaleString("en")} Science`;
 
 /** "Most others have another form of it, in Era 2". */
 export function othersInWords({ factions, era, same }: ForOthers, others: number): string {

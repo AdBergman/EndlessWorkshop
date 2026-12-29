@@ -437,6 +437,20 @@ describe("the way around the map", () => {
     expect(page().getByRole("link", { name: "Read it from the beginning" })).toBeInTheDocument();
   });
 
+  it("names the chapter that one reads in a line on a phone, with all others behind it", async () => {
+    onPhone();
+    const router = await openAt(map);
+    const button = page().getByRole("button", { name: /^Chapter \d, / });
+    await press(button);
+    const parts = within(page().getByRole("navigation", { name: "On this page" }));
+    expect(parts.getAllByRole("link").map(wordsOf)).toContain("Chapter 2, Bang the Drum, after Hit the drum");
+    await press(parts.getByRole("link", { name: "Chapter 3, Three Knocks" }));
+
+    expect(router.state.location.hash).toBe("#chapter-3");
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(page().getByRole("heading", { name: "Chapter 3 Three Knocks" })).toHaveFocus();
+  });
+
   it("goes from a quest to its row", async () => {
     await openAt("/quests/Story_Reed_1_Next");
     await press(within(page().getByRole("article")).getByRole("link", { name: "Reed Folk" }));

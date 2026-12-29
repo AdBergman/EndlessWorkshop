@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { use, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { isOfUse, playerOf, type Player } from "@/game/buildings/forPlayer";
 import { Gives } from "@/game/buildings/Gives";
@@ -20,7 +20,7 @@ import type { MajorFaction, Ref } from "@/game/types";
 import type { UnitsAnswer } from "@/game/unitTypes";
 import { Icon } from "@/parts/Icon";
 import { Drawing, Facts, ForModders } from "@/parts/Opened";
-import { phone, useMedia } from "@/parts/useMedia";
+import { RowSays } from "@/parts/standsAlone";
 import { OpenedBuilding } from "./OpenedBuilding";
 import { OwnLines } from "./OwnLines";
 import styles from "./TechnologyDetails.module.css";
@@ -175,8 +175,8 @@ function InPlan({ technology, plan }: { technology: Ref; plan: OpenPlan }) {
 function TechnologyFacts(props: TechnologyDetailsProps) {
   const { technology, technologies, units, factions, faction, plan, said, explained, onOpen } = props;
   const { ref, era, field, onlyFor, lowestPrice, requires, excludes, sources } = technology;
-  const onPhone = useMedia(phone);
   const isSaid = said === "everything";
+  const rowSays = use(RowSays);
   const neededBy = technologies.filter((other) => isFor(other, faction) && other.requires.some(({ key }) => key === ref.key));
   const others = (some: Ref[], { inFull, saysWhere }: { inFull?: true; saysWhere?: true } = {}) =>
     some.length > 0 && (
@@ -206,8 +206,8 @@ function TechnologyFacts(props: TechnologyDetailsProps) {
     <Facts
       facts={[
         ["Era", !isSaid && era],
-        // A phone has no column for it.
-        ["Field", (!isSaid || onPhone) && field],
+        // A plan, a phone and a narrow table have no column for it.
+        ["Field", !rowSays.has("field") && field],
         ["For whom", onlyFor.length > 0 && !(isSaid && !faction) && whoHas(onlyFor, factions)],
         [
           "Price",

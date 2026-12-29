@@ -1,26 +1,29 @@
 import { useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { Link } from "react-router-dom";
 import { closePopup } from "@/app/usePopup";
-import { useAddress } from "@/app/useAddress";
+import { isFor } from "@/game/isFor";
 import { useExtra } from "@/game/load";
+import { useMyGame } from "@/game/myGame";
 import { NameAndDot } from "@/game/NameAndDot";
-import { listed } from "@/game/listed";
 import type { Named } from "@/game/named";
-import { eraAt, type Step, type WorkedOut } from "@/game/plan/plan";
+import { eraAt, nextEra, opensEras, type Step, type WorkedOut } from "@/game/plan/plan";
 import { warningInWords } from "@/game/plan/planWords";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction } from "@/game/types";
 import type { UnitsAnswer } from "@/game/unitTypes";
-import { DataTable, type Column } from "@/parts/DataTable";
+import { DataTable, type Column, type RowGroup } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { phone, useMedia } from "@/parts/useMedia";
 import { AddHere } from "./AddHere";
 import { givesColumn, unlocksColumn } from "./columns";
+import { EmptyPlan } from "./EmptyPlan";
+import { EraExtras } from "./EraHeading";
+import { placeInPlan } from "./eraPlace";
 import { Needs } from "./Needs";
+import { PlanEraHeading } from "./PlanEraHeading";
 import { PlaceField } from "./PlaceField";
 import styles from "./PlanTable.module.css";
-import { Science } from "./Science";
+import { Starting } from "./Starting";
 import type { TechnologyDetailsProps } from "./TechnologyDetails";
 
 const nothingPlanned = "nothing-planned";
@@ -48,13 +51,16 @@ function act(action: () => void, ...ids: string[]) {
 
 /** The order of research. Whoever moves something with the keyboard stays at the same button of the same technology. */
 export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen, isChanging }: PlanTableProps) {
-  const { addressWith } = useAddress();
   const onPhone = useMedia(phone);
   const [addBefore, setAddBefore] = useState<Named>();
   const { steps, starting } = plan;
   const canChange = open && (!onPhone || isChanging);
   // The table stands without them. They have the pictures of the units.
   const units = useExtra<UnitsAnswer>("/units");
+  const [game] = useMyGame();
+  /** The first that a reader who plays this faction does not have, if the plan was followed. */
+  const isNext = ({ place }: Step) =>
+    game.faction?.key === plan.faction.key && game.technologies !== undefined && place === game.technologies - starting.length + 1;
 
   const idOf = (part: string, step: Step | undefined) => `${part}-${step?.planned.key}`;
   /** In front of the one at that index now, or after it when it comes from above. */
@@ -67,11 +73,24 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
     act(() => open?.remove(step.planned), idOf("remove", steps[index + 1]), idOf("remove", steps[index - 1]), nothingPlanned);
   };
 
+  /** What stands in the way of a step. What it needs and has before it stands in the opened row only. */
+  const inTheWay = (step: Step) => (
+    <>
+      <Warnings step={step} faction={plan.faction} open={open} />
+      {step.technology && (!onPhone || !canChange) && (
+        <Needs
+          technology={step.technology}
+          without={[...step.technology.requires.map(({ key }) => key), ...step.warnings.flatMap((warning) => ("other" in warning ? warning.other.key : []))]}
+          onOpen={onOpen}
+        />
+      )}
+    </>
+  );
   const place: Column<Step> = {
     id: "name",
     title: "Technology",
     className: styles.name,
-    wraps: 230,
+    wraps: 292,
     cell: (step) => {
       const { planned, technology, place, price } = step;
       return (
@@ -102,7 +121,9 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
           )}
           <div>
             {technology ? <NameAndDot thing={technology} dot onOpen={onOpen} /> : <span className="muted">{planned.name}</span>}
+            {isNext(step) && <small>Next, with the {game.technologies} you have</small>}
             {onPhone && canChange && <small>{price === undefined ? priceUnknown(step) : `${amount(price)} Science`}</small>}
+            {!onPhone && inTheWay(step)}
           </div>
         </div>
       );
@@ -115,14 +136,7 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
     title: "Needs",
     wraps: 170,
     place: "text",
-    cell: (step) => (
-      <>
-        <Warnings step={step} faction={plan.faction} open={open} />
-        {step.technology && (!onPhone || !canChange) && (
-          <Needs technology={step.technology} without={step.warnings.flatMap((warning) => ("other" in warning ? warning.other.key : []))} onOpen={onOpen} />
-        )}
-      </>
-    ),
+    cell: inTheWay,
   };
   const price: Column<Step> = {
     id: "price",
@@ -130,7 +144,7 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
     hint: "The list price at this place, at Normal speed, before discounts",
     numeric: true,
     place: "top",
-    cell: (step) => (step.price === undefined ? <span className="muted">{priceUnknown(step)}</span> : <Science amount={step.price} />),
+    cell: (step) => (step.price === undefined ? <span className="muted">{priceUnknown(step)}</span> : amount(step.price)),
   };
   const sum: Column<Step> = {
     id: "sum",
@@ -170,17 +184,55 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
 
   // A plan has more columns than Research, so they fold earlier.
   const does = [unlocksColumn(itself, { units }), { ...givesColumn(itself, { faction }), leavesBelow: 1040 }];
-  const groups = Array.from({ length: eraAt(plan.has, plan.eras) }, (_, index) => index + 1).map((era) => ({
-    id: `plan-era-${era}`,
-    heading: (
-      <GroupHeading
-        title={era === 1 ? "Era 1" : `Era ${era} begins`}
-        note={era === 1 && starting.length > 0 && <Starting technologies={starting.map(({ ref }) => ref)} onOpen={onOpen} />}
-      />
-    ),
-    rows: steps.filter((step) => step.openEra === era),
-  }));
+  const groups = Array.from({ length: eraAt(plan.has, plan.eras) }, (_, index) => index + 1).map((era): RowGroup<Step> => {
+    const rows = steps.filter((step) => step.openEra === era);
+    const brings = plan.eras.find((start) => start.era === era)?.brings.filter((one) => isFor(one, plan.faction)) ?? [];
+    const more = (
+      <>
+        {era === 1 && starting.length > 0 && <Starting technologies={starting} onOpen={onOpen} />}
+        <EraExtras era={era} brings={brings}>
+          {era === 1 && canChange && (
+            <>
+              <button className="link" onClick={open.makeCheapest}>
+                Cheapest order
+              </button>
+              <button className="link" onClick={open.sortByEra}>
+                Sort by Era
+              </button>
+            </>
+          )}
+        </EraExtras>
+      </>
+    );
+    return {
+      id: placeInPlan(era),
+      rows,
+      heading: (
+        <PlanEraHeading era={era} after={opensEras(plan).find((one) => one.era === era)?.science} steps={rows}>
+          {!onPhone && more}
+        </PlanEraHeading>
+      ),
+      // There the heading has room for one line only.
+      under: onPhone && more,
+    };
+  });
+  const next = nextEra(plan.has, plan.eras);
+  if (next) {
+    groups.push({
+      id: placeInPlan(next.era),
+      rows: [],
+      heading: <GroupHeading title={`Era ${next.era}`} note={`opens after ${next.missing} more ${next.missing === 1 ? "technology" : "technologies"}`} />,
+    });
+  }
 
+  if (steps.length === 0) {
+    return (
+      <>
+        {opened(undefined)}
+        <EmptyPlan id={nothingPlanned} starting={starting} isShared={!open} onOpen={onOpen} />
+      </>
+    );
+  }
   return (
     <>
       <DataTable
@@ -188,7 +240,7 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
         columns={
           onPhone
             ? [place, canChange ? buttons : price, needs, ...(canChange ? [] : does)]
-            : [place, { id: "field", title: "Field", leavesBelow: 1250, cell: ({ technology }) => technology?.field }, ...does, price, sum, needs, ...(open ? [buttons] : [])]
+            : [place, price, sum, ...does, ...(open ? [buttons] : [])]
         }
         rows={steps}
         groups={groups}
@@ -197,16 +249,8 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
         roomForKeys={1200}
         openKey={openKey}
         opened={opened(steps.some(({ technology }) => technology?.ref.key === openKey) ? "everything" : undefined)}
-        empty={
-          open ? (
-            <span id={nothingPlanned} tabIndex={-1}>
-              Nothing planned yet. Add technologies on <Link to={addressWith({ view: null })}>Research</Link>, or begin with a game you played:{" "}
-              <Link to="/summary">Summary</Link>.
-            </span>
-          ) : (
-            "Nothing is planned here."
-          )
-        }
+        // Then there is no table.
+        empty={undefined}
       />
       {open && addBefore && (
         <AddHere
@@ -222,21 +266,6 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
 
 const amount = (science: number) => science.toLocaleString("en");
 const priceUnknown = (step: Step) => (step.place ? "not known" : "not counted");
-
-function Starting({ technologies, onOpen }: { technologies: Named[]; onOpen: PlanTableProps["onOpen"] }) {
-  return (
-    <span>
-      You start with{" "}
-      {listed(
-        technologies.map((technology) => (
-          <button className="link" onClick={() => onOpen(technology)}>
-            {technology.name}
-          </button>
-        )),
-      )}
-    </span>
-  );
-}
 
 /** They never stop anything, but most can be put right with one press. */
 function Warnings({ step, faction, open }: { step: Step; faction: Named; open?: OpenPlan }) {

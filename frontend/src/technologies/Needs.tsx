@@ -5,7 +5,7 @@ import { questOf } from "./words";
 
 interface NeedsProps {
   technology: Technology;
-  /** The keys of those that a warning beside it names. */
+  /** The keys of those that need no word here, or that a warning beside it names. */
   without?: string[];
   onOpen: (technology: Named) => void;
 }

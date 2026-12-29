@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { usePlaceOfAddress } from "@/app/place";
+import { usePartInView, usePlaceOfAddress } from "@/app/place";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo, titled } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
@@ -11,7 +11,10 @@ import type { Named } from "@/game/named";
 import { NotKnown } from "@/game/NotKnown";
 import type { QuestsAnswer, QuestStep, QuestStoryAnswer } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
+import { anyOf } from "@/game/words";
 import { capitalized } from "@/parts/capitalized";
+import { PagePartsLine } from "@/parts/PageParts";
+import { useMedia } from "@/parts/useMedia";
 import { bookAddress, eventsAddress, kindAddress, storyAddress, storyPath, type QuestState, type StoryState } from "./addresses";
 import { CanGet, isAmong } from "./canGet";
 import { flatSteps, headsOf, withRoads } from "./chapters";
@@ -19,7 +22,9 @@ import { Failed } from "./Failed";
 import { groups, questsOf } from "./groups";
 import { KeptFold } from "./KeptFold";
 import { Explains, firstWithNumbers } from "./ladder";
+import { overPage } from "./listState";
 import { PageHead } from "./PageHead";
+import { ListButton } from "./QuestList";
 import { StoryMap } from "./StoryMap";
 import { inSentence, placeInWords, startInWords } from "./words";
 import styles from "./StoryPage.module.css";
@@ -89,14 +94,37 @@ interface FrameProps {
 }
 
 /** What is there before the story, and stays when that cannot be loaded. */
-const Frame = ({ faction, story, children }: FrameProps) => (
-  <article className={styles.story} style={{ "--tone": factionColor(faction) } as CSSProperties}>
-    <PageHead name={faction ? `The story of the ${faction.name}` : "Story"} facts={[story && `${capitalized(startInWords(story.starts))}.`]}>
-      {story && <ReadIt first={story.steps[0]} />}
-    </PageHead>
-    {children}
-  </article>
-);
+function Frame({ faction, story, children }: FrameProps) {
+  const isSmall = useMedia(overPage);
+  const read = story && <ReadIt first={story.steps[0]} />;
+  return (
+    <article className={styles.story} style={{ "--tone": factionColor(faction) } as CSSProperties}>
+      <PageHead
+        name={faction ? `The story of the ${faction.name}` : "Story"}
+        facts={[story && `${capitalized(startInWords(story.starts))}.`, isSmall && read]}
+        line={isSmall && story && <ChaptersLine story={story} />}
+      >
+        {read}
+      </PageHead>
+      {children}
+    </article>
+  );
+}
+
+/** In a small window: the chapter that one reads stays in view, and behind it are all others. */
+function ChaptersLine({ story }: { story: QuestStoryAnswer }) {
+  const parts = [...headsOf(story.steps).values()].map(({ id, number, name, after }) => ({
+    id,
+    title: `Chapter ${number}, ${name}${after.length > 0 ? `, after ${anyOf(after)}` : ""}`,
+  }));
+  return (
+    <PagePartsLine parts={parts} here={usePartInView(parts.map(({ id }) => id))}>
+      <div className={styles.list}>
+        <ListButton />
+      </div>
+    </PagePartsLine>
+  );
+}
 
 const ReadIt = ({ first: { quest, place } }: { first: QuestStep }) => (
   <Link className={styles.read} to={bookAddress(quest)} state={{ quest, place } satisfies QuestState}>

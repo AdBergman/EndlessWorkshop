@@ -29,6 +29,8 @@
   margin-top: 8px;
 }
 
+/* The "or" before a task begins a line. */
+.task,
 .territory {
   display: block;
 }
@@ -46,6 +48,10 @@
 @container (min-width: 640px) {
   .line {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+
+  .rewards {
+    grid-column: 2;
   }
 
   /* Without an answer the task has its column too, and what it brings stands below that of the others. */

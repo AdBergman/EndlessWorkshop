@@ -60,20 +60,16 @@ interface EraExtrasProps {
   era: number;
   /** What begins with the Era for the chosen faction, beside its technologies. */
   brings: EraStart["brings"];
-  /** Undefined when there is nothing to add. */
-  onAddAll?: () => void;
+  /** At the right end: what can be done with all of its rows. */
+  children?: ReactNode;
 }
 
 /** What an Era has for a faction that is planned. */
-export function EraExtras({ era, brings, onAddAll }: EraExtrasProps) {
+export function EraExtras({ era, brings, children }: EraExtrasProps) {
   return (
     <div className={styles.extras}>
       {brings.length > 0 && <Brings era={era} brings={brings} />}
-      {onAddAll && (
-        <button className="link" aria-label={`Add all of Era ${era}`} onClick={onAddAll}>
-          Add all to my plan
-        </button>
-      )}
+      {children && <div className={styles.doing}>{children}</div>}
     </div>
   );
 }

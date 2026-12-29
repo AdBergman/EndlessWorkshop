@@ -12,8 +12,13 @@
   margin-left: 12px;
 }
 
-.extras > button {
+.doing {
+  display: flex;
+  gap: 4px 24px;
   margin-left: auto;
+}
+
+.doing button {
   color: var(--muted);
 }
 
@@ -36,8 +41,8 @@
     gap: 0 12px;
   }
 
-  /* High enough for a finger. */
-  .extras :is(summary, button) {
+  /* High enough for a finger, also where it looks like a link. */
+  .extras.extras :is(summary, button) {
     min-height: 41px;
     padding-block: 9px;
   }

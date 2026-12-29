@@ -29,6 +29,11 @@ final class SpokenTexts {
         return Optional.ofNullable(key).map(byKey::get).flatMap(text -> texts.read(HOLE.matcher(text).replaceAll(GAP)));
     }
 
+    /** As the file has it, with its marks. */
+    Optional<String> written(@Nullable String key) {
+        return Optional.ofNullable(key).map(byKey::get);
+    }
+
     /** A name, or a word on a button. */
     Optional<String> plain(@Nullable String key) {
         return Optional.ofNullable(key).map(byKey::get).flatMap(texts::plain);

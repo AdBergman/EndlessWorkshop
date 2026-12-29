@@ -135,7 +135,7 @@ final class WhenInWords {
         if (List.of("no", "1").contains(found.group(1))) {
             thing = thing.matches(".* (of|in|on|with) .*") ? thing : thing.replaceFirst("ies$", "y").replaceFirst("(?<![su])s$", "");
         } else if (found.group(2) != null && !thing.matches(".*(s|Population)")) {
-            thing = thing.matches(".*[^aeiou]y") ? thing.replaceFirst("y$", "ies") : thing + "s";
+            thing = CountedNames.plural(thing);
         }
         return sentence.substring(0, found.end(1)) + " " + thing;
     }

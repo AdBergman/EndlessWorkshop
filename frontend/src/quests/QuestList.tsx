@@ -9,7 +9,7 @@ import { useKept } from "@/parts/useKept";
 import { useMedia } from "@/parts/useMedia";
 import { eventsAddress, isBook, kindAddress, storyPath, type QuestState, type StoryState } from "./addresses";
 import { groups, questsOf, stepInWords, type GroupOfQuests } from "./groups";
-import { ListContext } from "./listState";
+import { ListContext, overPage } from "./listState";
 import { QuestSearch } from "./QuestSearch";
 import { StepLink } from "./StepLink";
 import { StoryChapters } from "./StoryChapters";
@@ -28,7 +28,7 @@ export function ListButton() {
 
 /** A page with all stories and all other quests at its left, or over it in a small window. Closed, the list is gone, also on the next visit. */
 export function WithQuestList({ children }: { children: ReactNode }) {
-  const isSmall = useMedia("(max-width: 1000px)");
+  const isSmall = useMedia(overPage);
   const [isKeptOpen, keepOpen] = useKept("questListOpen", isNotFalse);
   const [isOver, setOver] = useState(false);
   const isBeside = !isSmall && isKeptOpen;

@@ -26,6 +26,8 @@ interface FactionEntryProps<Faction> {
   /** Its name, and what stands around it. */
   head: ReactNode;
   partsOf: (faction: Faction) => Part[];
+  /** What the list already knows of these parts. */
+  known?: Part[];
   /** What of it says amounts. */
   amountsOf?: (faction: Faction) => ComponentProps<typeof AboutAmounts>["things"];
   /** The links that stay on the page. */
@@ -86,8 +88,8 @@ interface EntryProps<Faction> extends FactionEntryProps<Faction> {
   children: ReactNode;
 }
 
-function Entry<Faction extends { ref: Ref }>({ line, groups, head, partsOf, amountsOf, linksOf, faction, children }: EntryProps<Faction>) {
-  const parts = faction ? partsOf(faction) : [];
+function Entry<Faction extends { ref: Ref }>({ line, groups, head, partsOf, known = [], amountsOf, linksOf, faction, children }: EntryProps<Faction>) {
+  const parts = faction ? partsOf(faction) : known;
   const content = parts.map((part) => <PartOfPage key={part.id} part={part} />);
   return (
     <>
