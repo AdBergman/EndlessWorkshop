@@ -81,8 +81,15 @@ function Technologies() {
   const { shown } = opened;
   const Details = useLater(loadDetails, answer !== undefined)?.OpenedTechnology;
   const open = (technology: Named) => opened.open(technology.key);
+  // Over the table of a plan an open row that is not in it would look planned.
+  const isOnlyInResearch = shown !== undefined && !plan?.stepOf(shown.ref);
   const viewAt = (view: string | null) =>
-    addressWith({ view, list: null, ...(isShared && { share: null, order: null, known: null, open: null, faction: faction?.key }) });
+    addressWith({
+      view,
+      list: null,
+      ...(view === "plan" && isOnlyInResearch && { open: null }),
+      ...(isShared && { share: null, order: null, known: null, open: null, faction: faction?.key }),
+    });
 
   const tabs = {
     label: "Views of the technologies",

@@ -22,12 +22,3 @@
   color: var(--muted);
   font-size: var(--note-size);
 }
-
-.science {
-  position: relative;
-  white-space: nowrap;
-}
-
-.science i {
-  margin-right: 0;
-}

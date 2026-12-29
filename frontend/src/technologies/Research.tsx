@@ -85,7 +85,8 @@ export function Research(props: ResearchProps) {
   const aboutPrices = mine
     ? "Price of your next technology in open Eras, lowest price in the others"
     : "Lowest price, at the start of the Era. It rises with each technology you research";
-  const needs = { factions, faction, units, question, plan, priceOf, aboutPrices, onOpen };
+  const isNextPrice = ({ era }: Technology) => isOpenEra(era);
+  const needs = { factions, faction, units, question, plan, priceOf, isNextPrice, aboutPrices, onOpen };
   const asked = sortingFrom(params.get("sort"));
   const onByEra = () => adjust({ sort: null }, "");
   // An address can ask for a column that is not there.
@@ -98,9 +99,9 @@ export function Research(props: ResearchProps) {
   const others = rows.filter((technology) => !savers.includes(technology));
   const ofFaction = technologies.filter((technology) => isFor(technology, faction));
   const next = plan && plan.total.technologies > 0 ? nextEra(plan.has, eras) : undefined;
-  const groups = allEras.flatMap((era): RowGroup<Technology> | [] => {
+  const shownEras = allEras.filter((era) => others.some((technology) => technology.era === era));
+  const groups = shownEras.map((era): RowGroup<Technology> => {
     const some = others.filter((technology) => technology.era === era);
-    if (some.length === 0) return [];
     const start = eras.find((one) => one.era === era);
     const ofEra = ofFaction.filter((technology) => technology.era === era);
     const usual = usualPrice(ofFaction, era);
@@ -125,9 +126,9 @@ export function Research(props: ResearchProps) {
           era={era}
           amount={some.length}
           start={start}
-          price={usual}
           nextPrice={isOpenEra(era) && oneOfThem ? priceAt(oneOfThem, mine!, priceLists) : undefined}
           missing={mine && start && start.technologies > mine ? start.technologies - mine : undefined}
+          saysPrices={era === shownEras[0]}
           planned={plan && ofEra.filter(({ ref }) => plan.stepOf(ref)).length}
           // Whoever is in that Era already has nothing to wait for.
           short={next?.era === era && era > (game.era ?? 1) ? next.missing : undefined}
@@ -142,7 +143,6 @@ export function Research(props: ResearchProps) {
   const fromQuests = others.filter((technology) => !technology.era);
   if (fromQuests.length > 0) groups.push({ id: "from-quests", rows: fromQuests, heading: <GroupHeading title="From quests" /> });
   if (savers.length > 0) groups.push({ id: "saves", rows: savers, heading: <GroupHeading title={`${helps} savings`} /> });
-  const shownEras = allEras.filter((era) => groups.some(({ id }) => id === placeOfEra(era)));
 
   return (
     <ResearchFilters

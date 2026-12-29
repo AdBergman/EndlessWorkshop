@@ -71,11 +71,11 @@ describe("the technologies page", () => {
   it("has the Eras under each other, each with what its technologies share", async () => {
     await openAt("/tech?faction=Faction_Lantern");
     expect(lines()).toEqual([
-      expect.stringMatching(/^Era 1.?1 technology from 13 Science ?Add all to the plan$/),
+      "Era 1 1 technology Each technology you research makes the next one dearer. Add all to the plan",
       "Rope",
-      expect.stringMatching(/^Era 2.?1 technology from 44 Science unlocks after 2 technologies/),
+      expect.stringMatching(/^Era 2.?1 technology unlocks after 2 technologies/),
       "Ground Lens",
-      expect.stringMatching(/^Era 3.?1 technology from 57 Science unlocks after 3 technologies/),
+      expect.stringMatching(/^Era 3.?1 technology unlocks after 3 technologies/),
       "Twin Mirror",
       "From quests",
       "Talking to Owls",
@@ -89,15 +89,16 @@ describe("the technologies page", () => {
   it("says in the row what a technology opens and gives, and what stands in its way", async () => {
     await openAt("/tech?faction=Faction_Lantern");
     expect(cell("Rope", "Unlocks")).toEqual(["Soup Kitchen improvement", "Dim the Lamps order", "Wax Works converter"]);
-    expect(cell("Rope", "Plan")).toEqual(["Start"]);
+    expect(cell("Rope", "Plan")).toEqual(["Known"]);
     expect(cell("Twin Mirror", "Effect")).toEqual([
       "Strangers offer to carry the lamp",
       "Choose 1 of 5 Heroes, level 2 to 4",
-      "Silver Snuffer",
+      "Gives Silver Snuffer equipment",
     ]);
+    expect(cell("Twin Mirror", "Price")).toEqual(["from 57 Science"]);
     expect(cell("Twin Mirror", "Requires")).toEqual(["Rope", "Exclusive with Ground Lens"]);
     expect(cell("Talking to Owls", "Requires")).toEqual(["Quest Afraid of the Dark"]);
-    expect(cell("Talking to Owls", "Effect")).toContain("(7 + 3 × Era) Dust");
+    expect(cell("Talking to Owls", "Effect")).toContain("Gives (7 + 3 × Era) Dust");
     expect(within(nameIn("Ground Lens").closest("tr")!).getByText("Only Lantern Guild")).toBeInTheDocument();
   });
 
@@ -157,8 +158,8 @@ describe("the technologies page", () => {
 
   it("sorts by a column without the Eras, and goes back to them", async () => {
     const router = await openAt("/tech");
-    await click(within(table()).getByRole("button", { name: /^Science/ }));
-    expect(router.state.location.search).toBe("?sort=science");
+    await click(within(table()).getByRole("button", { name: /^Price/ }));
+    expect(router.state.location.search).toBe("?sort=price");
     expect(shown().slice(0, 3)).toEqual(["Rope", "Ground Lens", "Twin Mirror"]);
     expect(lines()).toEqual(shown());
     expect(cell("Ground Lens", "Era")).toEqual(["2"]);

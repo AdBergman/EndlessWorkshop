@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { discountsOf, opensEras, type WorkedOut } from "@/game/plan/plan";
 import { totalInWords } from "@/game/plan/planWords";
@@ -7,7 +6,7 @@ import { TakeAlong } from "@/game/TakeAlong";
 import type { MajorFaction } from "@/game/types";
 import { allOf } from "@/game/words";
 import { Notes } from "@/parts/HowItWorks";
-import type { Tab } from "@/parts/Tabs";
+import { Tabs, type Tab } from "@/parts/Tabs";
 import { countPlace } from "@/parts/thenToCount";
 import { TitleLine } from "@/parts/TitleLine";
 import { DownloadCsv } from "./DownloadCsv";
@@ -89,27 +88,23 @@ export function PlanFrame({ title, tabs, plan, list, factions, actions, link, to
   );
 }
 
-const names: Record<PlanList, [one: string, many: string]> = {
-  order: ["technology", "technologies"],
-  improvements: ["improvement", "improvements"],
-  districts: ["District", "Districts"],
-  units: ["unit", "units"],
-};
+const names: Record<PlanList, string> = { order: "Technologies", improvements: "Improvements", districts: "Districts", units: "Units" };
 
-/** The order of a plan, and the lists of what it opens. */
+/** The order of a plan, and the lists of what it opens. A phone has one button for them. */
 function Lists({ plan, list }: { plan: WorkedOut; list: PlanList }) {
   const { addressWith } = useAddress();
   return (
-    <nav aria-label="Lists of the plan" className={styles.lists}>
-      {planLists.map((one) => {
-        const amount = one === "order" ? plan.total.technologies : openedBy(plan, one).length;
-        return (
-          <Link key={one} to={addressWith(toList(one))} aria-current={one === list ? "page" : undefined}>
-            {amount} {names[one][amount === 1 ? 0 : 1]}
-          </Link>
-        );
-      })}
-    </nav>
+    <div className={styles.lists}>
+      <Tabs
+        label="Lists of the plan"
+        tabs={planLists.map((one) => ({
+          name: `${names[one]} (${one === "order" ? plan.total.technologies : openedBy(plan, one).length})`,
+          address: addressWith(toList(one)),
+          current: one === list,
+        }))}
+        isMenuOnPhone
+      />
+    </div>
   );
 }
 
