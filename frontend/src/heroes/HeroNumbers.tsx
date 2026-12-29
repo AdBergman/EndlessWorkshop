@@ -61,8 +61,7 @@ function StrangeDamage({ hero, heroes }: Pick<HeroNumbersProps, "hero" | "heroes
   if (hero.start.damageMax >= lowest) return null;
   return (
     <small className={styles.note}>
-      Without gear the Damage is {damage(hero.start)} in the game's data, every other Hero's{" "}
-      {range(lowest, Math.max(...others.map(({ damageMax }) => damageMax)))}. Not yet seen in play.
+      Without gear the Damage is {damage(hero.start)}, every other Hero's {range(lowest, Math.max(...others.map(({ damageMax }) => damageMax)))}.
     </small>
   );
 }

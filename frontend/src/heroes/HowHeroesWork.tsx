@@ -1,9 +1,8 @@
 import { EffectLines, GameText } from "@/game/GameText";
 import type { Draft, HeroesAnswer, HeroRules, Seat } from "@/game/heroTypes";
 import { ThingLink } from "@/game/ThingLink";
-import type { Text } from "@/game/types";
 import { Part } from "@/parts/HowItWorks";
-import { counted, lineInWords } from "./words";
+import { counted, ownLinesOf } from "./words";
 
 type Rules = Pick<HeroesAnswer, "rules" | "hirePrices" | "attributes" | "classes">;
 
@@ -29,8 +28,8 @@ export function HowHeroesWork({ rules, hirePrices, attributes, classes }: Rules)
         <p>A Hero in the Council stays on the map.</p>
         {seats && <Seats seats={seats} />}
         <p>
-          Changes are free when a Monsoon starts
-          {seatChange && `; otherwise ${dust(seatChange.first)}, and ${seatChange.more} more each time`}.
+          Changes are free when a Monsoon starts.
+          {seatChange && ` Otherwise they cost ${dust(seatChange.first)}, and ${seatChange.more} more each time.`}
         </p>
       </Part>
       <Part title="Attributes">
@@ -138,22 +137,4 @@ function Seats({ seats }: { seats: Seat[] }) {
       </ul>
     </>
   );
-}
-
-/** A text without the lines that all the others have too, such as "This is one of the four Hero Attributes". */
-function ownLinesOf(text: Text, all: Text[]): Text {
-  const lines = (one: Text): Text[] => {
-    const result: Text[] = [[]];
-    for (const piece of one) {
-      const [first, ...others] = (piece.text ?? "").split("\n");
-      result.at(-1)!.push({ ...piece, text: first });
-      result.push(...others.map((words) => [{ ...piece, icon: undefined, text: words }]));
-    }
-    return result;
-  };
-  const words = (line: Text) => lineInWords({ text: line });
-  const others = all.map((one) => lines(one).map(words));
-  return lines(text)
-    .filter((line) => words(line) && !others.every((other) => other.includes(words(line))))
-    .flatMap((line, index) => (index > 0 ? [{ text: " " }, ...line] : line));
 }

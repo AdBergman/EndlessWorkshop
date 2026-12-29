@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { addressOf } from "@/app/addresses";
 import { usePlaceOfAddress } from "@/app/place";
 import { PlaceName } from "@/app/whereFrom";
 import PageSeo, { PageIsThere } from "@/components/Seo/PageSeo";
 import { cutForSearch, titled } from "@/components/Seo/routeSeo";
+import { AboutAmounts } from "@/game/AboutAmounts";
 import { Answer, Loading } from "@/game/Answer";
 import { LinkOnThisPage, type LinkTo } from "@/game/LinkOnThisPage";
 import { useAnswer } from "@/game/load";
@@ -25,6 +26,8 @@ interface FactionEntryProps<Faction> {
   /** Its name, and what stands around it. */
   head: ReactNode;
   partsOf: (faction: Faction) => Part[];
+  /** What of it says amounts. */
+  amountsOf?: (faction: Faction) => ComponentProps<typeof AboutAmounts>["things"];
   /** The links that stay on the page. */
   linksOf?: (faction: Faction) => LinkTo;
 }
@@ -80,7 +83,7 @@ interface EntryProps<Faction> extends FactionEntryProps<Faction> {
   children: ReactNode;
 }
 
-function Entry<Faction extends { ref: Ref }>({ line, groups, head, partsOf, linksOf, faction, children }: EntryProps<Faction>) {
+function Entry<Faction extends { ref: Ref }>({ line, groups, head, partsOf, amountsOf, linksOf, faction, children }: EntryProps<Faction>) {
   const parts = faction ? partsOf(faction) : [];
   const content = parts.map((part) => <PartOfPage key={part.id} part={part} />);
   return (
@@ -89,6 +92,7 @@ function Entry<Faction extends { ref: Ref }>({ line, groups, head, partsOf, link
       <article>
         {head}
         {faction && linksOf ? <LinkOnThisPage value={linksOf(faction)}>{content}</LinkOnThisPage> : content}
+        {faction && amountsOf && <AboutAmounts things={amountsOf(faction)} />}
         {faction ? (
           <div className={styles.key}>
             <ForModders thing={faction} />

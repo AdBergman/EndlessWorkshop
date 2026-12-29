@@ -3,6 +3,7 @@ import { useAddress } from "@/app/useAddress";
 import { PlaceName } from "@/app/whereFrom";
 import PageSeo, { PageIsThere } from "@/components/Seo/PageSeo";
 import { viewSeo } from "@/components/Seo/routeSeo";
+import { AboutAmounts } from "@/game/AboutAmounts";
 import type { EffectRow, EffectsAnswer } from "@/game/codexTypes";
 import { allOfKind, oneOf } from "@/game/kinds";
 import { useExtraOrFailure } from "@/game/load";
@@ -146,6 +147,7 @@ export default function EffectsPage() {
               />
             )}
           </div>
+          <AboutAmounts things={rows} />
         </CodexFrame>
       </PlaceName>
     </main>

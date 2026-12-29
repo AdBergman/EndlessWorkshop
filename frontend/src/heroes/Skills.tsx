@@ -2,6 +2,7 @@ import { flushSync } from "react-dom";
 import { titleOf } from "@/app/titles";
 import { useAddress } from "@/app/useAddress";
 import { TabTitle } from "@/components/Seo/TabTitle";
+import { Amounts } from "@/game/AboutAmounts";
 import type { HeroesAnswer } from "@/game/heroTypes";
 import { NothingFound, type ListTab } from "@/game/NothingFound";
 import type { Ref } from "@/game/types";
@@ -100,6 +101,7 @@ export function Skills({ answer, isThere, tabs }: SkillsProps) {
       {isThere && (
         <Explained id="skills" title="How skills work">
           <HowSkillsWork heroClass={classes.find(({ name }) => name === heroClass)} />
+          <Amounts things={skills} />
         </Explained>
       )}
     </SkillFilters>

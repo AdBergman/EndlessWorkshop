@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useAddress } from "@/app/useAddress";
+import { Amounts } from "@/game/AboutAmounts";
 import { Emblem } from "@/game/Emblem";
 import type { HeroesAnswer } from "@/game/heroTypes";
 import { NothingFound, type ListTab } from "@/game/NothingFound";
@@ -23,6 +24,7 @@ import { HowHeroesWork } from "./HowHeroesWork";
 import { NotListed } from "./NotListed";
 import { PanelLinks } from "./PanelLinks";
 import { heroRows } from "./taken";
+import { ownLinesOf } from "./words";
 
 // What an open row says: most readers look at the list first.
 const loadDetails = () => import("./HeroDetails");
@@ -106,11 +108,20 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
       {isThere && (
         <Explained id="heroes" title="How Heroes work">
           <HowHeroesWork {...answer} />
+          <Amounts things={thingsOf(answer)} />
         </Explained>
       )}
     </HeroFilters>
   );
 }
+
+/** All that says an amount on this page. The attributes begin with words that they share. */
+const thingsOf = ({ skills, traits, abilities, attributes }: HeroesAnswer) => [
+  ...skills,
+  ...traits,
+  ...abilities,
+  ...attributes.map(({ ref, text = [], really }) => ({ ref, effects: [{ text: ownLinesOf(text, attributes.map((other) => other.text ?? [])), really }] })),
+];
 
 /** Only the group of the chosen faction stays when the filters empty it: that is an answer too. */
 const rowGroups = (groups: HeroGroup[], own: HeroGroup | undefined, onPhone: boolean): RowGroup<KnownHero>[] =>

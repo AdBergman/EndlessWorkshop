@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
+import { Amounts } from "@/game/AboutAmounts";
 import type { EquipmentAnswer } from "@/game/equipmentTypes";
 import type { Hero, HeroesAnswer } from "@/game/heroTypes";
 import { LinesInRow } from "@/game/LinesInRow";
@@ -168,13 +169,14 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
       {isReady && (
         <Explained id="equipment" title="How equipment works">
           <HowEquipmentWorks rules={rules} />
+          <Amounts things={items.flatMap(({ does }) => does)} />
         </Explained>
       )}
     </ItemFilters>
   );
 }
 
-/** "for Defenders only; most start with Short Sword". */
+/** "for Defenders only, most start with Short Sword". */
 function ForWhom({ type, items, heroes }: ItemGroup & { heroes: Hero[] }) {
   const { addressWith } = useAddress();
   const first = items.find((item) => item.type === type)!;
@@ -184,7 +186,7 @@ function ForWhom({ type, items, heroes }: ItemGroup & { heroes: Hero[] }) {
       for {first.heroClass ? `${plural(first.heroClass)} only` : "every class"}
       {first.heroClass && start && (
         <>
-          ; most start with <Link to={addressWith({ open: start.ref.key })}>{start.ref.name}</Link>
+          , most start with <Link to={addressWith({ open: start.ref.key })}>{start.ref.name}</Link>
         </>
       )}
     </>
@@ -205,5 +207,5 @@ function aboutPets(pets: KnownItem[]): string | undefined {
     ({ sale, does, bonus, sources }) =>
       !sale && does.length === 0 && Object.keys(bonus).length === 0 && sources.every(({ way }) => way === "profile"),
   );
-  return areOnlyALook ? "only a look, from your player profile; they cannot be sold" : undefined;
+  return areOnlyALook ? "only a look from your player profile, and they cannot be sold" : undefined;
 }

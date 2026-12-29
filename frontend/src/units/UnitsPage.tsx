@@ -1,6 +1,7 @@
 import { useMemo, type CSSProperties } from "react";
 import { Navigate } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
+import { Amounts } from "@/game/AboutAmounts";
 import { Answer } from "@/game/Answer";
 import { readEra } from "@/game/eras";
 import { factionColor } from "@/game/factionColor";
@@ -173,6 +174,7 @@ function Units() {
         {answer && (
           <Explained id="fight" title="How a fight works">
             <HowAFightWorks fight={answer.fight} criticalDamagePercent={criticalDamagePercent} units={units} onAgainst={showWhoIsGoodAgainst} />
+            <Amounts things={answer.abilities} />
           </Explained>
         )}
       </UnitFilters>

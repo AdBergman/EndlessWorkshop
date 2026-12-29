@@ -1,6 +1,7 @@
 import { useMemo, useRef, type ComponentProps, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
+import { AboutAmounts } from "@/game/AboutAmounts";
 import type { KindAnswer, KindRow } from "@/game/codexTypes";
 import { allOfKind, oneOf } from "@/game/kinds";
 import { useExtraOrFailure } from "@/game/load";
@@ -110,6 +111,7 @@ export function KindList({ frame, list, question, hits, opensFirst }: KindListPr
             </p>
           </Notes>
         )}
+        <AboutAmounts things={rows} />
       </div>
     </CodexFrame>
   );

@@ -48,7 +48,7 @@ export function stagesOf({ joining, winningOver, factions, quests }: StagesProps
             </>
           )}
           <strong>Free, and pacifies all its Villages in the Territory.</strong> Parley with one of them to get it. If you attack one, the
-          quest fails; if you bribe or destroy one there yourself, it ends.{notFor(cannotParley)}
+          quest fails. If you bribe or destroy one there yourself, it ends.{notFor(cannotParley)}
         </>
       ),
     },

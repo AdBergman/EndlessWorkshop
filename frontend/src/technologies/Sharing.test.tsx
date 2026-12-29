@@ -103,7 +103,7 @@ describe("Copy link", () => {
     await click("Copy link");
     expect(saved).toEqual([{ name: "Mine", selectedFaction: lantern.key, techIds: ["Tech_Mirror"] }]);
     expect(await lastCopied()).toMatch(/\/tech\?share=uuid-1$/);
-    expect(said()).toContain("Link copied. It keeps this order; later changes need a new link.");
+    expect(said()).toContain("Link copied. It keeps this order. Later changes need a new link.");
 
     await click("Remove Twin Mirror");
     expect(said()).not.toContain("Link copied");

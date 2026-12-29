@@ -2,7 +2,7 @@ import { theFactions } from "@/game/forWhom";
 import type { CouncilorEffect, Hero } from "@/game/heroTypes";
 import { sentencesOf } from "@/game/sentences";
 import { answerInWords, wayOf } from "@/game/sources";
-import type { EffectLine, Ref, Source } from "@/game/types";
+import type { EffectLine, Ref, Source, Text } from "@/game/types";
 
 /* What the rows, the details and the skill tree say in the same words. */
 
@@ -63,3 +63,21 @@ export const levelInWords = (level: number) => (level === 0 ? "From the start" :
 
 /** Whether a row says all that a Councilor gives. More lines are cut short, or one row would be as high as three. */
 export const fitsInRow = ({ effects }: Pick<CouncilorEffect, "effects">) => effects.length <= 4;
+
+/** A text without the lines that all the others have too, such as "This is one of the four Hero Attributes". */
+export function ownLinesOf(text: Text, all: Text[]): Text {
+  const lines = (one: Text): Text[] => {
+    const result: Text[] = [[]];
+    for (const piece of one) {
+      const [first, ...others] = (piece.text ?? "").split("\n");
+      result.at(-1)!.push({ ...piece, text: first });
+      result.push(...others.map((words) => [{ ...piece, icon: undefined, text: words }]));
+    }
+    return result;
+  };
+  const words = (line: Text) => lineInWords({ text: line });
+  const others = all.map((one) => lines(one).map(words));
+  return lines(text)
+    .filter((line) => words(line) && !others.every((other) => other.includes(words(line))))
+    .flatMap((line, index) => (index > 0 ? [{ text: " " }, ...line] : line));
+}

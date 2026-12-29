@@ -91,7 +91,7 @@ describe("the equipment", () => {
   it("stands by type, the best first, and last what the chosen faction cannot get by itself", async () => {
     await openAt(`${tab}&faction=Faction_Lantern`);
     expect(shown()).toEqual([
-      "One-handed weapons 1 for Lamplighters only; most start with Silver Snuffer",
+      "One-handed weapons 1 for Lamplighters only, most start with Silver Snuffer",
       "Silver Snuffer",
       ...bows,
       "Fishing Rod",
@@ -102,7 +102,7 @@ describe("the equipment", () => {
       "Bottled Flash",
       "Only from quests of other factions 1",
       "Reed Rod",
-      "Pets 1 only a look, from your player profile; they cannot be sold Show them",
+      "Pets 1 only a look from your player profile, and they cannot be sold Show them",
     ]);
     expect(screen.getByText("6 items, 1 pet")).toBeInTheDocument();
   });
@@ -117,7 +117,7 @@ describe("the equipment", () => {
     await choose("Class", "Lamplighters");
     expect(router.state.location.search).toBe("?view=equipment&class=Lamplighter");
     expect(shown().slice(0, -1)).toEqual([
-      "One-handed weapons 1 for Lamplighters only; most start with Silver Snuffer",
+      "One-handed weapons 1 for Lamplighters only, most start with Silver Snuffer",
       "Silver Snuffer",
       "Armor 1 for every class",
       "Tin Coat",
@@ -325,13 +325,11 @@ describe("the details of an item", () => {
     expect(button("Silver Snuffer")).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("prints the right amount first, and what the tooltip says below it", async () => {
+  it("prints the right amount alone, and what the tooltip says at the foot of the page", async () => {
     await openAt(`${tab}&open=Equipment_Snuffer`);
     expect(does("Blinding Glare")).toBe(
-      "Blinding Glare Active, once in a battle; up to 2 tiles away, grows with Patience and WitWhen looked at:" +
-        "Shield: 3 per Patience + 2 per WitThe game's tooltip says: Takes 3 extra Copper per Patience; Takes 1 extra Copper per Wit" +
-        "Hats helpThe game's tooltip says: Ignores hats" +
-        "This amount comes from the game's own rules; not yet seen in play." +
+      "Blinding Glare Active, once in a battle, up to 2 tiles away, grows with Patience and WitWhen looked at:" +
+        "Shield: 3 per Patience + 2 per WitHats help" +
         "By the game's rules this never happens:Can stare again",
     );
   });

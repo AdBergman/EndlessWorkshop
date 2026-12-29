@@ -259,10 +259,9 @@ describe("the heroes", () => {
     );
     expect(rules).toContain("Seat of the Oil: 2");
     expect(rules).toContain("Seat of Dreams: Only the Owl Court can have this seat.");
-    expect(rules).toContain("otherwise 15 Dust, and 25 more each time.");
+    expect(rules).toContain("Otherwise they cost 15 Dust, and 25 more each time.");
     expect(rules).toContain(
-      "Strength Damage: 1 to the lowest and 2 to the highest per StrengthThe game's tooltip says: Adds 2 lamps." +
-        "This amount comes from the game's own rules; not yet seen in play.",
+      "Strength Damage: 1 to the lowest and 2 to the highest per Strength",
     );
     expect(rules).toContain("Warmth Adds 8 blankets.");
     expect(rules).toContain("A Hero needs level 7 to build a Haven.");
@@ -323,7 +322,7 @@ describe("the details of a hero", () => {
   it("says when the game's file has far less Damage than for every other hero", async () => {
     await openAt("/heroes?open=Rush");
     expect(details().getByText(/^Without gear/)).toHaveTextContent(
-      "Without gear the Damage is 2–5 in the game's data, every other Hero's 7–21. Not yet seen in play.",
+      "Without gear the Damage is 2–5, every other Hero's 7–21.",
     );
     await click(button("Ember"));
     expect(details().queryByText(/^Without gear/)).not.toBeInTheDocument();
@@ -364,9 +363,7 @@ describe("the details of a hero", () => {
     await openAt("/heroes?open=Hero_Ember");
     expect(brings("Blinding Glare")).toBe(
       "Blinding Glare AbilityWhen looked at:" +
-        "Shield: 3 per Patience + 2 per WitThe game's tooltip says: Takes 3 extra Copper per Patience; Takes 1 extra Copper per Wit" +
-        "Hats helpThe game's tooltip says: Ignores hats" +
-        "This amount comes from the game's own rules; not yet seen in play." +
+        "Shield: 3 per Patience + 2 per WitHats help" +
         "By the game's rules this never happens:Can stare again",
     );
     expect(brings("Every Torchbearer Unit")).toBe("Every Torchbearer Unit When it burns:Adds 3 Flames+2 Copper per Turn");

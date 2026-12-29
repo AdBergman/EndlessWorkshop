@@ -14,7 +14,7 @@ describe("the units of a version", () => {
 
   it("are counted by what differs, the most frequent first", () => {
     expect(differencesInWords([heron, crane, stork])).toBe(
-      "1 has less Health, 1 more, 1 has a Health that is not known, 1 comes later; also another step (2), Damage (1), Critical (1) and ability (1)",
+      "1 has less Health, 1 more, 1 has a Health that is not known, 1 comes later, also another step (2), Damage (1), Critical (1) and ability (1)",
     );
     expect(differencesInWords([crane])).toBe("1 has more Health, 1 comes later");
     expect(differencesInWords([{ unit: unit("Gull"), range: { here: 1, there: 2 } }])).toBe("another Range (1)");

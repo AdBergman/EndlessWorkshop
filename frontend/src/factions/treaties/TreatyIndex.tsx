@@ -1,5 +1,6 @@
 import { useAddress } from "@/app/useAddress";
 import { PageIsThere } from "@/components/Seo/PageSeo";
+import { AboutAmounts } from "@/game/AboutAmounts";
 import type { TreatiesAnswer, Treaty } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { useExtraOrFailure } from "@/game/load";
@@ -82,6 +83,7 @@ export function TreatyIndex({ tabs }: ViewProps) {
         }
       />
       {answer && <EveryPrice answer={answer} />}
+      <AboutAmounts things={treaties} />
     </Filtered>
   );
 }
@@ -115,9 +117,14 @@ function EveryPrice({ answer: { treaties, discounts } }: { answer: TreatiesAnswe
         </p>
       )}
       {cheaper.length > 0 && (
-        <p>
-          <GameText text={cheaper} />.
-        </p>
+        <div>
+          Discounts:
+          {cheaper.map((text, index) => (
+            <div key={index}>
+              <GameText text={text} />
+            </div>
+          ))}
+        </div>
       )}
     </Notes>
   );

@@ -153,7 +153,7 @@ describe("a condition", () => {
 
 it("counts what is closed, and what still reaches the reader", () => {
   expect(closedInWords(22, 3, 3)).toBe("3 of the 22 treaties are never yours to propose, and their rows say why. Others can still declare all of them to you.");
-  expect(closedInWords(22, 10, 4)).toContain("Others can still declare 4 of them to you; the other 6 are muted.");
+  expect(closedInWords(22, 10, 4)).toContain("Others can still declare 4 of them to you, the other 6 are muted.");
   expect(closedInWords(22, 1, 1)).toBe("1 of the 22 treaties is never yours to propose, and its row says why. Others can still declare it to you.");
   expect(closedInWords(22, 2, 0)).toContain("They are muted.");
 });
@@ -171,7 +171,7 @@ it("says whose public opinion changes, and for how long", () => {
 
 it("names what makes treaties cheaper, but not for one that costs nothing", () => {
   const [awake, stare] = treaties.discounts;
-  const words = (...some: typeof treaties.discounts) => textInWords(discountsInWords(some, treaties.treaties));
-  expect(words(awake, stare)).toBe("Discounts: 20% off all with the status Wide Awake for 8 turns; 100% off Cold Porridge with the trait Stare");
-  expect(words({ ...stare, only: [treaties.treaties[1].ref] })).toBe("");
+  const words = (...some: typeof treaties.discounts) => discountsInWords(some, treaties.treaties).map(textInWords);
+  expect(words(awake, stare)).toEqual(["20% off all with the status Wide Awake for 8 turns", "100% off Cold Porridge with the trait Stare"]);
+  expect(words({ ...stare, only: [treaties.treaties[1].ref] })).toEqual([]);
 });
