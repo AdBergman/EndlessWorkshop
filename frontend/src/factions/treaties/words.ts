@@ -84,7 +84,7 @@ export const changeInWords = ({ text, factions }: TreatyPriceChange) => (faction
 /** Whether a condition is about who the two empires are. */
 const isAboutFactions = ({ factions, mustNot, thing }: TreatyCondition) => factions.length > 0 && (mustNot || !thing);
 
-/** Who can have it, and with whom: "Not with the Owl Court", "Only for the Reed Folk". */
+/** Who can have it, and with whom: "Not with the Owl Court", "Only for the Reed Folk", "Owl Court with another faction". */
 export function whoInWords({ conditions, eitherWay }: Pick<Treaty, "conditions" | "eitherWay">): string[] {
   const about = conditions.filter(isAboutFactions);
   const [shutOut, asked] = [true, false].map((mustNot) => about.filter((condition) => condition.mustNot === mustNot));
@@ -94,16 +94,16 @@ export function whoInWords({ conditions, eitherWay }: Pick<Treaty, "conditions" 
   const keys = (some: { key: string }[]) => some.map(({ key }) => key).sort().join();
   const isForBoth = mine.length > 0 && keys(mine) === keys(theirs);
 
+  const [iAm, theyAre] = [names(asked, "proposer"), names(asked, "other")];
+  if (iAm.length > 0 && mine.length + theyAre.length === 0 && keys(iAm) === keys(theirs)) {
+    return eitherWay ? [`${anyOf(iAm.map(({ name }) => name))} with another faction`] : [`Only for ${oneOfTheFactions(iAm)}, with another faction`];
+  }
   if (eitherWay && !isForBoth && about.length > 0) {
     const is = asked.map(({ factions }) => `is ${oneOfTheFactions(factions)}`);
     const isNot = shutOut.map(({ factions }) =>
       asked.some((one) => keys(one.factions) === keys(factions)) ? "is not" : `is not ${oneOfTheFactions(factions)}`,
     );
     return [`One of you ${[...is, ...isNot].join(", the other ")}`];
-  }
-  const [iAm, theyAre] = [names(asked, "proposer"), names(asked, "other")];
-  if (iAm.length > 0 && mine.length + theyAre.length === 0 && keys(iAm) === keys(theirs)) {
-    return [`You are ${oneOfTheFactions(iAm)}, the other is not`];
   }
   const line = (words: string, factions: typeof mine) => (factions.length > 0 ? [`${words} ${oneOfTheFactions(factions)}`] : []);
   return [
@@ -136,7 +136,7 @@ export function conditionInWords(condition: TreatyCondition): Text {
   const who = whoHas(condition);
   if (thing && !mustNot) {
     if (who.length > 0) return sentence("the trait ", thing, ` of ${theFactions(who)}`, givenBy.length > 0 && ", from ", ...givers(condition));
-    if (thing.kind === "technology" && side === "proposer") return sentence(thing, " researched by the one who proposes");
+    if (thing.kind === "technology" && side === "proposer") return sentence(thing, " (proposer)");
     if (thing.kind === "treaty" && side === "both") return sentence(thing, " signed");
   }
   if (amountNotKnown) return sentence(`${text}. By how much is not known`);
@@ -260,7 +260,7 @@ export function pricesInWords(treaty: Treaty, answer = { lowestOpinion: 0, highe
   };
   const { toPropose, toRevoke } = treaty;
   return {
-    toPropose: isFree(toPropose) ? { amount: "Free", notes: [] } : line("Propose", toPropose),
+    toPropose: isFree(toPropose) ? { label: "Propose", amount: "Free", notes: [] } : line("Propose", toPropose),
     toRevoke: !toRevoke
       ? { amount: "Cannot be revoked", notes: [] }
       : isFree(toRevoke)

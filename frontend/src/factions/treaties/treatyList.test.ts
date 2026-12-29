@@ -62,7 +62,7 @@ it.each([
   ["truce of 4 turns", ["Loud Bell"]],
   ["-60", ["Cold Porridge"]],
   ["tribute", ["Loud Bell"]],
-  ["researched by the one who proposes", ["Lamp Loan"]],
+  ["ground lens (proposer)", ["Lamp Loan"]],
 ])("finds what a row or its heading says: %s", (words, found) => {
   expect(findTreaties(treaties, words).found.map(({ ref }) => ref.name)).toEqual(found);
 });

@@ -144,7 +144,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
               >
                 {unknown ? (
                   <span className="muted">{unknown}</span>
-                ) : isBlocks && column.place === "text" ? (
+                ) : isBlocks && (hideTitles || column.place === "text") ? (
                   <TitleIsUnseen value>{column.cell(row)}</TitleIsUnseen>
                 ) : (
                   column.cell(row)
