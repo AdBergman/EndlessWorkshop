@@ -25,7 +25,7 @@ interface WhatYouGetProps {
 }
 
 /** What a minor faction gives to the empire that it joins, losses among it. */
-export function WhatYouGet({ faction, answer: { major, winningOver, sameForAll } }: WhatYouGetProps) {
+export function WhatYouGet({ faction, answer: { major, winningOver } }: WhatYouGetProps) {
   const { alliance, populations, buildings, elder, heroes } = faction;
   const [{ faction: mine }] = useMyGame();
   const { otherMeals, countsItsOwn } = winningOver;
