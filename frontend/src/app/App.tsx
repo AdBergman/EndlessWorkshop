@@ -1,4 +1,4 @@
-import { lazy, useEffect, useState, type ReactNode } from "react";
+import { lazy, useEffect, type ReactNode } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { NotHere } from "@/components/Seo/NotHere";
 import PageSeo from "@/components/Seo/PageSeo";
@@ -21,7 +21,6 @@ const UnitsPage = lazy(pages.units);
 const HeroesPage = lazy(pages.heroes);
 const TechnologiesPage = lazy(pages.tech);
 const CitiesPage = lazy(pages.cities);
-const OldCodexPage = lazy(pages.oldCodex);
 const WinningPage = lazy(pages.winning);
 const WordsPage = lazy(pages.words);
 const EffectsPage = lazy(pages.effects);
@@ -29,11 +28,8 @@ const ContentsPage = lazy(pages.contents);
 const EntryPage = lazy(pages.entry);
 const QuestsPage = lazy(pages.quests);
 const ReportPage = lazy(pages.summary);
-const OldSummaryPage = lazy(pages.oldSummary);
 const ModsPage = lazy(pages.mods);
-const OldModsPage = lazy(pages.oldMods);
 const InfoPage = lazy(pages.info);
-const OldInfoPage = lazy(pages.oldInfo);
 
 export default function App() {
   return (
@@ -66,9 +62,9 @@ export function AppRoutes() {
           <Route path="cities" element={page(<CitiesPage />, "cities")} />
           <Route path="codex" element={<Codex />} />
           <Route path="quests/:key?/*" element={page(<QuestsPage />, "quests", { writesItsHead: true })} />
-          <Route path="summary" element={<OrOld now={<ReportPage />} old={<OldSummaryPage />} seoKey="summary" />} />
-          <Route path="mods" element={<OrOld now={<ModsPage />} old={<OldModsPage />} seoKey="mods" />} />
-          <Route path="info" element={<OrOld now={<InfoPage />} old={<OldInfoPage />} seoKey="info" />} />
+          <Route path="summary" element={page(<ReportPage />, "summary")} />
+          <Route path="mods" element={page(<ModsPage />, "mods")} />
+          <Route path="info" element={page(<InfoPage />, "info")} />
           <Route path="*" element={<NoSuchPage />} />
         </Route>
       </Routes>
@@ -79,12 +75,6 @@ export function AppRoutes() {
 function Start() {
   const [game] = useMyGame();
   return <Navigate to={openingOf(firstSection, game)} replace />;
-}
-
-/** Until the owner has seen both, the old page is still there at "?old=1". No link leads to it. */
-function OrOld({ now, old, seoKey }: { now: ReactNode; old: ReactNode; seoKey: AppRouteSeoKey }) {
-  const isOld = new URLSearchParams(useLocation().search).get("old") === "1";
-  return isOld ? page(old, seoKey, { part: "old" }) : page(now, seoKey);
 }
 
 /** What the old Codex had, and the list that has it now. */
@@ -131,16 +121,11 @@ function ofToday(category: string, entry: string | null): string {
   return list.startsWith("/codex") ? entryAddress({ key: entry }) : changed(list, { open: entry });
 }
 
-/** The parts of the Codex. Until the owner has seen both, the old page is still there at "/codex?old=1", and no link leads to it. */
+/** The parts of the Codex. */
 function Codex() {
   const params = new URLSearchParams(useLocation().search);
   const [view, entry, category = ""] = [params.get("view"), params.get("entry"), params.get("category")?.toLowerCase()];
-  // The links in the old page do not say that they are of the old page.
-  const [wasOld, setOld] = useState(false);
-  const isOld = params.get("old") === "1" || (wasOld && !view && !!(category || entry));
-  if (isOld !== wasOld) setOld(isOld);
 
-  if (isOld) return page(<OldCodexPage />, "codex");
   if (view === "words") return page(<WordsPage />, "codex", { part: "words", writesItsHead: true });
   if (view === "effects") return page(<EffectsPage />, "codex", { part: "effects", writesItsHead: true });
   if (view === "winning") return page(<WinningPage />, "codex", { part: "winning", writesItsHead: true });

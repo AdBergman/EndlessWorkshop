@@ -1,7 +1,6 @@
 package ewshop.app.config;
 
 import ewshop.api.exception.GlobalExceptionHandler;
-import ewshop.app.seo.storage.SeoOutputLocator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
@@ -11,12 +10,8 @@ import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 import org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
-
-import java.nio.file.Files;
-import java.nio.file.Path;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -35,7 +30,7 @@ class FrontendControllerProductionFallbackTest {
     private MockMvc mockMvc;
 
     @Test
-    void returns404ForRuntimeOwnedWorkshopWhenExternalOutputIsMissing() throws Exception {
+    void redirectsTheShortAddressesOfTheEncyclopedia() throws Exception {
         mockMvc.perform(get("/tech/workshop"))
                 .andExpect(status().isMovedPermanently())
                 .andExpect(header().string("Location", "/encyclopedia/tech/workshop"));
@@ -76,25 +71,6 @@ class FrontendControllerProductionFallbackTest {
     }
 
     @Test
-    void stillServesExternalWorkshopWhenPresent() throws Exception {
-        Path externalWorkshop = Path.of("build/test-generated-seo-prod/encyclopedia/tech/workshop/index.html");
-        Files.createDirectories(externalWorkshop.getParent());
-        Files.writeString(externalWorkshop, "<!doctype html><title>external workshop</title>");
-
-        try {
-            mockMvc.perform(get("/encyclopedia/tech/workshop"))
-                    .andExpect(status().isOk())
-                    .andExpect(forwardedUrl("/__generated-seo/encyclopedia/tech/workshop/index.html"));
-
-            mockMvc.perform(get("/tech/workshop"))
-                    .andExpect(status().isMovedPermanently())
-                    .andExpect(header().string("Location", "/encyclopedia/tech/workshop"));
-        } finally {
-            Files.deleteIfExists(externalWorkshop);
-        }
-    }
-
-    @Test
     void missingApiRoutesReturn404WhenGlobalExceptionHandlerIsPresent() throws Exception {
         mockMvc.perform(get("/api/saved-tech-builds"))
                 .andExpect(status().isNotFound());
@@ -116,10 +92,5 @@ class FrontendControllerProductionFallbackTest {
             WebConfig.class
     })
     static class TestApplication {
-
-        @Bean
-        SeoOutputLocator seoOutputLocator() {
-            return new SeoOutputLocator("build/test-generated-seo-prod");
-        }
     }
 }

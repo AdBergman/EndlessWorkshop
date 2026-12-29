@@ -8,8 +8,6 @@ const MOST_KB_FOR_EVERY_PAGE = 110;
 const MOST_KB_FOR_ONE_PAGE = 142;
 /** Each file is one more round to the server. See the groups in vite.config.ts. */
 const MOST_FILES_FOR_ONE_PAGE = 20;
-/** Pages of the site before the rebuild. They go, and nobody makes them smaller. */
-const OLD_PAGES = ["CodexPage", "GameSummaryPage"];
 
 const read = (file) => readFileSync(`${DIST}/assets/${file}`, "utf8");
 const nameOf = (file) => file.replace(/-[\w-]{8}\.js$/, "");
@@ -40,7 +38,7 @@ const forAll = withImports(pages.flatMap(scriptsOf));
 check("every page", forAll, MOST_KB_FOR_EVERY_PAGE);
 
 const later = new Set([...forAll].flatMap((file) => found(read(file), /import\(["'`]\.\/([^"'`]+\.js)["'`]\)/g)));
-for (const page of [...later].filter((file) => !OLD_PAGES.includes(nameOf(file))).sort()) {
+for (const page of [...later].sort()) {
   check(nameOf(page), withImports([page], new Set(forAll)), MOST_KB_FOR_ONE_PAGE);
 }
 

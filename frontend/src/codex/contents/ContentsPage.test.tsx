@@ -9,7 +9,6 @@ import { traits } from "@/game/answers/traits";
 import { forgetAll } from "@/game/load";
 import type { Hit, SearchAnswer } from "@/game/types";
 
-vi.mock("@/pages/CodexPage", () => ({ default: () => <main>The old Codex</main> }));
 vi.mock("@/units/UnitsPage", () => ({ default: () => <main>All units</main> }));
 
 const trait = (name: string): Hit => ({ ref: { kind: "trait", key: name, name } });

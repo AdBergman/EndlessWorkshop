@@ -52,7 +52,6 @@ index, then select the smallest relevant doc set for the task type.
 | Backend import change | `docs/backend/backend-architecture-and-testing-guidelines.md`, `docs/backend/java-code-style.md` | `docs/active/import-history-and-data-freshness-design.md`; DB Exporter work also starts with `docs/active/db-exporter-ewshop-handoff-ledger.md` |
 | Codex import performance | `docs/active/codex-import-performance-implementation-plan.md` | `docs/active/codex-hydration-performance-investigation.md`, backend import docs |
 | Backend persistence/Flyway change | `docs/backend/backend-architecture-and-testing-guidelines.md`, `docs/dependency-and-ci-maintenance.md` | Relevant infrastructure migration/roundtrip tests |
-| Generated SEO backend change | `docs/backend/backend-architecture-and-testing-guidelines.md`, `docs/backend/backend-deploy-smoke-checklist.md`, `docs/backend/seo-architecture.md` | `docs/backend/seo-backend-review.md` when planning cleanup |
 | Backend documentation/architecture review | `docs/backend/backend-architecture-and-testing-guidelines.md`, `docs/documentation-guidelines.md` | `docs/backend/backend-documentation-and-agent-rules-review-2026-08-17.md` |
 | Frontend implementation | `docs/frontend/frontend-architecture-guidelines.md` | Route/component-specific docs |
 | Rewrite and prototype review | [Codex Lab roadmap](codex-lab-roadmap.md) | Live Codex baseline for comparison |
@@ -322,15 +321,10 @@ indexed by `docs/active/db-exporter-ewshop-handoff-ledger.md`.
 ## SEO / Routing
 
 - `docs/frontend/public-route-contract.md`
-  - Purpose: active route ownership matrix for SPA routes, generated SEO routes,
-    redirects, admin routes, and hard 404s.
+  - Purpose: active route ownership matrix for SPA routes, pages of the server,
+    redirects, and hard 404s.
   - Read when: touching routes, deep links, SEO pages, or redirects.
   - Status: active routing contract.
-
-- `docs/backend/seo-architecture.md`
-  - Purpose: active SEO backend architecture.
-  - Read when: changing generated SEO backend behavior.
-  - Status: active backend SEO contract.
 
 - `docs/frontend/routing-diagnosis.md`
   - Purpose: completed routing diagnosis and cleanup record.

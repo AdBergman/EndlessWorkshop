@@ -42,9 +42,9 @@ class OldCodexLinks {
 
     /**
      * Not a permanent redirect: a browser would remember it, but the next version of the game can have another answer. An address with a view is of
-     * the new Codex, where an Elder has an entry of his own, and one with "old" is of the old page itself.
+     * the new Codex, where an Elder has an entry of his own.
      */
-    @GetMapping(path = {"/codex", "/codex/"}, params = {"entry", "!view", "!old"})
+    @GetMapping(path = {"/codex", "/codex/"}, params = {"entry", "!view"})
     String open(@RequestParam String entry) {
         if (entry.isBlank()) {
             return "forward:/codex.html";

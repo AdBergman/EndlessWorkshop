@@ -65,15 +65,10 @@ yarn-error.log*
 # graphic files
 /frontend/public/graphics/tmp/
 
-# SEO
+# What the site before the rebuild has left in a checkout
 /generated-seo/
 /app/generated-seo/
-
-# Local exporter imports for dev/Codex startup loading
 /local-imports/
-/app/generated-seo/codex-missing-references-audit.json
-/app/generated-seo/codex-missing-references-audit.md
-/app/generated-seo/sitemap.xml
 
 # Databases: the game data is private
 *.sqlite
