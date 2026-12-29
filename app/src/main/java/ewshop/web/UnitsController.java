@@ -16,10 +16,10 @@ class UnitsController {
 
     UnitsController(GameData game, Codex codex) {
         Units read = game.units().withoutSayingTwiceWhatEvolves();
-        units = new UnitsAnswer(Filed.all(read.units(), Unit::ref, codex), read);
+        units = new UnitsAnswer(ThingWithFiles.all(read.units(), Unit::ref, codex), read);
     }
 
-    record UnitsAnswer(List<Filed<Unit>> units, @JsonUnwrapped @JsonIgnoreProperties("units") Units others) {}
+    record UnitsAnswer(List<ThingWithFiles<Unit>> units, @JsonUnwrapped @JsonIgnoreProperties("units") Units others) {}
 
     /** Everything the units page shows: the table, one opened unit, comparisons and evolution paths. */
     @GetMapping("/api/game/units")

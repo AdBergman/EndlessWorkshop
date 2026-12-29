@@ -4,6 +4,7 @@ import { useExtra } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import type { InfoAnswer } from "@/game/types";
 import { isTyping } from "@/parts/isTyping";
+import { openRow } from "@/parts/openRow";
 import { useIsKept } from "@/parts/useKept";
 import { SearchDialog } from "@/search/SearchDialog";
 import { MyGame } from "./MyGame";
@@ -62,17 +63,23 @@ function useStartOfPage() {
   return hasMoved;
 }
 
+/** The keyboard goes on at the row that the address has opened, or else at the title: past the bar, and past a list beside the page. */
+function goToPage(options?: FocusOptions) {
+  const title = document.querySelector("h1");
+  if (title) title.tabIndex = -1;
+  (openRow()?.querySelector<HTMLElement>("[data-opens]") ?? title)?.focus(options);
+}
+
 /**
- * Stands after what a page has, because its code can come later than its address. The link that leads to a page is mostly gone then, and
- * whoever pressed it goes on at the title; going back, useWayBack() finds the link itself. The first page of a window begins as every page does.
+ * Stands after what a page has, because its code can come later than its address. The link that leads to a page is mostly gone then, or it
+ * stands in the bar, and whoever pressed it goes on in the page; going back, useWayBack() finds the link itself. The first page of a window
+ * begins as every page does.
  */
 export function Arrival() {
   const hasMoved = useOutletContext<RefObject<boolean>>();
   useEffect(() => {
-    const title = document.querySelector("h1");
-    if (!hasMoved.current || !title || document.activeElement !== document.body) return;
-    title.tabIndex = -1;
-    title.focus({ preventScroll: true });
+    const focused = document.activeElement;
+    if (hasMoved.current && (focused === document.body || focused?.closest(".site-bar"))) goToPage({ preventScroll: true });
   }, [hasMoved]);
   return null;
 }
@@ -86,6 +93,9 @@ export function Header() {
 
   return (
     <header className="page site-bar">
+      <button className="heard site-skip" onClick={() => goToPage()}>
+        Skip to the page
+      </button>
       <Link to="/" className="site-brand" aria-label="Endless Workshop">
         <img src="/graphics/cog.svg" alt="" width="28" height="28" />
         <span>Endless Workshop</span>

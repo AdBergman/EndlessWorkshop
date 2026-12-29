@@ -1,11 +1,11 @@
 import type { OtherMeal, Population } from "./factionTypes";
-import type { Active, EffectLine, Filed, Kind, ListKind, Ref, StatusOn, Text } from "./types";
+import type { Active, EffectLine, Kind, ListKind, Ref, StatusOn, Text, ThingWithFiles } from "./types";
 
 /**
  * GET /api/game/things/{key}: what the Codex says about one thing. Every key answers that has a page or stands in a list; an old key answers
  * with what took its place. A part without anything in it is not there. The page has the words for every part.
  */
-export interface ThingAnswer extends Filed {
+export interface ThingAnswer extends ThingWithFiles {
   ref: Ref;
   /** What opens in its place: for a higher level of a District, and for the key of an old link. */
   page?: Ref;
@@ -177,7 +177,7 @@ export interface InTheFilesAnswer {
 export interface FileValue {
   /** Its name in the file: the property that an effect changes, or the rule or the modifier of a price or an amount. */
   what: string;
-  how: "adds" | "subtracts" | "multiplies" | "divides" | "addsAShare" | "sets" | "atMost";
+  how: "adds" | "subtracts" | "multiplies" | "divides" | "addsAShare" | "sets" | "atLeast" | "atMost";
   /** "0.2", or a sum with the names of the file: "0.02 × VeterancyLevel". */
   value: string;
 }

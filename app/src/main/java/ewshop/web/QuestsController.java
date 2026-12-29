@@ -32,12 +32,12 @@ class QuestsController {
         index = new QuestsAnswer(game.quests().stories().stream().map(StoryLine::of).toList(),
                 game.quests().outsideTheStories().stream().map(QuestRow::of).toList());
         var headings = new QuestHeadings(game.quests());
-        quests = game.quests().quests().stream().collect(toMap(quest -> quest.ref().key(), quest -> new QuestAnswer(Filed.of(quest, quest.ref(), codex),
-                headings.of(quest))));
+        quests = game.quests().quests().stream().collect(toMap(quest -> quest.ref().key(), quest ->
+                new QuestAnswer(ThingWithFiles.of(quest, quest.ref(), codex), headings.of(quest))));
         stories = game.quests().stories().stream().collect(toMap(story -> story.faction().key(), story -> story));
     }
 
-    record QuestAnswer(@JsonUnwrapped Filed<Quest> quest, Heading heading) {}
+    record QuestAnswer(@JsonUnwrapped ThingWithFiles<Quest> quest, Heading heading) {}
 
     /** @param others those that belong to no story */
     record QuestsAnswer(List<StoryLine> stories, List<QuestRow> others) {}

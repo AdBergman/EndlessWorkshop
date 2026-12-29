@@ -70,6 +70,8 @@ Title, description and text of the pages that a script draws:
 - For a faction, a quest, an event and the views `minor`, `treaties`, `custom`, `events`, `words`, `effects` and `winning`, the server writes the head of that page into the
   file, and beside `#root` a `#sent` with what the page is about, in words and links (`SitePages`, `SiteTexts`). A page takes `#sent` away
   when it has as much to say itself: `PageSeo`, or `PageIsThere` where the page waits for its answer. A new page of this kind needs one of them.
+- In the head a page replaces only what is its own: title, description, robots, canonical address and their copies for shared links. The picture, the name of the site
+  and the icons are the same everywhere and stay as the html file has them.
 - What is open in a table names the tab (`TabTitle`). The address for search engines stays that of the page.
 
 Current tests:

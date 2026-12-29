@@ -10,11 +10,11 @@ import { eraOf, inLines, stepInLine, withPaths } from "@/units/paths";
 import styles from "./UnitNumbers.module.css";
 
 /** The units of one faction with the numbers that stand on Units, each form under the one that it comes from. */
-export function UnitNumbers({ units }: { units: Unit[] }) {
+export function UnitNumbers({ of, units }: { of: string; units: Unit[] }) {
   const lines = useMemo(() => inLines(withPaths(units)), [units]);
   return (
     <div className={styles.units}>
-      <table>
+      <table aria-label={`Units of the ${of}`}>
         <thead>
           <tr>
             <th scope="col">

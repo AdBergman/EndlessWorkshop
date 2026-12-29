@@ -33,6 +33,11 @@
   scrollbar-width: thin;
 }
 
+/* The box around them would cut the mark of the keyboard. */
+.list :is(input, li > a):focus-visible {
+  outline-offset: -2px;
+}
+
 .list label {
   display: block;
   margin-bottom: 14px;

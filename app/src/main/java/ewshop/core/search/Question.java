@@ -84,9 +84,13 @@ record Question(String phrase, List<Word> words) {
         return found.isEmpty() && !shorter.equals(this) ? look.apply(shorter) : found;
     }
 
+    /** As far as it is read. */
+    static String start(String typed) {
+        return typed.substring(0, Math.min(typed.length(), MOST_LETTERS));
+    }
+
     static Question of(String typed) {
-        String read = typed.substring(0, Math.min(typed.length(), MOST_LETTERS));
-        return of(Words.of(read).each().stream().limit(MOST_WORDS).map(Word::of).toList());
+        return of(Words.of(start(typed)).each().stream().limit(MOST_WORDS).map(Word::of).toList());
     }
 
     private static Question of(List<Word> words) {

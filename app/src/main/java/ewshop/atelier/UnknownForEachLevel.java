@@ -9,7 +9,8 @@ import java.util.regex.Pattern;
 
 /**
  * "+(level of the District × Population slots for each level) Population slot on Population Vocations". The file never says how many slots
- * that are for each level, so a sentence says as much as is known. The line keeps the formula.
+ * that are for each level, so a sentence says as much as is known. The line keeps the formula. The words are Atelier's: as soon as it writes them
+ * in another way, the formula itself stands on the page, and the reader of the lines reports it.
  */
 final class UnknownForEachLevel {
     private static final Pattern FORMULA = Pattern.compile("^(?<formula>\\+\\(level of the District × (?<what>[^()\\d]+) for each level\\)) "

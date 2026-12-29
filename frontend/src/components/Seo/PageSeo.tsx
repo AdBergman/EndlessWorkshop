@@ -1,10 +1,5 @@
-import { useEffect, useLayoutEffect, type ReactNode } from "react";
-import { Helmet } from "react-helmet-async";
-import {
-    DEFAULT_IMAGE_URL,
-    SITE_NAME,
-    SITE_URL,
-} from "@/components/Seo/routeSeo";
+import { useEffect, useLayoutEffect } from "react";
+import { SITE_URL } from "@/components/Seo/routeSeo";
 import { stringifyJsonLd } from "@/components/Seo/pageSeoJson";
 import { useOpenedTitle } from "@/components/Seo/openedTitle";
 
@@ -12,18 +7,19 @@ type PageSeoProps = {
     title: string;
     description: string;
     path: string;
-    imageUrl?: string;
     robots?: string;
-    ogType?: string;
-    children?: ReactNode;
     /** False: the text that the server has sent stays until {@link PageIsThere} stands on the page, which still waits for its answer. */
     isThere?: boolean;
     jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 };
 
-/** What the server has sent in the head. Search engines read it before any script runs. After that the page writes its own, and only one may stay. */
+/**
+ * What the server has sent in the head about this page. Search engines read it before any script runs. After that the page writes its own,
+ * and only one may stay. What is the same on every page, such as the name of the site, its picture and the icons, stays as it was sent.
+ */
 const sent = document.head.querySelectorAll(
-    'title, meta:is([name="description"], [name="robots"], [name^="twitter:"], [property^="og:"]), link[rel="canonical"], script[type="application/ld+json"]'
+    'title, link[rel="canonical"], script[type="application/ld+json"], meta:is([name="description"], [name="robots"]), ' +
+        'meta:is([property="og:title"], [property="og:description"], [property="og:url"], [name="twitter:title"], [name="twitter:description"])'
 );
 
 /** The text that the server has sent beside the place of the page. It goes when the page has as much to say itself. */
@@ -47,59 +43,29 @@ function buildCanonicalUrl(path: string): string {
     return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-export default function PageSeo({
-    title,
-    description,
-    path,
-    imageUrl = DEFAULT_IMAGE_URL,
-    robots = "index, follow",
-    ogType = "website",
-    children,
-    isThere = true,
-    jsonLd,
-}: PageSeoProps) {
+/** React itself puts a title, a meta and a link into the head, and takes them away with the page. */
+export default function PageSeo({ title, description, path, robots = "index, follow", isThere = true, jsonLd = [] }: PageSeoProps) {
     const canonicalUrl = buildCanonicalUrl(path);
-    const jsonLdNodes = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
     const opened = useOpenedTitle();
 
     return (
         <>
             <SentHeadGoes />
             {isThere && <PageIsThere />}
-            <Helmet prioritizeSeoTags>
-                <title>{opened ?? title}</title>
-                <meta name="description" content={description} />
-                <meta name="robots" content={robots} />
-
-                <link rel="canonical" href={canonicalUrl} />
-
-                <meta property="og:site_name" content={SITE_NAME} />
-                <meta property="og:type" content={ogType} />
-                <meta property="og:title" content={title} />
-                <meta property="og:description" content={description} />
-                <meta property="og:url" content={canonicalUrl} />
-                <meta property="og:image" content={imageUrl} />
-
-                <meta name="twitter:card" content="summary_large_image" />
-                <meta name="twitter:title" content={title} />
-                <meta name="twitter:description" content={description} />
-                <meta name="twitter:image" content={imageUrl} />
-
-                <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-                <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-                <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-                <link rel="shortcut icon" href="/favicon.ico" />
-                <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-                <link rel="manifest" href="/manifest.json" />
-
-                {jsonLdNodes.map((node, index) => (
-                    <script key={`${canonicalUrl}-jsonld-${index}`} type="application/ld+json">
-                        {stringifyJsonLd(node)}
-                    </script>
-                ))}
-
-                {children}
-            </Helmet>
+            <title>{opened ?? title}</title>
+            <meta name="description" content={description} />
+            <meta name="robots" content={robots} />
+            <link rel="canonical" href={canonicalUrl} />
+            <meta property="og:title" content={title} />
+            <meta property="og:description" content={description} />
+            <meta property="og:url" content={canonicalUrl} />
+            <meta name="twitter:title" content={title} />
+            <meta name="twitter:description" content={description} />
+            {[jsonLd].flat().map((node, index) => (
+                <script key={index} type="application/ld+json">
+                    {stringifyJsonLd(node)}
+                </script>
+            ))}
         </>
     );
 }

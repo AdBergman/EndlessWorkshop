@@ -1,4 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { thenToCount } from "./thenToCount";
 import styles from "./WholeWindow.module.css";
 
 interface WholeWindowProps {
@@ -21,8 +22,13 @@ export function WholeWindow({ label, title, head, onClose, className = "", style
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
   }, []);
+  function leave() {
+    // Opened by its address, it has no button to go back to.
+    if (document.activeElement === document.body) thenToCount(onClose);
+    else onClose();
+  }
   return (
-    <dialog ref={dialog} className={styles.dialog} aria-label={label} onClose={onClose}>
+    <dialog ref={dialog} className={styles.dialog} aria-label={label} onClose={leave}>
       <div className={styles.head}>
         <h2>{title}</h2>
         <button className={styles.close} aria-label="Close" onClick={() => dialog.current?.close()}>

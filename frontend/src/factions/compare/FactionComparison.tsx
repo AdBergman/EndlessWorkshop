@@ -122,7 +122,7 @@ function SideBySide({ compared }: { compared: MajorFactionLine[] }) {
   const areAllThere = factions.length === compared.length;
   return (
     <>
-      <table className={styles.table}>
+      <table aria-label="Factions side by side" className={styles.table}>
         <thead>
           <tr>
             <td />

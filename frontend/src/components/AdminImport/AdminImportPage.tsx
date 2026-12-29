@@ -10,7 +10,7 @@ import {
 import AdminTokenPanel from "./AdminTokenPanel";
 import ImportModuleRow from "./ImportModuleRow";
 import { ImportModuleDefinition, ModuleMetaKV } from "./adminImportTypes";
-import { Helmet } from "react-helmet-async";
+import { SentHeadGoes } from "@/components/Seo/PageSeo";
 
 type TokenStatus = "missing" | "checking" | "valid" | "invalid";
 type SeoActionState =
@@ -788,15 +788,9 @@ export default function AdminImportPage() {
 
     return (
         <>
-            <Helmet>
-                <title>Admin Import – Endless Workshop</title>
-                <meta name="robots" content="noindex, nofollow" />
-                <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-                <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-                <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-                <link rel="shortcut icon" href="/favicon.ico" />
-                <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-            </Helmet>
+            <SentHeadGoes />
+            <title>Admin Import – Endless Workshop</title>
+            <meta name="robots" content="noindex, nofollow" />
 
             <div className="admin-import-page">
                 <h2 className="admin-import-title">Admin Import</h2>

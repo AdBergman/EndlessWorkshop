@@ -183,7 +183,7 @@ function Pair({ compared: [one, other], sideOf, percent, children }: NumbersProp
     <div className={styles.duel}>
       {sideOf(one)}
       <div className={styles.middle}>
-        <table>
+        <table aria-label="Their numbers">
           <thead className="heard">
             <tr>
               <th scope="col">{one.ref.name}</th>
@@ -213,7 +213,7 @@ function Several({ compared, sideOf, percent, children }: NumbersProps) {
   return (
     <>
       <div className={styles.several}>
-        <table>
+        <table aria-label="Their numbers">
           <thead>
             <tr>
               <td />

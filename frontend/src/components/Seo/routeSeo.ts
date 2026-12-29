@@ -1,6 +1,4 @@
-export const SITE_NAME = "Endless Workshop";
 export const SITE_URL = "https://endlessworkshop.dev";
-export const DEFAULT_IMAGE_URL = `${SITE_URL}/logo512.png`;
 
 /** What a page is called in a tab and in a search: what it is about first, the game last. The server has the same: Heading.java. */
 export const titled = (words: string) => `${words} | Endless Legend 2`;
@@ -34,8 +32,6 @@ export type PublicRouteSeoConfig = {
     title: string;
     description: string;
     robots?: string;
-    imageUrl?: string;
-    ogType?: string;
     indexable: boolean;
     jsonLd?: JsonLdNode | JsonLdNode[];
 };

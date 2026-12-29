@@ -76,7 +76,7 @@ export function groupsFor(factions: MajorFactionAnswer[], { units, treaties }: A
           title: "Units",
           note: "Without veterancy. Grey: as one step before. ?: not known.",
           cells: factions.map(({ ref }) =>
-            units ? <UnitNumbers units={units.units.filter(({ faction }) => faction?.key === ref.key)} /> : <Waiting path="/units" of="units" />,
+            units ? <UnitNumbers of={ref.name} units={units.units.filter(({ faction }) => faction?.key === ref.key)} /> : <Waiting path="/units" of="units" />,
           ),
         },
         ...row("Cannot have", closedTo, ({ name }) => name, (some) => <Closed things={some} />, "What most others have"),

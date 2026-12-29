@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Answer, Loading } from "@/game/Answer";
-import type { Filed } from "@/game/types";
+import type { ThingWithFiles } from "@/game/types";
 import styles from "./FoldedValues.module.css";
 import { useLater } from "./useLater";
 
@@ -9,7 +9,7 @@ const importValues = () => import("./InTheFiles").then(({ InTheFiles }) => InThe
 interface FoldedValuesProps {
   /** The key of the thing. */
   of: string;
-  has: Filed["inFiles"];
+  has: ThingWithFiles["inFiles"];
 }
 
 /** For who makes mods. It is loaded when somebody opens it: most readers never do. */

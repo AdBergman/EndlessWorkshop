@@ -248,7 +248,7 @@ function WhatMatters({ steps }: { steps: ApprovalStep[] }) {
 
 function Steps({ steps }: { steps: ApprovalStep[] }) {
   return (
-    <table>
+    <table aria-label="What Approval gives">
       <thead>
         <tr>
           <th scope="col">Approval</th>

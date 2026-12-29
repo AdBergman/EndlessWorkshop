@@ -3,10 +3,6 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { AppRoutes } from "./App";
 
-vi.mock("@/components/Seo/PageSeo", () => ({
-    default: () => null,
-}));
-
 vi.mock("@/technologies/TechnologiesPage", async () => {
     const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
 
@@ -264,5 +260,6 @@ describe("the addresses of the site", () => {
 
         renderRoute("/nothing-here");
         expect(screen.getByRole("link", { name: "Open the Codex" })).toHaveAttribute("href", "/codex");
+        expect(document.title).toBe("Page not found | Endless Legend 2");
     });
 });

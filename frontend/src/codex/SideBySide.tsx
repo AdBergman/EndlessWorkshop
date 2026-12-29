@@ -22,7 +22,7 @@ export function SideBySide<Choice extends { key: string; name: string }>({ label
   return (
     // A box that scrolls has to be reached by the keyboard.
     <div className={styles.box} role="region" aria-label={label} tabIndex={isWide && 0}>
-      <table className={isWide && styles.wide}>
+      <table aria-label={label} className={isWide && styles.wide}>
         <thead>
           <tr>
             <td />

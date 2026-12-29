@@ -435,7 +435,7 @@ describe("the units page", () => {
     await click(details().getByRole("button", { name: "Compare with another unit" }));
     // The next unit is another row, so the first one makes room for it.
     expect(screen.queryByRole("region", { name: "Unit details" })).not.toBeInTheDocument();
-    expect(comparison().getByRole("status")).toHaveTextContent("Open another unit and add it.");
+    expect(screen.getByRole("status")).toHaveTextContent("To compare: Heron. Open another unit and add it.");
     expect(comparison().queryByRole("button", { name: /^Compare/ })).not.toBeInTheDocument();
 
     for (const next of ["Beacon", "Moss"]) {

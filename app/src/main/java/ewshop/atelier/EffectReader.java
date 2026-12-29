@@ -238,6 +238,8 @@ final class EffectReader {
         this.texts = texts;
         this.yields = yields;
         lines = export.field("tooltipLines", Line[].class);
+        export.bad().reportIfNone("amount for each level of a District that is not known", lines.values().stream().flatMap(Stream::of)
+                .flatMap(line -> Stream.ofNullable(line.words)).filter(words -> UnknownForEachLevel.formulaOf(words).isPresent()));
         tooltips = export.sql(TOOLTIPS).query(Tooltip.class).stream().collect(toMap(Tooltip::path, Tooltip::target));
         correctTheTooltips(export);
         export.sql(GIVEN_AT_AN_EVENT).query(AtAnEvent.class).stream().forEach(this::sayTheAmount);

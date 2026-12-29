@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ewshop.core.PageHead;
 import ewshop.testing.SiteTest;
 import java.io.IOException;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
@@ -48,9 +49,9 @@ class EncyclopediaOnTheSiteTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/nonsense", "/units/beacon/more", "/codex/Unit_Beacon", "/graphics/beacon.png"})
+    @ValueSource(strings = {"/nonsense", "/units/beacon/more", "/codex/Unit_Beacon", "/graphics/beacon.png", "//", "/encyclopedia///"})
     void anAddressWithoutAPageIsAPageWithASearchForAVisitorAndStill404(String address) {
-        var answer = site.get().uri(address).header("Accept", "text/html,application/xhtml+xml,*/*;q=0.8").exchange();
+        var answer = site.get().uri(URI.create("http://localhost" + address)).header("Accept", "text/html,application/xhtml+xml,*/*;q=0.8").exchange();
 
         assertThat(answer).hasStatus(404).hasForwardedUrl("/encyclopedia.html");
         assertThat(((PageHead) answer.getRequest().getAttribute(PageHead.IN_REQUEST)).content()).contains("There is no page here", "role=\"search\"");
