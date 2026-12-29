@@ -1,4 +1,5 @@
-/* A table that is short of room has less air between its columns. */
+/* A table that is short of room has less air between its columns. A page that keeps something else
+   in view over its table says in --above how high that is. */
 .box {
   --air: 8px;
   /* What stays in view above the rows: the head, and under it the heading of a group. */
@@ -39,7 +40,7 @@
 
 /* What a link or the keyboard brings into view is not under the head. */
 .box tbody :is(tr, th, td, a, input, button) {
-  scroll-margin-block: calc(var(--head-height) + var(--group)) 20px;
+  scroll-margin-block: calc(var(--above, 0px) + var(--head-height) + var(--group)) 20px;
 }
 
 /* "Not known" is longer than any number and must not widen the columns. */
@@ -180,7 +181,7 @@
 .table table:not(:has(thead:global(.heard))) thead tr > th,
 .table table:not(:has(thead:global(.heard))) thead tr > .first {
   position: var(--head-position, sticky);
-  top: 0;
+  top: var(--above, 0px);
   z-index: 3;
   border-bottom: 1px solid var(--rule);
   background: var(--ground);
@@ -244,12 +245,12 @@
 
 .table .group th {
   position: var(--head-position, sticky);
-  top: var(--head-height);
+  top: calc(var(--above, 0px) + var(--head-height));
   z-index: 2;
 }
 
 .table tbody + tbody > .group th {
-  top: calc(var(--head-height) - var(--apart));
+  top: calc(var(--above, 0px) + var(--head-height) - var(--apart));
   height: calc(var(--group) + var(--apart));
   padding-top: var(--apart);
 }
@@ -340,7 +341,7 @@
 
 .blocks thead {
   position: var(--head-position, sticky);
-  top: 0;
+  top: var(--above, 0px);
   z-index: 3;
   background: var(--ground);
 }
@@ -366,9 +367,9 @@
   display: block;
 }
 
-/* What a link or the keyboard brings into view is not under the head, and not under a bar at the lower edge. */
+/* What a link or the keyboard brings into view is not under the head, and not under a line at the lower edge. */
 .blocks tbody :is(tr, th, input, button) {
-  scroll-margin-block: calc(var(--head-height) + var(--group) + 20px) 75px;
+  scroll-margin-block: calc(var(--above, 0px) + var(--head-height) + var(--group) + 20px) 75px;
 }
 
 .blocks thead tr {
@@ -391,7 +392,7 @@
 
 .blocks tbody tr.group {
   position: var(--head-position, sticky);
-  top: var(--head-height);
+  top: calc(var(--above, 0px) + var(--head-height));
   z-index: 2;
   align-content: center;
   min-height: var(--group);
@@ -401,7 +402,7 @@
 }
 
 .blocks tbody + tbody > tr.group:first-child {
-  top: calc(var(--head-height) - var(--apart));
+  top: calc(var(--above, 0px) + var(--head-height) - var(--apart));
   min-height: calc(var(--group) + var(--apart));
   padding-top: calc(4px + var(--apart));
 }
