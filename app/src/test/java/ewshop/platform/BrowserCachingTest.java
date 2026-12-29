@@ -3,14 +3,10 @@ package ewshop.platform;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.testing.SiteTest;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.web.server.Compression;
 import org.springframework.core.env.Environment;
@@ -42,14 +38,9 @@ class BrowserCachingTest {
     }
 
     @Test
-    void everyPageNamesTheVersionOfTheAnswersAndIsAskedForEveryTime(@Value("${seo.output-dir}") Path generated) throws IOException {
-        Files.createDirectories(generated.resolve("encyclopedia/lamps"));
-        Files.writeString(generated.resolve("encyclopedia/lamps/index.html"), "<!doctype html>\n<html lang=\"en\">\n<body>lamps</body>");
-
-        for (String address : new String[] {"/units.html", "/__generated-seo/encyclopedia/lamps/index.html"}) {
-            assertThat(site.get().uri(address)).hasStatusOk().hasHeader("Cache-Control", "no-cache")
-                    .bodyText().contains("\n<html data-version=\"" + version.value() + "\" lang=\"en\">\n<body>");
-        }
+    void everyPageNamesTheVersionOfTheAnswersAndIsAskedForEveryTime() {
+        assertThat(site.get().uri("/units.html")).hasStatusOk().hasHeader("Cache-Control", "no-cache")
+                .bodyText().contains("\n<html data-version=\"" + version.value() + "\" lang=\"en\">\n<body>");
     }
 
     @Test

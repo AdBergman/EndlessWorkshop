@@ -13,7 +13,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /** Together with the controller that serves the page, for both have the address /tech. */
 class OldTechnologyLinksTest {
-    private final MockMvcTester site = MockMvcTester.of(new OldTechnologyLinks(GameFile.read(TestGameFile.create())), new FrontendController(null));
+    private final MockMvcTester site = MockMvcTester.of(new OldTechnologyLinks(GameFile.read(TestGameFile.create())), new FrontendController());
 
     @ParameterizedTest
     @CsvSource({

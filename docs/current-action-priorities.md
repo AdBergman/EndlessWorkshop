@@ -198,10 +198,9 @@ Current result:
    cleanup record.
 2. `docs/backend/seo-backend-review.md` is a historical review and completed
    cleanup record.
-3. `docs/backend/seo-architecture.md` remains the active SEO backend contract.
-4. `docs/frontend/public-route-contract.md` remains the active public route
+3. `docs/frontend/public-route-contract.md` remains the active public route
    ownership matrix.
-5. No implementation change is needed from the current doc cleanup.
+4. No implementation change is needed from the current doc cleanup.
 
 ## P2 - Local Visual Polish Only Where We Are Working
 

@@ -11,13 +11,6 @@ spring:
       - classpath:db/migration/common
       - classpath:db/migration/dev
 
-seo:
-  output-dir: target/test-data/generated
-
-ewshop:
-  local-import:
-    enabled: false
-
 management:
   endpoints:
     web:

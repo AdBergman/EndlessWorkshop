@@ -1,6 +1,5 @@
 package ewshop.app.config;
 
-import ewshop.app.seo.storage.SeoOutputLocator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
@@ -10,7 +9,6 @@ import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 import org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
@@ -50,11 +48,6 @@ class WebConfigCorsWildcardTest {
     })
     @Import({WebConfig.class, CorsCheckController.class})
     static class TestApplication {
-
-        @Bean
-        SeoOutputLocator seoOutputLocator() {
-            return new SeoOutputLocator("build/test-generated-seo-cors-wildcard");
-        }
     }
 
     @RestController

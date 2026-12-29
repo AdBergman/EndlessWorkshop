@@ -61,7 +61,7 @@ settings() {
   on_server sh -c "cd $home && mkdir -p ewshop-release && cat > ewshop-release/settings && chown -R --reference=. ewshop-release" << END
 DATA=$DATA
 PORT=8080
-OPTIONS=(-e DB_HOST=10.77.0.2 -e DB_PORT=5432 -e DB_NAME=unused -e DB_USER=postgres -e DB_PASSWORD=invented -e SEO_OUTPUT_DIR=/tmp/seo)
+OPTIONS=(-e DB_HOST=10.77.0.2 -e DB_PORT=5432 -e DB_NAME=unused -e DB_USER=postgres -e DB_PASSWORD=invented)
 END
 }
 

@@ -19,7 +19,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /** Together with the controller that serves the Codex, for both have the address /codex. */
 class OldCodexLinksTest {
-    private final MockMvcTester site = MockMvcTester.of(codexLinks(), new FrontendController(null));
+    private final MockMvcTester site = MockMvcTester.of(codexLinks(), new FrontendController());
 
     private static OldCodexLinks codexLinks() {
         GameData game = GameFile.read(TestGameFile.create());

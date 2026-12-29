@@ -2,7 +2,7 @@
 
 Status: active routing and SEO contract.
 
-This matrix keeps SPA routes, generated SEO routes, redirects of old addresses,
+This matrix keeps SPA routes, pages of the server, redirects of old addresses,
 and hard `404`s from drifting into each other. Permanent redirects
 say `Cache-Control: no-cache`: a search engine hears "for good", and a browser
 asks again, because the next version of the game can have another answer.
@@ -59,9 +59,7 @@ asks again, because the next version of the game can have another answer.
 | `/sitemap.xml` | page of the server | Every address that a search engine should show, written from the game data. Each answers `200`, and none leads on. |
 | `/abilities/{name}`, `/heroes/{name}`, `/tech/{name}`, `/units/{name}` | permanent redirect | The same as below `/encyclopedia`, at once: `301` to the last address, `410` or `404`. |
 | Any of these with `/` at its end | permanent redirect | `301` to the last address, also in one step. |
-| `/api/**` | backend API | Never captured by SPA or generated SEO forwarding. |
-| `/__generated-seo/encyclopedia/**` | static generated resource | Files that the old generator has left. No page of the site leads there. |
-| `/__generated-seo/codex-missing-references-audit.*` | hard `404` | Audit artifacts are generated for admins/tooling, not public SEO resources. |
+| `/api/**` | backend API | Never captured by the pages. |
 
 Title, description and text of the pages that a script draws:
 
@@ -85,12 +83,10 @@ Current tests:
 - What the server writes into the pages of the site: `SitePagesTest`; the titles of quests and events: `QuestHeadingsTest`.
 - Where a thing opens, the same on the server and in the browser: `AddressesTest` and `src/app/addresses.test.ts`.
 - Frontend lazy route tree: `src/app/App.routes.test.tsx`.
-- Quest URL hydration: `QuestExplorerPage.test.tsx` and `QuestExplorerPage.strategyPlanner.test.tsx`.
 - SPA route metadata scope: `routeSeo.test.ts`.
 
 Related docs:
 
-- `docs/backend/seo-architecture.md` is the active SEO backend architecture.
 - `docs/frontend/routing-diagnosis.md` is historical incident context, not the
   active route backlog.
 - `docs/backend/seo-backend-review.md` is historical SEO cleanup context, not
