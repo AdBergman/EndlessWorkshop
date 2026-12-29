@@ -635,8 +635,8 @@
 
 /* ---- a quiet sign at the end of every row that opens, where its details have their cross. For the eye alone: a reader hears it of the name ---- */
 
-.table tbody tr:not(.open):has(button[data-opens]) > :last-child::after,
-.blocks tbody tr:not(.open):has(button[data-opens])::after {
+.table > table > tbody > tr:not(.open):has(button[data-opens]) > :last-child::after,
+.blocks > table > tbody > tr:not(.open):has(button[data-opens])::after {
   content: "";
   flex: none;
   box-sizing: border-box;
@@ -648,36 +648,39 @@
   rotate: 45deg;
 }
 
-.table tbody tr > :last-child::after {
+.table > table > tbody > tr > :last-child::after {
   position: absolute;
   top: calc(50% - 6px);
   right: 12px;
 }
 
 /* Beside the first of several lines. */
-.table:has(.text) tbody tr > :last-child::after {
+.table:has(.text) > table > tbody > tr > :last-child::after {
   top: calc(var(--row-air, 10px) + 0.5lh - 6px);
 }
 
 @media (min-width: 1041px) {
-  .table:has(tbody button[data-opens]) tr:not(.group, .details) > :last-child {
-    position: relative;
+  .table:has(button[data-opens]) > table > * > tr:not(.group, .details) > :last-child {
     padding-right: 28px;
+  }
+
+  .table > table > tbody > tr:has(button[data-opens]) > :last-child {
+    position: relative;
   }
 }
 
 /* A narrow window has no room for it in a row, but in the air beside it. */
 @media (max-width: 1040px) {
-  .table tbody tr:has(button[data-opens]) {
+  .table > table > tbody > tr:has(button[data-opens]) {
     position: relative;
   }
 
-  .table tbody tr > :last-child::after {
+  .table > table > tbody > tr > :last-child::after {
     right: -12px;
   }
 }
 
 /* At the end of its first line, which has no less room by it. */
-.blocks tbody tr::after {
+.blocks > table > tbody > tr::after {
   margin: -6px -12px -4px 4px;
 }
