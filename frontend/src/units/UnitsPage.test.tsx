@@ -612,20 +612,20 @@ describe("the units page", () => {
     expect(screen.getByText(/^Send/)).toHaveTextContent(
       "Send Torchbearer at Torchbearer Units and stand beside them: +9% Damage for you, −25% for them.",
     );
-    expect(part("Striking back")).toBe(
-      "Striking backUnless an ability says otherwise, a Unit attacked from the next tile strikes back 2 times in a Battle Round, with 60% of its Damage," +
+    expect(part("Retaliation")).toBe(
+      "RetaliationUnless an ability says otherwise, a Unit attacked from the next tile strikes back 2 times in a Battle Round, with 60% of its Damage," +
         " and nobody strikes back at a shot from afar, or at Torchbearer after 4 tiles of movement." +
         "Step out of the tiles around a close-combat enemy, and it hits you for free, but not Torchbearer.",
     );
     expect(part("Class against class, +9% Damage")).toContain("Against Torchbearer: TorchbearerAgainst Heroes: Torchbearer");
-    expect(part("Where a Unit stands")).toContain("4 enemies beside it: −20% Defense, and the same again for each further one");
-    expect(part("Where a Unit stands")).toContain("Wounded: −20% Damage at 40% of its Health, down to −40%");
+    expect(part("Position")).toContain("4 enemies beside it: −20% Defense, and the same again for each further one");
+    expect(part("Position")).toContain("Wounded: −20% Damage at 40% of its Health, down to −40%");
     expect(part("Before the fight")).toContain("the game itself calls it Cosy Evening or Long Night.");
     expect(part("Before the fight")).toContain("begins the battle, and each of its Units has 50 Shield.");
-    expect(part("How it ends")).toContain(
+    expect(part("End of battle")).toContain(
       "the Units of the loser also lose 35% of their highest Health. With a minor faction in the fight the data says 90%. Whose Units: Not known.",
     );
-    expect(part("How it ends")).toContain("At most seven Battle Rounds, says the game's text");
+    expect(part("End of battle")).toContain("At most seven Battle Rounds, says the game's text");
     expect(part("Against the computer")).toContain("As an Owl+5% Health and +4% Damage+6.5% Health and +2% Damage");
     expect(part("Against the computer")).toContain("On Dozing your Units are the stronger ones.");
   });
@@ -715,7 +715,7 @@ describe("the units page", () => {
   it("says in the comparison how a fight works, under the numbers", async () => {
     await openAt("/units?compare=Unit_Spark,Unit_Beacon");
     await click(compared().getByRole("button", { name: "How a fight works" }));
-    expect(compared().getByRole("heading", { name: "Striking back" })).toBeInTheDocument();
+    expect(compared().getByRole("heading", { name: "Retaliation" })).toBeInTheDocument();
     expect(compared().getByText("Class, terrain and retaliation are not included.")).toBeInTheDocument();
   });
 

@@ -50,7 +50,7 @@ export function UnitFilters({ units, known, result, whole, children }: UnitFilte
   const sparedNames = [...new Set(spared.map(({ name }) => name))].sort();
   const filters = [
     filter("class", "Class", classes),
-    filter("era", "Era", eraOptions, { note: "What can be had by then" }),
+    filter("era", "Era", eraOptions, { note: "Available by that Era" }),
     filter("against", "Good against", foes.map((foe) => ({ ...foe, words: `Good against ${foe.name}` })), {
       note: spared.length > 0 ? `No class has a bonus against ${anyOf(sparedNames)}.` : "Does more Damage by its class",
     }),
