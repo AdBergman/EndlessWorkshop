@@ -37,6 +37,13 @@ class FactionPowerReaderTest {
                 "{\"factions\": {\"Faction_Lantern\": false, \"Faction_Reed\": true, \"Faction_Owl\": null}}", TECHNOLOGY);
 
         assertThat(kindOf("Action_Dim")).isEqualTo(Kind.FACTION_ACTION);
+        assertThat(GameFile.read(file).majorFactions()).filteredOn(faction -> !faction.otherPowers().isEmpty()).singleElement().satisfies(reeds -> {
+            assertThat(reeds.ref().name()).isEqualTo("Reed Folk");
+            assertThat(reeds.otherPowers()).singleElement().satisfies(power -> {
+                assertThat(power.ref().key()).isEqualTo("Action_Dim");
+                assertThat(power.from()).extracting(Ref::key).containsExactly("Tech_Rope");
+            });
+        });
     }
 
     /** One version of a technology for one faction and one for the others: together that is everybody. */

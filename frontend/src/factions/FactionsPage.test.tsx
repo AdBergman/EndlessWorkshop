@@ -210,6 +210,24 @@ describe("the page of a faction", () => {
     expect(page().getByRole("heading", { name: "Playstyle" })).toBeInTheDocument();
   });
 
+  it("has the powers that a technology or a trait gives it, and those that it has from the start", async () => {
+    const ref = (name: string): Ref => ({ kind: "factionAction", key: `Act_${name}`, name });
+    const from: Ref = { kind: "technology", key: "Tech_Rope", name: "Rope" };
+    const otherPowers = [
+      { ref: ref("Hum"), text: [{ text: "Hums along." }], from: [] },
+      { ref: ref("Knot"), text: [{ text: "Ties one." }], from: [from] },
+    ];
+    answers.mockImplementation(() => Response.json({ ...reedFolk, otherPowers }));
+    await openAt("/factions/Faction_Reed");
+    expect(part("Other faction powers")).toBe("Other faction powers 2Hum Hums along.Knot Ties one.From Rope");
+
+    cleanup();
+    forgetAll();
+    answers.mockImplementation(() => Response.json({ ...reedFolk, otherPowers, actions: [], gauges: [], stances: [] }));
+    await openAt("/factions/Faction_Reed#actions");
+    expect(part("Faction powers")).toBe("Faction powers 2Hum Hums along.Knot Ties one.From Rope");
+  });
+
   it("comes back when the list of all factions could not be loaded at first", async () => {
     list.mockReturnValueOnce(new Response(null, { status: 500 }));
     await openAt("/factions/Faction_Reed");
@@ -497,7 +515,7 @@ describe("a version of another faction", () => {
     expect(only).toBe("Stare +1 Stare");
     expect(original).toMatch(/^Dark Nights .*Whispers They hear everything.*Cold Feet .*Late Supper /);
     expect(rowOf("Shared traits")[0]).toMatch(/^Born with Rope technology known from turn 1Moss Beds /);
-    expect(rowOf("Unique actions")).toEqual(["–", "Wave"]);
+    expect(rowOf("Unique faction powers")).toEqual(["–", "Wave"]);
     expect(page().getByRole("link", { name: "Wave" })).toHaveAttribute("href", "/factions/Faction_Reed#actions");
     expect(rowOf("Not available")).toEqual(["–", "Lamp PostBuildings unlocked by other Populations: 1"]);
 
@@ -535,7 +553,7 @@ describe("a version of another faction", () => {
 
     answers.mockImplementation((key) => Response.json(key === "Faction_Owl" ? owlCourt() : reedFolk));
     await press(button("Try again"));
-    expect(rowOf("Unique actions")).toEqual(["–", "Wave"]);
+    expect(rowOf("Unique faction powers")).toEqual(["–", "Wave"]);
   });
 
   it("is named on the page of the original", async () => {
@@ -964,7 +982,7 @@ describe("the systems of a faction", () => {
     await openAt("/factions/Faction_Reed?all=1");
     const own = [...contents().getByRole("link", { name: "Unique" }).closest("li")!.querySelectorAll("a")].map(wordsOf);
     expect(own).toEqual(["Unique", "Traits 5", "Not available 1", "AI behavior"]);
-    expect(page().queryByRole("heading", { name: /^(Actions|Stances|Prices|Glossary)/ })).not.toBeInTheDocument();
+    expect(page().queryByRole("heading", { name: /^(Faction powers|Stances|Prices|Glossary)/ })).not.toBeInTheDocument();
     expect(page().queryByText("Affinity", { selector: "small" })).not.toBeInTheDocument();
   });
 });

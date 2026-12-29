@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import lombok.Builder;
+import lombok.With;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -22,6 +23,7 @@ import org.jspecify.annotations.Nullable;
  * @param startsWith          the army of the first turn; the same unit can stand here twice
  * @param playedByTheComputer its character when no player has it
  * @param beforeTheStances    what the game says about the actions until the first stance; empty for a faction without stances
+ * @param otherPowers         what else not every faction can do: the file has its text, and no price as for the actions
  * @param howProjectsArePaid  what the game says about paying for those of its actions that are projects; empty for a faction without any
  * @param highestLevel        how high the level can get for this faction that its actions grow with; empty when the file does not prove it
  * @param prices              what only this faction pays
@@ -37,6 +39,7 @@ public record MajorFaction(Ref ref, String quote, List<Piece> introduction, List
                            List<EffectLine> affinityEffects, String difficulty, String archetype, List<Piece> archetypeText, String leader,
                            List<Card> howItPlays, List<Trait> traits, List<Ref> startsWith, List<Explained> playedByTheComputer,
                            List<Gauge> gauges, Optional<Card> beforeTheStances, List<Stance> stances, List<FactionAction> actions,
+                           @With List<Power> otherPowers,
                            Optional<List<Piece>> howProjectsArePaid, Optional<Integer> highestLevel, List<PriceRule> prices,
                            List<Explained> terms, List<Seat> ownSeats, List<UnitRow> units, List<HeroRow> heroes,
                            List<TechnologyRow> technologies, List<BuildingRow> buildings, List<BuildingRow> sharedBuildings, CannotHave cannotHave,
@@ -45,6 +48,9 @@ public record MajorFaction(Ref ref, String quote, List<Piece> introduction, List
     public record Card(String title, List<Piece> text) {}
 
     public record Explained(Ref ref, Optional<List<Piece>> text) {}
+
+    /** @param from what gives it, such as a technology; empty for what the faction can do from the start */
+    public record Power(Ref ref, Optional<List<Piece>> text, List<Ref> from) {}
 
     /**
      * @param gives    what it hands over that has a page, such as a technology. With no text, line and gift, what it does is not known

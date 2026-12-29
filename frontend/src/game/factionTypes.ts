@@ -120,6 +120,8 @@ export interface MajorFactionAnswer extends ThingWithFiles {
   beforeTheStances?: { title: string; text: Text };
   stances: Stance[];
   actions: FactionAction[];
+  /** What else not every faction can do, by name. `from`: the technology or trait that gives it. Empty: it can from the start. */
+  otherPowers: (ExplainedRef & { from: Ref[] })[];
   /** What the game says about paying for actions that are projects. Absent: it has none. */
   howProjectsArePaid?: Text;
   /** How high the level can get for it that the prices of its actions grow with. Absent: they grow with none, or the game data does not say. */

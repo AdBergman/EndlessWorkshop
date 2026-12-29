@@ -613,6 +613,7 @@ export const majorFaction: MajorFactionAnswer = {
       "numbers": [ ]
     }
   ],
+  "otherPowers": [ ],
   "howProjectsArePaid": [
     {
       "text": "All Ideas of an evening go into it."

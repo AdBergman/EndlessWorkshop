@@ -11,6 +11,9 @@ import ewshop.domain.FactionPowers;
 import ewshop.domain.GameData;
 import ewshop.domain.Kind;
 import ewshop.domain.Ref;
+import ewshop.domain.faction.FactionAction;
+import ewshop.domain.faction.MajorFaction;
+import ewshop.domain.faction.MajorFaction.Power;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -18,6 +21,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
@@ -47,7 +51,6 @@ class RealFactionPowersTest {
         Map<String, TreeSet<String>> byFaction = list.stream().flatMap(power -> powers.getOrDefault(power, List.of()).stream()
                 .map(faction -> Map.entry(faction.name(), power.name())))
                 .collect(groupingBy(Map.Entry::getKey, TreeMap::new, mapping(Map.Entry::getValue, toCollection(TreeSet::new))));
-        System.out.println("powers: " + byFaction);
 
         assertThat(byFaction.keySet()).containsExactlyInAnyOrderElementsOf(game.majorFactions().stream().map(one -> one.ref().name()).toList());
     }
@@ -64,6 +67,17 @@ class RealFactionPowersTest {
                     assertThat(power.name()).isEqualTo(action.ref().name());
                     assertThat(powers.get(power)).contains(faction.ref());
                 })));
+    }
+
+    /** By name: a power of two factions has a record for each of them, and one row in the list. */
+    @Test
+    void whatStandsInTheListStandsOnTheFactionsPage() {
+        for (MajorFaction faction : game.majorFactions()) {
+            Stream<Ref> there = Stream.concat(faction.actions().stream().map(FactionAction::ref), faction.otherPowers().stream().map(Power::ref));
+
+            assertThat(there.map(Ref::name)).as(faction.ref().name())
+                    .containsExactlyInAnyOrderElementsOf(list.stream().filter(power -> powers.get(power).contains(faction.ref())).map(Ref::name).toList());
+        }
     }
 
     @Test
