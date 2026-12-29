@@ -80,7 +80,7 @@ function Technologies() {
   const Details = useLater(loadDetails, answer !== undefined)?.OpenedTechnology;
   const open = (technology: Named) => opened.open(technology.key);
   const viewAt = (view: string | null) =>
-    addressWith({ view, list: null, ...(isShared && { share: null, order: null, open: null, faction: faction?.key }) });
+    addressWith({ view, list: null, ...(isShared && { share: null, order: null, known: null, open: null, faction: faction?.key }) });
 
   const tabs = {
     label: "Views of the technologies",
@@ -166,7 +166,7 @@ function Technologies() {
           notice={notice}
         />
       )}
-      <DoneLine plans={plans} />
+      <DoneLine isInTitle plans={plans} />
     </>
   );
 }

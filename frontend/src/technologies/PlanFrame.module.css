@@ -34,6 +34,13 @@
   color: var(--orange);
 }
 
+/* One line only. A plan through all Eras has more than there is room for, and its table has the sum before each of them. */
+.line .eras {
+  flex: 1 1 130px;
+  height: 1.5em;
+  overflow: hidden;
+}
+
 /* There the heading of each Era says it. */
 @media (max-width: 1250px) {
   .line .eras {

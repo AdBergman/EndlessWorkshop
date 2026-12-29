@@ -1,0 +1,27 @@
+/* No higher than the words around it. */
+.beginning {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.beginning input {
+  min-height: 26px;
+}
+
+/* The head of the table begins right below. */
+.beginning input:focus-visible {
+  outline-offset: -1px;
+}
+
+@media (max-width: 850px) {
+  /* The first word of the line says of what. */
+  .what {
+    display: none;
+  }
+
+  .beginning input {
+    min-height: 41px;
+  }
+}

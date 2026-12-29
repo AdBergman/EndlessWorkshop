@@ -36,7 +36,8 @@ export const words: WordsAnswer = {
         {
           "text": "Is brighter: 140% of the most light it can give."
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {
@@ -48,7 +49,8 @@ export const words: WordsAnswer = {
         {
           "text": "A word for choirs.\nOpens the door.\nBrings a cup."
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {
@@ -60,7 +62,8 @@ export const words: WordsAnswer = {
         {
           "text": "Only the Lantern Guild can do it."
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {
@@ -72,7 +75,8 @@ export const words: WordsAnswer = {
         {
           "text": "Does not."
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {
@@ -84,21 +88,24 @@ export const words: WordsAnswer = {
         {
           "text": "Between the Lantern Guild and the Reed Folk."
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {
         "kind": "term",
         "key": "GameScience",
         "name": "Ideas"
-      }
+      },
+      "saysAll": true
     },
     {
       "ref": {
         "kind": "term",
         "key": "GameIndustry",
         "name": "Labour"
-      }
+      },
+      "saysAll": true
     },
     {
       "ref": {
@@ -128,14 +135,16 @@ export const words: WordsAnswer = {
         {
           "text": "."
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {
         "kind": "term",
         "key": "GameInfluence",
         "name": "Say"
-      }
+      },
+      "saysAll": true
     },
     {
       "ref": {
@@ -147,14 +156,16 @@ export const words: WordsAnswer = {
         {
           "text": "The Shutters of your City keep the moths out.\nA closed one costs no Copper.\nKnock before you open the Shutters of a City."
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {
         "kind": "term",
         "key": "GameFood",
         "name": "Soup"
-      }
+      },
+      "saysAll": true
     },
     {
       "ref": {
@@ -166,7 +177,8 @@ export const words: WordsAnswer = {
         {
           "text": "Two Owl Courts never reach the same one."
         }
-      ]
+      ],
+      "saysAll": true
     },
     {
       "ref": {

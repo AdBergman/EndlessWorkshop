@@ -14,7 +14,8 @@ import java.util.Optional;
 
 /**
  * "Applies Vulnerable I to targeted Units": the game writes the name of a status without a link. Which status it means stands in the record of
- * the ability, so a name that the record does not know stays without one.
+ * the ability, so a name that the record does not know stays without one. The lines of a class stand together in a record of their own, which
+ * says itself whose name it puts into each of them.
  */
 final class StatusNames {
     private static final String NAMED = """
@@ -25,6 +26,10 @@ final class StatusNames {
                     WHERE kind.field = 'recordKind' AND kind.value ->> '$.kind' = 'heroSkill' AND skill.proof = 'proven')
             SELECT DISTINCT thing.path, named.to_path AS status FROM thing JOIN part USING (ability)
             JOIN derived_links named ON named.path = part.path AND named.field = 'battleEffects'
+            UNION SELECT class.path, status.path FROM derived_fields class
+            JOIN edges line ON line.from_path = class.value ->> '$.mapper' AND line.json_pointer LIKE '/LocalizationLines/%' AND line.proof = 'proven'
+            JOIN derived_fields status ON status.field = 'displayText' AND status.value ->> '$.mapper' = line.to_path
+            WHERE class.field = 'displayText' AND class.category IN ('UnitClass_BaseClass', 'UnitClass_BaseClass_Hero')
             """;
 
     private record Named(String path, String status) {}

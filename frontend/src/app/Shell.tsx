@@ -11,6 +11,7 @@ import { MyGame } from "./MyGame";
 import { morePages, openingOf, sectionAt, sections } from "./sections";
 import { usePlaceOfWindow } from "./usePlaceOfWindow";
 import { closePopup, usePopup } from "./usePopup";
+import { usePressed } from "./usePressed";
 import { useWayBack } from "./useWayBack";
 import "./bar.css";
 import styles from "./Shell.module.css";
@@ -22,6 +23,7 @@ export function Shell() {
   const info = useExtra<InfoAnswer>("/info");
   usePlaceOfWindow();
   useWayBack();
+  usePressed();
   return (
     <>
       <Header />

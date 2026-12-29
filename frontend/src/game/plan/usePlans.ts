@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useAddress } from "@/app/useAddress";
+import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
 import type { TechnologiesAnswer, Technology } from "@/game/technologyTypes";
 import { useKept } from "@/parts/useKept";
 import { isSameOrder, mostPlans, newPlan, planOf, readPlans, type NewPlan, type Plan } from "./keptPlans";
-import { cheapestOrder, putBefore, rulesOf, sortedByEra, stepsOf, totalOf, whatToAdd, workOut, type Step } from "./plan";
-import { changeInWords, repairInWords } from "./planWords";
+import { beginsLater, cheapestOrder, knownIn, putBefore, rulesOf, sortedByEra, stepsOf, totalOf, whatToAdd, workOut, type Step } from "./plan";
+import { changeInWords, repairInWords, technologies } from "./planWords";
 import { science } from "./words";
 
 /** What the last action has done, and the way back. */
@@ -15,6 +17,8 @@ interface Done {
   after?: Plan;
   canUndo: boolean;
   offersCheapest?: true;
+  /** It leads there, and is said there. */
+  in?: "plan";
 }
 
 const idOf = ({ before, after }: Done) => (after ?? before)?.id;
@@ -32,6 +36,9 @@ export const noRoom = `There are ${mostPlans} plans. Delete one first.`;
 export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined) {
   const [plans, keep] = useKept("plans", readPlans);
   const [done, setDone] = useState<Done>();
+  const [game] = useMyGame();
+  const view = useAddress().params.get("view");
+  const [lastView, setLastView] = useState(view);
 
   /** It opens the next time too, and in the other tabs. */
   const choose = (chosen: Plan) => {
@@ -44,6 +51,12 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
   /** Without a change of the plan, so the way back stays. */
   const sayOnly = (words: string) => setDone({ canUndo: false, ...last, words, offersCheapest: undefined });
 
+  // In another list it would be about something that nobody sees there.
+  if (view !== lastView) {
+    setLastView(view);
+    if (last?.words && last.in !== view) sayOnly("");
+  }
+
   /**
    * Adds a plan from somewhere else to those of the reader, and opens it. One with the same order is not added again.
    * @param more what else is to say about it
@@ -55,7 +68,7 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
     keep((kept) => {
       plan = kept.find((other) => isSameOrder(one, other));
       isNew = !plan && kept.length < mostPlans;
-      if (isNew) plan = { ...newPlan(kept, one.faction, one.name), technologies: one.technologies };
+      if (isNew) plan = { ...newPlan(kept, one.faction, one.name), technologies: one.technologies, known: one.known };
       return plan ? [plan, ...kept.filter((other) => other !== plan)] : kept;
     });
     if (!plan) {
@@ -63,7 +76,7 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
       return undefined;
     }
     const words = isNew ? `${plan.name} is now one of your plans.` : `You have this plan already: ${plan.name}.`;
-    setDone({ words: [words, more].filter(Boolean).join(" "), after: plan, canUndo: isNew });
+    setDone({ words: [words, more].filter(Boolean).join(" "), after: plan, canUndo: isNew, in: "plan" });
     return plan;
   };
 
@@ -78,10 +91,11 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
   };
   if (!faction) return { ...always, open: undefined, undo: () => undefined };
 
-  const rules = rulesOf(answer, faction);
   const plan = planOf(plans, faction) ?? newPlan(plans, faction);
+  const rules = rulesOf(answer, faction, plan.known);
   const workedOut = workOut(plan.technologies, rules);
   const { steps } = workedOut;
+  const stepsIn = (one: Plan | undefined) => (one ? stepsOf(one.technologies, rulesOf(answer, faction, one.known)) : []);
 
   /** Changes the plan on top of what another tab has made of it. Undefined removes it. */
   const change = (next: (before: Plan) => Plan | undefined, say: (after: Step[], before: Step[]) => string, offersCheapest?: true) => {
@@ -92,11 +106,19 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
       after = next(before ?? newPlan(kept, faction));
       return [...(after ? [after] : []), ...kept.filter((one) => one !== before)];
     });
-    const [stepsAfter, stepsBefore] = [after, before].map((one) => stepsOf(one?.technologies ?? [], rules));
-    setDone({ words: say(stepsAfter, stepsBefore), before, after, canUndo: true, offersCheapest });
+    setDone({ words: say(stepsIn(after), stepsIn(before)), before, after, canUndo: true, offersCheapest });
   };
   const reorder = (next: (technologies: Named[]) => Named[], say: Parameters<typeof change>[1], offersCheapest?: true) =>
-    change((before) => ({ ...before, technologies: next(before.technologies) }), say, offersCheapest);
+    change(
+      (before) => ({
+        ...before,
+        technologies: next(before.technologies),
+        // With its first technology a plan begins where the reader is.
+        known: before.technologies.length > 0 ? before.known : knownIn(game, rules),
+      }),
+      say,
+      offersCheapest,
+    );
 
   const costs = (after: Step[], before: Step[]) => changeInWords(totalOf(before), totalOf(after));
   const find = (some: Step[], { key }: Named) => some.find(({ planned }) => planned.key === key);
@@ -155,6 +177,14 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
           (before) => sortedByEra(before, rules),
           (after, before) => `Sorted by Era: ${costs(after, before)}`,
         ),
+      /** The plan is for a game in which so many technologies are known by now, the starting ones included. */
+      beginWith: (amount: number) => {
+        const known = beginsLater({ ...rules, known: amount }) ? amount : undefined;
+        change(
+          (before) => ({ ...before, known }),
+          (after, before) => `${known ? `With ${technologies(known)} known` : "From the beginning of a game"}: ${costs(after, before)}`,
+        );
+      },
       rename: (name: string) =>
         change(
           (before) => ({ ...before, name }),
@@ -177,7 +207,7 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
       keep((kept) =>
         isStill(done, kept) ? [...(before ? [before] : []), ...kept.filter(({ id }) => id !== idOf(done))] : kept,
       );
-      const { science: sum } = totalOf(stepsOf(before?.technologies ?? [], rules));
+      const { science: sum } = totalOf(stepsIn(before));
       setDone({ words: `Undone: ${science(sum)}`, before: after ?? before, after: before, canUndo: false });
     },
   };

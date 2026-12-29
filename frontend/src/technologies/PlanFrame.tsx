@@ -15,6 +15,7 @@ import { EraLink } from "./EraLink";
 import { placeInPlan } from "./eraPlace";
 import { HowResearchWorks } from "./HowResearchWorks";
 import styles from "./PlanFrame.module.css";
+import { PlanBeginning } from "./PlanBeginning";
 import { openedBy, planLists, tableOf, toList, type PlanList } from "./planLists";
 import { plannedRows } from "./taken";
 
@@ -25,6 +26,8 @@ interface PlanFrameProps {
   plan?: WorkedOut;
   list: PlanList;
   factions: MajorFaction[];
+  /** Changes with how many technologies known the plan begins. Undefined for one that is only to be read. */
+  onBegin?: (known: number) => void;
   /** After the title: what belongs to this plan. */
   actions?: ReactNode;
   /** After them, for what it says needs a line of its own under all this. */
@@ -39,7 +42,7 @@ interface PlanFrameProps {
 }
 
 /** Around the table of a plan: its name, what it costs, the ways to what it opens, and what to know about it. */
-export function PlanFrame({ title, tabs, plan, list, factions, actions, link, tools, about, notes, children }: PlanFrameProps) {
+export function PlanFrame({ title, tabs, plan, list, factions, onBegin, actions, link, tools, about, notes, children }: PlanFrameProps) {
   const cheaper = plan ? discountsOf(plan.steps) : [];
   const hasPrices = plan !== undefined && plan.steps.length > 0;
   // Nothing but zeros could be said of an empty order. The lists hold what the faction begins with.
@@ -67,6 +70,7 @@ export function PlanFrame({ title, tabs, plan, list, factions, actions, link, to
               {totalInWords(shown.total)}
             </strong>
           )}
+          {shown && <PlanBeginning plan={shown} onChange={onBegin} />}
           {shown && list === "order" && <Eras plan={shown} />}
           {about}
           {tools && <div className={styles.whole}>{tools}</div>}

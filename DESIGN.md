@@ -89,6 +89,8 @@ better value is also said in words for a screen reader. A loss has no colour of 
 Georgia for titles and names, the system face for everything that is read or compared, Audiowide for the wordmark only. **Five sizes and no
 others:** 40, 24, 18, 16 and 14 px. The title of a page is 24, so that it fits on one line with its controls; 40 is for the name of the one
 thing that a page is about, such as a faction or an entry of the Codex, and for the two names in Compare. Text and table cells are 16; 14 is for column heads, notes and the game's keys, which are set in monospace. Lines of text are at most 75 characters long.
+One calm column is for long texts, such as dialogue, lore and explanations. An entry of the Codex has two columns in a wide window, as an
+opened row has them: at the left what the thing says and does, at the right what else has to do with it, its key and its data.
 Text that is spoken in a quest stands upright, not in italics.
 
 ## Parts
@@ -97,6 +99,8 @@ Text that is spoken in a quest stands upright, not in italics.
   search at the right. Below 1100 px the menu is one button.
 - **Title line:** title, count, subpages as the same small buttons, "Filters", then switches for the whole table; quiet text links at
   the right for keys, copy and CSV.
+  A title beside subpages has one width everywhere (`TitleLine`), so their buttons stand still from page to page. It is therefore short: the
+  faction stands after the buttons, like every other filter.
 - **Heading of a group** (an Era, a faction): its name in Georgia 18, count and price muted beside it, never orange.
 - **Explanations** ("How research works") stand closed at the foot of the page, not above the table.
 - **Table:** hairlines between groups, or between rows that are several lines high. An upgrade line is drawn in the name column. A number that stayed the same
@@ -125,7 +129,8 @@ These made an earlier version look generated, and it was thrown away for it.
 - Every size and colour comes from `theme.css`. Contrast is at least 4.5:1.
 - The keyboard reaches everything and the focus is seen; Esc closes what is open. No sideways scrolling of the page on a phone.
 - A press never loses the keyboard. Where it takes its own button away, or leads to another page, the focus goes on at what came: the
-  opened row, the count or the title. In a box that scrolls the mark of the focus lies inside the thing it is on.
+  opened row, the count or the title. In a box that scrolls the mark of the focus lies inside the thing it is on. The mark is for the
+  keyboard: after a press with the mouse nothing has it but a field (`--ring`, `usePressed`).
 - What a press changes elsewhere is said in a `role="status"` that is always on the page. One that comes with its words is not heard.
 - What only a hint says is also said in the opened row: a finger cannot rest on a word.
 - The owner has seen it. No reviewer, person or agent, replaces that.

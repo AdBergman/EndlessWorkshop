@@ -1,4 +1,5 @@
 import { isFor } from "@/game/isFor";
+import type { MyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
 import type { EraStart, TechnologiesAnswer, Technology } from "@/game/technologyTypes";
 
@@ -19,15 +20,33 @@ export interface PlanRules extends Pick<TechnologiesAnswer, "priceLists" | "eras
   faction: Named;
   /** What the faction begins with. These are free, they stand in no plan, and they count. */
   starting: Technology[];
+  /** How many technologies the player has when the plan begins, the starting ones included. Which the others are, nobody has said. */
+  known: number;
 }
 
-export const rulesOf = ({ technologies, priceLists, eras }: TechnologiesAnswer, faction: Named): PlanRules => ({
-  technologies: new Map(technologies.map((technology) => [technology.ref.key, technology])),
-  priceLists,
-  eras,
-  faction,
-  starting: startingOf(technologies, faction),
-});
+/** @param known for a plan that begins in the middle of a game. Without it, or with fewer than the faction begins with, it begins with the game. */
+export function rulesOf({ technologies, priceLists, eras }: TechnologiesAnswer, faction: Named, known = 0): PlanRules {
+  const starting = startingOf(technologies, faction);
+  return {
+    technologies: new Map(technologies.map((technology) => [technology.ref.key, technology])),
+    priceLists,
+    eras,
+    faction,
+    starting,
+    known: Math.max(known, starting.length),
+  };
+}
+
+/** Technologies are known that stand nowhere: the plan begins in the middle of a game. */
+export const beginsLater = ({ known, starting }: Pick<PlanRules, "known" | "starting">) => known > starting.length;
+
+/** With how many technologies a new plan begins, from what the reader has said of the present game. Undefined: with the game. */
+export function knownIn({ faction, era, technologies }: MyGame, rules: PlanRules): number | undefined {
+  // The game is about another faction.
+  if (faction && faction.key !== rules.faction.key) return undefined;
+  const known = technologies ?? rules.eras.find((start) => start.era === era)?.technologies ?? 0;
+  return beginsLater({ ...rules, known }) ? known : undefined;
+}
 
 /** What is wrong at a place. It never stops anything. */
 export type Warning =
@@ -53,6 +72,8 @@ export interface Step {
   /** All prices up to here. */
   sum: number;
   warnings: Warning[];
+  /** What it needs and the plan does not have, but a player can have by the time the plan begins. */
+  perhapsKnown: Named[];
 }
 
 /** The price for somebody who has so many technologies, the starting ones included. Undefined: the game file does not say it. */
@@ -70,18 +91,23 @@ export function nextEra(has: number, eras: EraStart[]): { era: number; missing: 
   return next && { era: next.era, missing: next.technologies - has };
 }
 
+/** The Eras that a plan goes through. The first one is open when it begins. */
+export function erasOf({ known, has, eras }: Pick<WorkedOut, "known" | "has" | "eras">): number[] {
+  const first = eraAt(known, eras);
+  return Array.from({ length: eraAt(has, eras) - first + 1 }, (_, index) => first + index);
+}
+
 /** The Eras that a plan opens, each with the Science for everything before it. */
-export const opensEras = ({ steps, has, eras }: Pick<WorkedOut, "steps" | "has" | "eras">): { era: number; science: number }[] =>
-  Array.from({ length: eraAt(has, eras) - 1 }, (_, index) => index + 2).map((era) => ({
-    era,
-    science: steps.findLast((step) => step.openEra < era)?.sum ?? 0,
-  }));
+export const opensEras = (plan: Pick<WorkedOut, "steps" | "known" | "has" | "eras">): { era: number; science: number }[] =>
+  erasOf(plan)
+    .slice(1)
+    .map((era) => ({ era, science: plan.steps.findLast((step) => step.openEra < era)?.sum ?? 0 }));
 
 /** Goes through a plan from its beginning, as the game would. */
 export function stepsOf(planned: Named[], rules: PlanRules): Step[] {
   const places = new Map<string, number>();
   const seen = new Set(rules.starting.map((technology) => technology.ref.key));
-  let has = rules.starting.length;
+  let has = rules.known;
   let sum = 0;
   return planned
     .filter(({ key }) => !seen.has(key))
@@ -89,9 +115,10 @@ export function stepsOf(planned: Named[], rules: PlanRules): Step[] {
       const technology = rules.technologies.get(one.key);
       const openEra = eraAt(has, rules.eras);
       const notCounted = whyNotCounted(technology, places, rules);
-      const warnings = notCounted ? [notCounted] : whatIsMissing(technology!, has, seen, planned, rules);
+      const perhapsKnown = notCounted ? [] : technology!.requires.filter((other) => isPerhapsKnown(other, planned, rules));
+      const warnings = notCounted ? [notCounted] : whatIsMissing(technology!, has, new Set([...seen, ...keysOf(perhapsKnown)]), planned, rules);
       seen.add(one.key);
-      const step: Step = { planned: technology?.ref ?? one, technology, openEra, sum, warnings };
+      const step: Step = { planned: technology?.ref ?? one, technology, openEra, sum, warnings, perhapsKnown };
       if (notCounted) return step;
       step.price = priceAt(technology!, has, rules.priceLists);
       sum += step.price ?? 0;
@@ -101,6 +128,15 @@ export function stepsOf(planned: Named[], rules: PlanRules): Step[] {
       places.set(one.key, step.place);
       return step;
     });
+}
+
+const keysOf = (some: Named[]) => some.map(({ key }) => key);
+
+/** When the plan begins, its Era was open for a while, and the plan does not have it as something still to come. */
+function isPerhapsKnown({ key }: Named, planned: Named[], { technologies, eras, starting, known }: PlanRules): boolean {
+  const era = technologies.get(key)?.era;
+  if (!era || !beginsLater({ starting, known }) || [...planned, ...starting.map(({ ref }) => ref)].some((one) => one.key === key)) return false;
+  return (eras.find((start) => start.era === era)?.technologies ?? 0) < known;
 }
 
 function whyNotCounted(technology: Technology | undefined, places: Map<string, number>, rules: PlanRules): Warning | undefined {
@@ -124,10 +160,10 @@ function whatIsMissing(technology: Technology, has: number, seen: Set<string>, p
  * What came before its Era in an order that was played, where it is no mistake: the game can hand something over. Everything before it is
  * counted, also what is gone today, so that nothing is said to be early only because we know too little.
  */
-export const beforeTheirEra = (steps: Step[], { starting }: PlanRules): { era: number; technology: Named }[] =>
+export const beforeTheirEra = (steps: Step[], { known }: PlanRules): { era: number; technology: Named }[] =>
   steps.flatMap(({ planned, warnings }, index) =>
     warnings.flatMap((warning) =>
-      warning.kind === "early" && warning.opensAt > starting.length + index ? { era: warning.era, technology: planned } : [],
+      warning.kind === "early" && warning.opensAt > known + index ? { era: warning.era, technology: planned } : [],
     ),
   );
 
@@ -174,7 +210,7 @@ export interface WorkedOut extends PlanRules {
 export function workOut(planned: Named[], rules: PlanRules): WorkedOut {
   const steps = stepsOf(planned, rules);
   const total = totalOf(steps);
-  return { ...rules, steps, total, has: rules.starting.length + total.technologies };
+  return { ...rules, steps, total, has: rules.known + total.technologies };
 }
 
 /** Puts a technology before another one, or at the end. It moves if it is in the plan already. */
@@ -200,7 +236,7 @@ export function cheapestOrder(planned: Named[], rules: PlanRules): Named[] {
   const steps = stepsOf(planned, rules);
   const isSecond = (step: Step) => step.warnings.some(({ kind }) => kind === "exclusive");
   const inEras = steps.flatMap(({ technology, place }) => (technology?.era && place ? { ...technology, era: technology.era, place } : []));
-  const sorted = cheapestWay(inEras, inEras.map(({ place }) => rules.starting.length + place - 1), rules);
+  const sorted = cheapestWay(inEras, inEras.map(({ place }) => rules.known + place - 1), rules);
   return [...steps.filter((step) => !isSecond(step)), ...steps.filter(isSecond)]
     .map((step) => (step.technology?.era && step.place ? sorted.shift()!.ref : step.planned))
     .map(({ key, name }) => ({ key, name }));

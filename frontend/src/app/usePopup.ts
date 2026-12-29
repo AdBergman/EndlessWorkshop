@@ -14,10 +14,10 @@ export function openPopup(id: string) {
 }
 
 /** Something that opens under a button and stays until the button, Escape or a press outside it. */
-export function usePopup() {
+export function usePopup(isOpenAtFirst = false) {
   const button = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLElement>(null);
-  const [isOpen, setOpen] = useState(false);
+  const [isOpen, setOpen] = useState(isOpenAtFirst);
   const close = () => {
     // What is closed cannot have the focus, so whoever was in it goes on at its button.
     if (popup.current?.contains(document.activeElement)) button.current?.focus();

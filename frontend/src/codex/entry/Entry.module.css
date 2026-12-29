@@ -1,3 +1,30 @@
+/* Entry.tsx: from 1200 px on. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 40px;
+}
+
+.columns > div {
+  container: entry / inline-size;
+}
+
+/* Both begin at the same height. */
+.columns > div > :first-child {
+  margin-top: 26px;
+}
+
+.files {
+  margin-top: 40px;
+  padding-top: 4px;
+  border-top: 1px solid var(--rule);
+}
+
+.columns .files:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
 /* What the game says is the first thing to read, so it is larger than what follows. */
 .says {
   max-width: 680px;

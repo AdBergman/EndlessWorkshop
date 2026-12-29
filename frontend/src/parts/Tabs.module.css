@@ -31,6 +31,23 @@
   font-weight: 600;
 }
 
+.tabs small {
+  font-weight: 400;
+}
+
+.name {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.name::after {
+  content: attr(data-words);
+  height: 0;
+  overflow: hidden;
+  font-weight: 600;
+  visibility: hidden;
+}
+
 @media (max-width: 1100px) {
   .tabs a {
     min-height: 41px;

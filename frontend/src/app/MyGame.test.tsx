@@ -57,6 +57,12 @@ describe("My game", () => {
     expect(kept()).toEqual({ faction: lantern, era: 1 });
   });
 
+  it("can be chosen at once by whoever comes from a page without a script", async () => {
+    await openAt("/units#my-game");
+    await press(panel().getByRole("button", { name: "Lantern Guild" }));
+    expect(kept()).toEqual({ faction: lantern });
+  });
+
   it("says when the browser could not save it, until it can", async () => {
     await openAt("/units");
     await press(headerButton());
@@ -81,14 +87,14 @@ describe("My game", () => {
     expect(unitsLink()).toHaveAttribute("href", "/units?faction=Faction_Lantern&era=2");
   });
 
-  it("opens Technologies at my Era, and moves there without hiding the others", async () => {
+  it("opens Technologies at its top, and moves to an Era that is chosen there without hiding the others", async () => {
     answers.mockImplementation((path) => Response.json({ "/api/game/info": info, "/api/game/units": units }[path] ?? technologies));
     keepGame({ faction: lantern, era: 2 });
     const router = await openAt("/units");
     const link = header().getByRole("link", { name: "Tech" });
-    expect(link).toHaveAttribute("href", "/tech?faction=Faction_Lantern#era-2");
+    expect(link).toHaveAttribute("href", "/tech?faction=Faction_Lantern");
     await press(link);
-    await screen.findByRole("heading", { name: /technologies of the Lantern Guild$/ });
+    await screen.findByRole("heading", { name: /^\d+ technologies$/ });
     await press(headerButton());
     await press(panel().getByRole("button", { name: "Era 3" }));
     expect(router.state.location.search + router.state.location.hash).toBe("?faction=Faction_Lantern#era-3");

@@ -139,17 +139,5 @@ export const codex: CodexAnswer = {
       "kind": "victoryPath",
       "count": 2
     }
-  ],
-  "startWith": [
-    {
-      "kind": "term",
-      "key": "GameDust",
-      "name": "Copper"
-    },
-    {
-      "kind": "term",
-      "key": "BattleWick",
-      "name": "Wick"
-    }
   ]
 };

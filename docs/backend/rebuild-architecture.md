@@ -80,7 +80,8 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
   nothing gives an ability, a status or a change of a price, `origin` says whether the file is silent or names it without saying how a
   player gets it. What brings a status can also say how long it stays: a quest gives for good what an ability gives for three turns.
   Things with a page of their own have only their basics here. `/api/game/codex` is its front: how many rows the list of each kind has, wherever it
-  stands, and words to start with. A test holds every number against its list. `/api/game/words` has all words with their whole texts.
+  stands. A test holds every number against its list. `/api/game/words` has all words with their whole texts. A row of a list says with
+  `saysAll` that its entry has nothing besides, so the page has nothing to open under it.
   `/api/game/effects` has all abilities and statuses in one list, because a player who sees an icon cannot know which of the two it is.
   The export knows a picture only by a number of the game's own, so the browser finds the icon by the key, as it does for unit classes.
 - **For who makes mods** there is `/api/game/things/{key}/files`, asked for only when somebody opens it: each number that the words for
