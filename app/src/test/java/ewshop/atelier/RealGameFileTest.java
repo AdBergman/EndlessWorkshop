@@ -229,6 +229,9 @@ class RealGameFileTest {
                 technology.unlocks().isEmpty() && technology.gives().isEmpty() && technology.effects().isEmpty());
         assertThat(technologies.stream().flatMap(technology -> technology.gives().stream()).flatMap(gift -> gift.amountOfDust().stream()))
                 .containsExactly("Era 1 to 6: 300 / 600 / 1,100 / 1,800 / 2,700 / 3,800");
+        // One does it itself, and one opens a building that does. With another export format there would be none, and no plan would warn.
+        assertThat(technologies.stream().flatMap(technology -> technology.makesResearchCheaper().stream()).map(Ref::kind))
+                .contains(Kind.TECHNOLOGY, Kind.IMPROVEMENT);
     }
 
     /** The example of the game summary: eight orders of research from February 2026, with many keys that are gone since. */

@@ -40,6 +40,13 @@ class TechnologiesControllerTest {
     }
 
     @Test
+    void aTechnologyNamesWhatMakesResearchCheaperItselfOrWhatItOpens() {
+        assertThat(names("Tech_Rope", "$.makesResearchCheaper[*].name")).containsExactly("Soup Kitchen");
+        assertThat(names("Tech_Mirror", "$.makesResearchCheaper[*].name")).containsExactly("Twin Mirror");
+        assertThat(names("Tech_Lens", "$.makesResearchCheaper[*].name")).isEmpty();
+    }
+
+    @Test
     void thePriceBelongsToTheTechnologyAndNotToItsEra() {
         assertThat(JsonPath.<List<List<Integer>>>read(json, "$.priceLists"))
                 .containsExactly(List.of(12, 13, 17, 24), List.of(31, 36, 44, 57), List.of(70, 77, 91, 118));
