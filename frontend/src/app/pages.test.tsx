@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { factions } from "@/game/answers/factions";
+import { technologies } from "@/game/answers/technologies";
 import { units } from "@/game/answers/units";
 import { load } from "@/game/load";
 import App from "./App";
@@ -47,4 +48,14 @@ it("says that a page is loading while its code or its data is on the way", async
   expect(screen.getByText("Loading page")).toBeInTheDocument();
   await act(async () => held!.bring());
   expect(await screen.findByRole("heading", { level: 1, name: /^All \d+ units$/ })).toBeInTheDocument();
+});
+
+it("asks again with the press when the server was away while the pointer passed", async () => {
+  fireEvent.pointerEnter(link("Tech"));
+  await act(async () => void (await Promise.allSettled([pages.tech(), load("/technologies")])));
+  await act(async () => new Promise((moment) => setTimeout(moment)));
+
+  answers["/api/game/technologies"] = technologies;
+  fireEvent.click(link("Tech"));
+  expect(await screen.findByRole("heading", { level: 1, name: /\d+ technologies$/ })).toBeInTheDocument();
 });
