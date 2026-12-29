@@ -16,6 +16,7 @@ import { Filtered } from "@/parts/Filtered";
 import { RowName } from "@/parts/RowName";
 import { sorted, sortingFrom } from "@/parts/sorted";
 import { TakeAlong } from "@/parts/TakeAlong";
+import { comparing } from "./compare/address";
 import type { ViewProps } from "./views";
 import { beginningOf, howHard, oncePerName } from "./words";
 import styles from "./MajorIndex.module.css";
@@ -25,7 +26,7 @@ const nothingYet: MajorFactionLine[] = [];
 
 /** The factions that a player can choose. A press on one leads to its page. */
 export function MajorIndex({ tabs }: ViewProps) {
-  const { params, adjust } = useAddress();
+  const { params, go, adjust } = useAddress();
   // Whoever sees this list goes to one of them next.
   useEffect(() => void pages.faction(), []);
   const factions = useExtraOrFailure<FactionsAnswer>(path).answer?.major ?? nothingYet;
@@ -39,7 +40,12 @@ export function MajorIndex({ tabs }: ViewProps) {
     <Filtered
       title={rows.length > 0 ? `${rows.length} factions` : "Factions"}
       tabs={tabs}
-      whole={<TakeAlong name="factions" table="Major factions" />}
+      whole={
+        <>
+          <button onClick={() => go(comparing([]))}>Compare</button>
+          <TakeAlong name="factions" table="Major factions" />
+        </>
+      }
     >
       <DataTable
         label="Major factions"

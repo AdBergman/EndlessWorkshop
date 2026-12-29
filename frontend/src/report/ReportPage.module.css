@@ -194,6 +194,22 @@
   display: block;
 }
 
+/* What else changed on the turn. */
+.besides {
+  display: block;
+}
+
+/* Its comma stays with it at the end of a line. */
+.oneTurn {
+  white-space: nowrap;
+}
+
+.lacks {
+  margin-top: 28px;
+  padding-left: 10px;
+  color: var(--muted);
+}
+
 /* ---- technologies ---- */
 
 /* As the names that can be opened, for one that cannot. */

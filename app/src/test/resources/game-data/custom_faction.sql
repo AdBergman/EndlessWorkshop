@@ -51,7 +51,10 @@ INSERT INTO records (path, json) VALUES
     ('ProtectorateTrait/Trait_Choir_2.json',  '{"FactionTraitPrerequisites": [{"Operator": 0, "FactionTrait": {"serializableElementName": "Trait_NoLamps"}}]}'),
     ('PopulationDefinition/Population_Wicks.json', '{"CustomFactionCost": 0, "IsAvailableForCustomFaction": true}'),
     ('PopulationDefinition/Population_Toads.json', '{"CustomFactionCost": 0, "IsAvailableForCustomFaction": true}'),
-    ('PopulationDefinition/Population_Owls.json',  '{"CustomFactionCost": 0, "IsAvailableForCustomFaction": false}');
+    ('PopulationDefinition/Population_Owls.json',  '{"CustomFactionCost": 0, "IsAvailableForCustomFaction": false}'),
+    ('LeaderDefinition/Leader_Lantern.json', '{"IsAvailableForCustomFaction": true}'),
+    ('LeaderDefinition/Leader_Reed.json',    '{"IsAvailableForCustomFaction": true}'),
+    ('LeaderDefinition/Leader_Owl.json',     '{"IsAvailableForCustomFaction": false}');
 INSERT INTO texts (text_key, text) VALUES
     ('%Kitchen', 'Kitchen'), ('%School', 'School'), ('%OfReeds', 'Kindred - Reed Folk'), ('%OfOwls', 'Kindred - Owl court'), ('%Mood', 'Mood'),
     ('%FactionQuestAreNotAvailableForCustomFaction', 'Nobody tells a story about you.'),
@@ -71,6 +74,7 @@ INSERT INTO edges (from_path, json_pointer, to_path, to_key) VALUES
     ('FactionTraitCustom/Trait_Rushes.json',   '/MandatoryFactionAffinity/serializableElementName', 'FactionAffinity/Affinity_Reed.json', NULL),
     ('FactionTrait/Trait_Reed_Crew.json',      '/MandatoryFactionAffinity/serializableElementName', 'FactionAffinity/Affinity_Reed.json', NULL),
     ('FactionTrait/Trait_Lantern_Crew.json',   '/ForbiddenFactionTrait/0/serializableElementName', 'FactionAffinity/Affinity_Reed.json', NULL),
+    ('FactionDefinition/Faction_Lantern.json', '/Population/0/serializableElementName', 'PopulationDefinition/Population_Wicks.json', NULL),
     ('FactionDefinition/Faction_Lantern.json', '/TraitReferences/30/serializableElementName', 'FactionTrait/Trait_Lantern_Crew.json', NULL),
     ('FactionDefinition/Faction_Reed.json',    '/TraitReferences/30/serializableElementName', 'FactionTrait/Trait_Reed_Crew.json', NULL),
     ('FactionDefinition/Faction_Lantern.json', '/TraitReferences/31/serializableElementName', 'FactionTrait/Trait_Lantern_Battle.json', NULL),

@@ -166,11 +166,12 @@ const Factions = ({ factions }: Pick<PartForSale, "factions">) => (
   </>
 );
 
-function Does({ affinity, units, battleAffinity, trait }: PartForSale) {
+function Does({ affinity, units, battleAffinity, people, trait }: PartForSale) {
   // The game has a sentence for most of them.
   if (affinity) return affinity.text ? <GameText text={affinity.text} /> : <AllEffects effects={affinity.effects} />;
   if (units) return <Link to={`/units?faction=${encodeURIComponent(units.faction.key)}`}>The units of {the(units.faction)}</Link>;
   if (battleAffinity) return <WhatItDoes trait={battleAffinity.trait} />;
+  if (people) return <AllEffects effects={people.effects} />;
   if (!trait) return null;
   const { technology, closes } = trait;
   return (

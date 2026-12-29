@@ -19,7 +19,7 @@ import {
   usedInWords,
   type OwnFaction,
 } from "./ownFaction";
-import { pointsInWords } from "./words";
+import { pointsInWords, rangeOf } from "./words";
 import styles from "./YourFaction.module.css";
 
 interface YourFactionProps {
@@ -46,11 +46,15 @@ export function StartAs({ answer, own }: YourFactionProps) {
   );
 }
 
-/** Says beside the sum that the parts cannot stay as they are. What that is stands with them. */
-export function NeedALook({ answer, own, words }: YourFactionProps & { words: string }) {
+/** Says beside the sum why the parts cannot stay as they are, in few words: the line has little room. All of it stands with them. */
+export function ToSortOut({ answer, own }: YourFactionProps) {
   const { params } = useAddress();
-  const isThere = goneFrom(params, own).length + conflictsIn(own).length + oneOfTheseIsMissing(answer, own).length > 0;
-  return <small role="status" className={styles.look}>{isThere && words}</small>;
+  const all = [
+    ...goneFrom(params, own).map(() => "Part of the link is gone"),
+    ...(oneOfTheseIsMissing(answer, own).length > 0 ? ["One trait still to choose"] : []),
+    ...conflictsIn(own).map(() => "One part does not fit"),
+  ];
+  return <small role="status" className={styles.toSortOut}>{all.length > 1 ? `${all.length} things to sort out` : all}</small>;
 }
 
 /** Opens what a player has chosen. */
@@ -72,7 +76,7 @@ export function YourParts({ answer, own }: YourFactionProps) {
 function Chosen({ answer, own }: YourFactionProps) {
   const { params, adjust, go } = useAddress();
   const [copied, setCopied] = useState<{ link: string; isDone: boolean }>();
-  const { affinity, units, battleAffinity } = own;
+  const { affinity, units, battleAffinity, people } = own;
   const cost = costOf(answer, own);
   const missing = oneOfTheseIsMissing(answer, own);
   // The address has it all, so nothing has to be saved.
@@ -99,9 +103,10 @@ function Chosen({ answer, own }: YourFactionProps) {
         ))}
       </ul>
       <ul className={styles.costs}>
-        <Cost of="Affinity" name={affinity?.faction.name} points={affinity?.points} />
-        <Cost of="Units" name={units?.ref.name} points={cost.units} />
-        <Cost of="Battle Affinity" name={battleAffinity?.trait.ref.name} points={cost.battleAffinity} />
+        <Cost of="Affinity" name={affinity?.faction.name} chosen={affinity} all={answer.affinities} />
+        <Cost of="Units" name={units?.ref.name} chosen={units} all={answer.rosters} />
+        <Cost of="Battle Affinity" name={battleAffinity?.trait.ref.name} chosen={battleAffinity} all={answer.battleAffinities} />
+        <Cost of="Population" name={people?.ref.name} chosen={people} all={answer.peoples} />
         <li>
           <span>Traits</span>
           <span>{cost.givenBack < 0 && cost.givenBack !== cost.traits && `of which ${pointsInWords(cost.givenBack)}`}</span>
@@ -134,15 +139,17 @@ interface CostProps {
   of: string;
   /** Of what the player has chosen. */
   name?: string;
-  /** Units and a Battle Affinity count before they are chosen. */
-  points?: number;
+  chosen?: { points: number };
+  /** What a player can choose from. */
+  all: { points: number }[];
 }
 
-const Cost = ({ of, name, points }: CostProps) => (
+/** What is not chosen says what it will cost, and is not in the sum. */
+const Cost = ({ of, name, chosen, all }: CostProps) => (
   <li>
     <span>{of}</span>
-    <span className={name ? undefined : "muted"}>{name ?? "not chosen"}</span>
-    <b>{points !== undefined && pointsInWords(points)}</b>
+    <span className={name ? undefined : "muted"}>{name ?? `not chosen, ${rangeOf(all.map(({ points }) => points))} points`}</span>
+    <b>{chosen && pointsInWords(chosen.points)}</b>
   </li>
 );
 
@@ -176,7 +183,7 @@ export function SumInView({ answer, own }: YourFactionProps) {
         <div className={styles.inView}>
           <div>
             <p>
-              <strong>{usedInWords(costOf(answer, own))}</strong> <NeedALook answer={answer} own={own} words="Some parts need a look" />
+              <strong>{usedInWords(costOf(answer, own))}</strong> <ToSortOut answer={answer} own={own} />
             </p>
             <YourParts answer={answer} own={own} />
           </div>

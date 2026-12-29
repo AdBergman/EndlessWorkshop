@@ -67,6 +67,7 @@ export function Overview({ report, names, you, frame }: TabProps) {
         <Eras empires={rows} />
         <HowItEnded report={report} names={names} />
       </div>
+      <p className={styles.lacks}>The report holds no parts of the score, no wars, no wonders and no quests.</p>
     </ReportFrame>
   );
 }

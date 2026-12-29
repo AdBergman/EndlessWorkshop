@@ -8,6 +8,8 @@ import { phone, useMedia } from "@/parts/useMedia";
 import { linesOfEconomy, titles } from "./chartLines";
 import { notOnPhone, valueInCell, type EmpireRow } from "./empireColumns";
 import type { Report } from "./readReport";
+import { LargestSteps, TurnsOf } from "./LargestSteps";
+import { citySteps } from "./steps";
 import { TurnLines, type TurnProps } from "./TurnLines";
 
 interface EmpireDetailsProps extends TurnProps {
@@ -27,45 +29,51 @@ export function EmpireDetails({ empire, report, onIsMine, ...turn }: EmpireDetai
   const led = turnsLed(report, index);
   const researched = report.researched.filter((one) => one.empire === index).length;
   const cities = report.cities.filter((one) => one.empire === index).length;
+  const { more, fewer } = citySteps(empire);
   const its = stepWith({ whose: `${index}` });
   return (
     <>
       <OpenedSection title="Economy over the turns">
         <TurnLines {...turn} title="The economy" lines={lines} hidden={hidden} onHide={setHidden} isLow />
       </OpenedSection>
-      <OpenedSection title="In this game">
-        <Facts
-          facts={[
-            ...(onPhone ? notOnPhone.map((measure): [string, ReactNode] => [titles[measure], valueInCell(empire, measure)]) : []),
-            ["Highest score", led && `on ${led.on} of ${led.of} turns`],
-            ["Faction", name.faction && <Link to={addressOf(name.faction)}>{name.faction.name}</Link>],
-            [
-              "Researched",
-              researched > 0 && (
-                <Link to={addressWith({ view: "technologies" })} state={its}>
-                  {amountOf(researched)}
-                </Link>
-              ),
-            ],
-            [
-              "At the end",
-              cities > 0 && (
-                <Link to={addressWith({ view: "cities" })} state={its}>
-                  {cities} {cities === 1 ? "City" : "Cities"}
-                </Link>
-              ),
-            ],
-            [
-              "Player",
-              !name.isYou && (
-                <button className="link" onClick={onIsMine}>
-                  I played this one
-                </button>
-              ),
-            ],
-          ]}
-        />
-      </OpenedSection>
+      <div>
+        <OpenedSection title="In this game">
+          <Facts
+            facts={[
+              ...(onPhone ? notOnPhone.map((measure): [string, ReactNode] => [titles[measure], valueInCell(empire, measure)]) : []),
+              ["Highest score", led && `on ${led.on} of ${led.of} turns`],
+              ["Faction", name.faction && <Link to={addressOf(name.faction)}>{name.faction.name}</Link>],
+              [
+                "Researched",
+                researched > 0 && (
+                  <Link to={addressWith({ view: "technologies" })} state={its}>
+                    {amountOf(researched)}
+                  </Link>
+                ),
+              ],
+              [
+                "At the end",
+                cities > 0 && (
+                  <Link to={addressWith({ view: "cities" })} state={its}>
+                    {cities} {cities === 1 ? "City" : "Cities"}
+                  </Link>
+                ),
+              ],
+              ["More Cities", more.length > 0 && <TurnsOf steps={more} onTurn={turn.onTurn} />],
+              ["Fewer Cities", fewer.length > 0 && <TurnsOf steps={fewer} onTurn={turn.onTurn} />],
+              [
+                "Player",
+                !name.isYou && (
+                  <button className="link" onClick={onIsMine}>
+                    I played this one
+                  </button>
+                ),
+              ],
+            ]}
+          />
+        </OpenedSection>
+        <LargestSteps empire={empire} onTurn={turn.onTurn} />
+      </div>
     </>
   );
 }

@@ -1,0 +1,52 @@
+.units {
+  container-type: inline-size;
+}
+
+.units table {
+  width: 100%;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.units :is(th, td) {
+  padding: 3px 0 3px 8px;
+  font-weight: 400;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.units th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.units thead {
+  color: var(--muted);
+  font-size: var(--note-size);
+}
+
+/* Beside two others, or on a phone: the name over its numbers. */
+@container (max-width: 500px) {
+  .units tr {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr 0.9fr 1.1fr 0.7fr 0.7fr 0.9fr 1.9fr;
+  }
+
+  .units :is(th, td) {
+    padding-block: 0 3px;
+    padding-left: 0;
+  }
+
+  .units tbody th {
+    grid-column: 1 / -1;
+    padding-top: 6px;
+  }
+
+  .units thead th:first-child {
+    display: none;
+  }
+
+  .units :is(th:nth-child(2), td:nth-child(2)) {
+    text-align: left;
+  }
+}

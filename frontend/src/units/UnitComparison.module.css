@@ -1,39 +1,5 @@
-/* A page of its own over the list, not a box. */
-.dialog {
-  --label: 120px;
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  padding: 0;
-  border: 0;
-  background: var(--ground);
-  color: inherit;
-}
-
-/* The way out stays in view. */
-.head {
-  position: sticky;
-  z-index: 2;
-  top: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 32px;
-  padding: 14px var(--pad) 8px;
-  border-bottom: 1px solid var(--rule);
-  background: var(--ground);
-}
-
-.close {
-  order: 1;
-  margin-left: auto;
-}
-
 .content {
-  max-width: 1440px;
-  margin-inline: auto;
-  padding: 24px var(--pad) 48px;
+  --label: 120px;
 }
 
 .content > section {
@@ -274,16 +240,8 @@
 }
 
 @media (max-width: 850px) {
-  .dialog {
-    --label: 96px;
-  }
-
-  .close {
-    order: 0;
-  }
-
   .content {
-    padding-top: 16px;
+    --label: 96px;
   }
 
   .duel {
