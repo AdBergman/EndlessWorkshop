@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 0 20px;
-  width: 238px;
+  width: 210px;
   container-type: inline-size;
   white-space: nowrap;
 }
@@ -39,6 +39,12 @@
     width: 1px;
     height: 1px;
     clip-path: inset(50%);
+  }
+}
+
+@container (max-width: 237px) {
+  .take > * + * {
+    margin-left: -6px;
   }
 }
 

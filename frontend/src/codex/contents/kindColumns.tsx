@@ -21,7 +21,7 @@ export function kindColumns({ rows, onOpen, byKey }: Needs): Column<KindRow>[] {
       id: "name",
       title: "Name",
       sortValue: ({ ref }) => ref.name,
-      wraps: 190,
+      wraps: 165,
       cell: (row) => <RowName name={row.ref.name} icon={iconOf(row.ref.key)} note={byKey.has(row.ref.key) && <Key of={row.ref.key} />} onOpen={() => onOpen(row)} />,
     },
     has(({ points }) => points) && {
@@ -51,12 +51,12 @@ export function kindColumns({ rows, onOpen, byKey }: Needs): Column<KindRow>[] {
       sortValue: ({ turns }) => turns,
       cell: ({ turns }) => turns,
     },
-    { id: "does", title: "What it does", place: "text", wraps: 280, cell: (row) => <WhatItDoes {...row} /> },
+    { id: "does", title: "What it does", place: "text", wraps: 235, cell: (row) => <WhatItDoes {...row} /> },
     has(({ faction, from, origin }) => faction ?? from ?? origin) && {
       id: "from",
       title: "Where it comes from",
       place: "text",
-      wraps: 200,
+      wraps: 185,
       sortValue: ({ faction, from }) => faction?.name ?? from?.[0].name,
       cell: (row) => <WhereFrom {...row} />,
     },

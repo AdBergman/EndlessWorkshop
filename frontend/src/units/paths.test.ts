@@ -1,5 +1,5 @@
 import { units as backendAnswer } from "@/game/answers/units";
-import { priceInWords } from "@/game/price";
+import { amountInWords } from "@/game/price";
 import type { Cost, Ref } from "@/game/types";
 import type { Unit } from "@/game/unitTypes";
 import { areWholeLines, firstEraOf, inLines, priceAt, priceEra, recruitingByEra, strokesOf, strokesUnder, wholePrice, withPaths } from "./paths";
@@ -24,7 +24,7 @@ const litter = [
   unit("Ancient Litter", "Old Litter", { era: 5, costs: [price(15, "Oil"), price(600, "Dust")] }),
 ];
 const named = (units: Unit[], name: string) => withPaths(units).find((one) => one.ref.name === name)!;
-const inWords = (costs: Cost[]) => priceInWords(costs).replaceAll("\u00a0", " ");
+const inWords = (costs: Cost[]) => costs.map((cost) => `${amountInWords(cost)} ${cost.currency.name}`).join(", ");
 
 describe("the path to a unit", () => {
   it("begins with its base form", () => {
@@ -43,8 +43,8 @@ describe("the path to a unit", () => {
 
   it("costs one sum for each currency, in the order the path needs them, at the prices of an Era", () => {
     const { path } = named(litter, "Ancient Litter");
-    expect(inWords(wholePrice(path, 2))).toBe("300 Labour · 1,000 Dust · 15 Oil");
-    expect(inWords(wholePrice(path, 6))).toBe("1,229 Labour · 1,000 Dust · 15 Oil");
+    expect(inWords(wholePrice(path, 2))).toBe("300 Labour, 1,000 Dust, 15 Oil");
+    expect(inWords(wholePrice(path, 6))).toBe("1,229 Labour, 1,000 Dust, 15 Oil");
   });
 
   it("has the prices of the first Era in which it can begin, unless a later one is wanted", () => {
@@ -70,7 +70,7 @@ describe("the path to a unit", () => {
       "Big Beast",
     );
     expect(priceAt(path[0], 3)).toContain(doubtful);
-    expect(inWords(wholePrice(path, 3))).toBe("720 Labour · 500 Dust · (40 + 10 × Posts) Stone");
+    expect(inWords(wholePrice(path, 3))).toBe("720 Labour, 500 Dust, (40 + 10 × Posts) Stone");
   });
 
   it("lists what recruiting costs in every Era in which the unit can be had", () => {

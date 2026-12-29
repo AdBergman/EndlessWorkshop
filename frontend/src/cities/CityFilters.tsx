@@ -53,7 +53,7 @@ interface CityFiltersProps {
 /** A list of the page with its title and its filters. Every filter stands in the address and nowhere else. */
 export function CityFilters({ one, many, tabs, factions, filters, has, example, result, total, countWith, whole, children }: CityFiltersProps) {
   const { adjust, go } = useAddress();
-  const { q, faction, era, ofMinor } = filters;
+  const { q, faction, era, ofMinor, withoutEra: hasNoEra, helps } = filters;
   const knows = (name: (typeof has)[number]) => has.includes(name);
   const all: Filter[] = [
     {
@@ -84,16 +84,19 @@ export function CityFilters({ one, many, tabs, factions, filters, has, example, 
   ];
   const amount = result?.found.length;
   const whose = !knows("faction") ? "" : faction ? ` for the ${faction.name}` : ofMinor ? " of minor factions" : "";
+  // With a faction and another filter one line has no room for the word, which the tabs beside it say too.
+  const isShort = (faction ?? ofMinor) && (q || era || hasNoEra || helps);
+  const what = !isShort ? ` ${amount === 1 ? one : many}` : whose ? "" : " found";
   const inside = [faction && `for the ${faction.name}`, era && `by Era ${era}`].filter(Boolean).join(" ");
   return (
     <Filtered
-      title={amount === undefined ? capitalized(many) : `${amount === total ? "All " : ""}${amount} ${amount === 1 ? one : many}${whose}`}
+      title={amount === undefined ? capitalized(many) : `${amount === total ? "All " : ""}${amount}${what}${whose}`}
       tabs={{ label: tabsLabel, tabs }}
       filters={all.filter(({ name }) => knows(name as "helps"))}
       others={[
         { name: "q", words: q && `“${q}”` },
         // It hides nothing here, but what is counted is only for them.
-        { name: "faction", words: !knows("faction") && faction && `For the ${faction.name}` },
+        { name: "faction", words: !knows("faction") && faction && faction.name },
       ]}
       search={
         <>
@@ -114,7 +117,7 @@ export function CityFilters({ one, many, tabs, factions, filters, has, example, 
 
 const yieldOption = (kind: YieldKind): FilterOption => {
   const icon = textIcon(pictureOf(kind));
-  return { value: kind, name: nameOfYield(kind), words: `Gives ${nameOfYield(kind)}`, icon: icon && <Icon {...icon} /> };
+  return { value: kind, name: nameOfYield(kind), icon: icon && <Icon {...icon} /> };
 };
 
 const eraOptions: FilterOption[] = [

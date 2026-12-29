@@ -168,7 +168,8 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
     },
   };
 
-  const does = [unlocksColumn(itself, { units }), givesColumn(itself, { faction })];
+  // A plan has more columns than Research, so they fold earlier.
+  const does = [unlocksColumn(itself, { units }), { ...givesColumn(itself, { faction }), leavesBelow: 1040 }];
   const groups = Array.from({ length: eraAt(plan.has, plan.eras) }, (_, index) => index + 1).map((era) => ({
     id: `plan-era-${era}`,
     heading: (
@@ -193,6 +194,7 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
         groups={groups}
         rowKey={(step) => step.planned.key}
         hasKeys
+        roomForKeys={1200}
         openKey={openKey}
         opened={opened(steps.some(({ technology }) => technology?.ref.key === openKey) ? "everything" : undefined)}
         empty={

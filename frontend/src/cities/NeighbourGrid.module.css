@@ -16,9 +16,40 @@ thead .beside {
 
 /* Whose it is goes on under the name before the grid is scrolled sideways. */
 @container list (max-width: 1300px) {
-  td.building,
-  th.building {
-    min-width: 180px;
+  tr > .building {
+    min-width: 116px;
+    white-space: normal;
+  }
+
+  .building > span:has(small) {
+    flex-wrap: wrap;
+    gap: 0 9px;
+  }
+}
+
+/* The words over a column are longer than its numbers. Read downwards they leave room for all columns. */
+@container list (max-width: 1080px) {
+  thead .beside.beside {
+    height: 116px;
+    padding: 8px var(--air);
+    writing-mode: vertical-rl;
+    text-align: right;
+  }
+
+  tr > .beside.beside {
+    --air: 3px;
+    min-width: 0;
+  }
+}
+
+@container list (max-width: 860px) {
+  tr > .beside.beside {
+    --air: 2px;
+  }
+}
+
+@container list (max-width: 800px) {
+  .beside .change {
     white-space: normal;
   }
 }

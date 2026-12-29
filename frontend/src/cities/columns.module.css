@@ -43,6 +43,17 @@ td.industry {
   text-align: right;
 }
 
+/* Under the name nobody sees the title of its column. */
+[data-folded="with"]::before {
+  content: "Comes with: ";
+  color: var(--muted);
+}
+
+[data-folded="with"] > div,
+[data-folded="with"] > div > div:first-child {
+  display: inline;
+}
+
 .newEra {
   --line: color-mix(in srgb, var(--muted) 35%, var(--rule));
 }

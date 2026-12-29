@@ -167,6 +167,7 @@ export function Research(props: ResearchProps) {
         groups={!sorting && rows.length > 0 ? groups : undefined}
         rowKey={(technology) => technology.ref.key}
         hasKeys
+        roomForKeys={1200}
         sorting={sorting}
         onSort={(sort) => adjust({ sort }, "")}
         openKey={openKey}

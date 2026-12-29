@@ -48,6 +48,7 @@ export function NeighbourGrid({ grid, openKey, opened, onOpen, empty }: TablePro
       rows={rows}
       rowKey={({ building }) => building.ref.key}
       hasKeys
+      roomForKeys={1600}
       openKey={openKey}
       opened={opened}
       empty={empty}
