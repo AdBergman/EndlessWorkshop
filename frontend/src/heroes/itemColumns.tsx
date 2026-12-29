@@ -11,7 +11,7 @@ import { shortName } from "./columns";
 import columnStyles from "./columns.module.css";
 import { placeIcon } from "./heroIcons";
 import { isOnlyForOthers, onlyFrom, type KnownItem } from "./itemList";
-import { mostInRow, placesOf, type Place } from "./itemPlaces";
+import { placesOf, shortened, type Place } from "./itemPlaces";
 import { bonusesOf, colorOf, rarityOf, typeOf, type Bonus } from "./itemWords";
 import { WhatItDoes } from "./WhatItDoes";
 import styles from "./WhatItDoes.module.css";
@@ -111,7 +111,7 @@ const ownersOf = ({ sources }: KnownItem) => [...new Set(sources.flatMap(({ only
 
 /** The details have all of them. */
 function someOf(places: Place[]) {
-  const [first, more] = [places.slice(0, mostInRow), places.slice(mostInRow)];
+  const { first, more } = shortened(places);
   const lines = (some: Place[]) =>
     some.map(({ before, thing, after }, index) => (
       <div key={index}>
@@ -123,9 +123,9 @@ function someOf(places: Place[]) {
   return (
     <>
       {lines(first)}
-      {more.length > 0 && (
-        <Hint content={lines(more)}>
-          <span className="muted">and {more.length} more</span>
+      {more > 0 && (
+        <Hint content={lines(places)}>
+          <span className="muted">and {more} more</span>
         </Hint>
       )}
     </>

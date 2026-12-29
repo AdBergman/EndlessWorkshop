@@ -80,7 +80,7 @@ export interface QuestStop {
   place?: QuestPlace;
 }
 
-/** All of `onlyIf` must hold. The words stand after "if". */
+/** All of it must hold. `when`: "after the first Tidefall", "if you have a boat". */
 export interface QuestWait {
   fromTurn?: number;
   /** Of a quest in a story: not before so many turns after that chapter began. `quest` is its first one. */
@@ -90,7 +90,7 @@ export interface QuestWait {
    * or `most`, or something between.
    */
   afterAnother?: { least: number; most: number };
-  onlyIf: string[];
+  when?: string;
 }
 
 export interface QuestAnswerOption {
@@ -119,16 +119,16 @@ export interface QuestTask {
   /** The action that the task asks for. Its price is in the answer for the factions. */
   action?: Ref;
   price: QuestPrice[];
-  /** The game picks this task only if one of these holds. Empty: it can always come. */
-  onlyIf: string[];
-  /** The same where `onlyIf` is empty, about places on the map and others. Both empty: it can always come. */
+  /** The game picks this task only so: "with 15 to 23 Battles Won", "if it is dark". One of them is enough. Empty: it can always come. */
+  when: string[];
+  /** The same where `when` is empty, about places on the map and others. Both empty: it can always come. */
   needs: string[];
   /** Where it is possible, the game picks it at least twice as often as any other. How often it is, nobody can say. */
   mostOften?: true;
   /** What the Territory is like that the game marks for it, behind "The Territory is". Absent: it is about none, or the file does not say it. */
   territory?: string;
   /**
-   * It is the way out: `noPlace`: the game found no place on the map for the others; `otherwise`: what the others ask for in `onlyIf` does not
+   * It is the way out: `noPlace`: the game found no place on the map for the others; `otherwise`: what the others ask for in `when` does not
    * hold. Absent also for a way out where a note of the game to itself decides.
    */
   instead?: "noPlace" | "otherwise";
@@ -302,8 +302,8 @@ export interface TalkPage {
   /** Only when an empire in the same game plays this faction. `other`: the player's own does not count. Empty: in every game. */
   onlyWith: { faction: Ref; other?: true }[];
   /**
-   * What else must hold. The words stand after "only if", never after "if" alone: there can be more that the game does not name. Without them it
-   * waits for something of which nothing can be said, but not everybody sees it.
+   * What else must hold. The words stand after "only": there can be more that the game does not name. Without them it waits for something of which
+   * nothing can be said, but not everybody sees it.
    */
   onlyIf?: { text?: string };
   /** The places, from 0, of other pages of the same talk. Of all these only one is seen. */

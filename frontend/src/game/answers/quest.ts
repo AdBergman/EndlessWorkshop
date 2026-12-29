@@ -67,7 +67,7 @@ export const quest: QuestAnswer = {
           "atOnce": true,
           "numbers": [ ],
           "price": [ ],
-          "onlyIf": [ ],
+          "when": [ ],
           "needs": [ ],
           "leadsTo": {
             "quest": {
@@ -114,8 +114,8 @@ export const quest: QuestAnswer = {
           "atOnce": true,
           "numbers": [ ],
           "price": [ ],
-          "onlyIf": [
-            "nobody sleeps"
+          "when": [
+            "if nobody sleeps"
           ],
           "needs": [ ],
           "leadsTo": {

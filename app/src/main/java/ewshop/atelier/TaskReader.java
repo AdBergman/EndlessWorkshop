@@ -30,7 +30,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -65,9 +64,8 @@ final class TaskReader {
             """;
     /** "Defeat the <b>Guild's Army</b> <a=BattleArmy>Army</a>": the name in the sentence ends with the word that comes next. */
     private static final Pattern WORD_TWICE = Pattern.compile(" (\\w+)</b> (<a=\\w+>\\1</a>)");
-    private static final Pattern IS_NOT = Pattern.compile("(.* is not) (the .*)");
     private static final Pattern LINK = Pattern.compile("<a=(\\w+)>");
-    private static final String NO_OTHER = "no other task is possible";
+    private static final String NO_OTHER = "if no other task is possible";
     /** The game gives such a small weight to a task that is only there when no other is possible. */
     private static final int WAY_OUT = 100;
     /** As many times as heavy as the next one is a task that comes most often. */
@@ -114,21 +112,8 @@ final class TaskReader {
                 return List.of();
             }
             Stream<String> words = (task.numbers().isEmpty() ? each : List.of(forAnyNumber(each))).stream()
-                    .map(Joined::inWords).distinct().filter(not(String::isEmpty));
-            return Stream.concat(words, drawn().size() < all.size() ? Stream.of(NO_OTHER) : Stream.empty()).toList();
-        }
-
-        private static String inWords(List<Condition> all) {
-            var words = new LinkedHashMap<String, String>();
-            for (Condition one : all) {
-                if (all.stream().noneMatch(other -> Opposites.saysMore(other, one))) {
-                    // "The faction is not A and the faction is not B" is one sentence about the faction.
-                    Matcher isNot = IS_NOT.matcher(one.inPlainWords());
-                    words.merge(isNot.matches() ? isNot.group(1) : one.inPlainWords(), one.inPlainWords(),
-                            (before, _) -> isNot.matches() ? before + " or " + isNot.group(2) : before);
-                }
-            }
-            return String.join(" and ", words.values());
+                    .flatMap(some -> WhenInWords.allOf(some.stream().map(Condition::inPlainWords).toList()).stream()).distinct();
+            return WhenInWords.anyOf(Stream.concat(words, drawn().size() < all.size() ? Stream.of(NO_OTHER) : Stream.empty()).toList());
         }
 
         /** Without weight it is only there for when nothing else is possible, and then it asks for less. */
@@ -230,7 +215,7 @@ final class TaskReader {
                 .story(TOLD.contains(version.objectiveState()) ? spoken.read(version.objective()) : Optional.empty())
                 .action(completion.flatMap(what -> actionOf(what, place + ".completion[0]", quest.links())))
                 .price(completion.map(what -> prices(what, place + ".completion[0]", quest.links())).orElse(List.of()))
-                .onlyIf(List.of())
+                .when(List.of())
                 .needs(List.of())
                 .territory(Optional.empty())
                 .instead(Optional.empty())
@@ -362,10 +347,10 @@ final class TaskReader {
         List<Version> likely = all.stream().flatMap(one -> one.all().stream())
                 .filter(version -> version.weight() * WAY_OUT > all.getFirst().weight()).toList();
         boolean isWayOut = !likely.isEmpty() && task.all().stream().noneMatch(likely::contains) && !task.hasCondition();
-        List<String> onlyIf = task.anyOf(TaskReader::aboutThePlayer);
+        List<String> when = task.anyOf(TaskReader::aboutThePlayer);
         return task.task().toBuilder()
-                .onlyIf(onlyIf)
-                .needs(onlyIf.isEmpty() ? task.anyOf(TaskReader::withAName) : List.of())
+                .when(when)
+                .needs(when.isEmpty() ? task.anyOf(TaskReader::withAName) : List.of())
                 .territory(task.words()
                         .flatMap(words -> TerritoryWords.of(words, task.all().stream().map(version -> Conditions.of(version.picks())).toList())))
                 .instead(isWayOut ? insteadOf(task, likely) : Optional.empty())

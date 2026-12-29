@@ -173,14 +173,15 @@ describe("the equipment", () => {
       Range: "",
       // It has no column of its own.
       "What it does": "+1 Move",
-      "Where from": "Curiosity CrateFortress, danger 2After battlesand 3 more",
+      // Three lines, and the details have the rest.
+      "Where from": "Curiosity CrateFortress, danger 2and 4 more",
       "Sells for": "10 Dust",
     });
     // What has to be used stands there by its name, and only a consumable with all its words.
     expect(rowOf("Silver Snuffer")).toMatchObject({
       Strength: "+2",
       "What it does": "Blinding GlareActive, grows with Patience and Wit",
-      "Where from": "Curiosity CrateFortress, danger 1 or 2After battlesand 2 more",
+      "Where from": "Curiosity CrateAfter battlesand 3 more",
     });
     expect(rowOf("Bottled Flash")["What it does"]).toBe("SplashWhen thrown:Wets 3 Tiles");
     expect(rowOf("Fishing Rod")).toMatchObject({ Range: "3", "Sells for": "Not known" });
@@ -328,6 +329,17 @@ describe("the details of an item", () => {
 
     expect(rowOf("Reed Rod")["Where from"]).toBe("One of 38 from the quest Low Water (Reed Folk)");
     expect(fact("Where from")).toContain("Quest: Low Water, one of 38 items");
+  });
+
+  it("says it in fewer words where the row has no room for all, and the details have the rest", async () => {
+    equipment = structuredClone(inventedItems);
+    const rod = equipment.items.find(({ ref }) => ref.name === "Reed Rod")!;
+    const long = { key: "Long", name: "The Long Way Home", kind: "quest" as const };
+    rod.sources = rod.sources.flatMap((source) => [source, { ...source, oneOf: 38, from: long }]);
+    await openAt(`${tab}&open=${rod.ref.key}`);
+
+    expect(rowOf("Reed Rod")["Where from"]).toBe("Quest: Low WaterQuest, one of 38");
+    expect(fact("Where from")).toContain("Quest: The Long Way Home, one of 38 items, only for the Reed Folk");
   });
 
   it("names the hero who comes with it, and leads to the skill that makes it", async () => {

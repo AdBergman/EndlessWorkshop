@@ -21,7 +21,6 @@ export const events: EventsAnswer = {
       "answers": [
         {
           "word": "Feed them",
-          "onlyIf": [ ],
           "onlyFor": [ ],
           "notFor": [ ],
           "gives": {
@@ -85,7 +84,7 @@ export const events: EventsAnswer = {
                   }
                 ],
                 "names": [ ],
-                "where": "all Cities and Camps that you have then",
+                "where": "all your Cities and Camps",
                 "forGood": true,
                 "gain": false,
                 "does": [
@@ -148,10 +147,7 @@ export const events: EventsAnswer = {
       "answers": [
         {
           "word": "Hide",
-          "onlyIf": [
-            "you have not learned to hide yet",
-            "you have a table"
-          ],
+          "when": "if you have not learned to hide yet, with a table",
           "onlyFor": [ ],
           "notFor": [
             {
@@ -193,7 +189,6 @@ export const events: EventsAnswer = {
         },
         {
           "word": "Dance",
-          "onlyIf": [ ],
           "onlyFor": [ ],
           "notFor": [ ],
           "gives": {

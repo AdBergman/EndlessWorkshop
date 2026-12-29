@@ -5,6 +5,7 @@ import { NotKnown } from "@/game/NotKnown";
 import type { QuestTask } from "@/game/questTypes";
 import { phone, useMedia } from "@/parts/useMedia";
 import { bringsNothing, lossesFirst, unlike, type Line } from "./gives";
+import { useExplains } from "./ladder";
 import { Hidden, OutcomeLine } from "./Outcomes";
 import {
   atOnceInWords,
@@ -72,9 +73,10 @@ interface ObjectivesProps {
 /** The tasks of one line: "Have 2 Works or up to 7, or another task, the game decides". Several lines are one such sentence. */
 export function Objectives({ lines, index, isAnswer }: ObjectivesProps) {
   const { tasks, decided } = lines[index];
+  const explains = useExplains();
   const objective = (task?: QuestTask) => <Objective task={task} isAnswer={isAnswer} />;
   if (lines.length === 1) {
-    const others = tasks.length > 0 && otherTasksInWords(tasks, decided);
+    const others = tasks.length > 0 && otherTasksInWords(tasks, decided, explains(tasks[0]));
     return (
       <>
         {objective(tasks.at(0))} <Territory task={tasks.at(0)} />
@@ -84,7 +86,7 @@ export function Objectives({ lines, index, isAnswer }: ObjectivesProps) {
   }
   const drawn = lastDrawn(lines.flatMap((line) => line.tasks), decided);
   return unlike(tasks).map((task, other) => {
-    const when = [upToInWords(task), onlyIfInWords(task), oftenInWords(task)].filter(Boolean).join(", ");
+    const when = [upToInWords(task, explains(task)), onlyIfInWords(task), oftenInWords(task)].filter(Boolean).join(", ");
     return (
       <Fragment key={taskInWords(task)}>
         {index + other > 0 && <small>{beforeInWords(task)} </small>}

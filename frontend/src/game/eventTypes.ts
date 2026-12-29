@@ -48,8 +48,8 @@ export interface EventChoice {
   word: string;
   /** The sentence below the word. */
   says?: string;
-  /** All of these must hold. The words stand after "if". */
-  onlyIf: string[];
+  /** What must hold for it: "with at least 5 Titanium". */
+  when?: string;
   onlyFor: Ref[];
   notFor: Ref[];
   gives: Outcomes;
