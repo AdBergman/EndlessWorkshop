@@ -17,7 +17,7 @@ import styles from "./MyGame.module.css";
 export function MyGame() {
   const [{ faction, era }] = useMyGame();
   // The button of a page without a script leads here.
-  const { button, popup, isOpen, toggle } = usePopup(useLocation().hash === "#my-game");
+  const { button, popup, isOpen, close, toggle } = usePopup({ isOpenAtFirst: useLocation().hash === "#my-game" });
   const words = [faction?.name, era && `Era ${era}`].filter(Boolean).join(", ");
   return (
     <div className={styles.myGame}>
@@ -41,7 +41,7 @@ export function MyGame() {
       <section ref={popup} id="my-game" aria-label="My faction" hidden={!isOpen} className={styles.panel}>
         {isOpen && (
           <Answer of="factions">
-            <Choices />
+            <Choices onChosen={close} />
           </Answer>
         )}
       </section>
@@ -49,7 +49,8 @@ export function MyGame() {
   );
 }
 
-function Choices() {
+/** Every choice closes the panel: it lies over the rows that have just changed. */
+function Choices({ onChosen }: { onChosen: () => void }) {
   const info = useAnswer<InfoAnswer>("/info");
   const [game, keep] = useMyGame();
   const { faction, era } = game;
@@ -68,11 +69,17 @@ function Choices() {
   const choose = (change: Game) => {
     keep((before) => ({ ...before, ...change }));
     page?.change(game, { ...game, ...change });
+    onChosen();
   };
   /** Also when it was chosen before, and the page has another one by now. */
   const play = (chosen: Named | undefined) => {
     keep((before) => ({ ...before, faction: chosen }));
     page?.change({ ...game, faction: page.faction }, { ...game, faction: chosen });
+    onChosen();
+  };
+  const showMinor = () => {
+    page?.showMinor?.();
+    onChosen();
   };
   return (
     <>
@@ -90,7 +97,7 @@ function Choices() {
         })}
         <hr />
         {page?.showMinor && (
-          <button aria-pressed={page.isMinor} onClick={page.showMinor}>
+          <button aria-pressed={page.isMinor} onClick={showMinor}>
             <span>
               <Icon src="/svg/common/UI_Common_MinorVillage.svg" color={factionColor(undefined)} />
             </span>

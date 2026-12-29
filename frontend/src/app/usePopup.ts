@@ -13,8 +13,27 @@ export function openPopup(id: string) {
   button?.click();
 }
 
+/** The press that closes something does only that: it does not open the row that it falls on as well. */
+function swallowClick() {
+  const swallow = (event: MouseEvent) => {
+    // One from the keyboard is a press of its own.
+    if (event.detail === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  document.addEventListener("click", swallow, { capture: true, once: true });
+  // A finger that goes on to scroll makes no click, and the next press counts again.
+  document.addEventListener("pointerdown", () => document.removeEventListener("click", swallow, true), { capture: true, once: true });
+}
+
+interface PopupOptions {
+  isOpenAtFirst?: boolean;
+  /** Where a reader goes on in the page with the popup in mind: the press that closes it counts there as well. */
+  letsPressThrough?: true;
+}
+
 /** Something that opens under a button and stays until the button, Escape or a press outside it. */
-export function usePopup(isOpenAtFirst = false) {
+export function usePopup({ isOpenAtFirst = false, letsPressThrough }: PopupOptions = {}) {
   const button = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLElement>(null);
   const [isOpen, setOpen] = useState(isOpenAtFirst);
@@ -26,9 +45,12 @@ export function usePopup(isOpenAtFirst = false) {
 
   useEffect(() => {
     if (!isOpen) return;
-    const onPointer = ({ target }: PointerEvent) => {
-      const isInside = [button, popup].some(({ current }) => current?.contains(target as Node));
-      if (!isInside) close();
+    const onPointer = (event: PointerEvent) => {
+      const target = event.target as Element;
+      if ([button, popup].some(({ current }) => current?.contains(target))) return;
+      close();
+      // The other buttons of the bar work at once, as in every menu bar.
+      if (!letsPressThrough && !target.closest(".site-bar")) swallowClick();
     };
     const onKey = (event: KeyboardEvent) => {
       // A dialog over it goes first.
@@ -36,6 +58,7 @@ export function usePopup(isOpenAtFirst = false) {
       // One press closes one thing: the opened row listens too.
       event.stopPropagation();
       close();
+      button.current?.focus();
     };
     closeOpen = close;
     document.addEventListener("pointerdown", onPointer);
@@ -45,7 +68,7 @@ export function usePopup(isOpenAtFirst = false) {
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey, true);
     };
-  }, [isOpen]);
+  }, [isOpen, letsPressThrough]);
 
   const toggle = () => {
     closePopup();

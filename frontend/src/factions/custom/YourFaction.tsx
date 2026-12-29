@@ -59,7 +59,8 @@ export function ToSortOut({ answer, own }: YourFactionProps) {
 
 /** Opens what a player has chosen. */
 export function YourParts({ answer, own }: YourFactionProps) {
-  const { button, popup, isOpen, toggle } = usePopup();
+  // The traits are ticked beside it, one after the other.
+  const { button, popup, isOpen, toggle } = usePopup({ letsPressThrough: true });
   return (
     <div className={styles.chosen}>
       <button ref={button} aria-expanded={isOpen} onClick={toggle}>
