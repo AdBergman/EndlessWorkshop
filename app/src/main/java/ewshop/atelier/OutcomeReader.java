@@ -6,9 +6,12 @@ import static java.util.stream.Collectors.toSet;
 
 import ewshop.atelier.Conditions.Condition;
 import ewshop.core.EffectLine;
+import ewshop.core.Equipment;
+import ewshop.core.Item;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
+import ewshop.core.Technologies;
 import ewshop.core.Thing;
 import ewshop.core.Things;
 import ewshop.core.Yield;
@@ -109,8 +112,8 @@ final class OutcomeReader {
     /** Which units get an ability. The record is a class of units. */
     private static final String FOR_UNITS = "UnitClassFilter";
 
-    /** What the game explains in a sentence where it has no lines for it. */
-    private static final Set<Sort> EXPLAINED = Set.of(Sort.TRAIT, Sort.EQUIPMENT, Sort.TECHNOLOGY, Sort.UNLOCK);
+    /** What the game explains in a sentence where it has no lines for it. About equipment it only tells a tale. */
+    private static final Set<Sort> EXPLAINED = Set.of(Sort.TRAIT, Sort.TECHNOLOGY, Sort.UNLOCK);
     /** One army is what a player expects, so only another number is said. */
     private static final Set<Sort> ARMIES = Set.of(Sort.ARMY, Sort.ENEMY_ARMY, Sort.OTHER_ARMY);
     private static final int LINES = 3;
@@ -205,11 +208,13 @@ final class OutcomeReader {
     /** The way to win for each trait that belongs to one. */
     private final Map<String, Ref> victoryPaths;
     private final Set<String> attackers;
-    /** The class of Heroes that alone can wear an item. */
-    private final Map<String, String> onlyClasses;
+    /** By its key. */
+    private final Map<String, Item> items;
+    /** The same for what a technology lets an empire build or do. */
+    private final Map<String, List<Ref>> opened;
 
     OutcomeReader(Export export, Catalogue catalogue, NamesWithoutPage names, EffectReader effects, TraitReader traits, Factions factions,
-                  Map<String, EventFlow> events, Things things, Map<String, String> onlyClasses) {
+                  Map<String, EventFlow> events, Things things, Equipment equipment, Technologies technologies) {
         this.catalogue = catalogue;
         this.names = names;
         this.effects = effects;
@@ -217,7 +222,9 @@ final class OutcomeReader {
         this.things = things;
         this.factions = factions;
         this.events = events;
-        this.onlyClasses = onlyClasses;
+        items = equipment.items().stream().collect(toMap(item -> item.ref().key(), item -> item));
+        opened = technologies.technologies().stream().collect(toMap(technology -> technology.ref().key(),
+                technology -> technology.unlocks().stream().flatMap(unlock -> unlock.thing().stream()).toList()));
         eventLinks = export.links("narrativeEvent");
         bad = export.bad();
         behind = export.sql(BEHIND).query(Behind.class).stream().collect(toMap(Behind::path, Behind::target, (first, _) -> first));
@@ -332,7 +339,7 @@ final class OutcomeReader {
         boolean hasAPage = !things.isEmpty() && things.stream().noneMatch(thing -> thing.kind() == Kind.NOTABLE);
         List<List<EffectLine>> printed = EffectLine.asPrinted(does);
         List<List<EffectLine>> first = hasAPage ? firstOf(printed) : printed;
-        List<Ref> opens = sort == Sort.TRAIT ? opens(found.records.getFirst(), together.given) : List.of();
+        List<Ref> opens = opens(sort, found.records, together.given);
         Optional<Amount> amount = amount(sort, found);
         return Optional.of(Outcome.builder()
                 .sort(sort)
@@ -351,7 +358,7 @@ final class OutcomeReader {
                 .gain(gainOrLoss.isGain(sort, found.records, amount, does))
                 .mixed(GainOrLoss.isMixed(does))
                 .does(first.stream().flatMap(List::stream).toList())
-                .moreLines(printed.size() - first.size())
+                .moreLines(saying(printed) - saying(first))
                 .text(does.isEmpty() && EXPLAINED.contains(sort) ? textOf(things).or(() -> textOf(opens)) : Optional.empty())
                 .opens(opens)
                 .counts(found.records.stream().flatMap(path -> Stream.ofNullable(victoryPaths.get(path))).findFirst())
@@ -394,9 +401,12 @@ final class OutcomeReader {
         return keys.stream().map(catalogue::withKey).toList();
     }
 
-    private Map<String, String> wornOnlyBy(List<Ref> items) {
-        return items.stream().map(Ref::key).filter(onlyClasses::containsKey)
-                .collect(toMap(key -> key, onlyClasses::get, (first, _) -> first, TreeMap::new));
+    /** The class of Heroes that alone can wear an item. Without those that every Hero can wear. */
+    private Map<String, String> wornOnlyBy(List<Ref> some) {
+        var classes = new TreeMap<String, String>();
+        some.stream().flatMap(ref -> Stream.ofNullable(items.get(ref.key())))
+                .forEach(item -> item.heroClass().ifPresent(only -> classes.put(item.ref().key(), only)));
+        return classes;
     }
 
     /** What all lines are about. Empty as soon as one is about something else. */
@@ -424,14 +434,23 @@ final class OutcomeReader {
         };
     }
 
-    /** What the empire can build or do because it has the trait. A higher level of a District needs no word of its own. */
-    private List<Ref> opens(String trait, Set<String> given) {
-        return traits.opens(trait).stream().filter(ref -> !given.contains(ref.key()))
-                .filter(ref -> things.find(ref.key()).flatMap(Thing::levelOf).isEmpty()).toList();
+    /**
+     * What the empire can build or do because it has the trait or the technology. What another outcome says is left out, and a higher level of a
+     * District needs no word of its own.
+     */
+    private List<Ref> opens(Sort sort, List<String> records, Set<String> given) {
+        Stream<Ref> all = switch (sort) {
+            case TRAIT -> traits.opens(records.getFirst()).stream().filter(ref -> !given.contains(ref.key()));
+            case TECHNOLOGY -> catalogue.at(records.getFirst()).map(Ref::key).map(opened::get).stream().flatMap(List::stream);
+            default -> Stream.empty();
+        };
+        return all.filter(ref -> things.find(ref.key()).flatMap(Thing::levelOf).isEmpty()).toList();
     }
 
+    /** Without a tale, which would say nothing about what one gets. */
     private Optional<List<Piece>> textOf(List<Ref> some) {
-        return some.size() == 1 ? things.find(some.getFirst().key()).flatMap(Thing::text) : Optional.empty();
+        return some.size() == 1 ? things.find(some.getFirst().key()).filter(thing -> !thing.text().equals(thing.lore())).flatMap(Thing::text)
+                : Optional.empty();
     }
 
     private List<EffectLine> does(Sort sort, List<String> records) {
@@ -445,9 +464,17 @@ final class OutcomeReader {
             case EMPIRE_EFFECT -> effects.shownBy(path);
             case PRICE_CHANGE -> effects.linesOf(List.of(path));
             case NOTABLE_JOINS -> linesAt(behind.get(path));
+            case EQUIPMENT -> whatAnItemDoes(path);
             case AMOUNT, POPULATION, ARMY, ENEMY_ARMY, OTHER_ARMY, UNIT_JOINS, HERO_JOINS, COUNCIL_SEAT -> List.of();
             default -> linesAt(path);
         };
+    }
+
+    /** What it adds, then what its abilities do. */
+    private List<EffectLine> whatAnItemDoes(String path) {
+        Stream<Ref> abilities = catalogue.at(path).map(Ref::key).map(items::get).stream().flatMap(item -> item.abilities().stream());
+        return Stream.concat(linesAt(path).stream(), abilities.flatMap(ability -> things.find(ability.key()).stream())
+                .flatMap(ability -> ability.effects().stream())).toList();
     }
 
     /** What a Notable gave in the Council. Who it is, only the quest says that picks him: "the Notable the quest picks is Eudi'emil". */
@@ -477,6 +504,11 @@ final class OutcomeReader {
             }
         }
         return shown.stream().map(lines::get).toList();
+    }
+
+    /** How many of them say what happens. "When defending:" only says when. */
+    private static int saying(List<List<EffectLine>> lines) {
+        return (int) lines.stream().filter(line -> !line.getFirst().endsWithColon()).count();
     }
 
     private Optional<Thing> thingAt(@Nullable String path) {
