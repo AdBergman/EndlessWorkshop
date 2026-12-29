@@ -299,7 +299,7 @@ describe("the rewards", () => {
     await openAt("/quests/Story_Reed_2_Loud");
     const { shown, notShown } = lines();
 
-    expect(shown).toMatch(/^What you get−1 Songs Sulking, a loss, 3 turns, Old Pike−1 Night Owls Population your capital\+4 Songs/);
+    expect(shown).toMatch(/^What you get−1 Songs Sulking, a loss, 3 turns, on Old Pike−1 Night Owls Population in your capital\+4 Songs/);
     expect(shown).toContain("−2 Naps+1 Yawns−1 Beds Wide Awake, a gain on the whole, 8 turns, and 1 more");
     expect(shown).toContain("If you already have it, instead: +300 Copper");
     expect(notShown).toMatch(/^−1 Songs Sulking, a loss, for good/);
