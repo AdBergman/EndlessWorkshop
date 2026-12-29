@@ -142,6 +142,19 @@
   border-bottom: 5px solid currentColor;
 }
 
+/* What stands beside the title in one head, "By Era": it leads back to the groups, and is not the one that is sorted. */
+.box thead button:not(:last-child) {
+  margin-right: 8px;
+}
+
+.box thead button:global(.link) {
+  color: inherit;
+}
+
+.box thead button:global(.link)::after {
+  display: none;
+}
+
 .box thead b {
   font-weight: inherit;
 }
