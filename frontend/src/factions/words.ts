@@ -8,17 +8,34 @@ const difficulties = ["Beginner", "Advanced", "Expert"];
 export const howHard = ({ difficulty }: Pick<MajorFactionLine, "difficulty">) =>
   difficulties.includes(difficulty) ? difficulties.indexOf(difficulty) : difficulties.length;
 
-/** Two sentences of a text of the game, or fewer where its first paragraph has no more. A row of a table has no room for the rest. */
-export function beginningOf(text: Text): Text {
+/** The first sentences of a text of the game, or fewer where its first paragraph has no more. A row of a table has no room for the rest. */
+export function beginningOf(text: Text, most = 2): Text {
   const beginning: Text = [];
   let sentences = 0;
   for (const piece of text) {
     const words = piece.text ?? "";
-    const end = [...words.matchAll(/\n|[.!?](?=\s|$)/g)].find(([sign]) => sign === "\n" || ++sentences === 2);
+    const end = [...words.matchAll(/\n|[.!?](?=\s|$)/g)].find(([sign]) => sign === "\n" || ++sentences === most);
     if (end) return [...beginning, { ...piece, text: words.slice(0, end.index + 1).trimEnd() }];
     beginning.push(piece);
   }
   return beginning;
+}
+
+/** A faction in one sentence of the game, or in two where the first is so short that it only begins to say it. */
+export function inShort(summary: Text): Text {
+  const first = beginningOf(summary, 1);
+  return withoutLinks(textInWords(first).split(/\s+/).length < 12 ? beginningOf(summary) : first);
+}
+
+/** The same words and icons, where the whole of it is one link already. */
+export const withoutLinks = (text: Text): Text => text.map(({ link, ...piece }) => ({ ...piece, text: piece.text ?? link?.name }));
+
+/** "Workshop, Stonework, Keep, Forum and 12 more". */
+export function someOf(names: string[], most = 5): string {
+  // Nobody is told that there is one more, in place of its name.
+  const shown = names.length <= most + 1 ? names : names.slice(0, most);
+  const rest = names.length - shown.length;
+  return shown.join(", ") + (rest > 0 ? ` and ${rest} more` : "");
 }
 
 /** The lines of a text, which can begin anywhere in one of its pieces. */

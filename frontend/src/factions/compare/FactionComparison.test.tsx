@@ -106,13 +106,13 @@ describe("factions side by side", () => {
   });
 
   it("starts from the list with nobody, and closing it leads back to the list", async () => {
-    const router = await openAt("/factions");
+    const router = await openAt("/factions?as=table");
     await press(screen.getByRole("button", { name: "Compare" }));
     const opened = await comparison();
     expect(await opened.findByRole("heading", { name: "Choose the first faction" })).toBeInTheDocument();
     await press(opened.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(router.state.location.search).toBe("");
+    expect(router.state.location.search).toBe("?as=table");
   });
 
   it("says once what all of them have, and who has nothing", async () => {

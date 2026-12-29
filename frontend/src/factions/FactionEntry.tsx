@@ -28,6 +28,10 @@ interface FactionEntryProps<Faction> {
   partsOf: (faction: Faction) => Part[];
   /** What the list already knows of these parts. */
   known?: Part[];
+  /** Shows its parts one at a time, in place of all of them on one page with the list beside it. */
+  inParts?: (shown: { parts: Part[]; faction?: Faction; foot: ReactNode }) => ReactNode;
+  /** What of the address leads to the whole page of another faction as well. */
+  search?: string;
   /** What of it says amounts. */
   amountsOf?: (faction: Faction) => ComponentProps<typeof AboutAmounts>["things"];
   /** The links that stay on the page. */
@@ -38,10 +42,10 @@ interface FactionEntryProps<Faction> {
 
 /** Everything about one faction, on one page. What the list says about it stays there when the rest cannot be loaded. */
 export function FactionEntry<Faction extends { ref: Ref }>(props: FactionEntryProps<Faction>) {
-  const { path, over } = props;
+  const { path, over, inParts } = props;
   const { ref, summary } = props.line;
   return (
-    <main className={`page ${styles.entry}`}>
+    <main className={inParts ? "page" : `page ${styles.entry}`}>
       {/* The server writes the same ones into the page that it sends: SitePages.java. */}
       <PageSeo
         title={titled(`${ref.name} · ${ref.kind === "majorFaction" ? "Faction, playstyle and traits" : "Minor faction"}`)}
@@ -49,7 +53,7 @@ export function FactionEntry<Faction extends { ref: Ref }>(props: FactionEntryPr
         path={addressOf(ref)}
       />
       <Answer
-        key={path}
+        key={inParts ? path : `${path} whole`}
         of={ref.name}
         failed={(tryAgain) => (
           <Entry {...props}>
@@ -84,8 +88,20 @@ interface EntryProps<Faction> extends FactionEntryProps<Faction> {
   children: ReactNode;
 }
 
-function Entry<Faction extends { ref: Ref }>({ line, groups, head, partsOf, known = [], amountsOf, linksOf, faction, children }: EntryProps<Faction>) {
+function Entry<Faction extends { ref: Ref }>({ line, groups, head, partsOf, known = [], amountsOf, linksOf, inParts, search, faction, children }: EntryProps<Faction>) {
   const parts = faction ? partsOf(faction) : known;
+  const foot = faction ? (
+    <div className={styles.key}>
+      <ForModders thing={faction} />
+    </div>
+  ) : (
+    children
+  );
+  const about = faction && amountsOf && <AboutAmounts things={amountsOf(faction)} />;
+  if (inParts) {
+    const shown = inParts({ parts, faction, foot: <>{about}{foot}</> });
+    return faction && linksOf ? <LinkOnThisPage value={linksOf(faction)}>{shown}</LinkOnThisPage> : shown;
+  }
   const content = inLines(parts).map(([part, beside]) =>
     beside ? (
       <div key={part.id} className={styles.beside}>
@@ -98,18 +114,12 @@ function Entry<Faction extends { ref: Ref }>({ line, groups, head, partsOf, know
   );
   return (
     <>
-      <FactionNav groups={groups} faction={line.ref} parts={parts} />
+      <FactionNav groups={groups} faction={line.ref} parts={parts} search={search} />
       <article>
         {head}
         {faction && linksOf ? <LinkOnThisPage value={linksOf(faction)}>{content}</LinkOnThisPage> : content}
-        {faction && amountsOf && <AboutAmounts things={amountsOf(faction)} />}
-        {faction ? (
-          <div className={styles.key}>
-            <ForModders thing={faction} />
-          </div>
-        ) : (
-          children
-        )}
+        {about}
+        {foot}
       </article>
     </>
   );

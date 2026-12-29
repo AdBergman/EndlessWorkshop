@@ -1,0 +1,124 @@
+.asTable {
+  margin-left: auto;
+}
+
+.groups {
+  padding: 0 var(--pad);
+}
+
+/* How hard it is stands at the left, and the names of all groups under each other. */
+.group {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  padding: 42px 0 46px;
+}
+
+.group + .group {
+  border-top: 1px solid var(--rule);
+}
+
+.group h2 {
+  color: var(--muted);
+  font: 400 var(--name-size)/30px var(--serif);
+}
+
+.group ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 56px;
+  list-style: none;
+}
+
+/* The whole of it is the link, a little larger than what stands in it. */
+.faction {
+  position: relative;
+  display: block;
+  height: 100%;
+  min-height: 118px;
+  margin: -12px -16px;
+  padding: 12px 16px;
+  border-radius: 5px;
+}
+
+.faction:hover {
+  background-image: var(--pointed);
+}
+
+.faction strong {
+  display: block;
+  padding-right: 80px;
+  color: var(--head);
+  font: 700 var(--part-size)/1.25 var(--serif);
+}
+
+.faction:hover strong {
+  color: var(--orange-soft);
+}
+
+.faction small {
+  display: block;
+  font-size: var(--text-size);
+}
+
+.faction b {
+  margin-left: 14px;
+  color: var(--orange);
+  font-weight: 400;
+}
+
+.faction p {
+  margin-top: 12px;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.emblem {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  width: 60px;
+  height: 60px;
+}
+
+@media (max-width: 1240px) {
+  .group {
+    grid-template-columns: 124px minmax(0, 1fr);
+  }
+
+  .group ul {
+    gap: 0 40px;
+  }
+}
+
+/* Two beside each other, and how hard they are over them. */
+@media (max-width: 1100px) {
+  .group {
+    display: block;
+    padding: 24px 0 28px;
+  }
+
+  .group h2 {
+    margin-bottom: 14px;
+  }
+
+  .group ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 34px 48px;
+  }
+}
+
+@media (max-width: 700px) {
+  .group ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+
+  .faction {
+    min-height: 0;
+  }
+
+  .emblem {
+    width: 48px;
+    height: 48px;
+  }
+}

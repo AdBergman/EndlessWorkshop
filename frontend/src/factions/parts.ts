@@ -6,6 +6,8 @@ export interface Part {
   id: string;
   title: string;
   count?: number;
+  /** What is in it, for who has not opened it yet: "Legionary, Sentinel, Archer". */
+  behind?: string;
   /** Where all pages of this kind are, such as the units of the faction with their prices. */
   more?: { to: string; words: string };
   content: ReactNode;
@@ -23,6 +25,13 @@ export const withOwn = (parts: Part[]) => parts.flatMap((part) => [part, ...(par
 /** The parts line by line, each with the one that stands beside it. */
 export const inLines = (parts: Part[]): [part: Part, beside?: Part][] =>
   parts.flatMap((part, index) => (part.isBeside ? [] : [[part, parts.at(index + 1)?.isBeside ? parts[index + 1] : undefined]]));
+
+/** The part that has a place of the address in it. */
+export function partAt(parts: Part[], id: string): Part | undefined {
+  // Places inside of what the parts show, which older links lead to.
+  const inside: Record<string, string> = { lore: "story", actions: "systems", affinity: "systems" };
+  return parts.find((part) => withOwn([part]).some((one) => one.id === id)) ?? parts.find((part) => part.id === inside[id]);
+}
 
 /** Its place on the page. Most factions that have one have only one. */
 export const gaugePlace = (index: number) => (index > 0 ? `gauge-${index + 1}` : "gauge");

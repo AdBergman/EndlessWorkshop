@@ -9,14 +9,10 @@ import type { Combat, UnitsAnswer } from "@/game/unitTypes";
 import { damage } from "@/game/unitWords";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { phone, useMedia } from "@/parts/useMedia";
+import { formsOf, type Form } from "./forms";
 import { useLinkTo } from "./useLinkTo";
 import { stepFor, When } from "./When";
 import styles from "./Units.module.css";
-
-interface Form {
-  unit: UnitRow;
-  next: Form[];
-}
 
 interface UnitsProps {
   units: UnitRow[];
@@ -57,17 +53,6 @@ export function Units({ units, faction }: UnitsProps) {
     { id: "next", title: "Upgrades", wraps: 320, place: "text", cell: (form) => <Next of={form} faction={faction} named={stepFor(form.unit.ref, faction.gauges)?.place} /> },
   ];
   return <DataTable label="Units" columns={columns} rows={forms} rowKey={({ unit }) => unit.ref.key} hasKeys empty={null} />;
-}
-
-/** What each of them becomes comes after it, those from the start first. */
-function formsOf(units: UnitRow[], before?: UnitRow): Form[] {
-  const isNext = ({ evolvesFrom }: UnitRow) =>
-    before ? evolvesFrom?.key === before.ref.key : !units.some(({ ref }) => ref.key === evolvesFrom?.key);
-  const when = ({ fromTheStart, era = 99 }: UnitRow) => (fromTheStart ? 0 : era);
-  return units
-    .filter(isNext)
-    .toSorted((a, b) => when(a) - when(b))
-    .map((unit) => ({ unit, next: formsOf(units, unit) }));
 }
 
 interface NameProps {

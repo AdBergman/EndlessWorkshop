@@ -8,7 +8,8 @@ import { Answer } from "@/game/Answer";
 import { load } from "@/game/load";
 import { useMedia } from "@/parts/useMedia";
 import { OpenComparison } from "./compare/OpenComparison";
-import { MajorIndex } from "./MajorIndex";
+import { MajorTable } from "./MajorIndex";
+import { isTable, MajorOverview } from "./MajorOverview";
 import { MinorIndex } from "./minor/MinorIndex";
 import { narrow, tabsAt, views } from "./views";
 import styles from "./FactionIndex.module.css";
@@ -50,7 +51,7 @@ export function FactionIndex({ notice, isMinor }: FactionIndexProps) {
           {notice}
         </p>
       )}
-      {view === "major" && <MajorIndex tabs={tabs} />}
+      {view === "major" && (isTable(params) ? <MajorTable tabs={tabs} /> : <MajorOverview tabs={tabs} />)}
       <OpenComparison />
       {view === "minor" && <MinorIndex tabs={tabs} />}
       {view === "treaties" && (
