@@ -3,9 +3,10 @@ package ewshop.atelier;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.UnaryOperator;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -31,6 +32,9 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
 
     /** Everybody is without such a thing, so that this always holds. */
     private static final String WITHOUT_USE = "which nothing in the game gives";
+    /** Whoever reads this plays himself, and nobody has that many Cities. */
+    private static final Set<String> ALWAYS_SO = Set.of("your empire is not played by the AI",
+            "the empire the quest picks is not played by the AI", "you have less than 120 cities");
 
     /** The moment of an event is about an empire, and it always has to be the player's own. */
     private static final Set<String> ABOUT_THE_READER = Set.of("the empire is your empire", "the owner is your empire");
@@ -56,6 +60,11 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
                     && !Boolean.TRUE.equals(notChecked);
         }
 
+        /** What the player or a people has, though it stands among the conditions for a place. */
+        boolean countsWhatSomebodyHas() {
+            return type.equals("count") && plain.matches("(you have|none of your|the [A-Z]\\w+ has) .*");
+        }
+
         /** The keys of the factions, if the condition is about nothing else. */
         List<String> whomHePlays() {
             return type.equals("faction") ? records : type.equals("tag") && factions != null ? factions : List.of();
@@ -69,7 +78,7 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
         String inPlainWords() {
             Matcher task = A_TASK.matcher(plain);
             if (!task.matches()) {
-                return plain;
+                return plain.replace(" " + MARK, "");
             }
             String what = task.group(2).replaceFirst(" in Empire$", "").replaceFirst("\\bNumber of ", "").replaceFirst("^(?=\\d)", AT_LEAST);
             if (task.group(3).equals("done already")) {
@@ -86,11 +95,24 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
 
         /** What the player did himself, in this story. */
         boolean isAMarkOfAnEmpire() {
-            return type.equals("mark") && isAMark() && plain.matches("(your|the) empire .*") && !records.isEmpty();
+            return isAMark() && plain.matches("(your|the) empire .*") && !records.isEmpty();
+        }
+
+        String mark() {
+            return records.getFirst();
+        }
+
+        /** For the moment that a quest or an event waits for. */
+        String plainOrUnexplained() {
+            return isAMark() ? WhenInWords.UNEXPLAINED : plain;
         }
 
         Condition aboutAnEarlierStep(String words) {
             return new Condition(EARLIER_STEP, words, absent, records, factions, closedTo, notChecked);
+        }
+
+        Condition saying(String words) {
+            return new Condition(type, words, absent, records, factions, closedTo, notChecked);
         }
 
         boolean isAMark() {
@@ -108,8 +130,8 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
         }
     }
 
-    Conditions map(UnaryOperator<Condition> change) {
-        return new Conditions(plain, never, conditions.stream().map(change).toList());
+    Conditions flatMap(Function<Condition, Stream<Condition>> change) {
+        return new Conditions(plain, never, conditions.stream().flatMap(change).toList());
     }
 
     /** What only comes in the tutorial never comes in a game, and the site is about the game. */
@@ -122,6 +144,7 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
     static List<Condition> of(@Nullable Conditions conditions) {
         return conditions == null ? List.of() : conditions.conditions.stream()
                 .filter(condition -> !condition.type.equals(IN_THE_TUTORIAL) && !Boolean.TRUE.equals(condition.notChecked))
+                .filter(condition -> !ALWAYS_SO.contains(condition.plain))
                 .filter(condition -> !condition.absent || !condition.plain.endsWith(WITHOUT_USE)).toList();
     }
 

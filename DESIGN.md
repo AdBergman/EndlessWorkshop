@@ -89,6 +89,8 @@ better value is also said in words for a screen reader. A loss has no colour of 
 Georgia for titles and names, the system face for everything that is read or compared, Audiowide for the wordmark only. **Five sizes and no
 others:** 40, 24, 18, 16 and 14 px. The title of a page is 24, so that it fits on one line with its controls; 40 is for the name of the one
 thing that a page is about, such as a faction or an entry of the Codex, and for the two names in Compare. Text and table cells are 16; 14 is for column heads, notes and the game's keys, which are set in monospace. Lines of text are at most 75 characters long.
+One calm column is for long texts, such as dialogue, lore and explanations. An entry of the Codex has two columns in a wide window, as an
+opened row has them: at the left what the thing says and does, at the right what else has to do with it, its key and its data.
 Text that is spoken in a quest stands upright, not in italics.
 
 ## Parts

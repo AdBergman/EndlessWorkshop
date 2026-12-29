@@ -38,6 +38,26 @@ class StatusNamesTest {
         assertThat(linesOf("Ability_Flash", "Applies Dazzled")).flatExtracting(EffectLine::text).noneMatch(piece -> piece.link().isPresent());
     }
 
+    /** No ability of a class says it: the game puts the name of the status into the line itself. */
+    @Test
+    void aStatusIsLinkedThatTheLinesOfAClassName() {
+        String line = "Applies Dazzled to adjacent friendly Units";
+        assertThat(linksOfTheClass(line)).isEmpty();
+
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.mapper', 'UIMapper/' || key || '.json')"
+                + " WHERE field = 'displayText' AND key IN ('Class_Torch', 'Status_Dazzled')");
+        TestGameFile.change(file, "INSERT INTO edges (from_path, json_pointer, to_path) VALUES ('UIMapper/Class_Torch.json',"
+                + " '/LocalizationLines/0/Parameters/0/UIMapperReference/serializableElementName', 'UIMapper/Status_Dazzled.json')");
+        assertThat(linksOfTheClass(line)).containsExactly("Status_Dazzled");
+    }
+
+    private List<String> linksOfTheClass(String line) {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$[0].text', ?)"
+                + " WHERE field = 'tooltipLines' AND key = 'Class_Torch'", line);
+        return GameFile.read(file).things().find("Class_Torch").orElseThrow().effects().stream().flatMap(one -> one.text().stream())
+                .flatMap(piece -> piece.link().stream()).map(Ref::key).toList();
+    }
+
     private List<EffectLine> linesOf(String ability, String line) {
         TestGameFile.change(file, "DELETE FROM derived_fields WHERE field = 'tooltipLines'"
                 + " AND path = (SELECT value ->> '$.mapper' FROM derived_fields"

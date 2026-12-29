@@ -16,7 +16,8 @@ class WhenInWordsTest {
     @ParameterizedTest
     @CsvSource(delimiter = '|', quoteCharacter = '~', textBlock = """
             you have at least 2 Wicks                                  | with at least 2 Wicks
-            you have less than 1500 Wicks on your City                 | with less than 1,500 Wicks on your City
+            you have at least 1500 Wicks on your City                  | with at least 1,500 Wicks on your City
+            you have less than 1500 Wicks on your City                 | if your best City has less than 1,500 Wicks
             you have a boat                                            | with a boat
             you have less than 1 number of Oil Lamps                   | with no Oil Lamp
             you have at most 0 District with Workshop                  | with no Workshop
@@ -26,6 +27,11 @@ class WhenInWordsTest {
             you have at least 2 Population Unit with Owl Population    | with at least 2 Owl Population
             you do not have a Umbrella yet                             | without an Umbrella
             one of your Heroes has level 2 or more                     | with a Hero of level 2 or more
+            you have at least 5 Wit in one of your Heroes              | with at least 5 Wit in one of your Heroes
+            you have less than 9 Wit in one of your Heroes             | if your best Hero has less than 9 Wit
+            you have at most 8 Wit in one of your Heroes               | if your best Hero has at most 8 Wit
+            you have less than 4000 Oil in one of your Cities          | if your best City has less than 4,000 Oil
+            you have less than 3 City level in 2 of your Cities        | if less than 2 of your Cities have at least 3 City level
             the faction of your empire has the affinity of the Owls    | with the affinity of the Owls
             your faction does not have the affinity of the Owls        | without the affinity of the Owls
             your empire has the Marsh Choir as a Protectorate          | with the Marsh Choir as a Protectorate
@@ -35,6 +41,8 @@ class WhenInWordsTest {
             your empire is in Era 2 or later                           | from Era 2 on
             you chose “Whistle”                                        | after “Whistle”
             you chose “Whistle” in chapter 2, step 1                   | after “Whistle” in chapter 2, step 1
+            you chose “Whistle” or you chose “Hum”                     | after “Whistle” or “Hum”
+            something the file does not explain                        | if something holds that the file does not explain
             no Tidefall has come yet                                   | before the first Tidefall
             less than 3 Tidefalls have come                            | before the third Tidefall
             at least 1 Tidefall has come                               | after the first Tidefall
@@ -59,10 +67,12 @@ class WhenInWordsTest {
         return Stream.of(
                 phrase("with 15 to 23 Battles Won", "you have at least 15 Battles Won", "you have less than 24 Battles Won"),
                 phrase("with 1 to 4 Bakeries", "you have at most 4 District with Bakery", "you have at least 1 District with Bakery"),
-                phrase("with a Hero of 5 to 8 Wit, after “Hoot”",
+                phrase("if your best Hero has 5 to 8 Wit, after “Hoot”",
                         "you have at least 5 Wit in one of your Heroes", "you have less than 9 Wit in one of your Heroes", "you chose “Hoot”"),
-                phrase("with a City of 2,000 to 3,999 Oil",
+                phrase("if your best City has 2,000 to 3,999 Oil",
                         "you have at least 2000 Oil in one of your Cities", "you have less than 4000 Oil in one of your Cities"),
+                phrase("if your best City has 15 to 49 Oil for 1 turn",
+                        "you have at least 15 Oil on your City for 1 turn", "you do not have at least 50 Oil on your City for 1 turn yet"),
                 phrase("with 5 to 8 Wicks for 1 turn", "you have at least 5 Wicks for 1 turn", "you do not have at least 9 Wicks for 1 turn yet"),
                 phrase("with at least 5% and less than 10% of the world explored",
                         "you have explored at least 5% of the world", "you have explored less than 10% of the world"),
@@ -75,6 +85,7 @@ class WhenInWordsTest {
                         "you have a councilor with an Oil effect, in any seat", "you have a councilor with an Owl effect, in any seat"),
                 phrase("if Candles is not researched and not locked by a later Era",
                         "Candles is not researched", "Candles is not locked by a later Era"),
+                phrase("with a boat, and something the file does not explain", "something the file does not explain", "you have a boat"),
                 phrase("if the giver is not the Owls or the Marsh Choir", "the giver is not the Owls", "the giver is not the Marsh Choir"),
                 phrase("if Candles is researched and the Owls are in the game", "Candles is researched", "the Owls are in the game"));
     }

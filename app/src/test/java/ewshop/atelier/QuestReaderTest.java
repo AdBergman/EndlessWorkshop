@@ -2,6 +2,7 @@ package ewshop.atelier;
 
 import static java.util.stream.Collectors.joining;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import ewshop.core.EffectLine;
 import ewshop.core.GameData;
@@ -269,7 +270,8 @@ class QuestReaderTest {
         List<Task> tasks = tasks(GameFile.read(file), "Story_Reed_3_Open");
 
         assertThat(tasks).allMatch(task -> task.when().isEmpty());
-        assertThat(tasks).extracting(Task::needs).containsExactly(List.of("if the tile has a door"), List.of("if the tile has a window"), List.of());
+        assertThat(tasks).extracting(Task::needs).containsExactly(List.of("if the tile has a door"),
+                List.of("if the tile has a window and the tile was marked earlier"), List.of());
     }
 
     @Test
@@ -386,9 +388,8 @@ class QuestReaderTest {
     /** The game marks who opened the door, and who has the mark gets the first task, however light the second one is. */
     @Test
     void whatThePlayerDidInTheStepBeforeDecidesAndNothingIsDrawn() {
-        TestGameFile.change(file, "UPDATE derived_fields SET value = json_remove(json_set(value, '$.choices[0].steps[1].picks', json(?), "
-                + "'$.choices[0].steps[2].picks', json(?), '$.choices[0].steps[2].weight', 1), '$.choices[0].steps[0]') "
-                + "WHERE field = 'questFlow' AND key = 'Story_Reed_3_Open'", marked(true), marked(false));
+        boltLeadsToTheOpenDoorToo();
+        askForTheMark("Mark_Door");
 
         Answer answer = quest(GameFile.read(file), "Story_Reed_3_Open").orElseThrow().answers().getFirst();
 
@@ -398,10 +399,75 @@ class QuestReaderTest {
                 List.of("if you did not do the task of “Open the door”"));
     }
 
-    private static String marked(boolean isMarked) {
+    /** Who stands there has opened the door. So one task asks for nothing, and the other one never comes. */
+    @Test
+    void whatEverybodyDidWhoIsThereIsNoCondition() {
+        askForTheMark("Mark_Door");
+
+        assertThat(tasks(GameFile.read(file), "Story_Reed_3_Open")).singleElement().satisfies(task -> {
+            assertThat(EffectLine.words(task.objective())).isEqualTo("Stand at the door");
+            assertThat(task.when()).isEmpty();
+        });
+    }
+
+    @Test
+    void whatSeveralStepsMarkNamesAllOfThem() {
+        boltLeadsToTheOpenDoorToo();
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.choices[0].tags', "
+                + "json('{\"startOn\": [\"Mark_Door\"], \"doneOn\": []}')) "
+                + "WHERE field = 'questFlow' AND key IN ('Story_Reed_1_Next', 'Story_Reed_3')");
+        askForTheMark("Mark_Door");
+
+        assertThat(tasks(GameFile.read(file), "Story_Reed_3_Open").getFirst().when()).containsExactly("after “Blow it out” or “Open the door”");
+    }
+
+    /** No step of the file sets it. */
+    @Test
+    void aMarkWithoutWordsIsNotKeptSilent() {
+        askForTheMark("Mark_Nobody");
+
+        assertThat(tasks(GameFile.read(file), "Story_Reed_3_Open")).hasSize(2).extracting(Task::when)
+                .containsOnly(List.of("if something holds that the file does not explain"));
+    }
+
+    /** The quest sets the mark itself when it begins. */
+    @Test
+    void aQuestThatRulesItselfOutComesOnce() {
+        askForTheMark("Mark_Here");
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.choices[0].tags', "
+                + "json('{\"startOn\": [\"Mark_Here\"], \"doneOn\": []}')) WHERE field = 'questFlow' AND key = 'Story_Reed_3_Open'");
+
+        assertThat(tasks(GameFile.read(file), "Story_Reed_3_Open")).extracting(Task::when)
+                .containsExactly(List.of("if this quest did not come before"));
+    }
+
+    /** The file has it among the conditions for a place, and the page leaves those out beside others. */
+    @Test
+    void whatThePlayerHasIsNoPlace() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.choices[0].steps[1].picks', json(?)) "
+                + "WHERE field = 'questFlow' AND key = 'Story_Reed_3_Open'", """
+                {"plain": "", "conditions": [{"type": "count", "plain": "you have more than 3 cities", "absent": false, "records": []},
+                {"type": "count", "plain": "you have less than 120 cities", "absent": false, "records": []}]}""");
+
+        assertThat(tasks(GameFile.read(file), "Story_Reed_3_Open")).extracting(Task::when).contains(List.of("with more than 3 cities"));
+    }
+
+    private void boltLeadsToTheOpenDoorToo() {
+        TestGameFile.change(file, "UPDATE derived_links SET to_path = 'QuestDefinition/Story_Reed_3_Open.json' "
+                + "WHERE path = 'QuestDefinition/Story_Reed_3.json' AND place = '$.choices[1].steps[0].next'");
+    }
+
+    /** Two tasks, one for those who have the mark and one for the others. */
+    private void askForTheMark(String mark) {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_remove(json_set(value, '$.choices[0].steps[1].picks', json(?), "
+                + "'$.choices[0].steps[2].picks', json(?), '$.choices[0].steps[2].weight', 1), '$.choices[0].steps[0]') "
+                + "WHERE field = 'questFlow' AND key = 'Story_Reed_3_Open'", marked(mark, true), marked(mark, false));
+    }
+
+    private static String marked(String mark, boolean isMarked) {
         return """
                 {"plain": "", "conditions": [{"type": "mark", "plain": "your empire was marked earlier with a mark the game does not name",
-                "absent": %s, "records": ["Mark_Door"]}]}""".formatted(!isMarked);
+                "absent": %s, "records": ["%s"]}]}""".formatted(!isMarked, mark);
     }
 
     /** It is drawn only if no other is possible, and the other one always is. */
@@ -412,6 +478,30 @@ class QuestReaderTest {
         assertThat(tasks(GameFile.read(file), "Story_Reed_3_Shut")).hasSize(1);
         change("Story_Reed_3_Shut", "\"weight\":1,", "\"weight\":0,");
         assertThat(tasks(GameFile.read(file), "Story_Reed_3_Shut")).hasSize(2);
+    }
+
+    /** It has a condition of its own, and still it is not among those that the game draws from. */
+    @Test
+    void aTaskWithoutWeightComesOtherwise() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.choices[0].steps[0].weight', 0, "
+                + "'$.choices[0].steps[0].onlyIf', json(?)) WHERE field = 'questFlow' AND key = 'Story_Reed_3_Shut'", conditions("you have a boat"));
+
+        assertThat(tasks(GameFile.read(file), "Story_Reed_3_Shut")).extracting(Task::instead, Task::when).containsExactly(
+                tuple(Optional.empty(), List.of("if the Marsh Choir is awake")),
+                tuple(Optional.of(Task.Instead.OTHERWISE), List.of("with a boat")));
+    }
+
+    /** The file calls a trait a mark, and says who begins with it. Nobody who reads this is played by the computer. */
+    @Test
+    void whomATaskIsForStandsWithTheTrait() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.choices[0].steps[1].picks', json(?)) "
+                + "WHERE field = 'questFlow' AND key = 'Story_Reed_3_Shut'", """
+                {"plain": "", "conditions": [{"type": "playedByAi", "plain": "your empire is not played by the AI", "absent": true, "records": []},
+                {"type": "mark", "plain": "your empire has the trait Sweet Talk", "absent": false, "records": ["Trait_Sweet"],
+                "factions": ["Faction_Reed", "Faction_Owl"]}]}""");
+
+        assertThat(tasks(GameFile.read(file), "Story_Reed_3_Shut").getFirst().when())
+                .containsExactly("with the trait Sweet Talk (Reed Folk, Owl Court)");
     }
 
     @Test

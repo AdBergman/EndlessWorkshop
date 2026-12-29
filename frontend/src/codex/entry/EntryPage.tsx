@@ -6,12 +6,10 @@ import { useAddress } from "@/app/useAddress";
 import { PlaceName, type StepToThing } from "@/app/whereFrom";
 import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo } from "@/components/Seo/routeSeo";
-import { AboutAmounts } from "@/game/AboutAmounts";
 import { Answer, Loading } from "@/game/Answer";
 import type { ThingAnswer } from "@/game/codexTypes";
 import { useAnswer } from "@/game/load";
 import type { Ref } from "@/game/types";
-import { ForModders } from "@/parts/Opened";
 import { listOfKind, listWith, type CodexList } from "../lists";
 import { Entry } from "./Entry";
 import { EntryNav } from "./EntryNav";
@@ -91,10 +89,6 @@ function LoadedEntry({ path, place, onList, children }: LoadedEntryProps) {
     <PlaceName value={thing.ref.name}>
       <EntrySeo thing={thing} />
       <Entry thing={thing} />
-      <AboutAmounts things={[thing, ...(thing.brings ?? []), ...(thing.sameName ?? []).map(({ ref, says }) => ({ ref, effects: says }))]} />
-      <div className={styles.key}>
-        <ForModders thing={thing} />
-      </div>
     </PlaceName>
   );
 }

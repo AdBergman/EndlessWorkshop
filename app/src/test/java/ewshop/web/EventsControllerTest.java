@@ -65,7 +65,8 @@ class EventsControllerTest {
     void whatElseMustHoldStandsInWords() throws IOException {
         assertThat(this.<Integer>one(STORM, "$.comes.fromTurn")).isEqualTo(20);
         assertThat(this.<Map<String, Integer>>one(STORM, "$.comes.afterAnother")).isEqualTo(Map.of("least", 0, "most", 9));
-        assertThat(this.<String>one(STORM, "$.comes.when")).isEqualTo("with a councilor with an Oil effect");
+        assertThat(this.<String>one(STORM, "$.comes.when"))
+                .isEqualTo("with a councilor with an Oil effect, and something the file does not explain");
     }
 
     /**
