@@ -115,7 +115,7 @@ describe("a quest with a choice", () => {
   it("has no task to do, says when it can be given, and names the next task", async () => {
     await openAt("/quests/Story_Reed_1_Next");
 
-    expect(wordsOf(answer("Hit the drum"))).toContain("No objective: the choice decides at once.Only if nobody sleeps.");
+    expect(wordsOf(answer("Hit the drum"))).toContain("No objective, the choice decides at onceOnly if nobody sleeps.");
     expect(wordsOf(answer("Hit the drum"))).toContain('Next: Use action "Hush" and pay');
     expect(wordsOf(answer("Blow it out"))).not.toContain("Next:");
   });
@@ -156,7 +156,7 @@ describe("the roads after a choice", () => {
 
     expect(page().queryByText("Every step of these paths")).not.toBeInTheDocument();
     expect(roads()).toEqual(["After Blow it out", "After Hit the drum"]);
-    expect(page().getByRole("link", { name: /^Chapter 2, step 1, after Hit the drum,/ })).toHaveAttribute("href", "/quests/Story_Reed_2_Loud");
+    expect(changes().getByRole("link", { name: "Chapter 2, Step 1, after Hit the drum" })).toHaveAttribute("href", "/quests/Story_Reed_2_Loud");
   });
 
   it("have their chapters where they never meet, and every step when somebody wants to see them", async () => {
@@ -213,7 +213,7 @@ describe("a task", () => {
   it("has a higher number for those who have more", async () => {
     await openAt("/quests/Story_Reed_1");
 
-    expect(page().getByText(/when the quest begins\.$/)).toHaveTextContent("3 / 5Rises with the Flame Wicks you have when the quest begins.");
+    expect(page().getByText(/when the quest begins\.$/)).toHaveTextContent("3 / 5, the first that you do not have yet when the quest begins.");
   });
 
   it("says which Territories the game can mark for it", async () => {
@@ -239,31 +239,31 @@ describe("a task", () => {
     const other = one.tasks.map((task) => ({ ...task, objective: [{ text: "Collect 3 owls" }] }));
     await openWith({}, { answers: [{ ...one, word: "Help" }, { ...one, word: "Refuse", tasks: other }] });
 
-    expect(wordsOf(answer("With any choice"))).toMatch(/^With any choice: −1 Songs/);
-    expect(wordsOf(answer("Refuse"))).toContain("No other reward");
+    expect(wordsOf(page().getByRole("article"))).toContain("Either choice: Sulking (negative), 3 turns, on Old Pike");
     expect(wordsOf(answer("Refuse"))).toContain("Collect 3 owls");
+    expect(wordsOf(answer("Refuse"))).not.toMatch(/Reward|Sulking/);
   });
 
   it("says that a slip of the game keeps its trait back", async () => {
     const [task] = questWithATask.answers[0].tasks;
     await openWith({ tasks: [{ ...task, slip: true }] });
 
-    expect(page().getByText(/^Only players who already have the trait get it\./)).toBeInTheDocument();
+    expect(page().getByText("The trait goes only to players who have it already.")).toBeInTheDocument();
   });
 
   it("says of the usual one that it comes most often", async () => {
     const [task] = questWithATask.answers[0].tasks;
     await openWith({ tasks: [{ ...task, mostOften: true }, task] });
 
-    expect(page().getAllByText("most likely")).toHaveLength(1);
+    expect(page().getAllByText(/most likely$/)).toHaveLength(1);
   });
 
   it("is one of several that the game picks, and the way out stands last", async () => {
     await openAt("/quests/Story_Reed_3_Open");
     const words = wordsOf(page().getByRole("article"));
 
-    expect(words).toContain("The game picks one of these 2 when the quest begins:Stand at the door");
-    expect(words).toContain("If the map has no place for it:Wait");
+    expect(words).toContain("The game picks one of these 2 when the quest begins:Objective: Stand at the door");
+    expect(words).toContain("If the map has no place for it:Objective: Wait");
     expect(words).toContain("An army appears: 2 × Heron, 2 Units that the game picks, whose side it takes: Not known");
     expect(page().getAllByText("The story ends here")).toHaveLength(1);
   });
@@ -363,7 +363,8 @@ const learned: Outcome = { sort: "experience", things: [], names: [], amount: { 
 describe("the rewards", () => {
   /** The lines of what the game shows, and of what it does not. */
   const lines = () => {
-    const [shown, notShown] = wordsOf(page().getByRole("heading", { name: "Reward" }).parentElement)!.split("Not shown in the game:");
+    const all = wordsOf(page().getByRole("heading", { name: "Reward" }).parentElement)!;
+    const [shown, notShown] = all.split("Also, though the game does not tell you:");
     return { shown, notShown };
   };
 
@@ -371,19 +372,19 @@ describe("the rewards", () => {
     await openAt("/quests/Story_Reed_2_Loud");
     const { shown, notShown } = lines();
 
-    expect(shown).toMatch(/^Reward−1 Songs Sulking \(negative\), 3 turns, on Old Pike−1 Night Owls Population in your capital−1 Songs/);
-    expect(shown).toContain("−2 Naps+1 Yawns−1 Beds Wide Awake (mostly positive), 8 turns, 1 more effect");
-    expect(shown).toContain("If you already have it, instead: +300 Copper");
+    expect(shown).toMatch(/^RewardSulking \(negative\), 3 turns, on Old Pike−1 Songs−1 Night Owls Population in your capitalSulking/);
+    expect(shown).toContain("Wide Awake (mostly positive), 8 turns+4 Songs−2 Naps+1 Yawns−1 Beds1 more effect");
+    expect(shown).toContain("+300 Copper instead if you already have it");
     // Nobody should learn of it only afterwards.
-    expect(shown).toContain("−1 Songs Sulking (negative), permanent, not shown in the game");
-    expect(notShown).toBe("You lend a lamp. You hope. Sweet Talk, Trait, permanent, unlocks Lamp Loan, as soon as the quest begins");
+    expect(shown).toContain("Sulking (negative), permanent, though the game does not tell you−1 Songs");
+    expect(notShown).toBe("Sweet Talk, Trait, permanent, unlocks Lamp Loan, as soon as the quest beginsYou lend a lamp. You hope.");
   });
 
   it("says of what the game calls neither good nor bad that it is both", async () => {
     const answer = structuredClone(questWithATask.answers[0]);
     delete answer.gives!.shown.find(({ mixed }) => mixed)!.gain;
     await openWith(answer);
-    expect(lines().shown).toContain("−1 Beds Wide Awake (positive and negative), 8 turns");
+    expect(lines().shown).toContain("Wide Awake (positive and negative), 8 turns+4 Songs");
   });
 
   it("calls an army an enemy only where the file does", async () => {
@@ -402,14 +403,14 @@ describe("the rewards", () => {
     awake.does[1].change = { how: "takes", of: ["food"] };
     await openWith(answer);
 
-    expect(lines().shown).toContain("+4 Songs−2 Naps (negative)+1 Yawns−1 Beds Wide Awake (mostly positive)");
+    expect(lines().shown).toContain("Wide Awake (mostly positive), 8 turns+4 Songs−2 Naps (negative)+1 Yawns");
   });
 
-  it("has a condition before what it is about, on the same line", async () => {
+  it("has a condition behind what it is about, on the same line", async () => {
     const [loss] = questWithATask.answers[0].gives!.shown;
     await openWith({ gives: { shown: [learned, { ...loss, onlyIf: { text: "it is dark", factions: [] } }], notShown: [] } });
 
-    expect(lines().shown).toBe("RewardIf it is dark: −1 Songs Sulking (negative), 3 turns, on Old Pike+40 Experience");
+    expect(lines().shown).toBe("RewardSulking (negative), 3 turns, on Old Pike, if it is dark−1 Songs+40 Experience");
   });
 
   it("are of no use only to somebody who can get them", async () => {
@@ -423,7 +424,7 @@ describe("the rewards", () => {
     const [reed] = questWithATask.factions!;
     await openWith({ gives: { shown: [{ ...learned, noUseFor: [reed], onlyIf: { factions: [reed], not: true } }], notShown: [] } });
 
-    expect(lines().shown).toBe("RewardNot for the Reed Folk: +40 Experience");
+    expect(lines().shown).toBe("Reward+40 Experience, not for the Reed Folk");
   });
 
   it("names the pieces of which one comes", async () => {
@@ -449,7 +450,7 @@ describe("the rewards", () => {
     await openAt("/quests/Quest_Marsh_1");
 
     expect(page().getByRole("heading", { name: "Reward" }).nextElementSibling).toHaveTextContent(
-      /^Not shown in the game: ?If somebody listens and your faction has the affinity of the Reed Folk: .* Not for the Reed Folk: /,
+      /^The game does not tell you: ?\+7 Copper if somebody listens and your faction has the affinity.*\+3 Say, not for the Reed Folk$/,
     );
     expect(page().getByText("It also pacifies the minor faction that gives the quest.")).toBeInTheDocument();
     expect(wordsOf(page().getByText("Failure:").parentElement)).toBe("Failure: Somebody sings a wrong note.");
@@ -462,8 +463,8 @@ describe("the way around a quest", () => {
 
     expect(steps().getAllByRole("link").map(wordsOf)).toEqual([
       "1 Lights Out",
-      "1 Have at least 3 Flame Wicks for 1 turn",
-      "2 Blow it out or Hit the drum",
+      "Step 1 Have at least 3 Flame Wicks for 1 turn",
+      "Step 2 Blow it out or Hit the drum",
       "2 Hush Now",
       "2 Bang the Drum",
       "3 Three Knocks",

@@ -121,9 +121,10 @@ describe("the way in to the quests", () => {
     await openAt("/quests");
 
     const story = (name: string) => table().getByRole("link", { name }).closest("tr")!;
-    expect(wordsOf(story("Owl Court"))).toBe("Owl Court1 chapterGet hungry or another objective, the game decidesNo reward");
+    expect(wordsOf(story("Owl Court"))).toBe("Owl Court1 chapterObjective: Get hungry, or another objective, the game decidesNo reward");
     expect(wordsOf(story("Reed Folk"))).toBe(
-      "Reed Folk3 chapters, 3 choicesHave at least 3 Flame Wicks for 1 turn up to 5, rises with your Flame Wicks +100 to 400 Copper, by Era",
+      "Reed Folk3 chapters, 3 choicesObjective: Have at least 3 Flame Wicks for 1 turn (more if you already have that, 5 at most)" +
+        "Reward: +100 to 400 Copper, by Era",
     );
     // All of the row leads to the story.
     expect(within(story("Reed Folk")).getAllByRole("link")).toHaveLength(1);
@@ -140,7 +141,8 @@ describe("the way in to the quests", () => {
     await openAt("/quests");
 
     expect(wordsOf(table().getByRole("link", { name: first.faction.name }).closest("tr"))).toContain(
-      "Find a blanket or another objective, depending on your game" + "+2 Warmth 10 turns, on your capital" + "Warm Stove, District, can be built",
+      "Find a blanket, or another objective, depending on your game" +
+        "Reward: +2 Warmth 10 turns, on your capitalWarm Stove, District, can be built",
     );
   });
 
@@ -160,9 +162,9 @@ describe("the way in to the quests", () => {
     expect(wordsOf(row("The Third Voice").querySelector("th"))).toBe("The Third VoiceMarsh Choir");
     expect(tasksOf("The Third Voice")).toEqual([
       "The game picks one:",
-      "Ring the bell Only the Pacification",
-      "Carry the bell Fails if the bell falls.+40 Experience",
-      "Sell the bell No Pacification with this objective.+40 Experience",
+      "Objective: Ring the bellOnly the Pacification",
+      "Objective: Carry the bellFails if the bell falls.Reward: +40 Experience",
+      "Objective: Sell the bellNo Pacification with this objective.Reward: +40 Experience",
     ]);
     expect(page().getByText("With several objectives the game picks one when the quest begins.")).toBeInTheDocument();
     expect(page().getByText("Failure: Somebody sings a wrong note.")).toBeInTheDocument();
@@ -176,7 +178,7 @@ describe("the way in to the quests", () => {
     others = [{ ...curiosity, answers }];
     await openAt("/quests");
 
-    expect(tasksOf("A Lost Slipper")).toEqual(["Open it", "Left+40 Experience", "Right+40 Experience"]);
+    expect(tasksOf("A Lost Slipper")).toEqual(["Objective: Open it", "LeftReward: +40 Experience", "RightReward: +40 Experience"]);
   });
 
   it("tells the steps of an awakening apart, and says for whom it is", async () => {
@@ -205,7 +207,7 @@ describe("the way in to the quests", () => {
     ];
     await openAt("/quests");
 
-    expect(wordsOf(row("A Lost Slipper"))).toBe("A Lost SlipperLook under the bed or another objective, the game decides");
+    expect(wordsOf(row("A Lost Slipper"))).toBe("A Lost SlipperLook under the bed, or another objective, the game decides");
     expect(wordsOf(row("Two Doors"))).toBe("Two DoorsLeft or Right");
   });
 

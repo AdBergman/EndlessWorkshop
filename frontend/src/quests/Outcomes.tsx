@@ -17,15 +17,17 @@ import { taskInWords } from "./tasks";
 import { amountInWords, conditionOf, decidedBy, numberOf, plain, valueInEra, wearersOf, withoutLinks } from "./words";
 import styles from "./Outcomes.module.css";
 
-/** The name of what does it, and what kind of thing that is: the least of what an answer brings. */
+/** What kind of thing it is, and what the game says or leaves out: the least of what an answer brings. */
 const Quiet = ({ children }: { children: ReactNode }) => <span className="muted">{children}</span>;
 
-/** What an outcome does or who comes, and after it whose name that has, where and for how long. */
+/** What comes or who, and after it what kind of thing that is, where and for how long. */
 interface Told {
   what: ReactNode;
   /** `what` is a sentence or lines of its own, and the rest stands below. */
   isLines?: boolean;
   besides?: ReactNode[];
+  /** What the thing does, on lines of its own below. */
+  does?: ReactNode;
   /** What the empire no longer has, on lines of its own below. */
   gone?: ReactNode;
 }
@@ -58,12 +60,12 @@ function tell(outcome: Outcome, { era, decided, nameOf, asRead }: Saying): Told 
         </span>
       )
     );
-  /** What it does stands before its name: a name alone tells nothing. */
-  const withLines = (...besides: ReactNode[]): Told =>
-    lines
-      ? { what: lines, isLines: true, besides: [name ? <><Quiet>{name}</Quiet>{mood && ` ${mood}`}</> : mood, ...besides] }
-      : { what: name, besides };
   const mood = moodOf(outcome);
+  /** First its name, and below it what it does. Without a name that is all there is to say. */
+  const withLines = (...besides: ReactNode[]): Told => {
+    if (!lines) return { what: name, besides };
+    return name ? { what: <>{name}{mood && ` ${mood}`}</>, besides, does: lines } : { what: lines, isLines: true, besides: [mood, ...besides] };
+  };
   const much = amount && amountInWords(amount, era);
   const atLevel = level && [`level ${numberOf(level, era)}`, decided(level)].filter(Boolean).join(" ");
   const inPlace = where && `in ${where}`;
@@ -146,7 +148,7 @@ function tell(outcome: Outcome, { era, decided, nameOf, asRead }: Saying): Told 
     case "experience":
       return { what: `${much} Experience`, besides: [forIt] };
     case "notableJoins":
-      return withLines(<Quiet>Notable</Quiet>, lines && "while in the Council");
+      return { ...withLines(<Quiet>Notable</Quiet>), does: lines && <>In the Council: {lines}</> };
     case "notableLost":
       return {
         what: <>You lose {name || startsWithAName(where) ? "the Notable " : ""}{name ?? where ?? "a Notable"} permanently</>,
@@ -221,7 +223,7 @@ interface OutcomeLineProps extends Reward {
   isListed?: true;
 }
 
-/** One thing that an answer brings, after its condition. A loss has its minus or its word. */
+/** One thing that an answer brings, and last what has to hold for it. A loss has its minus or its word. */
 export function OutcomeLine({ outcome, when, isHidden, notWith = [], before, faction, isPlain, isListed }: OutcomeLineProps) {
   const [{ era }] = useMyGame();
   const nameOf = (thing: Ref) => (isPlain ? thing.name : <ThingLink thing={thing} />);
@@ -234,22 +236,22 @@ export function OutcomeLine({ outcome, when, isHidden, notWith = [], before, fac
   const { sort, things, opens, moreLines, atStart, noUseFor = [] } = outcome;
   const canGet = use(CanGet);
   const withoutUse = noUseFor.filter((faction) => canGet(faction) && isFor(outcome, faction));
+  const more = moreLines && things[0]?.kind !== "unit" && `${moreLines} more ${moreLines === 1 ? "effect" : "effects"}`;
   const besides = [
     ...(told.besides ?? []),
-    moreLines && things[0]?.kind !== "unit" && `${moreLines} more ${moreLines === 1 ? "effect" : "effects"}`,
+    !told.does && more,
     opens.length > 0 && <>unlocks {allNames(opens, nameOf)}</>,
     atStart && "as soon as the quest begins",
     withoutUse.length > 0 && `does nothing for the ${allOf(withoutUse.map(({ name }) => name))}`,
     sort === "stance" && faction && <Link to={`${addressOf(faction)}#actions`}>effects</Link>,
-    isHidden && "not shown in the game",
-    notWith.length > 0 && `not with the objective “${notWith.map(taskInWords).join("” or “")}”`,
-    notWith.some(({ slip }) => slip) && "probably a bug in the game",
+    isHidden && "though the game does not tell you",
+    when?.replace(/^(If|Sometimes)/, (word) => word.toLowerCase()),
+    conditionOf(outcome),
   ].filter(Boolean);
-  const condition = [before, when, conditionOf(outcome)].filter(Boolean).join(", ").replace(/, (If|Not|Only) /g, (word) => word.toLowerCase());
   const Besides = told.isLines ? "div" : "span";
   return (
     <div className={styles.outcome}>
-      {condition && `${condition}: `}
+      {before && `${before}: `}
       <span className={styles.what}>{told.what}</span>
       {told.isLines || goesOn(besides.at(0)) ? " " : ", "}
       <Besides>
@@ -260,19 +262,31 @@ export function OutcomeLine({ outcome, when, isHidden, notWith = [], before, fac
           </Fragment>
         ))}
       </Besides>
+      {told.does && (
+        <div className={styles.what}>
+          {told.does}
+          {more && <div>{more}</div>}
+        </div>
+      )}
       {told.gone && <div>{told.gone}</div>}
+      {notWith.length > 0 && (
+        <div>
+          You do not get it with the objective “{notWith.map(taskInWords).join("” or “")}”.
+          {notWith.some(({ slip }) => slip) && " Probably a bug in the game."}
+        </div>
+      )}
     </div>
   );
 }
 
 /** "Archer joins you at your capital", but "Archer joins you, level 3". */
-const goesOn = (words: ReactNode) => !words || (typeof words === "string" && /^(?:and|as|at|for|in|on|unlocked) |^\(/.test(words));
+const goesOn = (words: ReactNode) => !words || (typeof words === "string" && /^(?:and|as|at|for|if|in|instead|on|unlocked) |^\(/.test(words));
 
-/** What happens as well, and the game does not show it. */
+/** What happens as well, and the game does not show it. `before` is "Also" where more stands above it. */
 export const Hidden = ({ rewards, before, ...props }: { rewards: Reward[] } & Omit<OutcomeLineProps, keyof Reward>) =>
   rewards.length > 0 && (
     <div className={styles.hidden}>
-      <Quiet>{before ? `${before}, not` : "Not"} shown in the game:</Quiet>
+      <Quiet>{before ? `${before}, though the` : "The"} game does not tell you:</Quiet>
       {rewards.map((reward, index) => (
         <OutcomeLine key={index} {...reward} {...props} />
       ))}

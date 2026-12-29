@@ -85,7 +85,7 @@ function ChapterItem({ chapter: { number, name, after, steps }, here }: { chapte
           {steps.map((step) => (
             <li key={step.quest.key}>
               <StepLink stop={step} aria-current={step.quest.key === here ? "page" : undefined}>
-                <b>{step.place.step}</b> <span>{stepInWords(step, road)}</span>
+                <b>Step {step.place.step}</b> <span>{stepInWords(step, road)}</span>
               </StepLink>
             </li>
           ))}

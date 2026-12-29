@@ -14,9 +14,8 @@ import { capitalized } from "@/parts/capitalized";
 import { useLater } from "@/parts/useLater";
 import { bookAddress, isBook, storyPath, type QuestState } from "./addresses";
 import { CanGet, isAmong } from "./canGet";
-import { flatSteps, nextStanceChoice, withRoads } from "./chapters";
+import { nextStanceChoice } from "./chapters";
 import { Failed } from "./Failed";
-import { Explains, firstWithNumbers } from "./ladder";
 import { AnswersFirst, PageHead, Parts, Said } from "./PageHead";
 import { QuestSeo } from "./QuestSeo";
 import { sharedOf, type Shared } from "./shared";
@@ -142,9 +141,8 @@ function Answers({ quest }: { quest: QuestAnswer }) {
   const allFactions = useFactions([{ onlyFor: quest.factions ?? [] }]);
   const isOne = answers.flatMap(({ tasks }) => tasks).length === 1;
   const shared = sharedOf(answers);
-  const follows = (story && flatSteps(story).find((step) => step.quest.key === quest.ref.key)?.roads.flatMap(({ steps }) => steps)) ?? [];
   return (
-    <Explains value={firstWithNumbers([...answers, ...withRoads(follows).flatMap((step) => step.answers)])}>
+    <>
       <CanGet value={isAmong(quest.factions)}>
         <StepTable quest={quest} story={story} pacifies={pacifies} shared={shared} />
       </CanGet>
@@ -172,7 +170,7 @@ function Answers({ quest }: { quest: QuestAnswer }) {
       <div className={styles.key}>
         <ForModders thing={quest} />
       </div>
-    </Explains>
+    </>
   );
 }
 

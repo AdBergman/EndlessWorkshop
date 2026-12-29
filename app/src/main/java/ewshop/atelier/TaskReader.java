@@ -43,6 +43,7 @@ final class TaskReader {
     /** "Be an Empire": everybody is one, so that the quest goes on by itself. */
     private static final String HOLDS_ALWAYS = "Tag_Empire_Major";
     private static final Set<String> TOLD = Set.of("text", "unfilled");
+    private static final String EFFECT = "Effect_";
     private static final String WORLD_HEROES = """
             SELECT to_path AS quest, from_path AS hero FROM edges
             WHERE json_pointer LIKE '/RecruitmentQuest/%' AND proof = 'proven' AND to_path IS NOT NULL
@@ -139,8 +140,21 @@ final class TaskReader {
 
     private Optional<List<Piece>> objective(Sentence sentence) {
         List<String> names = sentence.parameters().stream().flatMap(parameter -> spoken.written(parameter.key()).stream()).toList();
-        return Optional.ofNullable(sentence.plain())
-                .flatMap(words -> texts.read(WORD_TWICE.matcher(CountedNames.in(words, names)).replaceAll("</b> $2")));
+        return Optional.ofNullable(sentence.plain()).map(words -> withPopulations(CountedNames.in(words, names), sentence))
+                .flatMap(words -> texts.read(WORD_TWICE.matcher(words).replaceAll("</b> $2")));
+    }
+
+    /** Some sentences lead to the Population that they ask for, and here all do. */
+    private String withPopulations(String sentence, Sentence parts) {
+        String words = sentence;
+        for (Parameter part : parts.parameters()) {
+            Optional<String> name = spoken.written(part.key()).filter(words::contains);
+            Optional<String> population = part.records().stream().filter(record -> record.startsWith(EFFECT + "Population_")).findFirst();
+            if (name.isPresent() && population.isPresent()) {
+                words = words.replace(name.get(), "<a=%s>%s</a>".formatted(population.get().substring(EFFECT.length()), name.get()));
+            }
+        }
+        return words;
     }
 
     /** The effect only says "the Hero the quest picks", and the Hero says which quest it is. */

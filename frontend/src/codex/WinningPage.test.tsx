@@ -52,19 +52,24 @@ describe("Victory", () => {
   it("says what each goal asks for, and what helps to plan for it", async () => {
     await openAt(page);
     expect(await screen.findByRole("heading", { level: 1, name: "Victory" })).toBeInTheDocument();
-    // The paths first, then what holds for all of them.
-    expect(screen.getByRole("main")).toHaveTextContent(/Clear Sight.*Outlast.*Start.*Plan for all goals/);
+    // First how one wins at all, then the paths, and last what holds for all of them.
+    expect(screen.getByRole("main")).toHaveTextContent(/ways to win: one of two paths \(Outshine, Outlast\).*Clear Sight.*Start/);
+    expect(screen.getByRole("main")).toHaveTextContent(/after the second Tidefall, and can change it later\. Reach both goals and hold them for 8 turns/);
     expect(under("Clear Sight")).toHaveTextContent("Research 2 lenses.These count: Ground Lens, Twin Mirror");
-    expect(under("Good Company")).toHaveTextContent("Sing with about 25 choirs of your neighbours.Owl Court cannot Parley or Bribe");
+    expect(under("Good Company")).toHaveTextContent("Sing with about 25 choirs of your neighbours.");
     expect(under("Torchlight")).toHaveTextContent("Base price of all 3: 18 Moths at Normal speed");
-    expect(under("Outlast")).toHaveTextContent("EffectTorches for AllUnlocks the District Reed Torch");
+    expect(under("Outlast")).toHaveTextContent("While you follow this pathTorches for AllUnlocks the District Reed Torch");
   });
 
-  it("says for whom a goal is harder or easier, and what quests can add", async () => {
+  it("says for whom a goal is harder or easier, and what quests can add, openly to whoever plays one of them", async () => {
+    localStorage.setItem("myGame", JSON.stringify({ faction: { key: "Faction_Reed", name: "Reed Folk" } }));
     await openAt(page);
+    expect(screen.getByRole("button", { name: "Faction exceptions" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Traits from quests" })).toHaveAttribute("aria-expanded", "false");
     expect(document.title).toBe("Victory conditions, how to win | Endless Legend 2");
     const goal = under("Good Company");
     expect(goal).toHaveTextContent("Every faction can destroy a Village and rebuild it");
+    expect(goal).toHaveTextContent("Owl Court cannot Parley or Bribe");
     expect(goal).toHaveTextContent(
       "Reed Folk: Bribe for 25% less with Sweet Talk from the Quest A Lost Slipperrebuild for free with Sweet Talk from the Quest A Lost Slipper",
     );

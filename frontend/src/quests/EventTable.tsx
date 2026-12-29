@@ -62,11 +62,8 @@ const rowOf = ({ event, faction, without = [], saysMoment, above }: ToldEvent, i
 });
 
 /** Who does not get an answer, and when the others do. */
-function exceptionIn(answer: EventChoice, faction?: Ref): ReactNode {
-  const who = forWhom(answer, faction);
-  const offered = answer.when && <span className={styles.offered}>only {answer.when}</span>;
-  return (who || offered) && <>{who}{who && offered && ", "}{offered}</>;
-}
+const exceptionIn = (answer: EventChoice, faction?: Ref): string =>
+  [forWhom(answer, faction), answer.when && `only ${answer.when}`].filter(Boolean).join(", ");
 
 function Choices({ event, faction }: Pick<ToldEvent, "event" | "faction">) {
   return (
@@ -74,7 +71,7 @@ function Choices({ event, faction }: Pick<ToldEvent, "event" | "faction">) {
       {event.answers.map((answer, index) => (
         <li key={index}>
           <p>
-            <strong>{answer.word}</strong> <small>{exceptionIn(answer, faction)}</small>
+            <strong>{answer.word}</strong> <span className="muted">{exceptionIn(answer, faction)}</span>
           </p>
           <CanGet value={faction ? isAmong([faction]) : (one) => canGet(event, one) && canGet(answer, one)}>
             {lossesFirst(answer.gives.shown.map((outcome) => ({ outcome }))).map((reward, index) => (
@@ -101,7 +98,7 @@ const InShort = ({ event: { answers }, faction }: Pick<ToldEvent, "event" | "fac
           <Fragment key={index}>
             {index > 0 && (index === answers.length - 1 ? " or " : ", ")}
             {answer.word}
-            {exception && <small> ({exception})</small>}
+            {exception && <span className="muted"> ({exception})</span>}
           </Fragment>
         );
       })}

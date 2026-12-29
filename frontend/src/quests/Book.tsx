@@ -62,7 +62,6 @@ function LoadedPart({ quest, reading, read, ruledOut }: Omit<PartProps, "stop"> 
   const before = linesOf(version?.talk?.before ?? [], as, opening.ruledOut);
   const after = linesOf(version?.talk?.after ?? [], as, before.ruledOut);
   const next = version && nextOf(quest, answer!, version);
-  const others = version && version.tasks.length > 0 && otherTasksInWords(version.tasks, answers[answer!].decided, true, era);
 
   /** The address goes along with what the reader opens, and a step back leaves the book. */
   const pick = (answer: number, version: number) => {
@@ -107,8 +106,8 @@ function LoadedPart({ quest, reading, read, ruledOut }: Omit<PartProps, "stop"> 
               <Pages lines={before.lines} />
               <OtherTalks version={version} of="before" as={as} ruledOut={opening.ruledOut} />
               <p className={styles.objective}>
-                <strong>Objective:</strong> <Objective task={version.tasks.at(0)} isAnswer={isAsked} />{" "}
-                {others && <small>{others}</small>}
+                <strong>Objective:</strong> <Objective task={version.tasks.at(0)} isAnswer={isAsked} />
+                {version.tasks.length > 0 && <span className="muted">{otherTasksInWords(version.tasks, answers[answer!].decided, era)}</span>}
               </p>
               <Pages lines={after.lines} />
               <OtherTalks version={version} of="after" as={as} ruledOut={before.ruledOut} />

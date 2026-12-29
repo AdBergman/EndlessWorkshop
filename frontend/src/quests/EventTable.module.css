@@ -15,10 +15,6 @@
   font: 700 var(--text-size)/1.4 var(--serif);
 }
 
-.offered {
-  color: var(--ink);
-}
-
 @media (max-width: 850px) {
   .answers {
     grid-template-columns: minmax(0, 1fr);

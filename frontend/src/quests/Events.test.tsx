@@ -86,7 +86,7 @@ describe("all events", () => {
     expect(answersIn("The Long Storm")).toEqual([
       "Hide Not for the Lantern Guild and the Reed Folk, only if you have not learned to hide yet, with a table" +
         "Fishing Rod, Equipment, Fishers only",
-      "Dance −1 Songs Sulking (negative), 5 turns, on the settlement of the event" +
+      "Dance Sulking (negative), 5 turns, on the settlement of the event−1 Songs" +
         "An enemy army appears: Heron Fishing Rod, Equipment, Fishers only",
     ]);
     expect(wordsOf(rowOf("The Long Storm"))).toMatch(/^The Long StormNot for the Owl CourtHide/);
@@ -100,7 +100,7 @@ describe("all events", () => {
     await openAt("/quests?view=events");
 
     expect(answersIn("The Fair")[0]).toContain("−30 Food, Dust on City−30 Dust on Camp");
-    expect(rowsOf("Events")[1][2]).toContain("−30 Food on City; −30 Dust on City; −30 Dust on Camp; Rain");
+    expect(rowsOf("Events")[1][2]).toContain("Rain (negative); −30 Food on City; −30 Dust on City; −30 Dust on Camp");
   });
 
   it("say once whom most of them leave out, and in a row only what is different", async () => {
@@ -171,7 +171,7 @@ describe("all events", () => {
     rows = [{ ...fair, answers: [{ ...fair.answers[0], gives: { shown: [drowsy], notShown: [] } }] }];
     await openAt("/quests?view=events");
 
-    expect(wordsOf(rowOf("The Fair"))).toContain("Go: This Hero cannot have a Pillow. Drowsy (positive and negative)");
+    expect(wordsOf(rowOf("The Fair"))).toContain("Go: Drowsy (positive and negative), Trait of a HeroThis Hero cannot have a Pillow.");
   });
 });
 

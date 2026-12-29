@@ -24,6 +24,9 @@ final class RichText {
     private static final Pattern END_OF_PHRASE = Pattern.compile("[\\[\\].,;:!?()\\n]");
     private static final Pattern BETWEEN_WORDS = Pattern.compile("[\\s\\-'’\\u00a0]+");
     private static final Pattern SPACES = Pattern.compile("[ \\u00a0]{2,}");
+    /** "When attacking a Infantry Unit": a few of the game's texts have the wrong one. "A one-time event" is right. */
+    private static final Pattern WRONG_ARTICLE =
+            Pattern.compile("\\b([Aa]) (?=(?:<[^>]*>)*(?!one\\b|once\\b|[Ee]u)[AEIOaeio]\\p{L})");
     private static final int WORDS_BEHIND_AN_ICON = 4;
     /** "Farms Districts", but not "District Upkeep", and not "Districts" alone. */
     private static final Pattern KIND_OF_DISTRICT = Pattern.compile("[\\s\\u00a0]*(\\p{Lu}[\\p{L}'’]*[\\s\\u00a0]+)+Districts?\\b");
@@ -38,10 +41,11 @@ final class RichText {
     }
 
     /** @return empty for a missing text, for a draft of the developers, and for one with a hole that only the running game fills */
-    Optional<List<Piece>> read(@Nullable String text) {
-        if (text == null || HOLE.matcher(text).find() || isDraft(text)) {
+    Optional<List<Piece>> read(@Nullable String written) {
+        if (written == null || HOLE.matcher(written).find() || isDraft(written)) {
             return Optional.empty();
         }
+        String text = WRONG_ARTICLE.matcher(written).replaceAll("$1n ");
         var pieces = new PieceWriter();
         Matcher mark = MARK.matcher(text);
         int position = 0;

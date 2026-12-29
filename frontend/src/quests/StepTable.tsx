@@ -11,14 +11,13 @@ import { actionPrice, actionWait, anyOf, numberInWords, textInWords } from "@/ga
 import { flatSteps } from "./chapters";
 import { KeptFold } from "./KeptFold";
 import { AllValues } from "./Outcomes";
-import { useExplains } from "./ladder";
 import { RewardList, Rewards } from "./Rewards";
-import { Titles } from "./Row";
+import { Beside, Label, Titles } from "./Row";
 import rows from "./Row.module.css";
 import type { Shared } from "./shared";
 import { StepLink } from "./StepLink";
-import { atOnceInWords, countedIn, groupsOf, ladderInWords, objectiveOf, oftenInWords, taskInWords, withoutCondition, type TaskGroup } from "./tasks";
-import { inSentence, numberOf, sameOfAll, stopInWords, valueInEra } from "./words";
+import { atOnceInWords, groupsOf, ladderInWords, objectiveOf, oftenInWords, taskInWords, withoutCondition, type TaskGroup } from "./tasks";
+import { eitherChoice, inSentence, numberOf, sameOfAll, stopInWords, valueInEra } from "./words";
 import styles from "./StepTable.module.css";
 
 interface StepTableProps {
@@ -33,15 +32,18 @@ interface StepTableProps {
 
 /** One step in the table of a story: a row for each choice, here with everything that the game says of its objectives and its rewards. */
 export function StepTable({ quest, shared, ...props }: StepTableProps) {
-  const { task, story, gives } = shared;
+  const { task, story, gives, isAll, leadsTo } = shared;
   const faction = quest.place?.faction;
   const isAsked = quest.answers.some(({ word }) => word);
-  return (
-    <div className={isAsked ? `${styles.table} ${styles.asked}` : styles.table}>
-      <Titles of={isAsked ? ["Choice", "Objective", "Reward"] : ["Objective", "Reward"]} />
-      {(task || gives) && (
-        <section className={rows.row} aria-label="With any choice">
-          <Line reward={gives && <RewardList {...gives} faction={faction} before="With any choice" />}>
+  const either = eitherChoice(quest.answers);
+  const rewards = gives && <RewardList {...gives} faction={faction} before={either} />;
+  // Nothing else stands in the column of the rewards.
+  const isBeside = isAll && leadsTo;
+  const answers = (
+    <>
+      {(task || (gives && !isBeside)) && (
+        <section className={rows.row} aria-label={either}>
+          <Line reward={!isBeside && rewards}>
             {task && <Task task={{ ...task, story }} isStorySaid={false} faction={faction} isAnswer />}
             {task && <Failure task={task} quest={quest} />}
           </Line>
@@ -50,6 +52,18 @@ export function StepTable({ quest, shared, ...props }: StepTableProps) {
       {quest.answers.map((answer, index) => (
         <Answer key={index} quest={quest} answer={answer} shared={shared} {...props} />
       ))}
+    </>
+  );
+  return (
+    <div className={[rows.list, styles.table, isAsked && styles.asked].filter(Boolean).join(" ")}>
+      <Titles of={isAsked ? ["Choice", "Objective", "Reward"] : ["Objective", "Reward"]} />
+      {isBeside ? (
+        <Beside rewards={rewards}>
+          <div>{answers}</div>
+        </Beside>
+      ) : (
+        answers
+      )}
     </div>
   );
 }
@@ -199,7 +213,6 @@ function Task({ task, before, isStorySaid, faction, isAnswer }: TaskProps) {
   const { atOnce, mostOften, territory, action, price, numbers, when, failsWhen, slip } = task;
   const story = isStorySaid ? undefined : task.story;
   const [{ era }] = useMyGame();
-  const explains = useExplains();
   const objective = objectiveOf(task, era);
   const condition = when.length > 0 && (
     <p className={styles.note}>
@@ -219,21 +232,15 @@ function Task({ task, before, isStorySaid, faction, isAnswer }: TaskProps) {
   return (
     <>
       <p className={styles.objective}>
-        {before && <span className={styles.says}>{before} </span>}
+        {before ? <span className={styles.says}>{before} </span> : <Label>Objective</Label>}
         {objective ? <GameText text={objective} /> : <NotKnown />}
-        {mostOften && !condition && <small> {oftenInWords(task)}</small>}
+        {mostOften && !condition && <span className="muted">, {oftenInWords(task)}</span>}
       </p>
       {territory && <p className={styles.note}>Territory: {territory}.</p>}
       {condition}
       {numbers.length > 0 && (
         <p className={styles.note}>
-          <strong>{ladderInWords(task)}</strong>
-          {explains(task) && (
-            <>
-              <br />
-              Rises with the {countedIn(task)} you have when the quest begins.
-            </>
-          )}
+          <strong>{ladderInWords(task)}</strong>, the first that you do not have yet when the quest begins.
         </p>
       )}
       <StoryText text={story} />
@@ -244,7 +251,7 @@ function Task({ task, before, isStorySaid, faction, isAnswer }: TaskProps) {
           {sentence}.
         </p>
       ))}
-      {slip && <p className={styles.note}>Only players who already have the trait get it. Probably a bug in the game.</p>}
+      {slip && <p className={styles.note}>The trait goes only to players who have it already.</p>}
     </>
   );
 }

@@ -94,6 +94,7 @@ thing that a page is about, such as a faction or an entry of the Codex, and for 
 One calm column is for long texts, such as dialogue, lore and explanations. An entry of the Codex has two columns in a wide window, as an
 opened row has them: at the left what the thing says and does, at the right what else has to do with it, its key and its data.
 Text that is spoken in a quest stands upright, not in italics.
+A sentence has one size to its end: a condition in it is muted, not smaller. 14 px in a text is only for a note on a line of its own.
 
 ## Words
 
@@ -137,6 +138,10 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
   is higher for them, 84 px in the opened row. Without one the small sign of its field stands there.
 - **How it works:** what is the same for all rows stands closed under the table and costs no line above it. The opened row leads there,
   and so does the search.
+- **Steps with choices** (a story): a muted line begins the step and says when it comes ("Step 2, if you chose Search in step 1"), then each
+  choice with what to do. What every choice brings stands once beside them ("Either choice: ..."), and in a row only what it brings besides
+  ("Also: ..."). The thing comes first, then its condition.
+- **Column titles** of a long page stay in view. Where the columns stand under each other, each line says what it is ("Objective: ...").
 - **A label for several lines** stands once in its cell, muted before them ("Each", "First"), or over them where the column is narrow
   (`Lines`).
 - **A cell in a narrow column** says two or three words ("Army with a Hero", "Not known"). The rest of the sentence stands muted under what the thing

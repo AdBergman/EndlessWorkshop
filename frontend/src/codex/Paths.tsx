@@ -8,24 +8,27 @@ import { ThingLink } from "@/game/ThingLink";
 import type { EffectLine, Ref } from "@/game/types";
 import type { QuestTrait, VictoryPath, WinningAnswer } from "@/game/winningTypes";
 import { Condition } from "./Condition";
+import { ForSome } from "./ForSome";
 import { mapOf, type GameMap } from "./gameMap";
-import { ordinal, turnsInWords, turnsOfTidefall } from "./winning";
+import { capital, inWords, ordinal, turnsInWords, turnsOfTidefall } from "./winning";
 import { YourMap } from "./YourMap";
 import styles from "./Paths.module.css";
 
 const and = new Intl.ListFormat("en-GB");
 
-/** The paths themselves come first, and under them what holds for all of them. */
+/** First how one wins at all, then the paths, and under them what holds for all of them. */
 export function Paths({ winning }: { winning: WinningAnswer }) {
   const { params } = useAddress();
-  const { paths, reckoning, turnsToHold } = winning;
+  const { paths, reckoning, maps } = winning;
   const byMap = paths.flatMap(({ conditions }) => conditions.filter(({ byMap }) => byMap?.rule));
+  const turns = reckoning && turnsOfTidefall(maps, reckoning.tidefall);
   return (
     <section>
       {/* The title of the page stands directly above, and each path has its own name. */}
       <h2 id="paths" tabIndex={-1} className="heard">
         Paths
       </h2>
+      <InShort winning={winning} />
       {byMap.length > 0 && <YourMap />}
       <div className={styles.cards}>
         {paths.map((path) => (
@@ -34,17 +37,10 @@ export function Paths({ winning }: { winning: WinningAnswer }) {
       </div>
       <dl className={styles.facts}>
         <dt>Start</dt>
-        <dd>{reckoning ? <Reckoning {...winning} reckoning={reckoning} /> : <NotKnown />}</dd>
-        <dt>Victory</dt>
-        <dd>
-          Reach the goals of the path and hold them for {turnsToHold ? `${turnsToHold} turns` : <NotKnown />} at Normal speed.{" "}
-          <PlaceLink id="speed">Other speeds</PlaceLink>
-          <br />
-          Plan for all goals: the game's texts disagree whether one is enough.
-        </dd>
+        <dd>{turns ? `Turn ${turnsInWords(turns)} at Normal speed, sometimes later.` : <NotKnown />}</dd>
         <dt>Change of path</dt>
         <dd>
-          Possible later, after a wait (length: <NotKnown />). The effects of a path last only while you follow it.
+          Possible after a wait (length: <NotKnown />).
         </dd>
         {reckoning && (
           <>
@@ -68,13 +64,30 @@ export function Paths({ winning }: { winning: WinningAnswer }) {
   );
 }
 
-function Reckoning({ reckoning: { event, tidefall }, maps }: { reckoning: NonNullable<WinningAnswer["reckoning"]>; maps: WinningAnswer["maps"] }) {
-  const turns = turnsOfTidefall(maps, tidefall);
+/** Every way to win in one sentence, and what one does on a path. */
+function InShort({ winning: { paths, otherWays, reckoning, turnsToHold } }: { winning: WinningAnswer }) {
+  const areTwo = paths.every(({ conditions }) => conditions.length === 2);
   return (
-    <>
-      {event}: the event where you choose a path. It comes after the {ordinal(tidefall)} Tidefall:{" "}
-      {turns ? `turn ${turnsInWords(turns)} at Normal speed, sometimes later` : <NotKnown />}.
-    </>
+    <div className={styles.short}>
+      <p>
+        {capital(inWords(paths.length + otherWays.length))} ways to win: one of {inWords(paths.length)} paths (
+        {paths.map(({ ref }) => ref.name).join(", ")})
+        {otherWays.map(({ key, name, atTheLastTurn }, index) => (
+          <Fragment key={key}>
+            {index === otherWays.length - 1 ? " or " : ", "}
+            <PlaceLink id={`condition-${key}`}>{name.replace(/ Victory$/, "")}</PlaceLink>{" "}
+            {atTheLastTurn ? "(the highest at the last turn)" : "(be the last empire)"}
+          </Fragment>
+        ))}
+        .
+      </p>
+      <p>
+        You choose a path {reckoning && `in the event ${reckoning.event}, after the ${ordinal(reckoning.tidefall)} Tidefall, `}and can change
+        it later. Reach {areTwo ? "both" : "all"} goals and hold them for {turnsToHold ? `${turnsToHold} turns` : <NotKnown />} at Normal
+        speed. <PlaceLink id="speed">Other speeds</PlaceLink>
+      </p>
+      <p className="muted">The game's own Victory screen says both: that you need all goals, and that one is enough. Plan for {areTwo ? "both" : "all"}.</p>
+    </div>
   );
 }
 
@@ -101,7 +114,7 @@ function Path({ path: { ref, text, conditions, gives, fromQuests }, map }: { pat
       {conditions.map((condition) => (
         <Condition key={condition.ref.key} condition={condition} map={map} />
       ))}
-      <p className="kicker">Effect</p>
+      <p className="kicker">While you follow this path</p>
       {gives.map(({ ref, effects, opens }) => (
         <div key={ref.key} className={styles.gives}>
           <ThingLink thing={ref} />
@@ -109,7 +122,7 @@ function Path({ path: { ref, text, conditions, gives, fromQuests }, map }: { pat
           {opens.length > 0 && <Unlocks things={opens} />}
         </div>
       ))}
-      <FromQuests traits={fromQuests} />
+      {fromQuests.length > 0 && <FromQuests traits={fromQuests} />}
     </article>
   );
 }
@@ -117,19 +130,23 @@ function Path({ path: { ref, text, conditions, gives, fromQuests }, map }: { pat
 /** One line for each group of factions that can get the same quests. */
 function FromQuests({ traits }: { traits: QuestTrait[] }) {
   const whose = [...new Set(traits.map(factionsOf))];
-  return whose.map((who) => (
-    <small key={who} className={styles.fromQuests}>
-      Quests{who && ` of ${who}`} can add:{" "}
-      {traits
-        .filter((one) => factionsOf(one) === who)
-        .map(({ trait, quest }, index) => (
-          <Fragment key={trait.key}>
-            {index > 0 && ", "}
-            <ThingLink thing={trait} /> (<ThingLink thing={quest} />)
-          </Fragment>
-        ))}
-    </small>
-  ));
+  return (
+    <ForSome title="Traits from quests" factions={traits.flatMap(({ factions }) => factions ?? [])}>
+      {whose.map((who) => (
+        <p key={who}>
+          Quests{who && ` of ${who}`} can add:{" "}
+          {traits
+            .filter((one) => factionsOf(one) === who)
+            .map(({ trait, quest }, index) => (
+              <Fragment key={trait.key}>
+                {index > 0 && ", "}
+                <ThingLink thing={trait} /> (<ThingLink thing={quest} />)
+              </Fragment>
+            ))}
+        </p>
+      ))}
+    </ForSome>
+  );
 }
 
 /** "the Order of Zelevas and custom factions". Empty: whoever plays. */

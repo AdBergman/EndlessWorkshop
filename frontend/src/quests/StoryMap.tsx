@@ -1,12 +1,13 @@
-import type { QuestRoad, QuestStep } from "@/game/questTypes";
+import type { QuestPlace, QuestRoad, QuestStep } from "@/game/questTypes";
 import { anyOf } from "@/game/words";
 import { AnswerRow } from "./AnswerRow";
 import { earlyEndsOf, endingsOf, type ChapterHead } from "./chapters";
-import { bringsNothing, linesOf, rowsOf } from "./gives";
-import { Brings, Row } from "./Row";
+import { bringsNothing, hasOwn, linesOf, rowsOf } from "./gives";
+import { Beside, Brings, Row } from "./Row";
 import { StepLink } from "./StepLink";
 import { taskInWords } from "./tasks";
-import { inSentence, placeInWords, roadInWords, sameOfAll, stopInWords, waitInWords } from "./words";
+import { eitherChoice, inSentence, placeInWords, roadInWords, sameOfAll, stepSeenFrom, stopInWords, waitInWords } from "./words";
+import table from "./Row.module.css";
 import styles from "./StoryMap.module.css";
 
 interface StoryMapProps {
@@ -16,12 +17,12 @@ interface StoryMapProps {
   meets?: boolean;
   /** They stand below something else, so their chapters have smaller titles. */
   isRoad?: true;
-  /** The answers that lead onto this road: "Search". */
-  after?: string;
+  /** What leads onto this road: "if you chose Search in step 1". */
+  onlyIf?: string;
 }
 
 /** Steps one below the other, also those of the roads where the story parts: everything of a kind stands in one column. */
-export function StoryMap({ steps, heads, meets = false, isRoad, after }: StoryMapProps) {
+export function StoryMap({ steps, heads, meets = false, isRoad, onlyIf }: StoryMapProps) {
   return (
     <ol className={styles.steps}>
       {steps.map((step, index) => (
@@ -33,7 +34,7 @@ export function StoryMap({ steps, heads, meets = false, isRoad, after }: StoryMa
           heads={heads}
           meets={meets}
           isRoad={isRoad}
-          after={index === 0 ? after : undefined}
+          onlyIf={index === 0 ? onlyIf : undefined}
         />
       ))}
     </ol>
@@ -47,37 +48,28 @@ interface StepProps extends Omit<StoryMapProps, "steps" | "meets"> {
   meets: boolean;
 }
 
-function Step({ step, before, next, heads, meets, isRoad, after }: StepProps) {
+function Step({ step, before, next, heads, meets, isRoad, onlyIf }: StepProps) {
   const { quest, place, answers, roads, comes, canBeSkipped } = step;
   const head = heads.get(quest.key);
-  const Title = isRoad ? "h3" : "h2";
+  // With nothing to choose the column of the choices is free, and the step begins in it.
+  const isOneLine = answers.length < 2 && !answers[0]?.word && !(onlyIf && !head) && !comes && !canBeSkipped;
   const goesOn = roads.some(({ steps }) => steps.length > 0) || !!next || meets;
   return (
     <li>
       {head && (
-        <Title id={head.id} tabIndex={-1}>
-          <span className="heard">Chapter</span> <b>{head.number}</b> {head.name}{" "}
-          {isRoad && place.after.length > 0 && <small>{roadInWords(place)}</small>}
-        </Title>
+        <h2 id={head.id} tabIndex={-1}>
+          <span className="muted">Chapter {head.number}</span> {head.name}{" "}
+          {isRoad && place.after.length > 0 && <span>{onlyIf ?? roadInWords(place)}</span>}
+        </h2>
       )}
-      {after && !head && (
-        <h3 className={styles.after}>
-          <span className="heard">Step</span> <b>{place.step}</b> After {after}{" "}
-          {/* A road to the end is long, and the next one begins far below the title of its chapter. */}
-          {!meets && <small>chapter {place.chapter}</small>}
-        </h3>
-      )}
-      <div className={styles.step}>
-        {!(after && !head) && (
-          <span className={styles.number} aria-hidden="true">
-            {place.step}
-          </span>
-        )}
+      <div className={isOneLine ? `${styles.step} ${styles.oneLine}` : styles.step}>
+        {/* A road to the end is long, and the next one begins far below the title of its chapter. */}
+        <StepLine step={step} onlyIf={head ? undefined : onlyIf} isFar={!meets} />
         {comes && <p>{waitInWords(comes)}.</p>}
         {canBeSkipped && <p>{skippedInWords(step, before)}</p>}
         <Answers step={step} goesOn={goesOn} meets={!!next || meets} />
       </div>
-      {roads.length > 0 && <Roads roads={roads} heads={heads} meets={!!next || meets} />}
+      {roads.length > 0 && <Roads from={place} roads={roads} heads={heads} meets={!!next || meets} />}
       {roads.length > 0 && next && (
         <p className={styles.sign}>
           {roads.length === 2 ? "Both" : `All ${roads.length}`} paths lead on to {inSentence(placeInWords(next.place))}.
@@ -85,6 +77,21 @@ function Step({ step, before, next, heads, meets, isRoad, after }: StepProps) {
       )}
       {!goesOn && answers.length > 0 && <End step={step} />}
     </li>
+  );
+}
+
+/** "Step 2, if you chose Search in step 1". It leads to the quest. Who only hears it is told the chapter and the road too. */
+function StepLine({ step, onlyIf, isFar }: { step: QuestStep; onlyIf?: string; isFar: boolean }) {
+  const { place, quest } = step;
+  const road = roadInWords(place);
+  return (
+    <h3>
+      <StepLink stop={step} id={quest.key}>
+        <span className={onlyIf && isFar ? undefined : "heard"}>Chapter {place.chapter},</span>{" "}
+        {onlyIf && isFar ? "step" : "Step"} {place.step}
+        {onlyIf ? `, ${onlyIf}` : road && <span className="heard">, {road}</span>}
+      </StepLink>
+    </h3>
   );
 }
 
@@ -98,53 +105,72 @@ function skippedInWords({ quest, place }: QuestStep, before?: QuestStep): string
   return `Comes only after ${anyOf(tasks)} in ${step}.`;
 }
 
-/** A row for each answer, and above them once what all of them bring. */
+/** A row for each answer. What all of them bring stands once, beside them. */
 function Answers({ step, goesOn, meets }: { step: QuestStep; goesOn: boolean; meets: boolean }) {
-  const { quest, answers, roads } = step;
+  const { answers, roads } = step;
   const { always, rows } = rowsOf(answers);
-  const nothing = bringsNothing(always) ? "No reward" : "No other reward";
+  // Where it ends for all, the sign below says it.
+  const lines = goesOn ? rows : rows.map((ofAnswer) => ofAnswer.map((line) => ({ ...line, ends: undefined })));
+  const isEmpty = !hasOwn(lines);
+  const isShared = answers.length > 1 && (isEmpty || !bringsNothing(always));
+  const choices = answers.map(({ word }, index) => {
+    const road = roads.find(({ after }) => after.some((one) => one === word));
+    return (
+      <AnswerRow
+        key={index}
+        step={step}
+        word={word}
+        lines={lines[index]}
+        before={isShared ? "Also" : undefined}
+        nothing={answers.length === 1 ? "No reward" : undefined}
+        later={
+          road && (
+            <>
+              <EarlyEnds road={road} />
+              {!meets && <Endings road={road} roads={roads} />}
+            </>
+          )
+        }
+      />
+    );
+  });
   return (
-    <ul>
-      {!bringsNothing(always) && <Row lines={[{ ...always, objective: "With any choice" }]} />}
-      {answers.map(({ word }, index) => {
-        const road = roads.find(({ after }) => after.some((one) => one === word));
-        return (
-          <AnswerRow
-            key={index}
-            step={step}
-            word={word}
-            // Where it ends for all, the sign below says it.
-            lines={goesOn ? rows[index] : rows[index].map((line) => ({ ...line, ends: undefined }))}
-            nothing={nothing}
-            later={
-              road && (
-                <>
-                  <EarlyEnds road={road} />
-                  {!meets && <Endings road={road} roads={roads} />}
-                </>
-              )
-            }
-            id={index === 0 ? quest.key : undefined}
-          />
-        );
-      })}
-    </ul>
+    <div className={`${table.list} ${styles.answers}`}>
+      {isShared && isEmpty ? (
+        <Beside rewards={<Brings line={always} before={eitherChoice(answers)} nothing="No reward" />}>
+          <ul>{choices}</ul>
+        </Beside>
+      ) : (
+        <ul>
+          {isShared && <Row lines={[{ ...always, before: eitherChoice(answers) }]} />}
+          {choices}
+        </ul>
+      )}
+    </div>
   );
 }
 
 interface RoadsProps extends Pick<StoryMapProps, "heads" | "meets"> {
+  /** The step that asks which one to take. */
+  from: QuestPlace;
   roads: QuestRoad[];
 }
 
 /** One below the other, each up to where they meet or to its end. */
-export const Roads = ({ roads, heads, meets = false }: RoadsProps) => (
+export const Roads = ({ from, roads, heads, meets = false }: RoadsProps) => (
   <div className={styles.roads}>
     {roads.map(({ after, steps }) => {
       const words = anyOf(after);
       if (steps.length > 0) {
         return (
           <section key={words} aria-label={`After ${words}`}>
-            <StoryMap steps={steps} heads={heads} meets={meets} isRoad after={words} />
+            <StoryMap
+              steps={steps}
+              heads={heads}
+              meets={meets}
+              isRoad
+              onlyIf={`if you chose ${words} in ${stepSeenFrom(from, steps[0].place)}`}
+            />
           </section>
         );
       }

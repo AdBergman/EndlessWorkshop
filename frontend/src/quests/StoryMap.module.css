@@ -1,10 +1,10 @@
 .steps {
   /* The room for the line, and where it runs in it. */
-  --gutter: 44px;
-  --middle: 13px;
+  --gutter: 28px;
+  --middle: 5px;
 
   position: relative;
-  container: steps / inline-size;
+  container-type: inline-size;
   list-style: none;
 }
 
@@ -23,113 +23,108 @@
   position: relative;
 }
 
-.steps > li > :is(h2, h3) {
-  display: flex;
-  align-items: baseline;
-  padding-top: 32px;
+/* The name of a chapter covers the line. */
+.steps h2 {
+  position: relative;
+  padding-block: 32px 4px;
+  background: var(--ground);
 }
 
-.steps > li:first-child > :is(h2, h3) {
+.steps > li:first-child > h2 {
   padding-top: 0;
 }
 
-/* The answers that lead to a chapter. */
-.steps > li > :is(h2, h3) small {
-  margin-left: 14px;
-  font: var(--note-size) var(--sans);
-}
-
-.steps :is(h2, h3):focus {
+.steps h2:focus {
   outline: 0;
 }
 
-/* The numbers cover the line. */
-.steps > li > :is(h2, h3) b {
-  position: relative;
-  flex: none;
-  width: calc(var(--middle) * 2);
-  margin-right: calc(var(--gutter) - var(--middle) * 2);
-  background: var(--ground);
-  text-align: center;
-  font-variant-numeric: lining-nums;
+.steps h2 > span {
+  font-weight: 400;
 }
 
-.step {
-  display: grid;
-  grid-template-columns: var(--gutter) minmax(0, 1fr);
-  margin-top: 6px;
-}
-
-.step + .step {
-  margin-top: 14px;
-}
-
-.step > * {
-  grid-column: 2;
-}
-
-.step > .number {
-  position: relative;
-  grid-column: 1;
-  grid-row: 1;
-  place-self: start;
-  width: calc(var(--middle) * 2);
-  padding-block: 10px;
-  background: var(--ground);
+/* The answers that lead to a chapter. */
+.steps h2 > :last-child:not(:first-child) {
+  margin-left: 10px;
   color: var(--muted);
-  text-align: center;
+  font: var(--text-size) var(--sans);
 }
 
-.step:has(> p) > .number {
-  padding-block: 0;
+/* All of a step leads to its quest. */
+.step {
+  position: relative;
+  margin: 0 -10px 0 calc(var(--gutter) - 10px);
+  padding: 8px 10px 4px;
 }
 
-.step > p {
-  margin-bottom: 8px;
+.step:hover {
+  background: var(--raised);
 }
 
-.step > ul {
-  container-type: inline-size;
+/* A stop on the line. */
+.step::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: calc(var(--middle) + 6px - var(--gutter));
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--ground);
+  background: var(--line, color-mix(in srgb, var(--tone, var(--rule)) 62%, var(--ground)));
+}
+
+/* Over all columns, so that nobody takes it for a choice. */
+.step h3 {
+  color: var(--muted);
+  font: var(--text-size)/1.45 var(--sans);
+}
+
+.step h3 > a {
+  text-decoration: none;
+}
+
+
+.step h3 > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.step h3 > a:focus-visible {
+  outline: 0;
+}
+
+.step h3 > a:focus-visible::after {
+  outline: var(--ring);
+  outline-offset: -2px;
+}
+
+/* What it brings leads somewhere else. */
+.answers a {
+  position: relative;
+  z-index: 1;
+}
+
+.answers > ul > li:first-child {
+  padding-top: 6px;
+}
+
+.answers ul {
   list-style: none;
 }
 
-/* The column of the answers stays empty where a step asks nothing: so what stands in it is a choice. */
 @container (min-width: 640px) {
-  .step > ul > li:not(:has(> p)) > div > div > p {
+  /* The column of the answers stays empty where a step asks nothing: so what stands in it is a choice. */
+  .answers > ul > li:not(:has(> p)) > div > div > p {
     padding-left: 132px;
   }
 }
 
-/* A row that asks nothing has nothing at its left but the words "After Search", so it stands beside them. */
-@container steps (min-width: 684px) {
-  .steps > li:has(> .after + .step > ul:first-child > li:first-child > div:first-child) {
-    display: grid;
-
-    > * {
-      grid-column: 1;
-      min-width: 0;
-    }
-
-    > :is(.after, .step) {
-      grid-row: 1;
-    }
-
-    > .after {
-      display: grid;
-      grid-template-columns: var(--gutter) 122px;
-      align-content: start;
-      font-size: var(--text-size);
-      line-height: 1.45;
-    }
-
-    > .after small {
-      grid-column: 2;
-      margin-left: 0;
-    }
-
-    > .step {
-      margin-top: 18px;
-    }
+/* The number of the step stands in the empty column. */
+@container (min-width: 668px) {
+  .oneLine h3 {
+    position: absolute;
+    top: 14px;
   }
 }
 
@@ -141,19 +136,14 @@
   background: var(--ground);
 }
 
-.roads .steps > li:first-child > h3 {
+.roads .steps > li > h2 {
   padding-top: 28px;
+  font-size: var(--name-size);
 }
 
-/* Its line begins with its first number. */
+/* Its line begins with its first step. */
 .roads .steps::before {
-  top: 40px;
-}
-
-/* The number of a step, as beside every other. A chapter has a larger one. */
-.steps > li > .after b {
-  color: var(--muted);
-  font: var(--text-size) var(--sans);
+  top: 20px;
 }
 
 .endings {
@@ -177,6 +167,6 @@
 
 @media (max-width: 850px) {
   .steps {
-    --gutter: 34px;
+    --gutter: 22px;
   }
 }

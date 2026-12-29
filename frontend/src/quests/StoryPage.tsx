@@ -22,13 +22,13 @@ import { ChooseEra } from "./ChooseEra";
 import { Failed } from "./Failed";
 import { groups, questsOf } from "./groups";
 import { KeptFold } from "./KeptFold";
-import { Explains, firstWithNumbers } from "./ladder";
 import { overPage } from "./listState";
 import { PageHead } from "./PageHead";
 import { ListButton } from "./QuestList";
 import { Titles } from "./Row";
 import { StoryMap } from "./StoryMap";
 import { inSentence, placeInWords, startInWords } from "./words";
+import rows from "./Row.module.css";
 import styles from "./StoryPage.module.css";
 
 /** The map of a story: every step on every road, with the answers, their tasks and their rewards. */
@@ -72,15 +72,15 @@ function LoadedStory({ path, faction }: { path: string; faction?: Named }) {
         description={publicRouteSeo.quests.description}
         path={storyAddress(story.faction)}
       />
-      <div className={styles.titles}>
-        <Titles of={["Choice", "Objective", "Reward"]} />
-      </div>
-      <Explains value={firstWithNumbers(flatSteps(story).flatMap(({ answers }) => answers))}>
+      <div className={rows.list}>
+        <div className={styles.titles}>
+          <Titles of={["Choice", "Objective", "Reward"]} />
+        </div>
         <CanGet value={isAmong([story.faction])}>
           <StoryMap steps={story.steps} heads={headsOf(story.steps)} />
         </CanGet>
         {story.afterFailure.length > 0 && <AfterFailure story={story} />}
-      </Explains>
+      </div>
       <OtherQuests faction={story.faction} />
     </Frame>
   );
@@ -142,7 +142,8 @@ function AfterFailure({ story }: { story: QuestStoryAnswer }) {
       className={styles.failure}
       title={
         <>
-          <strong>After a failure</strong> <small>{count === 1 ? "1 quest" : `${count} quests`}, only when a step of the story fails</small>
+          <strong>After a failure</strong>{" "}
+          <span className="muted">{count === 1 ? "1 quest" : `${count} quests`}, only when a step of the story fails</span>
         </>
       }
     >

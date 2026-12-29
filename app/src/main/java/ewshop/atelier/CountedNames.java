@@ -9,7 +9,9 @@ final class CountedNames {
     /** What can be counted, of all that stands there. Another word stays as it is: "17 Empire Population", "11 Hero Level". */
     private static final Pattern COUNTABLE =
             Pattern.compile(".*\\b(Burrow|Collectible|Curiosity|District|Extractor|House|Improvement|Stalwart|Unit|Village)");
-    private static final String NUMBER_OF = "Number of ";
+    private static final Pattern NUMBER_OF = Pattern.compile("[Nn]umber of (?=.)");
+    /** "3 [Population] Population with Divine Population" says it twice. */
+    private static final String POPULATION_WITH = "(?<=\\d )(?:\\[Population] Population|Population Unit) with (?=%s)";
 
     private CountedNames() {}
 
@@ -17,17 +19,26 @@ final class CountedNames {
         return thing.matches(".*[^aeiou]y") ? thing.replaceFirst("y$", "ies") : thing + "s";
     }
 
+    private static String singular(String things) {
+        return things.endsWith("ies") ? things.replaceFirst("ies$", "y") : things.replaceFirst("s$", "");
+    }
+
     /** @param names those that the sentence has from elsewhere. What the game has written out itself stays as it is */
     static String in(String sentence, List<String> names) {
         String words = sentence;
         for (String name : names) {
-            if (name.startsWith(NUMBER_OF)) {
-                words = words.replaceAll("(?<=\\d )" + Pattern.quote(name), Matcher.quoteReplacement(name.substring(NUMBER_OF.length())));
+            if (NUMBER_OF.matcher(name).lookingAt()) {
+                String things = NUMBER_OF.matcher(name).replaceFirst("");
+                words = words.replaceAll("(?<!\\d)1 " + Pattern.quote(name), Matcher.quoteReplacement("1 " + singular(things)))
+                        .replaceAll("(?<=\\d )" + Pattern.quote(name), Matcher.quoteReplacement(things));
+            } else if (name.endsWith(" Population")) {
+                words = words.replaceAll(POPULATION_WITH.formatted(Pattern.quote(name)), "");
             } else if (COUNTABLE.matcher(name).matches()) {
                 words = counted(words, name);
             }
         }
-        return words;
+        // Where the tiles are is said twice too.
+        return words.replaceAll("(Tiles) (in your Territories) (with .+) in Empire", "$1 $3 $2").replace(" in Empire", " in your Empire");
     }
 
     private static String counted(String sentence, String name) {

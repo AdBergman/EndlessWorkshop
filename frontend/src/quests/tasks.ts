@@ -73,28 +73,32 @@ export function caseInWords({ when, instead }: QuestTask): string | undefined {
 const noOther = "If the game cannot give that one";
 
 /** What stands instead of an objective where there is nothing to do. */
-export const atOnceInWords = (isAnswer: boolean) => (isAnswer ? "No objective: the choice decides at once." : "No objective: goes on by itself.");
+export const atOnceInWords = (isAnswer: boolean) => (isAnswer ? "No objective, the choice decides at once" : "No objective, it goes on by itself");
 
 const dependsOnTheGame = "or another objective, depending on your game";
 
+/** What goes on behind an objective: " (more if you already have that, 10 at most), or another objective". */
+export const behind = (...parts: (string | false | undefined)[]) =>
+  parts.map((part) => part && (part.startsWith("(") ? ` ${part}` : `, ${part}`)).filter(Boolean).join("");
+
 /** The same as below, without what the game asks for before it picks that one. */
-export function otherTasksInShort(tasks: QuestTask[], decided: true | undefined, explains: boolean, era?: number): string {
+export function otherTasksInShort(tasks: QuestTask[], decided: true | undefined, era?: number): string {
   const hasOther = tasks.some((task) => taskInWords(task) !== taskInWords(tasks[0]));
-  if (!hasOther || tasks.every(({ when }) => when.length === 0)) return otherTasksInWords(tasks, decided, explains, era);
-  return [priceInWords(tasks[0], era), upToInWords(tasks[0], explains), dependsOnTheGame].filter(Boolean).join(", ");
+  if (!hasOther || tasks.every(({ when }) => when.length === 0)) return otherTasksInWords(tasks, decided, era);
+  return behind(upToInWords(tasks[0]), priceInWords(tasks[0], era), dependsOnTheGame);
 }
 
 /**
- * What a row says behind the first objective: "up to 2,000, rises with your Fortification", "only with a door, otherwise another
- * objective", "most likely, or another objective, the game decides". Tasks with the same words and the same rewards are one for the player.
+ * What a row says behind the first objective: " (more if you already have that, 2,000 at most)", ", only with a door, otherwise another
+ * objective", ", most likely, or another objective, the game decides". Tasks with the same words and the same rewards are one for the player.
  */
-export function otherTasksInWords(tasks: QuestTask[], decided: true | undefined, explains: boolean, era?: number): string {
+export function otherTasksInWords(tasks: QuestTask[], decided: true | undefined, era?: number): string {
   const [first] = tasks;
   const { twins = [], others = [] } = Object.groupBy(tasks, (task) => (taskInWords(task) === taskInWords(first) ? "twins" : "others"));
   // Where two have the same words and no other is beside them, their rewards say when they come.
   const when = (others.length > 0 || twins.length === 1) && onlyIfInWords(...twins);
   const other = others.length > 0 ? [oftenInWords(first), otherwiseInWords(tasks, others, decided)] : [];
-  return [priceInWords(first, era), upToInWords(first, explains), when, ...other].filter(Boolean).join(", ");
+  return behind(upToInWords(first), priceInWords(first, era), when, ...other);
 }
 
 function otherwiseInWords(tasks: QuestTask[], others: QuestTask[], decided?: true): string {
@@ -103,7 +107,7 @@ function otherwiseInWords(tasks: QuestTask[], others: QuestTask[], decided?: tru
   return tasks.some(({ when }) => when.length > 0) ? dependsOnTheGame : "or another objective, the game decides";
 }
 
-/** The word before a task that is not the first one. "No objective: goes on by itself." is a sentence. */
+/** The word before a task that is not the first one. Not "or no objective". */
 export const beforeInWords = ({ instead, atOnce }: QuestTask) =>
   instead ? { noPlace: "or if the map has no place for it", otherwise: "otherwise" }[instead] : !atOnce && "or";
 
@@ -113,10 +117,10 @@ export function lastDrawn(tasks: QuestTask[], decided?: true): QuestTask[] {
   return [decided ? [] : usual, otherwise].filter((drawn) => drawn.length > 1).map((drawn) => drawn[drawn.length - 1]);
 }
 
-/** When one of these comes. False where one of them can always come. Without a task it stands behind a whole sentence. */
+/** When one of these comes. False where one of them can always come. */
 export function onlyIfInWords(...tasks: QuestTask[]): string | false {
   const all = new Set(tasks.flatMap(({ when }) => when));
-  return tasks.every(({ when }) => when.length > 0) && `${tasks[0].atOnce ? "Only" : "only"} ${anyOf([...all])}`;
+  return tasks.every(({ when }) => when.length > 0) && `only ${anyOf([...all])}`;
 }
 
 /** "amount by Era", behind an objective that asks for "10 to 35 Titanium". */
@@ -125,15 +129,12 @@ export function priceInWords({ objective, price }: QuestTask, era?: number): str
   return objective?.some(({ text }) => text && some.test(text)) ? decided && `amount ${decided}` : undefined;
 }
 
-/** "up to 2,000, rises with your Fortification", for those who have more. */
-export function upToInWords(task: QuestTask, explains: boolean): string | undefined {
+/** Who has the number of a task already gets the next one: "(more if you already have that, 2,000 at most)". */
+export function upToInWords(task: QuestTask): string | undefined {
   const highest = task.numbers.at(-1);
   const percent = /\d%/.test(taskInWords(task)) ? "%" : "";
-  return highest && `up to ${highest.number.toLocaleString("en")}${percent}${explains ? `, rises with your ${countedIn(task)}` : ""}`;
+  return highest && `(more if you already have that, ${highest.number.toLocaleString("en")}${percent} at most)`;
 }
-
-/** What the number of a task counts: "Fortification" of "Have at least 800 Fortification on your City for 1 turn". */
-export const countedIn = (task: QuestTask) => /[\d,]+ +(.+?)(?: on your| in Empire| for \d|\.?$)/.exec(taskInWords(task))?.[1] ?? "progress";
 
 export const oftenInWords = ({ mostOften, when }: QuestTask) => mostOften && (when.length > 0 ? "then most likely" : "most likely");
 

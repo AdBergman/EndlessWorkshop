@@ -1,0 +1,8 @@
+.rewards {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.rewards select {
+  color: var(--ink);
+}
