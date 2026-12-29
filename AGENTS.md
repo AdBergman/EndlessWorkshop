@@ -52,7 +52,7 @@ is still that one: it runs from the branch `live`, with its own rules in its own
 
 ## Other documents
 
-- `docs/active/README.md`: the index of older documents, by task. Do not read them all.
+- `docs/active/README.md`: which document for which task.
 - `docs/dependency-and-ci-maintenance.md`: dependencies, CI and GitHub access.
 - `docs/documentation-guidelines.md`: how documents are kept.
 - The owner's rules across repositories are in Atelier's

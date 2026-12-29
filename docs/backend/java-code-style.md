@@ -1,5 +1,7 @@
 # Backend Java Style Guide
 
+> **Describes the site before the rebuild.** Its code is deleted on `main` and kept under the tag `old-world`. Today: [Architecture of the rebuild](rebuild-architecture.md).
+
 Guidance for humans and AI agents working on EWShop backend Java. This is not
 enforced by Checkstyle, Spotless, Qodana, or formatter rules.
 

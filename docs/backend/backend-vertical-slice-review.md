@@ -1,5 +1,7 @@
 # Backend Vertical Slice Review
 
+> **Describes the site before the rebuild.** Its code is deleted on `main` and kept under the tag `old-world`. Today: [Architecture of the rebuild](rebuild-architecture.md).
+
 Date: 2026-06-07
 
 Status: active backend improvement backlog

@@ -1,6 +1,6 @@
 # Codex Lab | Prototype record and roadmap
 
-**Superseded on 2026-12-28.** The owner did not want this look released. The design is described in [DESIGN.md](../../DESIGN.md); this page is a record.
+**Superseded on 2026-12-28.** The owner did not want this look released. The design is described in [DESIGN.md](../../../DESIGN.md); this page is a record.
 
 Owner direction, 27 December 2026. This is the design track for the Endless Legend II rewrite. The [live Codex baseline](codex-premium-ui-design-baseline.md) still describes production. The earlier plan to keep all UI and CSS no longer applies to the rewrite. The [data handoff](https://github.com/AdBergman/ew-data/blob/main/HANDOFF.md) governs data readiness and cutover.
 
@@ -12,7 +12,7 @@ After the first look at the seven sections the owner confirmed the direction and
 
 ## Private prototypes
 
-The owner-only Sites project is **Endless Workshop · Codex Lab**. The [runnable prototype and layout guide](../../prototypes/codex-lab/README.md) are in this repository. Sites hosts the private review copy. No production route depends on these links. Opening another version starts a fresh session.
+The owner-only Sites project is **Endless Workshop · Codex Lab**. The [runnable prototype and layout guide](../../../prototypes/codex-lab/README.md) are in this repository. Sites hosts the private review copy. No production route depends on these links. Opening another version starts a fresh session.
 
 | Prototype | What to evaluate |
 | --- | --- |
@@ -21,11 +21,11 @@ The owner-only Sites project is **Endless Workshop · Codex Lab**. The [runnable
 | [03 · Necrophage paths](https://ew-codex-lab-ab27.cozy-larch-8510.chatgpt.site/#necrophages) | Follow the whole lineage, inspect any stage and compare final forms without a carousel. |
 | [04 · Navigation and sections](https://ew-codex-lab-ab27.cozy-larch-8510.chatgpt.site/#factions) | Compare seven destinations on desktop and phone. Global search spans sample categories. Factions, Heroes, Technologies and Cities use tables with inspectors. Quests has a chapter reader and Codex has a directory. |
 
-**Data boundary.** The unit views use 189 entries from [legacy units.json](../../app/src/main/resources/data/units.json) at EWShop commit `227fb06`, excluding Chosen. Names and statistics are interaction fixtures. The game export is not connected. Evolution links match legacy names within a faction. Shared requirements match text. Neither is evidence of current game rules. Class icons come from EWShop. The landscape is original concept art.
+**Data boundary.** The unit views use 189 entries from [legacy units.json](https://github.com/AdBergman/EndlessWorkshop/blob/old-world/app/src/main/resources/data/units.json) at EWShop commit `227fb06`, excluding Chosen. Names and statistics are interaction fixtures. The game export is not connected. Evolution links match legacy names within a faction. Shared requirements match text. Neither is evidence of current game rules. Class icons come from EWShop. The landscape is original concept art.
 
 ### Necrophages need a separate test
 
-The [current tier convention](../../frontend/src/lib/units/deriveUnit.ts) places Larva at **0**. [The old root selector](../../frontend/src/lib/units/necrophageRoots.ts) also keeps the shared root distinct from the first branches. Preserve that distinction without bringing the carousel back. The frozen original shows raw fixture tiers 1–4. The new roster, filters, inspector and comparison use 0–3 for this sample, calculated by walking parent links from Larva.
+The [current tier convention](https://github.com/AdBergman/EndlessWorkshop/blob/old-world/frontend/src/lib/units/deriveUnit.ts) places Larva at **0**. [The old root selector](https://github.com/AdBergman/EndlessWorkshop/blob/old-world/frontend/src/lib/units/necrophageRoots.ts) also keeps the shared root distinct from the first branches. Preserve that distinction without bringing the carousel back. The frozen original shows raw fixture tiers 1–4. The new roster, filters, inspector and comparison use 0–3 for this sample, calculated by walking parent links from Larva.
 
 The fixture contains 16 forms and seven complete paths. Test all three first choices (Necrodrone, Spitter, Feeder), then both later forks at Corrupter and Behemoth. Compare Savage Behemoth with Lurking Behemoth and return to the roster with both selected. Keep full ancestry visible even when the roster has filters. The path sheet uses the entire sample.
 

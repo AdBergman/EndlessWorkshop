@@ -1,6 +1,6 @@
 # EWShop Codex Premium UI Design Baseline
 
-Status: superseded on 2026-12-28 by [DESIGN.md](../../DESIGN.md). Kept as a record of the old site.
+Status: superseded on 2026-12-28 by [DESIGN.md](../../../DESIGN.md). Kept as a record of the old site.
 Area: Codex / Encyclopedia
 Current phase: post-DB-exporter metadata enrichment, manual UI iteration
 Owner role: EWShop product / visual UI UX / frontend tech lead
