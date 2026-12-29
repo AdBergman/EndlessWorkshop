@@ -217,7 +217,10 @@ export interface SameName {
   /** Of a status. There are two called Immobile, one for an army and one in a battle. */
   on?: StatusOn;
   inBattle?: true;
-  /** The first line that this thing does not have too. With a second one the first is a heading, "When using this Active Skill:". */
+  /**
+   * The first effect that this thing does not have too. With a second one the first is a heading, "When using this Active Skill:".
+   * Without such an effect the paragraphs of its text that this thing does not have.
+   */
   says?: EffectLine[];
   /** All that the game says about the other one it also says about this one. */
   saysNothingElse?: true;
