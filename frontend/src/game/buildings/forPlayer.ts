@@ -1,4 +1,4 @@
-import type { Adjacency, Building, District, Yield } from "@/game/cityTypes";
+import type { Adjacency, Building, BuildingLine, District, Yield } from "@/game/cityTypes";
 import { isFor } from "@/game/isFor";
 import type { MajorFaction, Ref, YieldKind } from "@/game/types";
 
@@ -26,6 +26,10 @@ export const isWasted = (kinds: YieldKind[], faction: MajorFaction | undefined):
 /** A faction gets nothing from a line that needs Districts it cannot have, or that is wasted. */
 export const isOfUse = ({ faction, canHave }: Player, districts: Ref[], kinds: YieldKind[]): boolean =>
   !isWasted(kinds, faction) && (districts.length === 0 || districts.some(canHave));
+
+/** The faction begins with a trait that takes the line away. */
+export const isTakenAway = ({ notFor }: BuildingLine, faction: MajorFaction | undefined): boolean =>
+  notFor?.some(({ key }) => key === faction?.key) ?? false;
 
 /** What it gives of one yield. */
 export const yieldsOf = (building: Building, kind: YieldKind, player: Player): Yield[] =>

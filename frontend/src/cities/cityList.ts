@@ -1,5 +1,6 @@
 import { yieldsOf, type Player } from "@/game/buildings/forPlayer";
-import type { Building, District } from "@/game/cityTypes";
+import type { Building, District, DistrictTraits } from "@/game/cityTypes";
+import { helpOf } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import type { Named } from "@/game/named";
 import { firstPrice } from "@/game/price";
@@ -63,8 +64,23 @@ export function sourcesFor({ sources, onlyFor }: Building, faction?: MajorFactio
 
 const needsPopulation = ({ sources }: Building) => sources.some((source) => source.way === "population");
 
-const isHelping = (building: Building, kind: YieldKind, player: Player) =>
-  building.saves.includes(kind) || yieldsOf(building, kind, player).length > 0;
+/** What the traits of a faction add to a District. */
+export const traitsFor = ({ traits }: District, faction?: MajorFaction): DistrictTraits | undefined =>
+  traits.find((one) => one.faction.key === faction?.key);
+
+/** What the traits of a faction add to nearly every District, and to how many of these. */
+export function addedToMost(districts: District[], faction?: MajorFaction): { line: EffectLine; amount: number }[] {
+  const lines = districts.flatMap((district) => traitsFor(district, faction)?.general ?? []);
+  const byWords = Map.groupBy(lines, ({ text }) => JSON.stringify(text));
+  return [...byWords.values()].map((same) => ({ line: same[0], amount: same.length }));
+}
+
+/** The traits of the faction make it give some. */
+const isHelpedByTraits = ({ district }: Dated, kind: YieldKind, { faction }: Player) =>
+  district !== undefined && (traitsFor(district, faction)?.lines.some((line) => helpOf(line, kind) === "gives") ?? false);
+
+const isHelping = (thing: Dated, kind: YieldKind, player: Player) =>
+  thing.building.saves.includes(kind) || yieldsOf(thing.building, kind, player).length > 0 || isHelpedByTraits(thing, kind, player);
 
 /** What passes the filters. A search also looks outside the faction and the Era. */
 function find<Thing>(
@@ -75,7 +91,7 @@ function find<Thing>(
 ): SearchResult<Thing> {
   return search(
     q,
-    things.filter((thing) => !helps || isHelping(read(thing).building, helps, player)),
+    things.filter((thing) => !helps || isHelping(read(thing), helps, player)),
     (thing) => {
       const known = read(thing);
       const first = eraOf(known, faction);
@@ -107,7 +123,11 @@ export const findDistricts = (districts: District[], filters: Filters, player: P
     building: district.building,
     district,
     alsoNamed: district.levels.flatMap(({ name }) => name ?? []),
-    alsoSays: [...district.adjacency, ...district.placement.flatMap(({ text, byGame }) => (text && byGame ? { text } : []))],
+    alsoSays: [
+      ...district.adjacency,
+      ...(player.faction ? (traitsFor(district, player.faction)?.lines ?? []) : district.traits.flatMap(({ lines }) => lines)),
+      ...district.placement.flatMap(({ text, byGame }) => (text && byGame ? { text } : [])),
+    ],
   }));
 
 /** The version of a faction shares the row of the common one while both are in the list. */
@@ -129,8 +149,8 @@ const isAside = ({ building, district }: Entry) =>
   district !== undefined && (district.builtBy !== undefined || building.effects.length + district.adjacency.length === 0);
 
 /** Of those that help: it gives nothing of the yield, it only makes something cheaper. */
-export const isSaver = ({ building }: Entry, { helps }: Filters, player: Player): boolean =>
-  helps !== undefined && yieldsOf(building, helps, player).length === 0;
+export const isSaver = (entry: Entry, { helps }: Filters, player: Player): boolean =>
+  helps !== undefined && yieldsOf(entry.building, helps, player).length === 0 && !isHelpedByTraits(entry, helps, player);
 
 const priceOf = ({ building }: Entry) => building.costs.map((cost) => firstPrice(cost).price ?? Infinity)[0] ?? Infinity;
 
@@ -154,5 +174,5 @@ export function inOrder(entries: Entry[], { helps }: Filters, player: Player): E
 /** How many more there are that a faction misses only because it cannot have the Population. */
 export const needForeignPopulation = (buildings: Building[], { faction, helps }: Filters, player: Player): number =>
   buildings.filter(
-    (building) => needsPopulation(building) && !isFor(building, faction) && (!helps || isHelping(building, helps, player)),
+    (building) => needsPopulation(building) && !isFor(building, faction) && (!helps || isHelping({ building }, helps, player)),
   ).length;

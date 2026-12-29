@@ -85,13 +85,15 @@ final class CodexReader {
 
     private final Export export;
     private final Catalogue catalogue;
+    private final EffectReader effects;
     private final ActiveReader actives;
     private final TraitReader traits;
     private final CouncilReader council;
 
-    CodexReader(Export export, Catalogue catalogue, ActiveReader actives, TraitReader traits, CouncilReader council) {
+    CodexReader(Export export, Catalogue catalogue, EffectReader effects, ActiveReader actives, TraitReader traits, CouncilReader council) {
         this.export = export;
         this.catalogue = catalogue;
+        this.effects = effects;
         this.actives = actives;
         this.traits = traits;
         this.council = council;
@@ -105,14 +107,16 @@ final class CodexReader {
         Map<String, VictoryCondition> inTheStandardGame = export.field("victoryCondition", VictoryCondition.class);
         var relations = new RelationReader(export, catalogue, traits);
         return new Facts(new StatusReader(export, catalogue, battle).read(),
-                Stream.concat(battle.relations().stream(), relations.read().stream()).toList(), relations.named(),
+                Stream.of(battle.relations(), relations.read(), new AskingReader(export, catalogue, effects, traits, battle).read())
+                        .flatMap(List::stream).toList(), relations.named(),
                 battle.rulesOfBattle(), actives(), does(battle.relations()), byRef(points.stream()),
                 byRef(export.field("eraEffect", EraEffect.class).entrySet().stream().filter(effect -> effect.getValue().era != null)
                         .map(effect -> new Numbered(effect.getKey(), effect.getValue().era))),
                 council.read(), CouncilReader.kindsOfCouncilor(export),
                 catalogue.listed(Kind.VICTORY_CONDITION).stream().filter(way -> !inTheStandardGame.containsKey(way.path()))
                         .map(Catalogue.Entry::ref).collect(toSet()),
-                sameActions(), numbers("Vision Range of a unit", VISION), numbers("Food that a population costs", BASE_FOOD_COST), peopleOfNoFaction, drafts());
+                sameActions(), numbers("Vision Range of a unit", VISION), numbers("Food that a population costs", BASE_FOOD_COST), peopleOfNoFaction,
+                new FileValueReader(export, catalogue, effects, battle).read(), drafts());
     }
 
     private Set<Ref> drafts() {

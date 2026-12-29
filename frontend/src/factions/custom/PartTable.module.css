@@ -18,8 +18,8 @@
 .part input {
   width: 20px;
   height: 20px;
-  /* The keyboard never goes to a box behind the lines that stay above and below. */
-  scroll-margin-block: 90px 140px;
+  /* The keyboard never goes to a box behind the lines that stay above. */
+  scroll-margin-block: 130px 20px;
 }
 
 .part label:has([aria-disabled]) {
@@ -28,6 +28,11 @@
 
 .part :is(label:has([aria-disabled]), [aria-disabled]) {
   cursor: not-allowed;
+}
+
+/* What the table has no column for goes on under the name, not under the box. */
+.part ~ [data-folded] {
+  padding-left: 46px;
 }
 
 /* The emblem stays beside a name of two lines. */
@@ -55,13 +60,19 @@
   display: none;
 }
 
+[data-folded] .faction {
+  display: inline-block;
+  margin-right: 10px;
+}
+
 @container list (max-width: 640px) {
   .onPhone {
     display: inline;
   }
 
+  /* A line can break between two of them, not within a name. */
   .faction {
-    display: inline;
+    display: inline-block;
     margin-right: 10px;
   }
 }

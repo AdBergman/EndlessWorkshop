@@ -159,6 +159,12 @@ class EntryPageTest {
     }
 
     @Test
+    void whatDependsOnItStandsUnderItsConditionAndWhatItKeepsAwayBesides() {
+        assertThat(words("Status_Dazzled_2")).contains("What depends on it If the target has the status Dazzled, badly: Unkind Word");
+        assertThat(words("Trait_Reed_Flattery")).contains("Not with this trait Treaties Polite Nod");
+    }
+
+    @Test
     void aPartWithoutAnythingInItIsNotThere() {
         assertThat(pages.of(rope().lore(Optional.of(text("Long ago"))).build()).code()).doesNotContain("says", "<section>")
                 .contains("</header><p class=\"way-in\">", "<p class=\"lore\">Long ago</p>");

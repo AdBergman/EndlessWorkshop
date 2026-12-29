@@ -118,6 +118,12 @@ export interface Change {
 }
 
 /** GET /api/game/info: what is true for the whole game. */
+/** A thing that can have more in the game's files, for who makes mods. */
+export interface Filed {
+  /** What GET /api/game/things/{key}/files has about it. Absent: nothing, and no page offers it. */
+  inFiles?: "values" | "onlyAskedFor";
+}
+
 export interface InfoAnswer {
   /** The version of the game that the numbers on this site come from. */
   gameVersion: string;

@@ -1,21 +1,29 @@
 package ewshop.web;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import ewshop.core.GameData;
+import ewshop.core.Hero;
 import ewshop.core.Heroes;
+import ewshop.core.codex.Codex;
+import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 class HeroesController {
-    private final Heroes heroes;
+    private final HeroesAnswer heroes;
 
-    HeroesController(GameData game) {
-        this.heroes = game.heroes();
+    HeroesController(GameData game, Codex codex) {
+        Heroes read = game.heroes();
+        heroes = new HeroesAnswer(Filed.all(read.heroes(), Hero::ref, codex), read);
     }
+
+    record HeroesAnswer(List<Filed<Hero>> heroes, @JsonUnwrapped @JsonIgnoreProperties("heroes") Heroes others) {}
 
     /** Everything that the lists of heroes and of their skills show, and one opened hero, skill or tree. */
     @GetMapping("/api/game/heroes")
-    Heroes heroes() {
+    HeroesAnswer heroes() {
         return heroes;
     }
 }

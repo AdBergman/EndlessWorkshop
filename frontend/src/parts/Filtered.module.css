@@ -29,6 +29,10 @@
   color: var(--head);
 }
 
+.left {
+  align-self: center;
+}
+
 .amount {
   margin-left: 4px;
   color: var(--orange);

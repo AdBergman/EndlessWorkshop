@@ -34,6 +34,9 @@ export function ownFactionOf(answer: CustomFactionAnswer, params: URLSearchParam
   };
 }
 
+/** Whether a player has begun. A link can also have only what is gone. */
+export const hasBegun = (params: URLSearchParams): boolean => PLACES.some((place) => params.get(place));
+
 const keysIn = (params: URLSearchParams) => [...new Set(params.get("take")?.split(",") ?? [])];
 
 /** As the address has it. */
@@ -137,6 +140,6 @@ export function costOf({ points, rosters, battleAffinities }: CustomFactionAnswe
 
 export type Cost = ReturnType<typeof costOf>;
 
-/** "85 of 100 points used, 15 left". */
+/** "85 of 100 points, 15 left". */
 export const usedInWords = ({ used, left }: { used: number; left: number }) =>
-  `${pointsInWords(used)} of ${used + left} points used, ${left < 0 ? `${-left} too many` : `${left} left`}`;
+  `${pointsInWords(used)} of ${used + left} points, ${left < 0 ? `${-left} over` : `${left} left`}`;

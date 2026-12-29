@@ -5,6 +5,7 @@ import static java.util.stream.Collectors.toMap;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import ewshop.core.GameData;
 import ewshop.core.Heading;
+import ewshop.core.codex.Codex;
 import ewshop.core.quest.Event;
 import ewshop.core.quest.EventRow;
 import ewshop.core.quest.QuestHeadings;
@@ -24,15 +25,16 @@ class EventsController {
     private final EventsAnswer index;
     private final Map<String, EventAnswer> events;
 
-    EventsController(GameData game) {
+    EventsController(GameData game, Codex codex) {
         index = new EventsAnswer(game.quests().events().stream().map(EventRow::of).toList());
         var headings = new QuestHeadings(game.quests());
-        events = game.quests().events().stream().collect(toMap(event -> event.ref().key(), event -> new EventAnswer(event, headings.of(event))));
+        events = game.quests().events().stream().collect(toMap(event -> event.ref().key(), event -> new EventAnswer(Filed.of(event, event.ref(), codex),
+                headings.of(event))));
     }
 
     record EventsAnswer(List<EventRow> events) {}
 
-    record EventAnswer(@JsonUnwrapped Event event, Heading heading) {}
+    record EventAnswer(@JsonUnwrapped Filed<Event> event, Heading heading) {}
 
     /** All that a player can get, without the talk. */
     @GetMapping

@@ -82,7 +82,7 @@ describe("all events", () => {
     expect(answersIn("The Long Storm")).toEqual([
       "Hide Not for the Lantern Guild and the Reed Folk, not always offered: only if you have not learned to hide yet and you have a table" +
         "Catches moths, too. Fishing Rod, Equipment",
-      "Dance −1 Songs Sulking, a loss, 5 turns, the settlement of the eventAn enemy army appears: Heron Catches moths, too. Fishing Rod, Equipment",
+      "Dance −1 Songs Sulking, a loss, 5 turns, on the settlement of the eventAn enemy army appears: Heron Catches moths, too. Fishing Rod, Equipment",
     ]);
     expect(wordsOf(rowOf("The Long Storm"))).toMatch(/^The Long StormNot for the Owl CourtHide/);
     expect(wordsOf(rowOf("A Visit"))).toMatch(/^A Visitwhen the Influence of a Doomwraith on a City or Camp of yours is fullOnly for the Reed Folk/);
@@ -200,8 +200,8 @@ describe("an event", () => {
   it.each<[string, Partial<Outcome>]>([
     ["Your loudest councilor loses the seat", { sort: "councilorLost", where: "your loudest councilor" }],
     ["1 Unit of the lost army dies", { sort: "unitDies", where: "the lost army" }],
-    ["−50% Health the lost army", { sort: "health", amount: { value: -50, percent: true }, where: "the lost army" }],
-    ["100 Health refilled the lost army", { sort: "health", amount: { value: 100 }, gain: true, where: "the lost army" }],
+    ["−50% Health for the lost army", { sort: "health", amount: { value: -50, percent: true }, where: "the lost army" }],
+    ["100 Health refilled for the lost army", { sort: "health", amount: { value: 100 }, gain: true, where: "the lost army" }],
     ["The wet tile becomes sterile", { sort: "tileSterile", where: "the wet tile" }],
     ["You lose the Notable Old Pike for good", { sort: "notableLost", where: "Old Pike" }],
     ["You lose the old Notable for good", { sort: "notableLost", where: "the old Notable" }],

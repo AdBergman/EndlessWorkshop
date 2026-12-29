@@ -75,13 +75,16 @@ class EffectReaderTest {
         TestGameFile.change(file, "INSERT INTO edges (from_path, json_pointer, to_path) VALUES "
                 + "('UnitAbility/Ability_Glare.json', '/DescriptorReferences/0/serializableElementName', 'Descriptor/Effect_Glare.json')");
         TestGameFile.change(file, "INSERT INTO records (path, json) VALUES ('Descriptor/Effect_Glare.json', json_object('Effects', json_array("
-                + "json_object('PropertyEffects', json_array(json_object('TargetProperty', ?), json_object('TargetProperty', ?))))))",
-                property, another == null ? property : another);
+                + "json_object('PropertyEffects', json_array(json(?), json(?))))))", change(property), change(another == null ? property : another));
 
         GameData game = GameFile.read(file);
 
         assertThat(linesOf(game, "Ability_Glare")).contains("> Ignores Varnish (really " + said + ")");
         assertThat(game.leftOut()).hasSize(said.contains(":") ? 0 : 1).allSatisfy(what -> assertThat(what).contains("of what", "Ability_Glare"));
+    }
+
+    private static String change(String property) {
+        return "{\"TargetProperty\": \"%s\", \"ToTargetOperation\": 0, \"ConstantStack\": [{\"RawValue\": 1000}]}".formatted(property);
     }
 
     /** The amount has one part, but two lines beside each other say "per". So one of them is about something else. */

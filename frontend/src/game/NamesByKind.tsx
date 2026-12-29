@@ -1,11 +1,10 @@
 import { Fragment, useState } from "react";
-import type { Owner } from "@/game/codexTypes";
-import { allOfKind } from "@/game/kinds";
-import { ThingLink } from "@/game/ThingLink";
-import type { Kind, Ref } from "@/game/types";
-import { anyOf } from "@/game/words";
-import { aThingOf } from "./words";
+import type { Owner } from "./codexTypes";
+import { allOfKind, aThingOf } from "./kinds";
 import styles from "./NamesByKind.module.css";
+import { ThingLink } from "./ThingLink";
+import type { Kind, Ref } from "./types";
+import { anyOf } from "./words";
 
 export interface NamedThing {
   ref: Owner;

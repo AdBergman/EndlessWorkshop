@@ -420,6 +420,19 @@ final class EffectReader {
         return applied.getOrDefault(path, List.of()).stream().filter(one -> List.of(places).contains(one.place)).map(Applied::target).toList();
     }
 
+    /** The same of every sort, with all that it gives. */
+    Stream<String> behind(String path) {
+        return Stream.of(applied.getOrDefault(path, List.of()).stream().map(Applied::target),
+                behindTraits.getOrDefault(path, List.of()).stream().map(Applied::target),
+                given(path).stream().flatMap(gift -> Stream.ofNullable(gift.target))).flatMap(all -> all).distinct();
+    }
+
+    /** The words for one change of an effect; empty when the site does not show them. */
+    Optional<String> wordsFor(String effect, int place) {
+        Line[] all = lines.getOrDefault(effect, new Line[0]);
+        return place < all.length && isShown(all[place]) ? Optional.ofNullable(all[place].text) : Optional.empty();
+    }
+
     /**
      * What an affinity or a trait applies, with a mark on what the game hides. It hides an effect mostly because the trait says the same in
      * other words, so this is only for what no line of the trait says. A hidden "+0 Dust" is left out: it waits for something that would
@@ -543,10 +556,12 @@ final class EffectReader {
     private Optional<EffectLine> effectLine(String text, Optional<Amount> really) {
         String words = AT_LEAST_LEVEL.matcher(OUTSIDE_BATTLE.matcher(text).replaceAll(" outside battle")).replaceAll("of level $1 or higher");
         words = ONCE_MORE_FOR_EACH.matcher(words).replaceFirst("+100% $2 for each $1");
+        words = UnknownForEachLevel.asSentence(words);
         // The rate stays on one line.
         words = AT_THIS_RATE.matcher(words)
                 .replaceFirst(rate -> Matcher.quoteReplacement(rate.group(2) + ": " + rate.group(1).replace(' ', '\u00a0')));
         return texts.read(words).map(pieces ->
-                new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really).withChange(yields.change(pieces)));
+                new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really).withChange(yields.change(pieces))
+                        .withFormula(UnknownForEachLevel.formulaOf(text)));
     }
 }

@@ -1,6 +1,6 @@
 /** The answers for the factions. The rules at the top of types.ts hold here too. */
 import type { Gift } from "./technologyTypes";
-import type { Cost, EffectLine, Ref, Source, Text } from "./types";
+import type { Cost, EffectLine, Filed, Ref, Source, Text } from "./types";
 
 /** GET /api/game/factions: enough to choose one. Both lists by name, of the minor factions the peaceful ones first. */
 export interface FactionsAnswer {
@@ -90,7 +90,7 @@ export interface MinorFactionLine {
  * GET /api/game/factions/{key} for a faction that a player can choose: everything that is only its own. Units, heroes, technologies and
  * buildings are short here; their own answers say the rest. `ref.kind` tells it from a minor faction.
  */
-export interface MajorFactionAnswer {
+export interface MajorFactionAnswer extends Filed {
   ref: Ref;
   quote: string;
   introduction: Text;
@@ -416,7 +416,7 @@ export interface UnitDifference {
 }
 
 /** GET /api/game/factions/{key} for a faction that players meet in villages. */
-export interface MinorFactionAnswer {
+export interface MinorFactionAnswer extends Filed {
   ref: Ref;
   temper: Temper;
   introduction: Text;
@@ -449,7 +449,7 @@ export interface TreatiesAnswer {
 }
 
 /** "You" is the empire that proposes it. */
-export interface Treaty {
+export interface Treaty extends Filed {
   ref: Ref;
   text?: Text;
   /** The other empire has to agree. Otherwise it is a declaration. */

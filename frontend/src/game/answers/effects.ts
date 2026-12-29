@@ -50,7 +50,7 @@ export const effects: EffectsAnswer = {
       ],
       "onlyADraft": true,
       "who": {
-        "ability": 1
+        "ability": 2
       }
     },
     {
@@ -347,6 +347,24 @@ export const effects: EffectsAnswer = {
     {
       "ref": {
         "kind": "ability",
+        "key": "Ability_Bully_Low",
+        "name": "Rude Word"
+      },
+      "group": "passiveSkill",
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "Hurts 25% more, and 3% more for each Rank"
+            }
+          ]
+        }
+      ],
+      "origin": "nothing"
+    },
+    {
+      "ref": {
+        "kind": "ability",
         "key": "UnitAbility_Hero_StrengthTrad",
         "name": "Strength"
       },
@@ -377,6 +395,19 @@ export const effects: EffectsAnswer = {
       "who": {
         "unit": 1
       }
+    },
+    {
+      "ref": {
+        "kind": "ability",
+        "key": "Ability_Bully",
+        "name": "Unkind Word"
+      },
+      "group": "passiveSkill",
+      "does": [
+        "damage",
+        "givesStatus"
+      ],
+      "origin": "nothing"
     },
     {
       "ref": {
@@ -597,6 +628,29 @@ export const effects: EffectsAnswer = {
       "text": [
         {
           "text": "Somebody has to."
+        }
+      ],
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "+1,200 Yawns"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "-20% Songs"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "-0.5 Light for each Owl with a Lamp"
+            }
+          ]
         }
       ],
       "who": {

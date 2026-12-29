@@ -28,6 +28,7 @@ class CodexControllerTest {
         AnswerFile.isUpToDate("thingAction", "ThingAnswer", "codexTypes", thing("Act_Hush").getResponse().getContentAsString());
         AnswerFile.isUpToDate("thingCouncil", "ThingAnswer", "codexTypes", thing("Council_Oil").getResponse().getContentAsString());
         AnswerFile.isUpToDate("thingPopulation", "ThingAnswer", "codexTypes", thing("Population_Owls").getResponse().getContentAsString());
+        AnswerFile.isUpToDate("thingAskedFor", "ThingAnswer", "codexTypes", thing("Status_Dazzled_2").getResponse().getContentAsString());
         AnswerFile.isUpToDate("thingTerm", "ThingAnswer", "codexTypes", thing("GameDust").getResponse().getContentAsString());
     }
 
@@ -135,6 +136,39 @@ class CodexControllerTest {
         assertThat(thing("Trait_Anybody")).bodyJson().extractingPath("$.points").isEqualTo(15);
         assertThat(thing("Win_Nap")).bodyJson().extractingPath("$.notInTheStandardGame").isEqualTo(true);
         assertThat(thing("Win_Light")).hasStatusOk().bodyJson().doesNotHavePath("$.notInTheStandardGame");
+    }
+
+    /**
+     * Only a condition names it, and those that never hold are none. That the Unkind Word brings it to whoever does not have it, is told where it
+     * says what brings it.
+     */
+    @Test
+    void aStatusSaysWhichAbilitiesAskForIt() {
+        assertThat(names("Status_Dazzled_2", "$.askedForBy[*].words")).containsExactly("If the target has the status Dazzled, badly");
+        assertThat(names("Status_Dazzled_2", "$.askedForBy[*].by[*].by.name")).containsExactly("Unkind Word");
+        assertThat(names("Status_Dazzled_2", "$.broughtBy[*].by.name")).contains("Unkind Word");
+        assertThat(thing("Status_Rumour")).bodyJson().doesNotHavePath("$.askedForBy");
+        assertThat(thing("Status_Forgotten")).bodyJson().doesNotHavePath("$.askedForBy");
+    }
+
+    /** Only the Wide Hat has the first mark. Two abilities have the other one, and that is a group without a page. */
+    @Test
+    void aMarkThatOnlyOneThingHasStandsForThisThing() {
+        assertThat(names("Ability_Hat", "$.askedForBy[*].words")).containsExactly("If the target does not have a Wide Hat");
+        assertThat(names("Status_Night_Shift", "$.askedForBy[*].by[*].by.name")).containsExactly("Rumour");
+        assertThat(thing("Status_Night_Shift")).bodyJson().doesNotHavePath("$.askedForBy[0].words");
+        assertThat(thing("Ability_Bully")).bodyJson().doesNotHavePath("$.askedForBy");
+    }
+
+    @Test
+    void aBetterAbilityTakesTheLowerOneAway() {
+        assertThat(names("Ability_Bully_Low", "$.takenAwayBy[*].by.name")).containsExactly("Unkind Word");
+    }
+
+    @Test
+    void aTraitSaysWhatCannotBeHadWithIt() {
+        assertThat(names("Trait_Reed_Flattery", "$.notWith[*].name")).contains("Polite Nod").doesNotContain("Lamp Loan");
+        assertThat(names("Trait_Anybody", "$.notWith[*].name")).contains("A Lost Slipper");
     }
 
     /** A Lamp Loan asks for the Sweet Talk. A Polite Nod is only for those who do not have it, and that is no need. */

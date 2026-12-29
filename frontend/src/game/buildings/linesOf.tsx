@@ -4,7 +4,7 @@ import { GameText } from "@/game/GameText";
 import { helpOf, yieldsIn } from "@/game/helpsWith";
 import type { EffectLine, YieldKind } from "@/game/types";
 import { UnitsOnce } from "@/game/UnitsOnce";
-import { isOfUse, isOfUseToo, type Player } from "./forPlayer";
+import { isOfUse, isOfUseToo, isTakenAway, type Player } from "./forPlayer";
 import { FromNeighbour } from "./FromNeighbour";
 import { Helping } from "./Helping";
 
@@ -34,7 +34,7 @@ export function linesOf(
 ): RowLine[] {
   return [
     ...effects
-      .filter((line) => isOfUse(player, line.districts, yieldsIn(line)))
+      .filter((line) => isOfUse(player, line.districts, yieldsIn(line)) && !isTakenAway(line, player.faction))
       .map((line) => rowLine(line, helps)),
     ...givesUnits.map(({ unit, amount }) => ({ content: <UnitsOnce unit={unit} amount={amount} />, rank: ranks.number })),
   ];

@@ -32,6 +32,8 @@ export interface FilterOption {
 export interface FilteredProps {
   /** With how much is left: "24 of 212 units". */
   title: string;
+  /** How much is left, where the title says something else. */
+  left?: string;
   tabs?: { label: string; tabs: Tab[] };
   /** The other lists of a section, where they are the way about: at the left under the filters, and open at first. */
   nav?: { name: string; content: ReactNode };
@@ -57,7 +59,7 @@ export interface FilteredProps {
 
 /** A list with its title line and its filters. These stand at the left, over the page in a small window, and are closed at first. */
 export function Filtered(props: FilteredProps) {
-  const { title, tabs, nav, inLine, filters = [], search, more, others = [], step, onChange, onReset, whole, children } = props;
+  const { title, left, tabs, nav, inLine, filters = [], search, more, others = [], step, onChange, onReset, whole, children } = props;
   const address = useAddress();
   const { params, adjust } = step ?? address;
   const change = onChange ?? adjust;
@@ -102,6 +104,7 @@ export function Filtered(props: FilteredProps) {
         {inLine}
         {on.length > 0 && (
           <ul aria-label="Filters that are on" className={styles.on}>
+            {left && <li className={styles.left}>{left}</li>}
             {on.map(({ name, words }) => (
               <li key={name}>
                 <button aria-label={`Remove the filter ${words}`} onClick={() => thenToCount(() => change({ [name]: null }))}>
@@ -134,7 +137,7 @@ export function Filtered(props: FilteredProps) {
           filterPlace
         )}
         {isSmall && over && (
-          <OverThePage key={over} id={over} name={over === "nav" ? nav!.name : "Filters"} title={title} onClose={() => setOver(undefined)}>
+          <OverThePage key={over} id={over} name={over === "nav" ? nav!.name : "Filters"} title={left ?? title} onClose={() => setOver(undefined)}>
             {over === "nav" ? nav!.content : all}
           </OverThePage>
         )}

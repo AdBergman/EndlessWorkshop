@@ -7,11 +7,12 @@ import { yieldsToChoose } from "@/game/helpsWith";
 import { oneOf } from "@/game/kinds";
 import { ThingLink } from "@/game/ThingLink";
 import { SaysNothing } from "../SaysNothing";
+import { AskedFor } from "./AskedFor";
 import { Brings } from "./Brings";
 import { Causes } from "./Causes";
 import { Head } from "./Head";
 import { howItEnds } from "./ends";
-import { NamesByKind } from "./NamesByKind";
+import { NamesByKind } from "@/game/NamesByKind";
 import { WhatEnoughOfThemBring, WhatTheyNeed } from "./OfAPopulation";
 import { Part } from "./Part";
 import { RowAbove, useIsNamed } from "./rowAbove";
@@ -34,7 +35,7 @@ export const Entry = ({ thing }: { thing: ThingAnswer }) => (
 
 /** Who has it, what brings it and what it brings, and what takes it away. */
 export function WhatItDoes({ thing }: { thing: ThingAnswer }) {
-  const { ref, spreadBy = [], takenAwayBy = [], neededBy = [], status, people } = thing;
+  const { ref, spreadBy = [], takenAwayBy = [], neededBy = [], notWith = [], askedForBy = [], status, people } = thing;
   return (
     <>
       {people && <WhatEnoughOfThemBring people={people} />}
@@ -52,9 +53,19 @@ export function WhatItDoes({ thing }: { thing: ThingAnswer }) {
           <NamesByKind things={neededBy.map((ref) => ({ ref }))} />
         </Part>
       )}
+      {notWith.length > 0 && (
+        <Part title={`Not with this ${oneOf(ref.kind).toLowerCase()}`} count={notWith.length}>
+          <NamesByKind things={notWith.map((ref) => ({ ref }))} />
+        </Part>
+      )}
       {takenAwayBy.length > 0 && (
         <Part title="What takes it away" count={takenAwayBy.length}>
           <Causes causes={takenAwayBy} status={status} how="from" />
+        </Part>
+      )}
+      {askedForBy.length > 0 && (
+        <Part title="What depends on it" count={askedForBy.flatMap(({ by }) => by).length}>
+          <AskedFor askedForBy={askedForBy} />
         </Part>
       )}
     </>

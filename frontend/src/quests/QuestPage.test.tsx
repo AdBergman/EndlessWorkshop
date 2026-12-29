@@ -107,6 +107,11 @@ describe("a quest with a choice", () => {
     expect(page().getByText(/^Both roads meet again in/)).toHaveTextContent("Both roads meet again in chapter 3, step 1.");
   });
 
+  it("has its key at the end, for who makes mods", async () => {
+    await openAt("/quests/Story_Reed_1_Next");
+    expect(page().getByText("Story_Reed_1_Next")).toBeInTheDocument();
+  });
+
   it("has no task to do, says when it can be given, and names the next task", async () => {
     await openAt("/quests/Story_Reed_1_Next");
 
@@ -313,7 +318,7 @@ describe("the rewards", () => {
     await openAt("/quests/Story_Reed_2_Loud");
     const { shown, notShown } = lines();
 
-    expect(shown).toMatch(/^What you get−1 Songs Sulking, a loss, 3 turns, Old Pike−1 Night Owls Population your capital−1 Songs/);
+    expect(shown).toMatch(/^What you get−1 Songs Sulking, a loss, 3 turns, on Old Pike−1 Night Owls Population in your capital−1 Songs/);
     expect(shown).toContain("−2 Naps+1 Yawns−1 Beds Wide Awake, a gain on the whole, 8 turns, and 1 more");
     expect(shown).toContain("If you already have it, instead: +300 Copper");
     // Nobody should learn of it only afterwards.
@@ -351,7 +356,7 @@ describe("the rewards", () => {
     const [loss] = questWithATask.answers[0].gives!.shown;
     await openWith({ gives: { shown: [learned, { ...loss, onlyIf: { text: "it is dark", factions: [] } }], notShown: [] } });
 
-    expect(lines().shown).toBe("What you getIf it is dark: −1 Songs Sulking, a loss, 3 turns, Old Pike+40 Experience");
+    expect(lines().shown).toBe("What you getIf it is dark: −1 Songs Sulking, a loss, 3 turns, on Old Pike+40 Experience");
   });
 
   it("are of no use only to somebody who can get them", async () => {

@@ -103,7 +103,7 @@ record GameWords(Addresses addresses, Set<Ref> drafts) {
         return says.strip();
     }
 
-    /** "+(level of the District × Population slots for each level) Population slot": right, and nothing for the result of a search. */
+    /** "-(8 × (level of the District - 1)) Food Required for Population Growth": right, and nothing for the result of a search. */
     static boolean isAFormula(EffectLine line) {
         return A_FORMULA.matcher(plain(line)).find();
     }

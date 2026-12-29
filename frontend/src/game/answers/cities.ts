@@ -57,7 +57,8 @@ export const cities: CitiesAnswer = {
           ]
         }
       ],
-      "levels": [ ]
+      "levels": [ ],
+      "traits": [ ]
     },
     {
       "building": {
@@ -191,6 +192,56 @@ export const cities: CitiesAnswer = {
               }
             ],
             "districts": [ ]
+          },
+          {
+            "text": [
+              {
+                "text": "Flame Honey slots on ",
+                "icon": "Flame"
+              },
+              {
+                "text": "Wicks",
+                "link": {
+                  "kind": "term",
+                  "key": "BattleWick",
+                  "name": "Wick"
+                }
+              },
+              {
+                "text": ", more with each "
+              },
+              {
+                "text": "District Level",
+                "link": {
+                  "kind": "term",
+                  "key": "GameDistrictLevel",
+                  "name": "Level"
+                }
+              },
+              {
+                "text": "; how many is not known"
+              }
+            ],
+            "districts": [ ],
+            "notFor": [
+              {
+                "kind": "majorFaction",
+                "key": "Faction_Lantern",
+                "name": "Lantern Guild"
+              }
+            ],
+            "atHigherLevels": [
+              {
+                "text": "More "
+              },
+              {
+                "text": " Honey slots",
+                "icon": "Flame"
+              },
+              {
+                "text": ", how many is not known"
+              }
+            ]
           }
         ],
         "givesUnits": [ ],
@@ -428,7 +479,51 @@ export const cities: CitiesAnswer = {
             }
           ]
         }
-      ]
+      ],
+      "traits": [
+        {
+          "faction": {
+            "kind": "majorFaction",
+            "key": "Faction_Lantern",
+            "name": "Lantern Guild"
+          },
+          "lines": [
+            {
+              "text": [
+                {
+                  "text": "Posts hold no Night Honey."
+                }
+              ]
+            },
+            {
+              "text": [
+                {
+                  "text": "+3 Wicks per "
+                },
+                {
+                  "text": "Level",
+                  "link": {
+                    "kind": "term",
+                    "key": "GameDistrictLevel",
+                    "name": "Level"
+                  }
+                }
+              ]
+            }
+          ],
+          "general": [
+            {
+              "text": [
+                {
+                  "text": "+2 Moths on Districts of level 2 or higher"
+                }
+              ],
+              "notInTooltip": true
+            }
+          ]
+        }
+      ],
+      "inFiles": "values"
     },
     {
       "building": {
@@ -541,100 +636,26 @@ export const cities: CitiesAnswer = {
         }
       ],
       "placement": [ ],
-      "levels": [ ]
-    }
-  ],
-  "notInPrices": [
-    {
-      "name": "Attic",
-      "district": {
-        "kind": "district",
-        "key": "District_HeroDen",
-        "name": "Attic"
-      }
-    },
-    {
-      "name": "Reed Torch",
-      "district": {
-        "kind": "district",
-        "key": "District_Torch",
-        "name": "Reed Torch"
-      }
-    },
-    {
-      "name": "Town Hall"
-    }
-  ],
-  "levelWeights": [
-    {
-      "name": "Attic",
-      "district": {
-        "kind": "district",
-        "key": "District_HeroDen",
-        "name": "Attic"
-      },
-      "weight": 4,
-      "onlyFor": [ ],
-      "text": [
+      "levels": [ ],
+      "traits": [
         {
-          "text": "This "
-        },
-        {
-          "text": "thing",
-          "link": {
-            "kind": "term",
-            "key": "BattleWick",
-            "name": "Wick"
-          }
-        },
-        {
-          "text": " counts as 4 things."
+          "faction": {
+            "kind": "majorFaction",
+            "key": "Faction_Reed",
+            "name": "Reed Folk"
+          },
+          "lines": [
+            {
+              "text": [
+                {
+                  "text": "+1 Whisper per Moth"
+                }
+              ]
+            }
+          ],
+          "general": [ ]
         }
       ]
-    },
-    {
-      "name": "Lamp Post",
-      "district": {
-        "kind": "district",
-        "key": "District_Post",
-        "name": "Lamp Post"
-      },
-      "weight": 2,
-      "onlyFor": [
-        {
-          "kind": "majorFaction",
-          "key": "Faction_Lantern",
-          "name": "Lantern Guild"
-        }
-      ],
-      "text": [
-        {
-          "text": "Counts as 2 things."
-        }
-      ]
-    },
-    {
-      "name": "Town Hall",
-      "weight": 2,
-      "onlyFor": [
-        {
-          "kind": "majorFaction",
-          "key": "Faction_Owl",
-          "name": "Owl Court"
-        }
-      ],
-      "text": [
-        {
-          "text": "Counts as 2 things."
-        }
-      ]
-    }
-  ],
-  "notForLevels": [
-    {
-      "kind": "district",
-      "key": "District_Torch",
-      "name": "Reed Torch"
     }
   ],
   "improvements": [
@@ -919,7 +940,8 @@ export const cities: CitiesAnswer = {
         {
           "text": "Open until the pot is empty."
         }
-      ]
+      ],
+      "inFiles": "values"
     }
   ],
   "resources": [
@@ -949,7 +971,8 @@ export const cities: CitiesAnswer = {
           "key": "Unit_Beacon",
           "name": "Beacon"
         }
-      ]
+      ],
+      "inFiles": "onlyAskedFor"
     },
     {
       "ref": {
@@ -1056,7 +1079,101 @@ export const cities: CitiesAnswer = {
           ]
         }
       ],
-      "usedBy": [ ]
+      "usedBy": [ ],
+      "inFiles": "values"
+    }
+  ],
+  "notInPrices": [
+    {
+      "name": "Attic",
+      "district": {
+        "kind": "district",
+        "key": "District_HeroDen",
+        "name": "Attic"
+      }
+    },
+    {
+      "name": "Reed Torch",
+      "district": {
+        "kind": "district",
+        "key": "District_Torch",
+        "name": "Reed Torch"
+      }
+    },
+    {
+      "name": "Town Hall"
+    }
+  ],
+  "levelWeights": [
+    {
+      "name": "Attic",
+      "district": {
+        "kind": "district",
+        "key": "District_HeroDen",
+        "name": "Attic"
+      },
+      "weight": 4,
+      "onlyFor": [ ],
+      "text": [
+        {
+          "text": "This "
+        },
+        {
+          "text": "thing",
+          "link": {
+            "kind": "term",
+            "key": "BattleWick",
+            "name": "Wick"
+          }
+        },
+        {
+          "text": " counts as 4 things."
+        }
+      ]
+    },
+    {
+      "name": "Lamp Post",
+      "district": {
+        "kind": "district",
+        "key": "District_Post",
+        "name": "Lamp Post"
+      },
+      "weight": 2,
+      "onlyFor": [
+        {
+          "kind": "majorFaction",
+          "key": "Faction_Lantern",
+          "name": "Lantern Guild"
+        }
+      ],
+      "text": [
+        {
+          "text": "Counts as 2 things."
+        }
+      ]
+    },
+    {
+      "name": "Town Hall",
+      "weight": 2,
+      "onlyFor": [
+        {
+          "kind": "majorFaction",
+          "key": "Faction_Owl",
+          "name": "Owl Court"
+        }
+      ],
+      "text": [
+        {
+          "text": "Counts as 2 things."
+        }
+      ]
+    }
+  ],
+  "notForLevels": [
+    {
+      "kind": "district",
+      "key": "District_Torch",
+      "name": "Reed Torch"
     }
   ],
   "resourceRules": {

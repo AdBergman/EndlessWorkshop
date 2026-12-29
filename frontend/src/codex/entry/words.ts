@@ -29,12 +29,6 @@ function kindInWords(kind: ListKind): string {
   return kind === "term" ? "Word of the game" : oneOf(kind);
 }
 
-/** "A Hero's skill", "An Ability". */
-export function aThingOf(kind: ListKind): string {
-  if (kind === "equipment") return "A piece of equipment";
-  return `${/^[AEIO]/.test(oneOf(kind)) ? "An" : "A"} ${oneOf(kind)}`;
-}
-
 /**
  * "the target and enemy Units beside the attacker".
  *

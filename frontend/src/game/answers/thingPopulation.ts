@@ -149,5 +149,6 @@ export const thingPopulation: ThingAnswer = {
         "name": "Long Perch"
       }
     }
-  ]
+  ],
+  "inFiles": "values"
 };

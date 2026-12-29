@@ -2,6 +2,7 @@ package ewshop.core;
 
 import java.util.List;
 import java.util.Optional;
+import lombok.With;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -11,9 +12,19 @@ import org.jspecify.annotations.Nullable;
  * @param adjacency    what its neighbours add
  * @param priceChanges what one that stands in the City does to the price of the next one there
  * @param placement    where it can stand; all of these hold
+ * @param traits       only for factions whose traits change something about it; first those about this kind of District
  */
+@With
 public record District(Building building, Optional<String> builtBy, List<Adjacency> adjacency, List<EffectLine> priceChanges,
-                       List<Rule> placement, List<Level> levels) {
+                       List<Rule> placement, List<Level> levels, List<WithTraits> traits) {
+
+    /**
+     * What the traits change that a faction begins with. What they take away stands on the lines of the building.
+     *
+     * @param lines   about this kind of District
+     * @param general about every District of the faction, or about every one of a higher level
+     */
+    public record WithTraits(Ref faction, List<EffectLine> lines, List<EffectLine> general) {}
 
     /**
      * @param of     empty for something else than a yield

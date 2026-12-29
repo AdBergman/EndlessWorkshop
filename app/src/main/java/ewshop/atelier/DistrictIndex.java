@@ -89,6 +89,11 @@ final class DistrictIndex {
         return byTag.getOrDefault(tag, List.of());
     }
 
+    /** Which levels of a District have inherited this tag. */
+    Stream<Integer> levelsWith(String tag, String district) {
+        return levelsByTag.getOrDefault(tag, List.of()).stream().filter(level -> levels.first(level).equals(district)).map(levels::number);
+    }
+
     /** The Districts that get one of these tags with a higher level. Empty when a first level has one, for then the level says nothing. */
     Optional<HigherLevels> withTagsOfHigherLevels(Collection<String> tags) {
         Map<String, IntSummaryStatistics> numbers = tags.stream().flatMap(tag -> levelsByTag.getOrDefault(tag, List.of()).stream())

@@ -34,7 +34,7 @@ export function TakeAlong({ name, table, withoutKeys, saving, ...props }: TakeAl
       <CopyButton text={() => withTabs(rows())}>
         Copy <span className={styles.more}>the table</span>
       </CopyButton>
-      {saving ?? <SaveButton onSave={() => saveAs(`${name}.csv`, toCsv(rows()))} />}
+      {saving ?? <SaveButton onSave={() => saveAs(name!, toCsv(rows()))} />}
     </div>
   );
 }

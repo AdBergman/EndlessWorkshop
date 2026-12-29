@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Costs } from "@/game/Costs";
 import { factionColor } from "@/game/factionColor";
 import { unitClassIcon } from "@/game/icons";
+import { NoFixedEra } from "@/game/NoFixedEra";
 import type { Ability, Ref } from "@/game/types";
 import type { Combat, Unit } from "@/game/unitTypes";
 import { damage } from "@/game/unitWords";
@@ -123,7 +124,7 @@ export function unitColumns({ abilities, gained, era, lines, saysFaction, onByLi
       lowestFirst: true,
       leavesBelow: onlyWide,
       sortValue: eraOf,
-      cell: (unit) => (unit.fromTheStart ? "Start" : (unit.era ?? <span className={styles.same}>None</span>)),
+      cell: (unit) => (unit.fromTheStart ? "Start" : (unit.era ?? <NoFixedEra />)),
     },
     // Prices in different currencies have no order.
     {

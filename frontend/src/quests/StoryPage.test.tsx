@@ -114,7 +114,7 @@ describe("the map of a story", () => {
     const tasks = row(/Stand at the door$/);
     expect(tasks).toMatch(/Stand at the door ?Heron joins you ?or Look through the window ?−5 to −10 Lamp Oil ?or Wait/);
     expect(tasks).toMatch(/Wait \(the game decides which\)An army appears: 2 × Heron, 2 Units/);
-    expect(row(/Use action "Hush" and pay$/)).toContain("−1 Songs Sulking, a loss, 3 turns, Old Pike");
+    expect(row(/Use action "Hush" and pay$/)).toContain("−1 Songs Sulking, a loss, 3 turns, on Old Pike");
     // The game does not show this one, and nobody should learn of it only afterwards.
     expect(row(/Use action "Hush" and pay$/)).toContain("−1 Songs Sulking, a loss, for good, hidden by the game");
   });

@@ -6,10 +6,11 @@ import { useMyGame } from "@/game/myGame";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { RowName } from "@/parts/RowName";
+import { WithoutTitle } from "@/parts/WithoutTitle";
 import { treatyIcon } from "./treatyIcons";
 import { canBeDeclaredTo, groupsOf, whyNever } from "./treatyList";
 import { TreatyNeeds } from "./TreatyNeeds";
-import { alsoIn, howLong, pricesInWords, sharedStart, withoutStart } from "./words";
+import { alsoIn, howLong, pricesInWords, sharedStart, withoutStart, type PriceLine } from "./words";
 import styles from "./TreatyTable.module.css";
 
 interface TreatyTableProps {
@@ -56,6 +57,7 @@ export function TreatyTable({ treaties, found, openKey, onOpen, opened, empty }:
       rowKey={({ treaty }) => treaty.ref.key}
       rowClass={(row) => (isClosed(row) ? styles.closed : undefined)}
       hasKeys
+      roomForKeys={1220}
       openKey={openKey}
       opened={opened}
       empty={empty}
@@ -63,12 +65,15 @@ export function TreatyTable({ treaties, found, openKey, onOpen, opened, empty }:
   );
 }
 
+/** So wide the table has to be for two columns of prices. */
+const roomForPrices = 1020;
+
 /** @param faction the one of the reader */
 const columnsFor = (onOpen: (key: string) => void, faction?: { key: string }): Column<Row>[] => [
   {
     id: "name",
     title: "Treaty",
-    wraps: 210,
+    wraps: 200,
     cell: ({ treaty, decides }) => (
       <RowName
         name={treaty.ref.name}
@@ -81,7 +86,7 @@ const columnsFor = (onOpen: (key: string) => void, faction?: { key: string }): C
   {
     id: "does",
     title: "What it does",
-    wraps: 320,
+    wraps: 270,
     place: "text",
     cell: ({ treaty: { effects }, text }) => (
       <>
@@ -93,7 +98,7 @@ const columnsFor = (onOpen: (key: string) => void, faction?: { key: string }): C
   {
     id: "needs",
     title: "What it needs first",
-    wraps: 260,
+    wraps: 215,
     place: "text",
     className: styles.needs,
     cell: ({ treaty }) => {
@@ -101,15 +106,42 @@ const columnsFor = (onOpen: (key: string) => void, faction?: { key: string }): C
       return <TreatyNeeds treaty={treaty} closed={closed} isForOthers={closed.length > 0 && !!faction && canBeDeclaredTo(treaty, faction)} />;
     },
   },
-  { id: "propose", title: "To propose", wraps: 110, place: "value", cell: ({ treaty }) => pricesInWords(treaty).toPropose.amount },
+  {
+    id: "propose",
+    title: "To propose",
+    wraps: 110,
+    leavesBelow: roomForPrices,
+    foldsInto: "needs",
+    place: "value",
+    cell: ({ treaty }) => (
+      <>
+        <WithoutTitle>
+          <span className="muted">To propose: </span>
+        </WithoutTitle>
+        {pricesInWords(treaty).toPropose.amount}
+      </>
+    ),
+  },
   {
     id: "revoke",
     title: "To revoke",
     wraps: 110,
+    leavesBelow: roomForPrices,
+    foldsInto: "needs",
     place: "value",
     cell: ({ treaty }) => {
-      const { toRevoke } = pricesInWords(treaty);
-      return treaty.toRevoke ? toRevoke.amount : <span className="muted">{toRevoke.amount}</span>;
+      const { label, amount }: PriceLine = pricesInWords(treaty).toRevoke;
+      return (
+        <>
+          {/* Without a price the words say it themselves: "Free to revoke". */}
+          {label && (
+            <WithoutTitle>
+              <span className="muted">{label}: </span>
+            </WithoutTitle>
+          )}
+          {treaty.toRevoke ? amount : <span className="muted">{amount}</span>}
+        </>
+      );
     },
   },
 ];

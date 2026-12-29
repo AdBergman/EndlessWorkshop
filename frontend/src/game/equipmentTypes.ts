@@ -1,6 +1,6 @@
 /** The answer for the tab Equipment. The rules at the top of types.ts hold here too. */
 import type { HeroNumbers } from "./heroTypes";
-import type { Ability, Ref, Source, Text } from "./types";
+import type { Ability, Filed, Ref, Source, Text } from "./types";
 
 /** GET /api/game/equipment: everything this tab shows. */
 export interface EquipmentAnswer {
@@ -14,7 +14,7 @@ export interface EquipmentAnswer {
 }
 
 /** Something that a hero wears, carries or uses up. */
-export interface Item {
+export interface Item extends Filed {
   ref: Ref;
   type: "accessory" | "armor" | "bow" | "consumable" | "exotic" | "oneHanded" | "pet" | "twoHanded";
   /** The only class of heroes that can wear it, by its name in HeroesAnswer.classes: "Archer" for every bow. Absent: every class can. */

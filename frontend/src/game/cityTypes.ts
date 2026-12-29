@@ -1,4 +1,4 @@
-import type { Cost, EffectLine, Ref, Source, Text, YieldKind } from "./types";
+import type { Cost, EffectLine, Filed, Ref, Source, Text, YieldKind } from "./types";
 
 /** GET /api/game/cities: everything the page of Districts, improvements and resources shows. */
 export interface CitiesAnswer {
@@ -27,7 +27,7 @@ export interface CitiesAnswer {
 }
 
 /** An improvement, or what a District has in common with one. */
-export interface Building {
+export interface Building extends Filed {
   /** A common improvement and the version of one faction can have the same name. Only the key tells them apart. */
   ref: Ref;
   /** The first Era in which anybody can have it. Absent: it does not come with an Era (see sources). */
@@ -60,6 +60,10 @@ export interface BuildingLine extends EffectLine {
    * Empty: it names none with a page.
    */
   districts: Ref[];
+  /** These factions begin with a trait that takes the line away. Absent: nobody does. */
+  notFor?: Ref[];
+  /** What a District says of the line at its second level and above, where the game's data does not say how much more it gives there. */
+  atHigherLevels?: Text;
 }
 
 /** One line of effects or adjacency. A line that takes something away is not here. */
@@ -76,7 +80,7 @@ export interface Yield {
 }
 
 /** At its first level. */
-export interface District {
+export interface District extends Filed {
   building: Building;
   /** Who builds it, in a sentence. Only for one that no City builds. */
   builtBy?: string;
@@ -91,6 +95,16 @@ export interface District {
     byGame?: true;
   }[];
   levels: DistrictLevel[];
+  /** What a faction's traits add, only for factions whose traits do. What they take away stands on the lines of the building, as notFor. */
+  traits: DistrictTraits[];
+}
+
+export interface DistrictTraits {
+  faction: Ref;
+  /** About this kind of District. */
+  lines: EffectLine[];
+  /** About every District of the faction, or every one of a higher level. */
+  general: EffectLine[];
 }
 
 /** What one kind of neighbour adds. */
@@ -142,7 +156,7 @@ export interface LevelWeight {
   text: Text;
 }
 
-export interface Resource {
+export interface Resource extends Filed {
   ref: Ref;
   group: "luxury" | "strategic";
   text?: Text;
