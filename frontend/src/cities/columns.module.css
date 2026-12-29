@@ -54,6 +54,13 @@ td.industry {
   display: inline;
 }
 
+/* In a narrow table the column with the limits is gone. */
+@container list (min-width: 861px) {
+  .onlyWithoutLimits {
+    display: none;
+  }
+}
+
 .newEra {
   --line: color-mix(in srgb, var(--muted) 35%, var(--rule));
 }

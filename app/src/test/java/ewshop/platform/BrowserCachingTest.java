@@ -12,6 +12,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.web.server.Compression;
+import org.springframework.core.env.Environment;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
@@ -77,5 +80,21 @@ class BrowserCachingTest {
     void aScriptIsKeptForAYearButNotTheNewsThatItIsMissing() {
         assertThat(site.get().uri("/assets/lamp-1a2b3c4d.js")).hasStatusOk().hasHeader("Cache-Control", "max-age=31536000, public, immutable");
         assertThat(site.get().uri("/assets/gone-1a2b3c4d.js")).hasStatus(404).doesNotContainHeader("Cache-Control");
+    }
+
+    /** A page shows a hundred of them. */
+    @Test
+    void anIconIsKeptForAWeekWithoutAsking() {
+        assertThat(site.get().uri("/svg/lamp.svg")).hasStatusOk().hasHeader("Cache-Control", "max-age=604800, stale-while-revalidate=2592000");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/units.html", "/assets/lamp-1a2b3c4d.js", "/svg/lamp.svg", "/api/game/units"})
+    void whatIsMadeOfTextIsSentPacked(String address, @Autowired Environment settings) {
+        Compression packed = Binder.get(settings).bind("server.compression", Compression.class).get();
+        String type = site.get().uri(address).exchange().getResponse().getContentType();
+
+        assertThat(packed.getEnabled()).isTrue();
+        assertThat(packed.getMimeTypes()).contains(type.split(";")[0]);
     }
 }

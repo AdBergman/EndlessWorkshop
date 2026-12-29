@@ -347,7 +347,11 @@ describe("the list of Districts", () => {
     expect(cell("Reed Torch", "District")).toBe("Reed Torch; Only Reed Folk; In place of Lamp Post; Level 1 only");
     expect(cell("Reed Torch", "Base yield")).toBe("–");
     expect(names()).toEqual(["Lamp Post", "Attic", "Reed Torch"]);
-    expect(cell("Attic", "Unlocked by")).toBe("A Hero builds it out of boxes.");
+    // A whole sentence has no room there, so the rest stands with what it gives, and the details say all of it.
+    expect(cell("Attic", "Unlocked by")).toBe("Hero");
+    expect(cell("Attic", "Base yield")).toMatch(/Out of boxes$/);
+    await click(button("Attic"));
+    expect(fact("Unlocked by")).toBe("A Hero builds it out of boxes.");
   });
 
   it("has what a trait of the chosen faction adds, and not what it takes away", async () => {
@@ -1066,6 +1070,22 @@ describe("Approval, a page to read", () => {
     ]);
     await act(() => router.navigate(`${at}&faction=Faction_Reed`));
     expect(rowIn("Gains", "Great Nap")).toBeUndefined();
+    // Without a time of its own it lasts as long as what follows from it, which its effect does not repeat.
+    const { turns: _, ...hum } = { ...nap, action: { ...nap.action, name: "Hum" }, inOneCity: false, gains: [{ ...nap.gains[1], turns: 7 }] };
+    others["/api/game/approval"] = { ...all, fromActions: [hum] } satisfies Approval;
+    cleanup();
+    forgetAll();
+    await openAt(`${at}&faction=Faction_Owl`);
+    const row = rowIn("Gains", "Hum")!;
+    expect([row[1], row.at(-1)]).toEqual(["Loud Stance: +1 Approval per Moth", "7 turns"]);
+  });
+
+  it("says of a Resource Booster which extractor gives the resource and how long it lasts, but no Era", async () => {
+    const honey = answer.resources.find(({ extractor }) => extractor)!;
+    answer = { ...answer, resources: [{ ...honey, booster: [raises("+15 Approval on City")] }] };
+    await openAt(at);
+    const row = rowIn("Gains", honey.ref.name)!;
+    expect(row.slice(4)).toEqual([honey.extractor!.ref.name, "not fixed", `${answer.resourceRules.booster!.turns} turns`]);
   });
 
   it("folds all that costs Approval, with how many there are", async () => {
@@ -1089,7 +1109,7 @@ describe("Approval, a page to read", () => {
     const router = await openAt(`${at}&q=nothing+like+this&era=1`);
     const gains = table("Gains");
     expect(rowsIn("Gains").map(([name]) => name)).toEqual([
-      ...["By Era 1 4", "Reed SongTechnologyOnly for the Reed Folk", "LampsTrait of the Lantern Guild", "LampsTrait of the Owl Court", "ReedsTrait of the Reed Folk"],
+      ...["By Era 1 4", "Reed SongTechnology, only for the Reed Folk", "LampsTrait of the Lantern Guild", "LampsTrait of the Owl Court", "ReedsTrait of the Reed Folk"],
       ...["From Era 2 on 2", "Bath House", "Ground LensTechnology"],
     ]);
     expect(rowIn("Gains", "Bath House")?.[1]).toMatch(/^\+8 approval ?\+3 dust$/);
