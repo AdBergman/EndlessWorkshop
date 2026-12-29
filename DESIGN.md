@@ -60,7 +60,8 @@ the rows.
    near the top of a page, where nothing above it is left to scroll back; then it moves up with its details in view.
    A row that already says everything does not open (Skills); one that opens never repeats what the row says.
    A row that opens has a small quiet arrow at its right end, and in the open row the cross stands there. A row that leads to another
-   page, or does nothing, has none. It is for the eye alone. On a phone it stands in the margin, so it takes no room from the row.
+   page, or does nothing, has none. It is for the eye alone. Up to 1240 px it stands in the margin
+   beside the row, so it takes no room from the values.
 3. **Space belongs to the data.** One small bar at the top that scrolls away, about 53 px high. No bar at the bottom, not even for a
    message. Between the bar and the table stands one line: the title line, see below. The first row (or the heading
    of the first group) begins within 175 px of the top at 1440 x 900.

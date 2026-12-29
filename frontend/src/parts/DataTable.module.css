@@ -659,7 +659,7 @@
   top: calc(var(--row-air, 10px) + 0.5lh - 6px);
 }
 
-@media (min-width: 1041px) {
+@media (min-width: 1241px) {
   .table:has(button[data-opens]) > table > * > tr:not(.group, .details) > :last-child {
     padding-right: 28px;
   }
@@ -669,8 +669,8 @@
   }
 }
 
-/* A narrow window has no room for it in a row, but in the air beside it. */
-@media (max-width: 1040px) {
+/* A narrower window has no room for it in a row, but in the air beside it. */
+@media (max-width: 1240px) {
   .table > table > tbody > tr:has(button[data-opens]) {
     position: relative;
   }
