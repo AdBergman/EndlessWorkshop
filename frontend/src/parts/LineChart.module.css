@@ -14,9 +14,15 @@
   user-select: none;
 }
 
+.key {
+  width: 30px;
+  height: 8px;
+}
+
 .box text {
   fill: var(--muted);
-  font-size: var(--note-size);
+  /* The drawing is made larger as a whole. */
+  font-size: 14PX;
   font-variant-numeric: tabular-nums;
 }
 

@@ -4,6 +4,7 @@ import ewshop.application.codex.Codex;
 import ewshop.application.heading.Heading;
 import ewshop.application.old.OldBuildings;
 import ewshop.domain.GameData;
+import ewshop.domain.Kind;
 import ewshop.domain.Piece;
 import ewshop.domain.Ref;
 import jakarta.servlet.http.HttpServletRequest;
@@ -43,10 +44,17 @@ class SitePages {
 
     private final Map<String, Heading> factions = new HashMap<>();
     private final Codex codex;
+    private final Addresses addresses;
+    private final Map<String, Integer> eras = new HashMap<>();
+    /** The table opens the resource for its extractor. */
+    private final Map<String, String> resources = new HashMap<>();
     private final OldBuildings oldBuildings;
 
-    SitePages(GameData game, Codex codex) {
+    SitePages(GameData game, Codex codex, Addresses addresses) {
         this.codex = codex;
+        this.addresses = addresses;
+        game.technologies().technologies().forEach(one -> one.era().ifPresent(era -> eras.put(one.ref().key(), era)));
+        game.cities().resources().forEach(one -> one.extractor().ifPresent(extractor -> resources.put(extractor.ref().key(), one.ref().key())));
         this.oldBuildings = OldBuildings.of(game);
         game.majorFactions().forEach(faction -> addFaction(faction.ref(), "Faction, playstyle and traits", faction.summary()));
         game.minorFactions().forEach(faction -> addFaction(faction.ref(), "Minor faction", faction.introduction()));
@@ -63,10 +71,20 @@ class SitePages {
     }
 
     @GetMapping({SECTION, SECTION + "/"})
-    ModelAndView section(@PathVariable String section, @RequestParam(defaultValue = "") String view, HttpServletRequest request) {
+    ModelAndView section(@PathVariable String section, @RequestParam(defaultValue = "") String view, @RequestParam(defaultValue = "") String open,
+                         HttpServletRequest request) {
         String address = "/" + section + "?view=" + view;
-        return Optional.ofNullable(LISTS.get(address)).map(list -> PageHead.of(list, address).in(section, request))
+        Optional<Heading> list = Optional.ofNullable(LISTS.get(address));
+        return rowOf(section, resources.getOrDefault(open, open)).or(() -> list)
+                .map(heading -> PageHead.of(heading, list.isPresent() ? address : "/" + section).in(section, request))
                 .orElseGet(() -> new ModelAndView("forward:/" + section + ".html"));
+    }
+
+    /** What is open in the table of this page. The address in the head stays that of the page, for the row is only a view of it. */
+    private Optional<Heading> rowOf(String section, String open) {
+        return codex.find(open).filter(entry -> entry.ref().kind() != Kind.HERO_SKILL_TREE)
+                .filter(entry -> addresses.of(entry.ref()).matches("/" + section + "\\?(.*&)?open=.*"))
+                .map(entry -> EntryHeading.of(entry, Optional.ofNullable(eras.get(open))));
     }
 
     @GetMapping({"/factions/{key}", "/factions/{key}/"})

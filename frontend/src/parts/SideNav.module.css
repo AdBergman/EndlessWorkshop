@@ -101,7 +101,7 @@
   position: absolute;
   top: calc(100% + 5px);
   left: 0;
-  width: max(100%, 250px);
+  width: max(100%, min(250px, 100vw - 2 * var(--pad)));
   max-height: calc(100vh - 80px);
   overflow-y: auto;
   padding: 14px 12px;
@@ -129,4 +129,21 @@
 /* A count. */
 .popup li a > small {
   margin-left: auto;
+}
+
+/* A long name takes two lines, and on the narrowest there is no arrow beside it. */
+@media (max-width: 359px) {
+  .popup button span:first-child {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 320px) {
+  .popup button span:last-child {
+    display: none;
+  }
+
+  * + .popup {
+    flex: 1 1 auto;
+  }
 }

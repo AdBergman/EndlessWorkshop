@@ -30,7 +30,7 @@ thead .head {
 }
 
 /* The words over a column are longer than its numbers. Read downwards they leave room for all columns. */
-@container list (max-width: 1080px) {
+@container list (max-width: 1155px) {
   thead .beside.beside {
     height: 116px;
     padding: 8px var(--air);

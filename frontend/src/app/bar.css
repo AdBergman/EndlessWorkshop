@@ -40,6 +40,11 @@
   text-decoration: none;
 }
 
+.site-brand img {
+  width: 28px;
+  height: 28px;
+}
+
 .site-brand span {
   background: linear-gradient(90deg, #e67328, #e65c1f, #eb8c4d);
   background-clip: text;
@@ -116,6 +121,8 @@
 
 .site-search svg {
   display: none;
+  width: 18px;
+  height: 18px;
 }
 
 /* What one plays. */
@@ -277,5 +284,17 @@
 @media (max-width: 359px) {
   .site-brand span {
     display: none;
+  }
+}
+
+/* A phone with very large letters. What has no room goes to a second line. */
+@media (max-width: 320px) {
+  .site-bar {
+    flex-wrap: wrap;
+  }
+
+  .site-menu,
+  .site-mine {
+    padding-inline: 5px;
   }
 }

@@ -270,6 +270,7 @@ describe("the heroes", () => {
     await click(button("Hero"));
     expect(shown().slice(0, 3)).toEqual(["Amber", "Bulrush", "Ember"]);
     expect(rowOf("Bulrush").name).toBe("Bulrush Reed Folk");
+    expect(screen.getAllByText("bold")).toHaveLength(1);
     await click(button("By faction"));
     expect(shown()[0]).toBe("Lantern Guild 3");
   });

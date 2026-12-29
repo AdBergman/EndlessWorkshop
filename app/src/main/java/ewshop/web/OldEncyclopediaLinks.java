@@ -1,5 +1,7 @@
 package ewshop.web;
 
+import static java.util.Map.entry;
+
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.util.Map;
@@ -19,8 +21,17 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 @Controller
 class OldEncyclopediaLinks {
     private static final String CODEX = "/codex";
-    /** Its lists of what has pages today. */
-    private static final Map<String, String> LISTS = Map.of("factions", "/factions", "minorfactions", "/factions?view=minor", "quests", "/quests");
+    /** Where its lists are today. The bonuses are in several. The same as in {@code App.tsx} for the old Codex. */
+    private static final Map<String, String> LISTS = Map.ofEntries(
+            entry("abilities", "/codex?view=effects&kind=ability"), entry("actions", "/codex?kind=action"),
+            entry("counciloreffects", "/codex?kind=councilorEffect"), entry("councilors", "/codex?kind=notable"),
+            entry("diplomatictreaties", "/factions?view=treaties"), entry("districts", "/cities?view=districts"),
+            entry("equipment", "/heroes?view=equipment"), entry("extractors", "/cities?view=resources"), entry("factions", "/factions"),
+            entry("heroes", "/heroes"), entry("improvements", "/cities"), entry("minorfactions", "/factions?view=minor"),
+            entry("naturalwonders", "/codex?kind=pointOfInterest"), entry("partnereffects", "/codex?kind=partnerEffect"),
+            entry("populations", "/codex?kind=population"), entry("quests", "/quests"), entry("resources", "/cities?view=resources"),
+            entry("tech", "/tech"), entry("traits", "/codex?kind=trait"), entry("units", "/units"),
+            entry("victoryconditions", "/codex?view=winning"), entry("victorypaths", "/codex?view=winning"));
 
     private final Addresses addresses;
 

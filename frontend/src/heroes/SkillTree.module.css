@@ -1,6 +1,6 @@
 .tree {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
   align-items: start;
   gap: 32px 48px;
   padding: 10px 10px 0;

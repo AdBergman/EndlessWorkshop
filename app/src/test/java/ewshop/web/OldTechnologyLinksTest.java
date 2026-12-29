@@ -16,7 +16,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 class OldTechnologyLinksTest {
     private static final GameData GAME = GameFile.read(TestGameFile.create());
 
-    private final MockMvcTester site = MockMvcTester.of(new OldTechnologyLinks(GAME), new SitePages(GAME, Codex.of(GAME)));
+    private final MockMvcTester site = MockMvcTester.of(new OldTechnologyLinks(GAME), new SitePages(GAME, Codex.of(GAME), new Addresses(GAME)));
 
     @ParameterizedTest
     @CsvSource({

@@ -14,7 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 
-/** What an entry of the Codex is called outside of itself. The browser says the same: {@code EntrySeo.tsx}. */
+/** What an entry of the Codex or a row of a table is called outside of itself. The browser has the same titles: {@code titles.ts}. */
 final class EntryHeading {
     /** For what the game says nothing about. */
     static final String OF_THE_CODEX =
@@ -22,24 +22,30 @@ final class EntryHeading {
     /** A phone cuts at the right. */
     private static final int MOST_LETTERS_OF_A_TITLE = 60;
     /** Of these several factions have one with the same name. */
-    private static final Set<Kind> SHARE_NAMES = Set.of(Kind.FACTION_ACTION, Kind.TRAIT);
+    private static final Set<Kind> SHARE_NAMES = Set.of(Kind.FACTION_ACTION, Kind.IMPROVEMENT, Kind.TECHNOLOGY, Kind.TRAIT);
+    private static final Set<Kind> WITH_THEIR_FACTION = Set.of(Kind.HERO, Kind.UNIT);
     private static final Set<Kind> OF_HEROES = Set.of(Kind.HERO, Kind.HERO_SKILL, Kind.HERO_SKILL_TREE);
 
     private EntryHeading() {}
 
     static Heading of(Entry entry) {
-        return new Heading(titleOf(entry), Heading.cut(descriptionOf(entry)));
+        return of(entry, Optional.empty());
+    }
+
+    /** @param era of a technology in the table, which has them by Era */
+    static Heading of(Entry entry, Optional<Integer> era) {
+        return new Heading(titleOf(entry, era.map(number -> ", Era " + number).orElse("")), Heading.cut(descriptionOf(entry)));
     }
 
     /** "Swarm · Ability", "Evensong · Reed Folk Trait". */
-    private static String titleOf(Entry entry) {
+    private static String titleOf(Entry entry, String era) {
         String name = entry.ref().name();
         Kind kind = entry.ref().kind();
         if (kind == Kind.TERM) {
             return Heading.titled(name + " explained");
         }
-        String whose = entry.faction().filter(_ -> SHARE_NAMES.contains(kind) && hasANamesake(entry)).map(faction -> faction.name() + " ").orElse("");
-        String title = Heading.titled(name + " · " + whose + (isASkillOfHeroes(entry) ? "Hero Skill" : KindNames.of(kind).one()));
+        String whose = entry.faction().filter(_ -> WITH_THEIR_FACTION.contains(kind) || SHARE_NAMES.contains(kind) && hasANamesake(entry)).map(faction -> faction.name() + " ").orElse("");
+        String title = Heading.titled(name + " · " + whose + (isASkillOfHeroes(entry) ? "Hero Skill" : KindNames.of(kind).one()) + era);
         return kind == Kind.STATUS && title.length() > MOST_LETTERS_OF_A_TITLE ? Heading.titled(name) : title;
     }
 
@@ -49,7 +55,7 @@ final class EntryHeading {
 
     private static boolean isASkillOfHeroes(Entry entry) {
         List<Kind> owners = entry.whoHas().stream().flatMap(List::stream).map(Owner::kind).toList();
-        return entry.ref().kind() == Kind.ABILITY && owners.contains(Kind.HERO_SKILL) && OF_HEROES.containsAll(owners);
+        return entry.ref().kind() == Kind.HERO_SKILL || entry.ref().kind() == Kind.ABILITY && owners.contains(Kind.HERO_SKILL) && OF_HEROES.containsAll(owners);
     }
 
     /** What the game says, then what it does. A line of the tooltip that is wrong is not for other sites. */
