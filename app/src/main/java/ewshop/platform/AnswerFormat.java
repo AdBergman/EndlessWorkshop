@@ -43,24 +43,21 @@ import org.springframework.web.context.request.NativeWebRequest;
 import org.springframework.web.servlet.config.annotation.ContentNegotiationConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/**
- * How an answer says "not known" and "none": a null is written, an empty Optional is left out. The old answers hold no Optional, so
- * nothing changes for them.
- */
+/** How an answer says "not known" and "none": a null is written, an empty Optional is left out. */
 @Configuration
 class AnswerFormat implements WebMvcConfigurer {
 
     /**
-     * The new addresses answer in JSON, whatever a visitor asks for: a library on our classpath can also write YAML, and a browser or a
-     * cache may keep an answer for a year. The old addresses still look at what is asked for.
+     * The game data is answered in JSON, whatever a visitor asks for: a library on our classpath can also write YAML, and a browser or a
+     * cache may keep an answer for a year.
      */
     @Override
     public void configureContentNegotiation(ContentNegotiationConfigurer formats) {
         var asked = new HeaderContentNegotiationStrategy();
-        formats.strategies(List.of(request -> isNew(request) ? ContentNegotiationStrategy.MEDIA_TYPE_ALL_LIST : asked.resolveMediaTypes(request)));
+        formats.strategies(List.of(request -> isAboutTheGame(request) ? ContentNegotiationStrategy.MEDIA_TYPE_ALL_LIST : asked.resolveMediaTypes(request)));
     }
 
-    private static boolean isNew(NativeWebRequest request) {
+    private static boolean isAboutTheGame(NativeWebRequest request) {
         return request.getNativeRequest(HttpServletRequest.class).getRequestURI().startsWith("/api/game/");
     }
 

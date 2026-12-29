@@ -16,16 +16,10 @@ class AnswerFormatTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"application/yaml", "application/xml", "text/html", "not a format"})
-    void theNewAnswersAreJsonWhateverIsAskedFor(String format) {
+    void anAnswerIsJsonWhateverIsAskedFor(String format) {
         assertThat(site.get().uri("/api/game/units").header("Accept", format)).hasStatusOk().hasContentTypeCompatibleWith(MediaType.APPLICATION_JSON);
         assertThat(site.get().uri("/api/game/things/nothing/preview").header("Accept", format)).hasStatus(404)
                 .hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
-    }
-
-    @Test
-    void theOldAnswersStillLookAtWhatIsAskedFor() {
-        assertThat(site.get().uri("/api/units").header("Accept", "application/yaml")).hasStatusOk()
-                .hasContentTypeCompatibleWith(MediaType.APPLICATION_YAML);
     }
 
     @Test
