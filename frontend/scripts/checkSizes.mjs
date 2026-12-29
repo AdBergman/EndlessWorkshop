@@ -4,7 +4,10 @@ import { gzipSync } from "node:zlib";
 
 const DIST = process.argv[2] ?? "dist";
 const MOST_KB_FOR_EVERY_PAGE = 110;
-const MOST_KB_FOR_ONE_PAGE_ON_TOP = 42;
+/** All that a first look at a page loads, with what every page needs and what it shares with others. */
+const MOST_KB_FOR_ONE_PAGE = 142;
+/** Each file is one more round to the server. See the groups in vite.config.ts. */
+const MOST_FILES_FOR_ONE_PAGE = 20;
 /** Pages of the site before the rebuild. They go, and nobody makes them smaller. */
 const OLD_PAGES = ["AdminImportPage", "CodexPage", "GameSummaryPage"];
 
@@ -26,19 +29,22 @@ const packed = (files) => [...files].reduce((sum, file) => sum + gzipSync(read(f
 const problems = [];
 function check(what, files, most) {
   const size = packed(files);
-  console.log(`${size.toFixed(1).padStart(6)} KB of ${most}  ${what}`);
+  console.log(`${size.toFixed(1).padStart(6)} KB of ${most} in ${String(files.size).padStart(2)} files  ${what}`);
   if (size > most) problems.push(`${what} loads ${size.toFixed(1)} KB of script, and ${most} KB is the most.`);
+  if (files.size > MOST_FILES_FOR_ONE_PAGE) problems.push(`${what} loads ${files.size} scripts, and ${MOST_FILES_FOR_ONE_PAGE} is the most.`);
 }
 
 const pages = readdirSync(DIST).filter((file) => file.endsWith(".html"));
-const forAll = withImports(pages.flatMap((page) => found(readFileSync(`${DIST}/${page}`, "utf8"), /src="\/assets\/([^"]+\.js)"/g)));
+const scriptsOf = (page) => found(readFileSync(`${DIST}/${page}`, "utf8"), /src="\/assets\/([^"]+\.js)"/g);
+const forAll = withImports(pages.flatMap(scriptsOf));
 check("every page", forAll, MOST_KB_FOR_EVERY_PAGE);
 
 const later = new Set([...forAll].flatMap((file) => found(read(file), /import\(["'`]\.\/([^"'`]+\.js)["'`]\)/g)));
 for (const page of [...later].filter((file) => !OLD_PAGES.includes(nameOf(file))).sort()) {
-  check(nameOf(page), [...withImports([page])].filter((file) => !forAll.has(file)), MOST_KB_FOR_ONE_PAGE_ON_TOP);
+  check(nameOf(page), withImports([page], new Set(forAll)), MOST_KB_FOR_ONE_PAGE);
 }
 
+if (scriptsOf("encyclopedia.html").length) problems.push("The encyclopedia is read without a script, and now its page loads one.");
 if (later.size === 0) problems.push("No page was found that is loaded on its own. Has the build another form now?");
 problems.forEach((problem) => console.error(problem));
 process.exitCode = problems.length ? 1 : 0;

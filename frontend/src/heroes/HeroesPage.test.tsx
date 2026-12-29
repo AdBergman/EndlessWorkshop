@@ -50,7 +50,7 @@ const choose = (title: string, name: string) =>
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const box = () => screen.getByRole("searchbox");
 /** An icon stands between two spaces. */
-const wordsOf = (element: Element) => element.textContent?.replaceAll("  ", " ").trim();
+const wordsOf = (element: Element) => element.textContent?.replace(/\s+/g, " ").trim();
 const linesOf = (table: string) => within(screen.getByRole("table", { name: table })).getAllByRole("row").slice(1);
 /** Every line of the table: the heading of a group, or only the name of a hero. */
 const shown = () => linesOf("Heroes").map((row) => wordsOf(row.querySelector("[data-opens]") ?? row));

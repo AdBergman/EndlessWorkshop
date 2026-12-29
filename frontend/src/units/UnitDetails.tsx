@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { abilityIcon } from "@/game/abilityIcons";
-import { goodAgainst, weakAgainst, withoutBonuses } from "@/game/against";
+import { goodAgainst, lossBesideEnemy, weakAgainst, withoutBonuses } from "@/game/against";
 import { Classes, OneClass } from "@/game/Classes";
 import { Costs } from "@/game/Costs";
 import { EffectLines, GameText } from "@/game/GameText";
@@ -12,7 +12,7 @@ import { useMyGame } from "@/game/myGame";
 import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ability, Active, Ref } from "@/game/types";
-import type { ClassBonus, Unit, UnitClass } from "@/game/unitTypes";
+import type { Fight, Unit, UnitClass } from "@/game/unitTypes";
 import { WithStatusWords } from "@/game/WithStatusWords";
 import { Icon } from "@/parts/Icon";
 import { Facts, ForModders } from "@/parts/Opened";
@@ -30,7 +30,7 @@ interface UnitDetailsProps {
   raw: Unit;
   classes: UnitClass[];
   abilities: Map<string, Ability>;
-  classBonuses: ClassBonus[];
+  fight: Pick<Fight, "classBonuses" | "besideEnemy">;
   gained: Gained;
   /** The Era of the filters. */
   era?: number;
@@ -95,7 +95,7 @@ export function UnitDetails(props: UnitDetailsProps) {
               <Icon src={unitClassIcon(unit.unitClass.key) ?? ""} className={styles.sign} />
               <div>
                 <h3>Every {unit.unitClass.name} Unit</h3>
-                <EffectLines effects={ofClass} />
+                <EffectLines effects={ofClass} never={unitClass?.never} />
               </div>
             </li>
           )}
@@ -139,7 +139,7 @@ interface UnitFactsProps extends UnitDetailsProps {
   saysClass: boolean;
 }
 
-function UnitFacts({ unit, units, classBonuses, era: wantedEra, onOpen, sharing, saysClass }: UnitFactsProps) {
+function UnitFacts({ unit, units, fight, era: wantedEra, onOpen, sharing, saysClass }: UnitFactsProps) {
   const { addressWith } = useAddress();
   const era = priceEra(unit, wantedEra);
   const before = unit.path.at(-2);
@@ -185,8 +185,15 @@ function UnitFacts({ unit, units, classBonuses, era: wantedEra, onOpen, sharing,
           ),
         ],
         ["Class", saysClass && <OneClass of={unit.unitClass} />],
-        ["Good against", <Classes of={goodAgainst(unit.unitClass, classBonuses)} says="more Damage to them" />],
-        ["Weak against", <Classes of={weakAgainst(unit.unitClass, classBonuses)} says="more Damage from them" />],
+        [
+          "Good against",
+          <Classes
+            of={goodAgainst(unit.unitClass, fight.classBonuses)}
+            says="more Damage to them"
+            besideEnemy={lossBesideEnemy(unit.unitClass, fight)}
+          />,
+        ],
+        ["Weak against", <Classes of={weakAgainst(unit.unitClass, fight.classBonuses)} says="more Damage from them" />],
         ["Faction", unit.faction && <ThingLink thing={unit.faction} />],
         ["In a fight", <Link to={addressWith({ explain: "fight" })}>How a fight works</Link>],
       ]}

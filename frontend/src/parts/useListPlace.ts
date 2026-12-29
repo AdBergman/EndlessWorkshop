@@ -2,7 +2,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 import { changed } from "@/app/useAddress";
 import { showGroup, showStart } from "./groupPlace";
-import { showOpenRow } from "./openRow";
+import { openRow, showOpenRow } from "./openRow";
 import { names } from "./walkNames";
 
 /** What a reader takes for a faction of one's own. Its row stays where it was pressed. */
@@ -41,6 +41,9 @@ export function useListPlace(box: RefObject<HTMLElement | null>, isMeasured: boo
     if (!isFirst) showStart(box.current);
     showGroup(hash.slice(1));
     // Whoever follows a link to a row finds it in view. After that only the reader scrolls.
-    if (isFirst && new URLSearchParams(search).has("open")) showOpenRow();
+    if (!isFirst || !new URLSearchParams(search).has("open")) return;
+    showOpenRow();
+    // If the page was there before its rows, the keyboard waits at the title: Arrival in Shell.tsx.
+    if (document.activeElement?.tagName === "H1") openRow()?.querySelector<HTMLElement>(names)?.focus({ preventScroll: true });
   });
 }

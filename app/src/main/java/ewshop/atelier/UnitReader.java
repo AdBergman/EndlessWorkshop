@@ -6,6 +6,7 @@ import ewshop.core.Combat;
 import ewshop.core.Cost.Purpose;
 import ewshop.core.Evolution;
 import ewshop.core.Fight;
+import ewshop.core.Fight.BesideEnemy;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
 import ewshop.core.Thing;
@@ -61,10 +62,19 @@ final class UnitReader {
         List<Unit> units = catalogue.listed(Kind.UNIT).stream()
                 .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "unit", () -> unit(entry)).stream())
                 .sorted(Comparator.comparing(Unit::ref, Ref.BY_NAME)).toList();
-        return new Units(units,
-                things.behind(units.stream().map(Unit::unitClass)).stream().map(one -> new UnitClass(one.ref(), one.effects())).toList(),
+        List<UnitClass> classes = things.behind(units.stream().map(Unit::unitClass)).stream()
+                .map(one -> new UnitClass(one.ref(), one.effects(), one.neverHappens())).toList();
+        Optional.ofNullable(fight.besideEnemy()).ifPresent(rule -> compareWithTheTexts(rule, classes));
+        return new Units(units, classes,
                 abilities.explain(units.stream().flatMap(unit -> unit.abilities().stream()), things),
                 criticalDamage(things), veterancy.levels(), fight);
+    }
+
+    /** The page has the number of the rule beside the text of the class. */
+    private void compareWithTheTexts(BesideEnemy rule, List<UnitClass> classes) {
+        classes.stream().filter(one -> rule.classes().contains(one.ref()))
+                .filter(one -> one.effects().stream().noneMatch(line -> line.words().startsWith("Loses " + -rule.damage() + "% ")))
+                .forEach(one -> bad.report("The text of " + one.ref().key() + " no longer has the number of the rule for a unit beside an enemy."));
     }
 
     /** The game has this number only in words: "deal 150% of the attacking Unit's maximum Damage". */

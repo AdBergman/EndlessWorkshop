@@ -36,8 +36,6 @@ spring:
 
   web:
     resources:
-      cache:
-        period: 259200
       static-locations:
         - classpath:/static/
 
