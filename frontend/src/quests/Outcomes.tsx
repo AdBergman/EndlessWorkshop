@@ -14,7 +14,7 @@ import { capitalized } from "@/parts/capitalized";
 import { CanGet } from "./canGet";
 import type { Reward } from "./gives";
 import { taskInWords } from "./tasks";
-import { amountInWords, conditionOf, numberOf, plain, valueInEra, withoutLinks } from "./words";
+import { amountInWords, conditionOf, numberOf, plain, valueInEra, wearersOf, withoutLinks } from "./words";
 import styles from "./Outcomes.module.css";
 
 /** The name of what does it, and what kind of thing that is: the least of what an answer brings. */
@@ -90,7 +90,8 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
     case "priceChange":
       return { what: lines, small: [mood, onIt] };
     case "equipment":
-      return outcome.oneOf ? { what: `One of ${things.length} pieces of equipment` } : withLines(<Quiet>Equipment</Quiet>);
+      if (outcome.oneOf) return { what: `One of ${things.length} pieces of equipment` };
+      return withLines(<Quiet>Equipment</Quiet>, wearersOf(outcome, things[0]));
     case "technology":
       return withLines(<Quiet>Technology</Quiet>);
     case "unlock":

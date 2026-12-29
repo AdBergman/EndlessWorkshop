@@ -18,7 +18,7 @@ import {
   whatToAdd,
   workOut,
 } from "./plan";
-import { repairInWords } from "./planWords";
+import { repairInWords, totalInWords } from "./planWords";
 
 const refOf = (name: string, kind: Ref["kind"] = "technology"): Ref => ({ kind, key: `Key_${name}`, name });
 const [moles, herons] = [refOf("Moles", "majorFaction"), refOf("Herons", "majorFaction")];
@@ -83,6 +83,34 @@ describe("the price at a place", () => {
   it("is never below the price at which the Era of the technology opens", () => {
     expect(stepOf("Engine", "Engine").price).toBe(124);
     expect(priceAt(inEra(3, "Engine"), 6, lists)).toBe(149);
+  });
+
+  it("counts the technologies that are missing before it, and those of its Era that come first", () => {
+    // By hand, with the prices of Era 2 from the ninth technology on: 245 + 291 + 340 = 876. Nobody gets the three for 3 x 245.
+    const prices = [38, 46, 60, 79, 103, 132, 166, 203, 245, 291, 340, 393, 449];
+    const three = ["Pump", "Drain", "Sieve"].map((name) => inEra(2, name, { priceList: 0, lowestPrice: 245 }));
+    const some = [inEra(1, "Shovel", { sources: all[0].sources }), inEra(1, "Spade", { sources: all[0].sources }), ...three];
+    const from = rulesOf({ technologies: some, priceLists: [prices], eras: [{ era: 2, technologies: 8, brings: [] }] }, moles);
+    const { steps, total } = workOut(plan("Pump", "Drain", "Sieve"), from);
+    expect(steps.map(({ price, sum }) => [price, sum])).toEqual([[245, 245], [291, 536], [340, 876]]);
+    expect(totalInWords(total)).toBe("at least 876 Science, 6 more technologies needed for Era 2");
+  });
+
+  it("counts them for everything after it, and more of them when a later Era comes too early as well", () => {
+    const pricesOf = (...names: string[]) => stepsOf(plan(...names), rules).map(({ price }) => price);
+    // Two are missing before the Lamp, so the Bucket comes after four. The Engine misses a third one.
+    expect(pricesOf("Lamp", "Bucket")).toEqual([30, 9]);
+    expect(pricesOf("Lamp", "Engine", "Rope")).toEqual([30, 124, 11]);
+  });
+
+  it("goes back to the place itself where no price list goes as far as what is missing", () => {
+    const far = { ...rules, priceLists: lists.map((list) => list.slice(0, 6)) };
+    expect(stepsOf(plan("Engine", "Bucket", "Rope"), far).map(({ price }) => price)).toEqual([124, 7, 8]);
+  });
+
+  it("misses nothing in an order that was played", () => {
+    const { steps, total } = workOut(plan("Lamp", "Bucket"), { ...rules, isPlayed: true });
+    expect([steps.map(({ price }) => price), total.short]).toEqual([[30, 7], undefined]);
   });
 
   it("is not known when the game file does not say it, and the total says so", () => {
@@ -173,8 +201,8 @@ describe("a plan that begins in the middle of a game", () => {
     expect([erasOf(seven), nextEra(seven.has, answer.eras)]).toEqual([[2], { era: 3, missing: 1 }]);
     const whole = workOut(planned, rulesOf(answer, moles, 8));
     expect([erasOf(whole), opensEras(whole)]).toEqual([[2, 3], [{ era: 3, science: 3438 }]]);
-    // The same seven from the beginning of a game, as before: each at the lowest price, and all of them too early.
-    expect(workOut(planned.slice(0, 7), rulesOf(answer, moles)).total).toMatchObject({ science: 7 * 245, short: { era: 2, missing: 8 } });
+    // The same seven from the beginning of a game cost no less, and all of them are too early.
+    expect(workOut(planned.slice(0, 7), rulesOf(answer, moles)).total).toMatchObject({ science: 2799, short: { era: 2, missing: 8 } });
   });
 
   it("begins with the game when nothing else is said, and never with fewer than the faction has then", () => {
@@ -238,7 +266,7 @@ describe("the cheapest order", () => {
 
   describe("when a late one needs an early one", () => {
     const names = ["Bucket", "Rope", "Ladder", "Lamp", "Rails", "Rocket", "Comet"];
-    const late = [inEra(3, "Rocket", { requires: [refOf("Ladder")] }), inEra(3, "Comet"), inEra(3, "Anchor")];
+    const late = [inEra(3, "Rocket", { requires: [refOf("Ladder")] }), inEra(3, "Comet"), inEra(3, "Tower", { requires: plan("Bucket", "Rope", "Ladder") })];
     const withRocket = rulesOf({ technologies: [...all, ...late], priceLists: lists, eras }, moles);
     const orderOf = (some: string[]) => namesOf(cheapestOrder(plan(...some), withRocket));
     const stepsIn = (some: string[]) => stepsOf(plan(...some), withRocket);
@@ -246,9 +274,10 @@ describe("the cheapest order", () => {
       some.length < 2 ? [some] : some.flatMap((first) => allOrders(some.filter((one) => one !== first)).map((rest) => [first, ...rest]));
 
     it("finds the lowest total of all possible orders", () => {
-      const possible = allOrders(names).map(stepsIn).filter((steps) => steps.every((step) => step.warnings.length === 0));
-      const lowest = Math.min(...possible.map((steps) => totalOf(steps).science));
-      expect(possible.length).toBeGreaterThan(100);
+      const inOrder = allOrders(names).map(stepsIn).filter((steps) => steps.every((step) => step.warnings.every(({ kind }) => kind !== "needs")));
+      // Also below all those in which an Era comes too early.
+      const lowest = Math.min(...inOrder.map((steps) => totalOf(steps).science));
+      expect(inOrder.length).toBeGreaterThan(100);
       for (const some of [names, names.toReversed(), ["Comet", "Rails", "Rocket", "Rope", "Lamp", "Ladder", "Bucket"]]) {
         const steps = stepsIn(orderOf(some));
         expect(steps.flatMap((step) => step.warnings)).toEqual([]);
@@ -262,14 +291,12 @@ describe("the cheapest order", () => {
     });
 
     it.each([
-      ["Bucket Rope Ladder Lamp Rails Rocket Comet", ""],
-      ["Rocket Comet Bucket Rope Ladder Lamp Rails", ""],
-      ["Bucket Ladder Lamp Rocket Comet Rope Rails", ", and now every Era unlocks in time"],
-      ["Bucket Rope Lamp Rocket Comet Ladder Rails", ", and now every Era unlocks in time and nothing comes before what it needs"],
-      ["Anchor Bucket Ladder Rocket Comet Lamp", ", and now fewer technologies are missing before an Era unlocks"],
-    ])("says of %s what it puts right for more Science", (some, words) => {
-      const before = some.split(" ");
-      expect(repairInWords(stepsIn(before), stepsIn(orderOf(before)))).toBe(words);
+      ["Bucket Rope Lamp Rails Tower Ladder", 214, 227, ", and now nothing comes before what it needs"],
+      ["Bucket Ladder Lamp Rocket Comet Rope Rails", 398, 364, ""],
+      ["Bucket Rope Lamp Rocket Comet Ladder Rails", 398, 364, ""],
+    ])("costs more than %s only where something came before what it needs, and says so", (some, science, cheapest, words) => {
+      const [before, after] = [stepsIn(some.split(" ")), stepsIn(orderOf(some.split(" ")))];
+      expect([totalOf(before).science, totalOf(after).science, repairInWords(before, after)]).toEqual([science, cheapest, words]);
     });
   });
 });

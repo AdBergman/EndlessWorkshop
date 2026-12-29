@@ -9,6 +9,9 @@ import ewshop.core.Approval.ByTechnology;
 import ewshop.core.Approval.Cause;
 import ewshop.core.Approval.ForATime;
 import ewshop.core.Approval.OfFaction;
+import ewshop.core.Approval.Stage;
+import ewshop.core.ApprovalAction;
+import ewshop.core.ApprovalAction.Gain;
 import ewshop.core.Building;
 import ewshop.core.District;
 import ewshop.core.EffectLine;
@@ -67,7 +70,7 @@ class RealApprovalTest {
     @Test
     void whatNamesApprovalIsOnThePage() {
         Set<Ref> onThePage = Stream.of(causes().map(Cause::by), approval.technologies().stream().map(ByTechnology::by),
-                approval.fromFactions().stream().map(OfFaction::trait), withTheCities(), fromEvents()).flatMap(all -> all).collect(toSet());
+                approval.fromFactions().stream().map(OfFaction::trait), withTheCities(), fromEvents(), fromActions()).flatMap(all -> all).collect(toSet());
 
         assertThat(game.things().byKey().values().stream().filter(Thing::listed)
                 .filter(thing -> thing.effects().stream().anyMatch(line -> line.words().contains("Approval")))
@@ -88,7 +91,7 @@ class RealApprovalTest {
         assertThat(approval.technologies()).allSatisfy(one -> assertThat(one.lines()).extracting(EffectLine::words).isEqualTo(linesOf(one.by())));
     }
 
-    /** Nothing in the file gives a siege, Corruption or Religious Unrest, and everybody can have them. Another status without a faction needs a look. */
+    /** Nothing in the file gives a siege, Corruption or two of the steps of Religious Unrest. Another status without a faction needs a look. */
     @Test
     void forWhomItIsIsKnown() {
         Map<Ref, List<Ref>> onlyFor = Stream.concat(game.cities().improvements().stream(), game.cities().districts().stream().map(District::building))
@@ -98,10 +101,58 @@ class RealApprovalTest {
         Map<Ref, List<Ref>> technologies = game.technologies().technologies().stream().collect(toMap(Technology::ref, Technology::onlyFor));
         assertThat(approval.technologies()).isNotEmpty().allSatisfy(one -> assertThat(one.onlyFor()).isEqualTo(technologies.get(one.by())));
         assertThat(approval.losses()).filteredOn(loss -> loss.by().kind() == Kind.STATUS && loss.onlyFor().isEmpty()).extracting(loss -> loss.by().name())
-                .containsExactlyInAnyOrder("Besieged", "Corruption", "Religious Unrest", "Religious Unrest");
+                .containsExactlyInAnyOrder("Besieged", "Corruption", "Religious Unrest", "Religious Unrest", "Religious Unrest", "Religious Unrest");
         assertThat(causes()).noneMatch(cause -> cause.onlyFor().size() == game.majorFactions().size());
         assertThat(approval.givenByEvents()).containsExactly(new ForATime(10, List.of(5, 10, 15)));
         assertThat(approval.takenByEvents()).containsExactly(new ForATime(10, List.of(-5, -10, -15)));
+    }
+
+    /** An army builds an Observatory for Dust, and that becomes a Library. Only "at War" needs nothing that somebody has to build. */
+    @Test
+    void whatATraitNeedsFirstIsKnown() {
+        assertThat(approval.fromFactions()).filteredOn(one -> one.first().isPresent()).singleElement().satisfies(one -> {
+            assertThat(one.trait().name()).isEqualTo("Ritual Astronomy");
+            assertThat(one.first().orElseThrow().stages()).extracting(RealApprovalTest::inWords)
+                    .containsExactly("Observatory from 50 Dust, 1 turns", "Library 5 Glassteel, 2 turns");
+            assertThat(one.first().orElseThrow().opener()).map(Ref::name).contains("Deciphering Stone");
+            assertThat(one.first().orElseThrow().era()).contains(2);
+        });
+        assertThat(approval.fromFactions()).filteredOn(one -> one.first().isEmpty() && one.quest().isEmpty())
+                .flatExtracting(OfFaction::lines).extracting(EffectLine::words).as("another one can need a building too")
+                .containsOnly("+5 Approval on Pacified Village", "Adds an effect to Military Districts:", "+3 Approval per District Level",
+                        "+15 Approval on Cities if at War");
+        assertThat(game.leftOut()).noneMatch(what -> what.contains("CanEvolveObservatory") || what.contains("tahuk"));
+    }
+
+    @Test
+    void whatAnActionGivesHasItsPriceInEachStance() {
+        assertThat(approval.fromActions()).extracting(one -> one.action().name() + one.stances().stream().map(stance ->
+                        " " + stance.name() + " " + stance.price().orElseThrow().amount()).toList() + one.turns().map(turns -> " " + turns).orElse(""))
+                .containsExactlyInAnyOrder("Stars' Light[ Pious 20]", "Service of Spirit[ Pious 35]",
+                        "Eternal Sunshine[ Open 100,  Pious 50,  Bold 200] 10");
+        assertThat(approval.fromActions()).filteredOn(ApprovalAction::inOneCity).singleElement().satisfies(sunshine ->
+                assertThat(sunshine.gains()).extracting(RealApprovalTest::inWords).containsExactlyInAnyOrder(
+                        "[] +5 Approval per Holy Oculum level on City with Eternal Sunshine Status",
+                        "[Pious] +5 Approval per Called Population, 5 turns",
+                        "[Pious, Bold] later +10 Approval per Holy Oculum level on City with Eternal Sunshine Status"));
+    }
+
+    private static String inWords(Stage stage) {
+        return stage.thing().name() + (stage.price().rises() ? " from " : " ") + stage.price().amount() + " " + stage.price().currency().name()
+                + ", " + stage.turns().orElseThrow() + " turns";
+    }
+
+    private static String inWords(Gain gain) {
+        return gain.stances() + (gain.later() ? " later " : " ") + gain.line().words()
+                + gain.turns().map(turns -> ", " + turns + " turns").orElse("");
+    }
+
+    /** The statuses that an action leaves have no row of their own: the action says the same lines. */
+    private static Stream<Ref> fromActions() {
+        Set<String> said = approval.fromActions().stream().flatMap(action -> action.gains().stream()).map(gain -> gain.line().words())
+                .collect(toSet());
+        return game.things().byKey().values().stream().filter(thing -> thing.ref().kind() == Kind.STATUS)
+                .filter(thing -> thing.effects().stream().anyMatch(line -> said.contains(line.words()))).map(Thing::ref);
     }
 
     private static Stream<Cause> causes() {

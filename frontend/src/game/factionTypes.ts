@@ -310,6 +310,21 @@ export interface ForOthers {
   same: boolean;
 }
 
+/**
+ * GET /api/game/factions/forms: what factions have under the same name, but each in a form of its own, so in another Era or doing something
+ * else. For a comparison: `forOthers` of a row counts the others and does not say who they are.
+ */
+export interface FormsAnswer {
+  technologies: Form<TechnologyRow>[];
+  buildings: Form<BuildingRow>[];
+}
+
+export interface Form<Row> {
+  row: Row;
+  /** Who has this one. */
+  factions: Ref[];
+}
+
 export interface TechnologyRow {
   ref: Ref;
   /** Absent: it does not come with an Era, but from a quest for example. */

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Emblem } from "@/game/Emblem";
 import type { HeroAttribute, HeroesAnswer } from "@/game/heroTypes";
 import { heroClassIcon } from "@/game/icons";
+import { joinAlike } from "@/game/joinedLines";
 import { LinesInRow } from "@/game/LinesInRow";
 import type { FoundIn } from "@/game/sentences";
 import { ThingLink } from "@/game/ThingLink";
@@ -86,7 +87,7 @@ export function heroColumns(needs: ColumnNeeds): Column<KnownHero>[] {
       place: "text",
       cell: ({ tellingTraits }) =>
         tellingTraits.length > 0 && (
-          <LinesInRow effects={tellingTraits.flatMap(({ effects }) => effects)} helps={helps} asWritten={placeFirst} />
+          <LinesInRow effects={joinAlike(tellingTraits.flatMap(({ effects }) => effects))} helps={helps} asWritten={placeFirst} />
         ),
     },
     {

@@ -4,7 +4,7 @@ import { GameText } from "@/game/GameText";
 import { helpOf, yieldsIn } from "@/game/helpsWith";
 import type { EffectLine, YieldKind } from "@/game/types";
 import { UnitsOnce } from "@/game/UnitsOnce";
-import { isOfUse, isOfUseToo, isTakenAway, neighboursOf, type Player } from "./forPlayer";
+import { isOfUse, isOfUseToo, isTakenAway, type Player } from "./forPlayer";
 import { FromNeighbour } from "./FromNeighbour";
 import { Helping } from "./Helping";
 import { besideInWords } from "./words";
@@ -13,7 +13,7 @@ export interface RowLine {
   content: ReactNode;
   /** The lower, the earlier it stands in its row. */
   rank: number;
-  /** From a neighbor: "Each" or "Beside a", and the rest of the line. Said once, the first word is enough for several lines. */
+  /** From a neighbor: "Each" or "First", and the rest of the line. Said once, the first word is enough for several lines. */
   beside?: { label: string; content: ReactNode };
 }
 
@@ -54,7 +54,7 @@ export function neighbourLinesOf({ building, adjacency }: District, player: Play
         rank: helps && line.of === helps && (line.amount ?? 0) > 0 ? ranks.gives : ranks.number,
         beside:
           line.of && line.amount !== undefined
-            ? { label: besideInWords(line, neighboursOf(building, line, player).map(({ name }) => name)), content: <FromNeighbour {...its} isUnderLabel /> }
+            ? { label: besideInWords(line), content: <FromNeighbour {...its} isUnderLabel /> }
             : undefined,
       };
     });

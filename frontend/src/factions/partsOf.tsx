@@ -145,7 +145,7 @@ function uniqueTo(faction: MajorFactionAnswer): Part[] {
     ownSeats.length > 0 && { id: "seat", title: "Council seat", content: <OwnSeats seats={ownSeats} /> },
     { id: "cannot-have", title: "Not available", count: cannotHave.count || undefined, content: <CannotHave cannotHave={cannotHave} /> },
     { id: "computer", title: "AI behavior", content: <Explained things={playedByTheComputer} /> },
-    words.length > 0 && { id: "words", title: "Terms", count: words.length, content: <Explained things={words} />, isFolded: true },
+    words.length > 0 && { id: "words", title: "Glossary", count: words.length, content: <Explained things={words} />, isFolded: true },
   ];
   return parts.filter((part) => part !== false);
 }

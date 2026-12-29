@@ -102,6 +102,15 @@ td.industry {
     padding-left: 44px;
   }
 
+  /* Without a price in Industry the other one stands in its place. */
+  tr > [data-title].industry:empty {
+    display: none;
+  }
+
+  tr > .industry:empty + [data-title].resources {
+    padding-left: 44px;
+  }
+
   /* A long price takes several lines and leaves the Era its place. */
   tr > [data-title].price {
     flex: 1 1 0;

@@ -28,6 +28,9 @@ import lombok.With;
 public record EffectLine(List<Piece> text, boolean under, Optional<Amount> really, boolean notInTooltip, boolean noSuchEffect,
                          Optional<Change> change, Optional<String> formula) {
     private static final Pattern SPACES = Pattern.compile("\\s+");
+    private static final Pattern NUMBER = Pattern.compile("\\d");
+    /** Every word of it has a capital letter: "Movement Points outside battle" is about Movement Points. */
+    private static final Pattern NAME = Pattern.compile("^\\s*\\p{Lu}[\\p{L}'’-]*( \\p{Lu}[\\p{L}'’-]*)*");
 
     /**
      * @param of       what it is an amount of, such as Shield. Empty for a whole sentence, "Defense reduces the damage"
@@ -112,6 +115,34 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
             byHeading.computeIfAbsent(heading, _ -> new LinkedHashMap<>()).putIfAbsent(line.plain(), line);
         }
         return byHeading.values().stream().flatMap(once -> once.values().stream()).toList();
+    }
+
+    /** The site prints "+2 Food on Mine" and "+2 Industry on Mine" as one line, "+2 Food, Industry on Mine". These stand together here. */
+    public static List<List<EffectLine>> asPrinted(List<EffectLine> lines) {
+        var printed = new ArrayList<List<EffectLine>>();
+        for (EffectLine line : lines) {
+            if (printed.isEmpty() || !line.isLike(printed.getLast().getLast())) {
+                printed.add(new ArrayList<>());
+            }
+            printed.getLast().add(line);
+        }
+        return printed;
+    }
+
+    /** It differs only in what it names. The same rule as in the frontend, joinedLines.ts. */
+    private boolean isLike(EffectLine other) {
+        Optional<String> words = wordsWithoutTheName();
+        return words.isPresent() && under == other.under && words.equals(other.wordsWithoutTheName());
+    }
+
+    /** "+2 on Mine". Empty for a line of another form. */
+    private Optional<String> wordsWithoutTheName() {
+        if (text.size() < 2 || really.isPresent() || text.get(1).icon().isEmpty() || !NUMBER.matcher(text.getFirst().text().orElse("")).find()) {
+            return Optional.empty();
+        }
+        var others = new ArrayList<>(text);
+        others.set(1, text.get(1).withText(text.get(1).text().map(name -> NAME.matcher(name).replaceFirst(""))));
+        return Optional.of(words(others));
     }
 
     private EffectLine plain() {

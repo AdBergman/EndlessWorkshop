@@ -6,7 +6,7 @@ import type { TechnologiesAnswer, Technology } from "@/game/technologyTypes";
 import { useKept } from "@/parts/useKept";
 import { isSameOrder, mostPlans, newPlan, planOf, readPlans, type NewPlan, type Plan } from "./keptPlans";
 import { beginsLater, cheapestOrder, knownIn, putBefore, rulesOf, sortedByEra, stepsOf, totalOf, whatToAdd, workOut, type Step } from "./plan";
-import { changeInWords, repairInWords } from "./planWords";
+import { changeInWords, repairInWords, sumInWords } from "./planWords";
 import { science } from "./words";
 
 /** What the last action has done, and the way back. */
@@ -128,7 +128,7 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
       how,
     );
 
-  const costNow = (steps: Step[]) => `Plan: ${science(totalOf(steps).science)}`;
+  const costNow = (steps: Step[]) => `Plan: ${sumInWords(totalOf(steps))}`;
   const newCost = (after: Step[], before: Step[]) => `Plan: ${changeInWords(totalOf(before), totalOf(after))}`;
   const find = (some: Step[], { key }: Named) => some.find(({ planned }) => planned.key === key);
 

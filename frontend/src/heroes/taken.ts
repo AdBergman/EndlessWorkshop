@@ -51,14 +51,15 @@ export const itemRows = (
 ): CsvValue[][] => [
   [
     ...["Key", "Item", "Type", "Class", "Rarity", "Defense", ...attributes.map(({ ref }) => ref.name), "Health", "Lowest Damage"],
-    ...["Highest Damage", "Critical %", "Move", "Range", "Abilities", "Effect", "Source", "Sell price (Dust)"],
+    ...["Highest Damage", "Critical %", "Move", "Range", "Abilities", "Keys of the abilities", "Effect", "Source", "Sell price (Dust)"],
   ],
   ...items.map((item) => {
     const { ref, heroClass, bonus, range, does, sale } = item;
     return [
       ...[ref.key, ref.name, typeOf(item), heroClass, rarityOf(item), bonus.defense, ...attributes.map(({ number }) => bonus[number])],
       ...[bonus.health, bonus.damageMin, bonus.damageMax, percent(bonus.criticalChance), bonus.movement, range],
-      does.map((ability) => ability.ref.name).join("; "),
+      does.map(({ ref }) => ref.name).join("; "),
+      does.map(({ ref }) => ref.key).join("; "),
       inOne(does.flatMap(({ effects }) => effects)),
       whereInWords(item, loot, faction).join("; "),
       sale ? (sale.dust ?? undefined) : undefined,

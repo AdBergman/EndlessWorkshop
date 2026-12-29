@@ -8,7 +8,7 @@ interface LinesProps {
   classOf?: (line: RowLine) => string | undefined;
 }
 
-/** What a building gives, one fact a line. What it gets from its neighbors stands behind one "Each" and one "Beside a". */
+/** What a building gives, one fact a line. What it gets from its neighbors stands behind one "Each" and one "First". */
 export function Lines({ lines, classOf }: LinesProps) {
   const line = (its: RowLine, index: number, words: ReactNode = its.content) => (
     <div key={index} className={classOf?.(its)}>

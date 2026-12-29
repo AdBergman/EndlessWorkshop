@@ -44,6 +44,20 @@ class EffectLineTest {
         assertThat(EffectLine.withoutRepeats(List.of(bold, plain.hiddenByTheGame()))).hasSize(2);
     }
 
+    /** As joinAlike of the frontend: neighbors with the same amount of something else. */
+    @Test
+    void whatDiffersOnlyInItsNameIsPrintedAsOneLine() {
+        List<EffectLine> lines = List.of(amount("+2", " Food on Mine"), amount("+2", " Movement Points on Mine"), amount("+3", " Dust on Mine"),
+                amount("+3", " Dust on Farm"), line("+2 Food on Mine"), line("+2 Dust on Mine"), amount("Best", " Food"), amount("Best", " Dust"));
+
+        assertThat(EffectLine.asPrinted(lines)).extracting(List::size).containsExactly(2, 1, 1, 1, 1, 1, 1);
+        assertThat(EffectLine.asPrinted(List.of(lines.get(0), lines.get(1).withUnder(true)))).hasSize(2);
+    }
+
+    private static EffectLine amount(String amount, String of) {
+        return line(amount).withText(List.of(piece(amount, false), piece(of, false).withIcon(Optional.of("Picture"))));
+    }
+
     private static Piece piece(String text, boolean bold) {
         return new Piece(Optional.of(text), Optional.empty(), Optional.empty(), bold, false);
     }

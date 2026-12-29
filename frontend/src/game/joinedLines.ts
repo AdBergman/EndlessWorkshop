@@ -1,11 +1,12 @@
 import type { EffectLine, Piece, Text } from "./types";
-import { textInWords, withMinus } from "./words";
 
 /** It can stand for several lines of the game. */
 export interface JoinedLine extends EffectLine {
-  /** Those in words, for who takes the table along. */
-  each?: string[];
+  each?: EffectLine[];
 }
+
+/** The lines of the game that it stands for: also itself alone. */
+export const linesIn = (line: JoinedLine): EffectLine[] => line.each ?? [line];
 
 /** Every word of a name begins with a capital letter: "Movement Points outside battle" is about Movement Points. */
 const nameFirst = /^( *\p{Lu}[\p{L}'’-]*(?: \p{Lu}[\p{L}'’-]*)*)(.*)$/su;
@@ -40,5 +41,5 @@ function inOneLine(run: EffectLine[]): JoinedLine {
   const parts = run.flatMap((line) => partsOf(line) ?? []);
   const [{ amount, rest }] = parts;
   const names = parts.flatMap(({ name }, index) => (index > 0 ? [{ text: ", " }, name] : [name]));
-  return { text: [amount, ...names, ...rest], under: run[0].under, each: run.map(({ text }) => withMinus(textInWords(text))) };
+  return { text: [amount, ...names, ...rest], under: run[0].under, each: run };
 }

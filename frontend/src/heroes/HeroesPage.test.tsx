@@ -148,10 +148,10 @@ describe("the heroes", () => {
     await choose("Yield", "Science");
     expect(router.state.location.search).toBe("?helps=science");
     expect(shown()).toEqual(["Lantern Guild 1", "Wick"]);
-    // Also in a long list, and in no other line.
-    expect(rowOf("Wick").cells[5]).toBe("Seat Warmer+1 Pillow+2 Blankets+2 Dreamsand 3 more");
+    // Also in a long list, and in no other line. Naps and Dreams are one line, and what is left out is counted that way too.
+    expect(rowOf("Wick").cells[5]).toBe("Seat Warmer+1 Pillow+2 Blankets+2 Naps, Dreamsand 3 more");
     const marked = () => [...button("Wick").closest("tr")!.querySelectorAll("[class*=helps]")].map(wordsOf);
-    expect(marked()).toEqual(["+2 Dreams"]);
+    expect(marked()).toEqual(["+2 Naps, Dreams"]);
     // A Haven helps too.
     await choose("Yield", "Dust");
     expect(marked()).toEqual(["Haven: +2 Copper per Hero Level"]);

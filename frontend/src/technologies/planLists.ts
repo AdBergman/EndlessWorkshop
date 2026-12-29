@@ -24,24 +24,22 @@ export interface Opened {
   thing: Ref;
   /** The first one in the plan that opens it. */
   technology: Technology;
-  /** The faction begins with that technology. */
-  isStarting: boolean;
 }
 
 /**
- * What a player can build or have after the plan: first what he begins with, then in the order of the plan. Without the
- * technologies that he cannot research, because they are for others or exclusive with one before them.
+ * What a player can build or have through the plan, in its order. Without what he can build from the start, and without the technologies
+ * that he cannot research, because they are for others or exclusive with one before them.
  */
 export function openedBy({ starting, steps }: WorkedOut, list: OpenedList): Opened[] {
   const planned = steps.flatMap(({ technology, warnings }) =>
     technology && !warnings.some(({ kind }) => kind === "otherFaction" || kind === "exclusive") ? technology : [],
   );
-  const opened = new Map<string, Opened>();
-  for (const technology of [...starting, ...planned]) {
-    for (const { thing } of technology.unlocks) {
-      if (thing?.kind !== kinds[list] || opened.has(thing.key)) continue;
-      opened.set(thing.key, { thing, technology, isStarting: starting.includes(technology) });
-    }
-  }
-  return [...opened.values()];
+  const seen = new Set(starting.flatMap(({ unlocks }) => unlocks.map(({ thing }) => thing?.key)));
+  return planned.flatMap((technology) =>
+    technology.unlocks.flatMap(({ thing }) => {
+      if (thing?.kind !== kinds[list] || seen.has(thing.key)) return [];
+      seen.add(thing.key);
+      return { thing, technology };
+    }),
+  );
 }

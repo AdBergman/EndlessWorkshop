@@ -20,11 +20,11 @@
   white-space: nowrap;
 }
 
-/* "Each" and "Beside a" stand once before their lines. */
+/* "Each" and "First" stand once before their lines. */
 .beside {
   display: grid;
   /* The names stand at one line in all rows. */
-  grid-template-columns: minmax(62px, max-content) 1fr;
+  grid-template-columns: minmax(34px, max-content) 1fr;
   gap: 0 8px;
 }
 
