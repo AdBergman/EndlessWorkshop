@@ -11,7 +11,7 @@ import type { MajorFaction, YieldKind } from "@/game/types";
 import { capitalized } from "@/parts/capitalized";
 import { Filtered, type Filter, type FilterOption } from "@/parts/Filtered";
 import { Icon } from "@/parts/Icon";
-import type { Tab } from "@/parts/Tabs";
+import type { Tab, TabsProps } from "@/parts/Tabs";
 import { SearchBox } from "@/parts/Toolbar";
 import type { Filters } from "./cityList";
 
@@ -22,7 +22,8 @@ export const yieldsOfCities: YieldKind[] = ["food", "industry", "dust", "science
 export const ofMinorFactions = "minor";
 export const withoutEra = "none";
 
-export const tabsLabel = "What a City can build";
+/** The parts of the page. */
+export const tabsOf = (tabs: Tab[]): TabsProps => ({ label: "Parts of Cities", tabs, isMenuOnPhone: true });
 
 /** What this page keeps of its filters in the address. */
 export const noFilters = { q: null, faction: null, era: null, helps: null, sort: null };
@@ -45,34 +46,36 @@ interface CityFiltersProps {
   total: number;
   /** How much would pass others. */
   countWith: (filters: Filters) => number;
+  /** What has to be seen without opening the filters. */
+  inLine?: ReactNode;
   /** What belongs to the whole table. */
   whole: ReactNode;
   children: ReactNode;
 }
 
 /** A list of the page with its title and its filters. Every filter stands in the address and nowhere else. */
-export function CityFilters({ one, many, tabs, factions, filters, has, example, result, total, countWith, whole, children }: CityFiltersProps) {
+export function CityFilters({ one, many, tabs, factions, filters, has, example, result, total, countWith, inLine, whole, children }: CityFiltersProps) {
   const { go, filterBy } = useAddress();
   const { q, faction, era } = filters;
   const knows = (name: (typeof has)[number]) => has.includes(name);
   const all: Filter[] = [
     {
       name: "helps",
-      title: "What it gives",
+      title: "Helps with",
       options: yieldsOfCities.filter((kind) => !faction?.noUseFor.includes(kind)).map(yieldOption),
       count: (kind) => countWith({ ...filters, helps: kind as YieldKind }),
     },
     {
       name: "era",
       title: "Era",
-      note: "What can be had by then",
+      note: "Available by then",
       options: eraOptions,
       count: (chosen) =>
         countWith({ ...filters, ...(chosen === withoutEra ? { era: undefined, withoutEra: true } : { era: Number(chosen), withoutEra: false }) }),
     },
     {
       name: "faction",
-      title: "For whom",
+      title: "Faction",
       options: [
         ...factions.map(({ key, name }) => ({ value: key, name, icon: <Emblem faction={{ key }} /> })),
         ...(knows("minor") ? [{ value: ofMinorFactions, name: "Minor factions" }] : []),
@@ -86,7 +89,8 @@ export function CityFilters({ one, many, tabs, factions, filters, has, example, 
   return (
     <Filtered
       title={amount === undefined ? capitalized(many) : `${amount === total ? "All " : ""}${amount} ${amount === 1 ? one : many}`}
-      tabs={{ label: tabsLabel, tabs }}
+      tabs={tabsOf(tabs)}
+      inLine={inLine}
       filters={all.filter(({ name }) => knows(name as "helps"))}
       others={[
         { name: "q", words: q && `“${q}”` },
@@ -96,7 +100,7 @@ export function CityFilters({ one, many, tabs, factions, filters, has, example, 
       search={
         <>
           {example && (
-            <SearchBox label={`Search ${many} and what they do`} example={`Names and what they do: ${example}`} value={q} onChange={(typed) => filterBy({ q: typed })} />
+            <SearchBox label={`Search ${many} and effects`} example={`Name or effect: ${example}`} value={q} onChange={(typed) => filterBy({ q: typed })} />
           )}
           <MyGameButton />
         </>

@@ -5,7 +5,7 @@ import { allOf, needInWords } from "./words";
 export const LevelsForOthers = ({ steps }: { steps: LevelForOthers[] }) =>
   steps.map(({ number, need, of }, index) => (
     <p key={index}>
-      Level {number} with {needInWords(need)} beside it: {allOf(of.map(({ name }) => name))}
-      {need.notConfirmed && ". Not certain, the game's data does not say it"}
+      Level {number} requires {needInWords(need)} beside it: {allOf(of.map(({ name }) => name))}
+      {need.notConfirmed && ". Not certain: the game's data does not say it"}
     </p>
   ));

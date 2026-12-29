@@ -51,4 +51,16 @@
   .withTabs h1 {
     min-width: 0;
   }
+
+  /* A line ends before their menu, so that it stands at one place in all parts of a page. Beside the title is only what comes before it. */
+  .withMenu h1,
+  .withMenu h1 ~ ul {
+    order: -1;
+  }
+
+  .withMenu::before {
+    content: "";
+    flex-basis: 100%;
+    margin-bottom: -10px;
+  }
 }

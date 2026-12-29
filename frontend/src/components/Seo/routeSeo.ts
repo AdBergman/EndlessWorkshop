@@ -108,7 +108,7 @@ export const publicRouteSeo: Record<PublicRouteSeoKey, PublicRouteSeoConfig> = {
         path: "/cities",
         title: titled("Districts, improvements, resources"),
         description:
-            "Look up every Endless Legend 2 District and city improvement: what it gives, what it costs, what its neighbours add, and what unlocks it.",
+            "Look up every Endless Legend 2 District and city improvement: effects, prices, adjacency, and what unlocks them.",
         indexable: true,
         jsonLd: {
             "@context": "https://schema.org",

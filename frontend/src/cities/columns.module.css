@@ -43,9 +43,21 @@ td.industry {
   text-align: right;
 }
 
+/* "Each" and "Beside a" stand once before their lines. */
+.beside {
+  display: grid;
+  /* The names stand at one line in all rows. */
+  grid-template-columns: minmax(62px, max-content) 1fr;
+  gap: 0 8px;
+}
+
+.beside dt {
+  color: var(--muted);
+}
+
 /* Under the name nobody sees the title of its column. */
 [data-folded="with"]::before {
-  content: "Comes with: ";
+  content: "Unlocked by: ";
   color: var(--muted);
 }
 

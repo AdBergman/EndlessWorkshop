@@ -73,9 +73,9 @@ export function ImprovementDetails(props: ImprovementDetailsProps) {
             ...(isAlone ? [eraFactOf({ building: improvement }, player.faction)] : []),
             ...(isOnlyForInRow(improvement, rowSays) ? [] : [forWhomOf(improvement, factions)]),
             ...(rowSays.has("limit") ? [] : [limitOf(improvement)]),
-            ["In place of", common && link(common.ref, "The common one")],
-            ["Another for", versions.length > 0 && listed(versions.map((version) => link(version.ref, whoHas(version.onlyFor, factions))))],
-            ["Goes with", goesWith.length > 0 && listed(goesWith.map((district) => link(district, district.name)))],
+            ["In place of", common && link(common.ref, "The common version")],
+            ["Other versions", versions.length > 0 && listed(versions.map((version) => link(version.ref, whoHas(version.onlyFor, factions))))],
+            ["Districts", goesWith.length > 0 && listed(goesWith.map((district) => link(district, district.name)))],
           ]}
         />
         <ForModders thing={improvement} />

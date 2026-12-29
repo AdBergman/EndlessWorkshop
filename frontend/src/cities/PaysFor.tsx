@@ -47,7 +47,7 @@ export function PaysFor({ resource, answer, buildings, player, onOpen }: PaysFor
     const inOrder = all.toSorted((a, b) => Number(isPaid(b)) - Number(isPaid(a)));
     if (all.length === 0) return null;
     return (
-      <div key={kind} className={styles.payers}>
+      <div key={kind} className={styles.kind}>
         <h4>
           {all.length} {all.length === 1 ? one : many}
         </h4>

@@ -2,7 +2,7 @@ import { use, type ReactNode } from "react";
 import { isOfUseToo, neighboursOf, type Player } from "@/game/buildings/forPlayer";
 import { FromNeighbour } from "@/game/buildings/FromNeighbour";
 import { Gives } from "@/game/buildings/Gives";
-import { oneOf, secondInWords } from "@/game/buildings/words";
+import { onlyFirstInWords } from "@/game/buildings/words";
 import type { CitiesAnswer, District } from "@/game/cityTypes";
 import { Emblem } from "@/game/Emblem";
 import { whoHas } from "@/game/forWhom";
@@ -21,7 +21,7 @@ import { Levels } from "./Levels";
 import { LevelsForOthers } from "./LevelsForOthers";
 import { iconOf } from "./look";
 import { PriceRules } from "./PriceRules";
-import { eraInWords, fromLevelInWords } from "./words";
+import { allOf, eraInWords, fromLevelInWords } from "./words";
 import { WithTraits } from "./WithTraits";
 import styles from "./details.module.css";
 
@@ -50,12 +50,10 @@ export function DistrictDetails(props: DistrictDetailsProps) {
   const rowSays = use(RowSays);
   const isPriceInRow = rowSays.has("price");
   const versions = districts.filter((other) => other.building.standsFor?.key === ref.key);
-  // The row says what is of use, but only a hint in it says how "beside a" counts.
+  // The row says what is of use, but only a hint in it says how "Beside a" counts.
   const gains = adjacency.map((line) => ({ line, isUseful: isOfUseToo(line, player) })).filter(({ isUseful }) => isAlone || !isUseful);
-  const counted = isAlone ? [] : adjacency.filter((line) => line.of && line.amount !== undefined && !line.each && isOfUseToo(line, player));
-  const seconds = [counted.filter(({ amount = 0 }) => amount > 0), counted.filter(({ amount = 0 }) => amount < 0)]
-    .filter((lines) => lines.length > 0)
-    .map((lines) => secondInWords(lines[0], oneOf.format(new Set(lines.flatMap((line) => neighboursOf(building, line, player).map(({ name }) => name))))));
+  const once = isAlone ? [] : adjacency.filter((line) => line.of && line.amount !== undefined && !line.each && isOfUseToo(line, player));
+  const namesOnce = [...new Set(once.flatMap((line) => neighboursOf(building, line, player).map(({ name }) => name)))];
 
   const link = (to: Named, words: ReactNode = to.name) => (
     <button key={to.key} className="link" onClick={() => onOpen(to)}>
@@ -63,7 +61,7 @@ export function DistrictDetails(props: DistrictDetailsProps) {
     </button>
   );
   // Of a District that is not for the faction at all, the row says so once.
-  const noUse = isFor(building, faction) && `, of no use to the ${faction?.name}`;
+  const noUse = isFor(building, faction) && `of no use to the ${faction?.name}`;
 
   return (
     <>
@@ -71,8 +69,8 @@ export function DistrictDetails(props: DistrictDetailsProps) {
       <Drawing {...iconOf(building, helps)} />
       <div className={styles.sections}>
         {isAlone && (
-          <OpenedSection title="Gives by itself">
-            <Gives building={building} player={player} nothing="Nothing by itself" />
+          <OpenedSection title="Base yield">
+            <Gives building={building} player={player} nothing="–" />
           </OpenedSection>
         )}
         <WithTraits district={district} faction={faction} />
@@ -80,19 +78,16 @@ export function DistrictDetails(props: DistrictDetailsProps) {
           <Levels district={district} faction={faction} />
         </OpenedSection>
 
-        {(gains.length > 0 || seconds.length > 0) && (
-          <OpenedSection title="Gains from its neighbours">
+        {(gains.length > 0 || namesOnce.length > 0) && (
+          <OpenedSection title="Adjacency">
+            {namesOnce.length > 0 && (
+              <p>{namesOnce.length === 1 ? onlyFirstInWords(namesOnce[0]) : `Only the first of each counts: ${allOf(namesOnce)}`}</p>
+            )}
             <OpenedList>
-              {seconds.map((words) => (
-                <li key={words}>{words}</li>
-              ))}
               {gains.map(({ line, isUseful }, index) => (
                 <li key={index} className={isUseful ? undefined : "muted"}>
                   <FromNeighbour building={building} line={line} player={player} onOpen={onOpen} />{" "}
-                  <small>
-                    {line.each ? "Each one counts" : secondInWords(line, "one")}
-                    {!isUseful && noUse}
-                  </small>
+                  <small>{[!line.each && onlyFirstInWords(), !isUseful && noUse].filter(Boolean).join(", ")}</small>
                 </li>
               ))}
             </OpenedList>
@@ -100,29 +95,37 @@ export function DistrictDetails(props: DistrictDetailsProps) {
         )}
 
         {(given.length > 0 || levelled.length > 0) && (
-          <OpenedSection title="Gives to its neighbours">
-            <OpenedList>
-              {given.map(({ to, line, fromLevel }, index) => {
-                const canHave = isFor(to.building, faction);
-                const isUseful = canHave && isOfUseToo(line, player);
-                return (
-                  <li key={index} className={isUseful ? undefined : "muted"}>
-                    {link(to.building.ref)} <Change line={line} />{" "}
-                    <small>
-                      {line.each ? "Each one counts" : secondInWords(line, "one")}
-                      {fromLevelInWords(fromLevel)}
-                      {canHave ? !isUseful && noUse : `, not for the ${faction?.name}`}
-                    </small>
-                  </li>
-                );
-              })}
-            </OpenedList>
+          <OpenedSection title="Effect on neighbors">
+            {[true, false].map((each) => {
+              const some = given.filter(({ line }) => line.each === each);
+              return (
+                some.length > 0 && (
+                  <div key={`${each}`} className={styles.kind}>
+                    <h4>{each ? "Each one counts" : onlyFirstInWords()}</h4>
+                    <OpenedList>
+                      {some.map(({ to, line, fromLevel }, index) => {
+                        const canHave = isFor(to.building, faction);
+                        const isUseful = canHave && isOfUseToo(line, player);
+                        const but = canHave ? !isUseful && noUse : `not for the ${faction?.name}`;
+                        return (
+                          <li key={index} className={isUseful ? undefined : "muted"}>
+                            {link(to.building.ref)} <Change line={line} />
+                            {fromLevelInWords(fromLevel)}
+                            {but && <small>, {but}</small>}
+                          </li>
+                        );
+                      })}
+                    </OpenedList>
+                  </div>
+                )
+              );
+            })}
             <LevelsForOthers steps={levelled} />
           </OpenedSection>
         )}
 
         {helping.length > 0 && (
-          <OpenedSection title="Improvements for it">
+          <OpenedSection title="Improvements">
             <OpenedList>
               {helping.map(({ improvement, lines, era }) => (
                 <li key={improvement.ref.key}>
@@ -151,14 +154,14 @@ export function DistrictDetails(props: DistrictDetailsProps) {
             ["Price", (!isPriceInRow || hasPriceRules(building)) && <PriceRules building={building} notInPrices={notInPrices} isInRow={isPriceInRow} />],
             needsOf({ building, faction, plan, builtBy: builderOf(district) }),
             // Only here: the row has no room for whole sentences.
-            ["Its place", district.placement.length > 0 && <Place district={district} districts={districts} />],
+            ["Placement", district.placement.length > 0 && <Place district={district} districts={districts} />],
             ...(isAlone ? [eraFactOf(asDistrictEntry(district), faction)] : []),
             ...(isOnlyForInRow(building, rowSays) ? [] : [forWhomOf(building, factions)]),
             // It stands under the name.
             ...(rowSays.has("name") ? [] : [limitOf(building)]),
             ["In place of", standsFor && link(standsFor)],
             [
-              "Another for",
+              "Other versions",
               versions.length > 0 &&
                 versions.map(({ building: version }) => (
                   <div key={version.ref.key}>
@@ -194,7 +197,7 @@ function Place({ district, districts }: PlaceProps) {
           </summary>
           <ul>
             {others.map(({ text }, index) => (
-              <li key={index}>{text ? <GameText text={text} /> : "One more rule, the game's data has no words for it"}</li>
+              <li key={index}>{text ? <GameText text={text} /> : "1 rule that the game's data does not describe"}</li>
             ))}
           </ul>
         </details>

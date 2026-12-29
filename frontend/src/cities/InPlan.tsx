@@ -1,5 +1,7 @@
 import type { Named } from "@/game/named";
+import { whereInPlan } from "@/game/plan/planWords";
 import type { OpenPlan } from "@/game/plan/usePlans";
+import { capitalized } from "@/parts/capitalized";
 import styles from "./InPlan.module.css";
 
 interface InPlanProps {
@@ -9,11 +11,12 @@ interface InPlanProps {
 
 /** Where the technology that unlocks a building stands in the plan, or the button that adds it. */
 export function InPlan({ technology, plan }: InPlanProps) {
-  if (plan.isStarting(technology)) return <div className="muted">You start with it</div>;
+  const place = capitalized(whereInPlan(plan, technology));
+  if (plan.isStarting(technology)) return <div className="muted">{place}</div>;
   const step = plan.stepOf(technology);
   return (
     <div className={styles.inPlan}>
-      {step && <p>In your plan, {step.place ? `place ${step.place}` : "but not counted"}</p>}
+      {step && <p>{place}</p>}
       {/* It stays when it is pressed, and so does the keyboard. */}
       <button onClick={() => (step ? plan.remove(technology) : plan.put(technology))}>
         {step ? `Remove ${technology.name} from plan` : `+ Add ${technology.name} to plan`}
