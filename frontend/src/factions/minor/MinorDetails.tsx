@@ -1,13 +1,12 @@
 import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
-import { emblemOf } from "@/game/emblems";
 import type { FactionsAnswer, MinorFactionAnswer, MinorFactionLine } from "@/game/factionTypes";
 import { theFactions } from "@/game/forWhom";
 import { GameText } from "@/game/GameText";
 import { GrowingPrice } from "@/game/GrowingPrice";
 import { useExtraOrFailure } from "@/game/load";
 import { Names } from "@/game/Names";
-import { Drawing, Facts, ForModders, OpenedList, OpenedSection } from "@/game/Opened";
+import { Facts, ForModders, OpenedList, OpenedSection } from "@/game/Opened";
 import { ThingLink } from "@/game/ThingLink";
 import { pictureOfLine } from "@/game/units/pictures";
 import { UnitsOnce } from "@/game/UnitsOnce";
@@ -30,12 +29,11 @@ export function MinorDetails({ line, answer }: MinorDetailsProps) {
   const path = `/factions/${encodeURIComponent(ref.key)}`;
   const faction = useExtraOrFailure<MinorFactionAnswer>(path).answer;
   const picture = units.length > 0 ? pictureOfLine(units[0].key) : undefined;
-  const emblem = emblemOf(ref);
   const majors = answer.major.map(({ ref }) => ref);
   return (
     <>
       <div>
-        {picture ? <img src={picture} alt="" width={300} height={250} className={styles.picture} /> : emblem && <Drawing {...emblem} />}
+        {picture && <img src={picture} alt="" width={300} height={250} className={styles.picture} />}
         <p className={styles.lore}>
           <GameText text={summary} />
         </p>

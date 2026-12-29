@@ -9,13 +9,6 @@
   }
 }
 
-/* On a phone the row above has the icon, and the numbers and words need the room. Not everything has a drawing before them. */
-@container list (max-width: 640px) {
-  .look > div:first-child {
-    display: none;
-  }
-}
-
 .lore {
   margin-top: 16px;
   font: italic 400 var(--text-size)/1.5 var(--serif);

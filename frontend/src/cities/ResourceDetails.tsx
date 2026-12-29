@@ -5,7 +5,7 @@ import type { CitiesAnswer, Resource } from "@/game/cityTypes";
 import { Costs } from "@/game/Costs";
 import { EffectLines, GameText } from "@/game/GameText";
 import type { Named } from "@/game/named";
-import { Drawing, Facts, ForModders, NameAlone, OpenedList, OpenedSection } from "@/game/Opened";
+import { Facts, ForModders, NameAlone, OpenedList, OpenedSection } from "@/game/Opened";
 import { ThingLink } from "@/game/ThingLink";
 import { StandsAlone } from "@/parts/standsAlone";
 import { iconOfResource } from "./look";
@@ -30,8 +30,7 @@ export function ResourceDetails({ resource, answer, player, outsideFilters, onOp
   const buildings = [...improvements, ...districts.map(({ building }) => building)];
   return (
     <>
-      <NameAlone name={ref.name} isOutside={outsideFilters} />
-      <Drawing {...iconOfResource(resource)} />
+      <NameAlone name={ref.name} icon={iconOfResource(resource)} isOutside={outsideFilters} />
       <div className={styles.sections}>
         {booster.length > 0 && (
           <OpenedSection title="Resource Booster">

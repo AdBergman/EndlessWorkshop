@@ -14,6 +14,7 @@ import { usePlans } from "@/game/plan/usePlans";
 import type { TechnologiesAnswer } from "@/game/technologyTypes";
 import type { InfoAnswer, YieldKind } from "@/game/types";
 import { TitleLine } from "@/parts/TitleLine";
+import { thenToCount } from "@/parts/thenToCount";
 import { useLater } from "@/parts/useLater";
 import { useOpened } from "@/parts/useOpened";
 import { PlanMessage } from "./PlanMessage";
@@ -48,7 +49,7 @@ function Technologies() {
   // What the buildings do that a technology opens. The page stands without it.
   const { answer: cities, hasFailed } = useExtraOrFailure<CitiesAnswer>(answer && buildings);
   const info = useExtra<InfoAnswer>("/info");
-  const { params, addressWith, adjust } = useAddress();
+  const { params, addressWith, adjust, go } = useAddress();
   const [game] = useMyGame();
   const known = answer ?? nothingYet;
   const technologies = inPageOrder(known.technologies);
@@ -148,6 +149,7 @@ function Technologies() {
             tabs={tabs}
             notice={notice}
             onFaction={(key) => adjust({ faction: key, open: null })}
+            onBegin={(key) => thenToCount(() => go({ faction: key, view: null, list: null, open: null }, undefined, ""))}
             openKey={shown?.ref.key}
             onOpen={open}
             opened={(said) => Details && <Details {...details} said={said} />}
