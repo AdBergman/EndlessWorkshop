@@ -213,7 +213,14 @@ describe("Save as CSV", () => {
     const { damageMin, damageMax } = units.units.find(({ ref }) => ref.name === "Beacon")!.combat!;
     expect((await download()).lines).toEqual([
       '"Era","Name","Class","Tier","Health","Defense","Damage","Movement","Upkeep","Lowest Damage"',
-      expect.stringMatching(new RegExp(`^2,"Beacon","[^"]+","Tier I+",\\d+,\\d+,${damageMax},\\d+,\\d*,${damageMin}$`)),
+      expect.stringMatching(new RegExp(`^2,"Beacon","[^"]+","Tier II",\\d+,\\d+,${damageMax},\\d+,\\d*,${damageMin}$`)),
     ]);
+  });
+
+  it("counts the tiers from the furthest form that the faction begins with", async () => {
+    answers["/api/game/units"] = { ...units, units: units.units.map((unit) => ({ ...unit, fromTheStart: unit.fromTheStart || unit.ref.name === "Beacon" })) };
+    await openAt(`${plan}&list=units`);
+    expect((await download()).lines[1]).toContain('"Beacon"');
+    expect((await download()).lines[1]).toContain('"Tier I"');
   });
 });
