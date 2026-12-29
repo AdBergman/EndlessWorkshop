@@ -212,7 +212,7 @@ function ToEra({ eras }: { eras: number[] }) {
 
 /** Whoever has said which faction they play plans for it at once. */
 function ToPlan() {
-  const { adjust } = useAddress();
+  const { filterBy } = useAddress();
   const [{ faction }] = useMyGame();
   if (!faction) {
     return (
@@ -222,7 +222,7 @@ function ToPlan() {
     );
   }
   return (
-    <button className="link" onClick={() => thenToCount(() => adjust({ faction: faction.key }))}>
+    <button className="link" onClick={() => thenToCount(() => filterBy({ faction: faction.key }))}>
       Plan for the {faction.name}
     </button>
   );
