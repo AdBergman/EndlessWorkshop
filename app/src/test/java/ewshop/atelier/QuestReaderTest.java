@@ -55,6 +55,11 @@ class QuestReaderTest {
                 .flatMap(gives -> Stream.concat(gives.shown().stream(), gives.notShown().stream()));
     }
 
+    private List<String> objectives() {
+        return GameFile.read(file).quests().quests().stream().flatMap(quest -> quest.answers().stream()).flatMap(answer -> answer.tasks().stream())
+                .flatMap(task -> Stream.ofNullable(task.objective())).map(EffectLine::words).toList();
+    }
+
     @Test
     void nothingIsLeftOut() {
         assertThat(GameFile.read(file).leftOut()).isEmpty();
@@ -66,9 +71,18 @@ class QuestReaderTest {
         TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, 'Use action \\\"Hush\\\" and pay', "
                 + "'Defeat the <b>Night Watch</b> <a=GameDust>Watch</a>') WHERE field = 'questFlow'");
 
-        assertThat(GameFile.read(file).quests().quests().stream().flatMap(quest -> quest.answers().stream()).flatMap(answer -> answer.tasks().stream())
-                .filter(task -> task.objective() != null).map(task -> EffectLine.words(task.objective()))).contains("Defeat the Night Watch")
-                .noneMatch(words -> words.contains("Watch Watch"));
+        assertThat(objectives()).contains("Defeat the Night Watch").noneMatch(words -> words.contains("Watch Watch"));
+    }
+
+    /** The file has the names once, and the sentence with a name in it. */
+    @Test
+    void aTaskCountsWhatItNames() {
+        TestGameFile.change(file, "INSERT INTO texts (text_key, text) VALUES ('%Hut', 'Reed House')");
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE field = 'questFlow'",
+                "\"plain\":\"Go to bed\",\"parameters\":[]",
+                "\"plain\":\"Build 3 Reed House\",\"parameters\":[{\"key\":\"%Hut\",\"records\":[]}]");
+
+        assertThat(objectives()).contains("Build 3 Reed Houses");
     }
 
     /** No answer would look wrong, only empty. */
