@@ -19,6 +19,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Refuse
+        run: |
+          echo "::error::The new site is on the server. A release from live would put the old one in its place."
+          exit 1
+
       - name: Require live
         if: github.ref != 'refs/heads/live'
         run: |
