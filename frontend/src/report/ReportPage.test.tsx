@@ -33,6 +33,7 @@ describe("the file of a player", () => {
     for (const link of empire.getAllByRole("link")) await restOn(link);
     fireEvent.change(empire.getByRole("slider", { name: "Turn" }), { target: { value: 3 } });
     await userEvent.click(empire.getByRole("checkbox", { name: /^Dust/ }));
+    await userEvent.click(empire.getByRole("button", { name: "Show turn 2" }));
     await userEvent.click(empire.getByRole("button", { name: "I played this one" }));
     await userEvent.click(screen.getByRole("button", { name: "Territories" }));
     await restOn(within(screen.getByRole("table", { name: "The turn on which each Era began" })).getAllByRole("link", { name: /Lantern Guild/ })[0]);
@@ -233,6 +234,29 @@ describe("the overview", () => {
     await userEvent.click(screen.getByRole("button", { name: "Reed Folk 2" }));
     const facts = within(screen.getByRole("region", { name: "Empire details" })).getAllByRole("definition");
     expect(facts.slice(0, 4).map((fact) => `${fact.previousElementSibling!.textContent} ${fact.textContent}`)).toEqual(["Territories 2", "Population 7", "Units 3", "Approval 50"]);
+  });
+
+  it("has the largest steps of the score and the turns with other Cities in the opened row, and a press on one shows that turn", async () => {
+    const empires = allStats.empires.map((empire) =>
+      empire.empireIndex === 1 ? { ...empire, perTurn: empire.perTurn.map((turn) => (turn.turn === 4 ? { ...turn, score: -1500 } : turn)) } : empire,
+    );
+    openPage();
+    await choose(theFile({ allStats: { ...allStats, empires } }));
+    await userEvent.click(within(await overview()).getByRole("button", { name: "Reed Folk 1" }));
+    const details = within(screen.getByRole("region", { name: "Empire details" }));
+    const steps = within(details.getByRole("heading", { name: "Largest steps of the score" }).closest("section")!);
+    expect(steps.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Turn 5: +1,600Technologies +1",
+      "Turn 4: −1,560Cities −1, Territories −2, Population −7, Units −3, Technologies +1",
+      "Turn 2: +20Cities +1, Territories +2, Population +7, Units +3, Technologies +1",
+      "Turn 3: +20Technologies +1",
+    ]);
+    const fact = (title: string) => details.getByText(title).nextElementSibling;
+    expect(fact("More Cities")).toHaveTextContent("on turn 2");
+    expect(fact("Fewer Cities")).toHaveTextContent("on turn 4");
+    await userEvent.click(steps.getByRole("button", { name: "Show turn 2" }));
+    expect(rowsOf(await overview()).find(([name]) => name === "Reed Folk 1")?.slice(1, 4)).toEqual(["40", "1", "1"]);
+    expect(screen.getByText("The report holds no parts of the score, no wars, no wonders and no quests.")).toBeInTheDocument();
   });
 
   it("says when each Era began, and how the game ended", async () => {
