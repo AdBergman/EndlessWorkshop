@@ -59,7 +59,14 @@ export function Neighbours(props: NeighboursProps) {
       whole={!isOneByOne && <TakeAlong name="adjacency" table={neighboursLabel} />}
     >
       <p className={districtStyles.key}>
-        {isOneByOne ? "Each: all of them count" : <><strong>Bold</strong>: each one counts</>}. Otherwise only the first.
+        {isOneByOne ? (
+          "Each: all of them count"
+        ) : (
+          <>
+            A row has the yields of a District from its neighbors, a column the effect of one neighbor. <strong>Bold</strong>: each one counts
+          </>
+        )}
+        . Otherwise only the first.
       </p>
       {isOneByOne ? (
         <OneDistrict district={one} sides={one ? grid.sidesOf(one) : []} openKey={openKey} opened={opened} onOpen={onOpen} empty={empty} />
@@ -73,7 +80,6 @@ export function Neighbours(props: NeighboursProps) {
         />
       )}
       <Notes>
-        {!isOneByOne && <p>A row has the yields of a District from its neighbors, a column the effect of one neighbor.</p>}
         {!isOneByOne && untouched.length > 0 && <p>No adjacency: {allOf(untouched.map(({ building }) => building.ref.name))}.</p>}
         {isOneByOne && one && <LevelsForOthers steps={levelsForOthers(one, found, faction)} />}
       </Notes>

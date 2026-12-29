@@ -419,6 +419,7 @@ INSERT INTO word VALUES
 Opens the door.
 Brings a cup.'),
     ('StaticDataTooltipDefinition_Game/GameMinorFactionHostile.json',  'Grumpy',     'Does not.'),
+    ('StaticDataTooltipDefinition_Game/Moods_Grumpy.json',             'Grumpy',     'Does not.'),
     ('StaticDataTooltipDefinition_Game/GameWhisper.json',              'Murmur',     'The Reed Folk talk like this near a <a=BattleWick>wick</a>.'),
     ('StaticDataTooltipDefinition_Game/GameVerdict.json',              'Verdict',     'Two Owl Courts never reach the same one.'),
     ('StaticDataTooltipDefinition_Game/GameHandshake.json',            'Handshake',   'Between the Lantern Guild and the Reed Folk.'),

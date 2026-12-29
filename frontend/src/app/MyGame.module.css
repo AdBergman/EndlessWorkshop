@@ -23,13 +23,16 @@
   top: calc(100% + 7px);
   right: 0;
   width: 290px;
-  /* The room for the factions while they are on the way. */
-  min-height: 492px;
   padding: 6px;
   border: 1px solid var(--button-line-strong);
   border-radius: 6px;
   background: var(--raised);
   box-shadow: 0 16px 36px rgb(0 0 0 / 0.6);
+}
+
+/* The room for the factions while they are on the way. */
+.panel:not(:has(.factions)) {
+  min-height: 492px;
 }
 
 .panel[hidden] {

@@ -50,7 +50,7 @@ export function HeroFilters({ answer, heroes, factions, faction, result, tabs, w
   const filters = [
     filter("class", "Class", answer.classes.map(({ name }) => ({ ...named(name), icon: iconWith(heroClassIcon(name)) }))),
     filter("council", "Councilor", kindsOfCouncilor(answer).map(named)),
-    filter("helps", "Yield", yieldsToChoose.map(yieldOption)),
+    filter("helps", "Yield", yieldsToChoose.map(yieldOption), { note: "On Districts, Cities or Units: for each one" }),
     filter("where", "Place", places.map((place) => ({ value: place, name: namesOfPlaces[place] }))),
     filter("way", "Source", ways.map((way) => ({ value: way, name: wayOf({ way }) }))),
     filter("faction", "Faction", factions.map((one) => ({ value: one.key, name: one.name, words: `${one.name} first`, icon: <Emblem faction={one} /> })), {
@@ -74,7 +74,7 @@ export function HeroFilters({ answer, heroes, factions, faction, result, tabs, w
         <>
           <SearchBox
             label="Search heroes by name or effect"
-            example="Name or effect: mary, fen"
+            example="Name or effect: Science"
             value={q}
             onChange={(q) => filterBy({ q })}
           />

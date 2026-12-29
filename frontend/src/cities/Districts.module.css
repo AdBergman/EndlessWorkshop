@@ -1,5 +1,6 @@
 /* What two words mean, or bold numbers. Over the table, because its rows have them from the first one on. */
 .key {
+  max-width: none;
   color: var(--muted);
 }
 

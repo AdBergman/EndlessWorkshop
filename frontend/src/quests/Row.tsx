@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { GameText } from "@/game/GameText";
-import { useMyGame } from "@/game/myGame";
 import { NotKnown } from "@/game/NotKnown";
 import type { QuestTask } from "@/game/questTypes";
 import { phone, useMedia } from "@/parts/useMedia";
 import { bringsNothing, lossesFirst, unlike, type Line } from "./gives";
 import { Hidden, OutcomeLine } from "./Outcomes";
+import { useRewardsEra } from "./rewardsEra";
 import {
   atOnceInWords,
   beforeInWords,
@@ -93,7 +93,7 @@ interface ObjectiveProps {
 
 /** What counts. Without links where all of it is pressed at once. */
 export function Objective({ task, isAnswer, hasLinks }: ObjectiveProps) {
-  const [{ era }] = useMyGame();
+  const [era] = useRewardsEra();
   if (task?.atOnce) return atOnceInWords(isAnswer);
   const objective = task && objectiveIn(task, era);
   return objective ? <GameText text={withoutFullStop(hasLinks ? withoutTerms(objective) : withoutLinks(objective))} /> : <NotKnown />;
@@ -114,7 +114,7 @@ interface ObjectivesProps {
  */
 export function Objectives({ lines, index, isAnswer, isShort }: ObjectivesProps) {
   const { tasks, decided } = lines[index];
-  const [{ era }] = useMyGame();
+  const [era] = useRewardsEra();
   const isPhone = useMedia(phone);
   const objective = (task?: QuestTask) => <Objective task={task} isAnswer={isAnswer} hasLinks={!isShort && !isPhone} />;
   // The other lines begin with a word of their own: "or", "otherwise".

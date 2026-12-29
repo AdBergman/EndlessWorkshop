@@ -75,8 +75,7 @@ export const words: WordsAnswer = {
         {
           "text": "Does not."
         }
-      ],
-      "saysAll": true
+      ]
     },
     {
       "ref": {

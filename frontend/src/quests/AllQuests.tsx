@@ -4,7 +4,6 @@ import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
 import { Emblem } from "@/game/Emblem";
 import { load } from "@/game/load";
-import { useMyGame } from "@/game/myGame";
 import type { Outcomes, QuestAnswerOption, QuestRow, QuestsAnswer } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
 import type { RowGroup } from "@/parts/DataTable";
@@ -16,6 +15,7 @@ import { CanGet, isAmong } from "./canGet";
 import { inShort, linesOf, type Line } from "./gives";
 import { count, factionWith, groups, groupWith, questsOf, stepInWords, type GroupOfQuests } from "./groups";
 import { QuestTable, type NameRow } from "./QuestTable";
+import { useRewardsEra } from "./rewardsEra";
 import { Objective, Objectives, Row } from "./Row";
 import { sharedOf } from "./shared";
 import { StepLink } from "./StepLink";
@@ -166,7 +166,7 @@ function HowTheyWork({ group, quests }: { group: GroupOfQuests; quests: QuestRow
 
 /** On a phone: the words on the buttons, or the first task. The quest has the rest. */
 function InShort({ answers }: { answers: QuestAnswerOption[] }) {
-  const [{ era }] = useMyGame();
+  const [era] = useRewardsEra();
   const words = answers.flatMap(({ word }) => word ?? []);
   if (words.length > 0) return words.join(" or ");
   const [{ tasks, decided }] = answers;

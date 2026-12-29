@@ -657,10 +657,12 @@ describe("Adjacency", () => {
       "Lamp Post | Bog | +1 Food each",
       "Reed Torch; Only Reed Folk | Pond or Deep Pond | +3 Food each",
     ]);
-    // Seen it is only bold, and the foot says what that means.
+    // Seen it is only bold, and the line over the grid says what that means.
     expect(within(table()).getByText("+1", { selector: "strong" })).toBeInTheDocument();
     expect(within(table()).queryByText("−2", { selector: "strong" })).not.toBeInTheDocument();
-    expect(screen.getByText("Bold").closest("p")).toHaveTextContent("Bold: each one counts. Otherwise only the first.");
+    expect(screen.getByText("Bold").closest("p")).toHaveTextContent(
+      "A row has the yields of a District from its neighbors, a column the effect of one neighbor. Bold: each one counts. Otherwise only the first.",
+    );
   });
 
   it("names no neighbours that no faction has together, nor another of what an empire has once", async () => {
@@ -669,7 +671,7 @@ describe("Adjacency", () => {
     const beside = { ...post.adjacency[1], beside: [{ name: "Lamp Post", districts: [torch, post.building.ref, attic.building.ref] }] };
     answer.districts[1].adjacency = [beside];
     await openAt(`/cities?view=neighbours&district=${post.building.ref.key}`);
-    expect(cells()).toEqual(["Attic | Adjacency | −2 Food"]);
+    expect(cells()).toEqual(["Attic | Effect on Lamp Post | −2 Food"]);
   });
 
   describe("a neighbour that counts from a higher level on", () => {
@@ -724,17 +726,17 @@ describe("Adjacency", () => {
     expect(router.state.location.search).toBe(`?view=neighbours&open=${post.building.ref.key}`);
   });
 
-  it("shows one District at a time on a phone: what it gets, and what it gives", async () => {
+  it("shows one District at a time on a phone: what it gets, and after that what it only gives", async () => {
     answer = besideAPost;
     onPhone();
     const router = await openAt(`/cities?view=neighbours&faction=${lantern.key}`);
-    expect(cells()).toEqual(["Lamp Post | Adjacency | +1 Dust"]);
+    expect(cells()).toEqual(["Lamp Post | Effect on Attic | +1 Dust"]);
     await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "District" }), "Lamp Post"));
     expect(cells()).toEqual([
-      "Attic | Effect on neighbor | +1 Dust",
-      "Lamp Post | Adjacency | −2 Food",
+      "Lamp Post | Effect on Lamp Post | −2 Food",
       "Lamp Post | Effect on neighbor | −2 Food",
-      "Bog | Adjacency | +1 Food each",
+      "Bog | Effect on Lamp Post | +1 Food each",
+      "Attic | Effect on neighbor | +1 Dust",
     ]);
     expect(router.state.location.search).toBe(`?view=neighbours&faction=${lantern.key}&district=${post.building.ref.key}`);
   });

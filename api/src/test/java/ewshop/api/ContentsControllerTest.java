@@ -138,4 +138,13 @@ class ContentsControllerTest {
 
         assertThat(names).isNotEmpty().isSorted();
     }
+
+    /** The game has two keys for Grumpy, with the same words. A link to the other one still finds its entry. */
+    @Test
+    void ofTwoWordsThatLookTheSameTheListHasOne() throws IOException {
+        List<String> words = JsonPath.read(json("/words"), "$.words[?(@.ref.name=='Grumpy')].ref.key");
+
+        assertThat(words).containsExactly("GameMinorFactionHostile");
+        assertThat(JsonPath.<String>read(json("/things/Moods_Grumpy"), "$.ref.name")).isEqualTo("Grumpy");
+    }
 }

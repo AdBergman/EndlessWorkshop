@@ -10,6 +10,8 @@ export interface Section {
   prepare: () => Promise<unknown>;
   /** The filters its page opens with from the header, for a reader who has said what they play. */
   startFilters?: (game: MyGame) => AddressChanges;
+  /** It opens with the Era too, as a filter or for its amounts. The panel of My faction says so. */
+  usesEra?: true;
   /** What its page shows of the minor factions together. Only for a page that has something of theirs beside that of the others. */
   ofMinorFactions?: AddressChanges;
   /** Where its page goes when a reader who is on it chooses another Era: "#era-2". It opens at its top all the same. */
@@ -21,6 +23,7 @@ const units: Section = {
   address: "/units",
   prepare: pages.units,
   startFilters: asFilters,
+  usesEra: true,
   ofMinorFactions: { faction: "minor" },
 };
 
@@ -53,6 +56,7 @@ export const sections: Section[] = [
     address: "/cities",
     prepare: pages.cities,
     startFilters: asFilters,
+    usesEra: true,
     // Only its first list has something of theirs.
     ofMinorFactions: { view: null, faction: "minor" },
   },
@@ -61,6 +65,7 @@ export const sections: Section[] = [
     address: "/quests",
     prepare: pages.quests,
     startFilters: ({ faction }) => ({ faction: faction?.key }),
+    usesEra: true,
   },
   {
     name: "Codex",

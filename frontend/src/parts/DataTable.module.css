@@ -690,6 +690,16 @@
   }
 }
 
+/* And not beside what stays in view while the rows go by. */
+@media (max-width: 850px) {
+  .table > table > thead > tr > th,
+  .table .group th,
+  .blocks > table > thead,
+  .blocks > table > tbody > tr.group {
+    box-shadow: 16px 0 0 var(--ground);
+  }
+}
+
 /* At the end of its first line, which has no less room by it. */
 .blocks > table > tbody > tr::after {
   margin: -6px -12px -4px 4px;

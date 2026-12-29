@@ -51,8 +51,8 @@ export function MyGame() {
   );
 }
 
-/** "Units, Heroes and Tech". */
-const openWithIt = allOf(sections.filter(({ startFilters }) => startFilters).map(({ name }) => name));
+/** "Units, Cities and Quests", or those that open with the faction alone. */
+const openWith = (era: boolean) => allOf(sections.filter(({ startFilters, usesEra }) => startFilters && !!usesEra === era).map(({ name }) => name));
 
 /** Every choice closes the panel: it lies over the rows that have just changed. */
 function Choices({ onChosen }: { onChosen: () => void }) {
@@ -91,7 +91,9 @@ function Choices({ onChosen }: { onChosen: () => void }) {
   return (
     <>
       <div className={styles.head}>
-        <p>{openWithIt} open with it</p>
+        <p>
+          {openWith(true)} open with both, {openWith(false)} with the faction
+        </p>
         <button className="quiet" onClick={() => choose({ faction: undefined, era: undefined })}>
           Clear
         </button>
