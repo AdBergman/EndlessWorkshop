@@ -39,7 +39,7 @@ describe("Words", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Copper" }));
     expect(address()).toBe("/codex?view=words&open=GameDust");
-    expect(await screen.findByRole("link", { name: "The page of Copper" })).toHaveAttribute("href", "/codex?view=entry&entry=GameDust");
+    expect(await screen.findByRole("link", { name: "Full entry" })).toHaveAttribute("href", "/codex?view=entry&entry=GameDust");
   });
 
   it("has all letters behind the one that stays in view, on a phone", async () => {

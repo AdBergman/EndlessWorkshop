@@ -31,9 +31,9 @@ export function AboutReport({ loaded, names }: { loaded: LoadedReport; names: Ma
         <Part title="Played empire">
           <p>The mod takes the host of the game for "you". If you were a guest, choose your empire.</p>
           <p className={styles.played}>
-            You played{" "}
+            Empire{" "}
             <Choice
-              label="You played"
+              label="Played empire"
               all={mine ? undefined : "Nobody of these"}
               options={[...names].map(([index, name]) => ({ value: `${index}`, name: inWords(name) }))}
               value={mine ? `${you}` : ""}

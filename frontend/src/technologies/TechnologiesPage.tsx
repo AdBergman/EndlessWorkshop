@@ -88,7 +88,7 @@ function Technologies() {
     tabs: [
       { name: "Research", address: viewAt(null), current: !isPlan && !isShared },
       { name: plan?.total.technologies ? `Plan (${plan.total.technologies})` : "Plan", address: viewAt("plan"), current: isPlan },
-      ...(isShared ? [{ name: link ? "Shared plan" : "Your game", address: addressWith({}), current: true }] : []),
+      ...(isShared ? [{ name: link ? "Shared plan" : "Played game", address: addressWith({}), current: true }] : []),
     ],
   };
   const notice = (

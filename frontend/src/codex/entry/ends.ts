@@ -16,7 +16,7 @@ export function endByRule({ ends = [] }: Pick<StatusFacts, "ends">): string | un
   // Every Unit that has it hears of a hit, whoever hits whom.
   if (has("after the hit") && has("at the end of the round", ownTurn))
     return "It ends for all friendly Units after the first hit, and at the latest with this Unit's own Battle Round.";
-  if (has("at the start of the round", ownTurn)) return "It ends when this Unit's next Battle Round begins, or earlier when something takes it away.";
+  if (has("at the start of the round", ownTurn)) return "It ends when this Unit's next Battle Round begins, or earlier if removed.";
   // An attack brings an effect of the same name with it, which goes only after this has been asked.
   if (own.some(({ when, onlyIf }) => when === "at the start of the round" && onlyIf.includes(ownTurn)) && asks(/^this Unit does not have the effect of /))
     return "It ends when one of this Unit's own Battle Rounds begins. After an attack it holds for the whole next one.";
@@ -31,7 +31,7 @@ export function endByRule({ ends = [] }: Pick<StatusFacts, "ends">): string | un
 export function howItEnds({ status, broughtBy = [] }: Pick<ThingAnswer, "status" | "broughtBy">): string[] {
   if (!status) return [];
   const { turns, forGood, ends = [], inBattle } = status;
-  const usual = endByRule(status) ?? (inBattle ? endOfBattle(broughtBy, ends) : forGood ? "It stays until something takes it away." : undefined);
+  const usual = endByRule(status) ?? (inBattle ? endOfBattle(broughtBy, ends) : forGood ? "It stays until removed." : undefined);
   if (usual) return [usual];
   const isKnown = ends.length > 0 || turns !== undefined || broughtBy.some((cause) => cause.forGood || cause.turns !== undefined);
   return isKnown ? [] : ["Duration: Not known."];
@@ -48,8 +48,8 @@ function endOfBattle(causes: Cause[], ends: StatusEnd[]): string | undefined {
   if (forRound.length === 0 && forBattle.length === 0) return undefined;
   const earlier = ends.some(endsWithAHit) ? ", or earlier with a hit that uses it" : "";
   if (forBattle.length === 0) return `It ends with the Battle Round${earlier}.`;
-  if (forRound.length === 0) return earlier ? `It ends with the Battle${earlier}.` : "It stays until the Battle ends or something takes it away.";
+  if (forRound.length === 0) return earlier ? `It ends with the Battle${earlier}.` : "It ends with the Battle, or earlier if removed.";
   if (forBattle.length <= Math.min(3, forRound.length)) return `It ends with the Battle Round (${anyOf(forBattle)}: with the Battle)${earlier}.`;
   if (forRound.length <= 3) return `It ends with the Battle (${anyOf(forRound)}: with the Battle Round)${earlier}.`;
-  return "It ends with the Battle Round or with the Battle: that depends on what brings it.";
+  return "It ends with the Battle Round or with the Battle, depending on the source.";
 }

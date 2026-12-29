@@ -200,7 +200,7 @@ function WhatBringsIt({ thing }: { thing: ThingAnswer }) {
     );
   }
   if (status?.fromMonsoons) return <Part title={title}>Some Monsoons give it to the armies of Minor Factions.</Part>;
-  if (status?.setByTheGame) return <Part title={title}>The game brings it by a rule of its own.</Part>;
+  if (status?.setByTheGame) return <Part title={title}>Set by a rule of the game.</Part>;
   // Of an ability and a trait the part above says it.
   if (!origin || ref.kind === "ability" || ref.kind === "trait") return null;
   return <Part title={title}>{originInWords(origin, "gives")}</Part>;

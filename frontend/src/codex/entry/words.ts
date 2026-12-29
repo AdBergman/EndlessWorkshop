@@ -93,7 +93,7 @@ export function onlyWhen({ answer, stance, when, turns, forGood, notAlways, who 
     when && `when ${when}`,
     ...who.map(({ name }) => name),
     turns !== undefined && turns !== status?.turns && inTurns(turns),
-    forGood && status && !status.forGood && "until something takes it away",
+    forGood && status && !status.forGood && "until removed",
     notAlways && "not always",
   ]
     .filter(Boolean)

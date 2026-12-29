@@ -76,9 +76,9 @@ async function openAt(address: string) {
 const wordsOf = (element: Element | null) => element?.textContent?.replaceAll("\u00a0", " ").replace(/\s+/g, " ");
 const click = (name: string) => act(async () => userEvent.click(screen.getByRole("button", { name })));
 /** With how many each would leave. */
-const buttons = () => within(screen.getByRole("group", { name: "Helps with" })).getAllByRole("button").map((one) => one.textContent);
+const buttons = () => within(screen.getByRole("group", { name: "Yield" })).getAllByRole("button").map((one) => one.textContent);
 const choose = (name: string) =>
-  act(async () => userEvent.click(within(screen.getByRole("group", { name: "Helps with" })).getByRole("button", { name: new RegExp(`^${name}`) })));
+  act(async () => userEvent.click(within(screen.getByRole("group", { name: "Yield" })).getByRole("button", { name: new RegExp(`^${name}`) })));
 /** The row that a name opens. */
 const rowOf = (name: string) => [...document.querySelectorAll("[data-opens]")].find((one) => one.textContent === name)!.closest("tr")!;
 /** Headings, and under them each technology with how it helps, what else it opens, and what else it gives. */
@@ -87,7 +87,7 @@ const list = () => {
   const titles = [...rows[0].children].map((one) => one.textContent ?? "");
   return rows.slice(1).map((row) => {
     const name = row.querySelector("[data-opens]");
-    const cells = ["Helps with", "Unlocks", "Effect", "Other"].flatMap((title) => row.children[titles.findIndex((one) => one.startsWith(title))] ?? []);
+    const cells = [/ effect$/, /^Unlocks/, /^Effect/, /^Other/].flatMap((title) => row.children[titles.findIndex((one) => title.test(one))] ?? []);
     return name ? [name.textContent, ...cells.map((cell) => wordsOf(cell)?.trim())].join(" | ") : wordsOf(row);
   });
 };

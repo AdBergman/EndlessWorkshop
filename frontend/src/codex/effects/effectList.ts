@@ -24,8 +24,8 @@ export const doing: Record<Does, string> = {
   push: "Push",
   teleport: "Teleport",
   summon: "Summon",
-  givesStatus: "Puts a status on",
-  takesStatusAway: "Takes a status away",
+  givesStatus: "Apply a status",
+  takesStatusAway: "Remove a status",
 };
 
 /** Where a player meets them. The few others stand in the row itself. */

@@ -63,14 +63,14 @@ export function ResearchFilters({ tabs, technologies, factions, filters, ask, am
     },
     {
       name: "helps",
-      title: "Helps with",
+      title: "Yield",
       note: "Gains and savings",
       options: yieldsToChoose
         .filter((kind) => !faction?.noUseFor.includes(kind))
         .map((kind) => ({
           value: kind,
           name: nameOfYield(kind),
-          words: `Helps with ${nameOfYield(kind)}`,
+          words: `${nameOfYield(kind)} yield`,
           icon: <Icon {...textIcon(pictureOf(kind))!} />,
         })),
       count: countWith((kind) => ({ question: ask(kind as YieldKind) })),

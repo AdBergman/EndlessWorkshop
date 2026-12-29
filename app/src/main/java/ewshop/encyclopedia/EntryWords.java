@@ -192,7 +192,7 @@ final class EntryWords {
                 cause.when().map(when -> when == When.SIGNED ? "when signed" : "when cancelled"),
                 cause.who().map(who -> String.join(", ", who.stream().map(Owner::name).toList())),
                 cause.turns().filter(turns -> !status.flatMap(Status::turns).equals(Optional.of(turns))).map(EntryWords::turns),
-                Optional.of("until something takes it away").filter(_ -> cause.forGood() && status.filter(not(Status::forGood)).isPresent()),
+                Optional.of("until removed").filter(_ -> cause.forGood() && status.filter(not(Status::forGood)).isPresent()),
                 Optional.of("not always").filter(_ -> cause.notAlways()));
     }
 

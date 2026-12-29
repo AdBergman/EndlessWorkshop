@@ -202,7 +202,7 @@ describe("the plan", () => {
 
   it("says what the faction starts with", async () => {
     await openAt(`/tech?faction=${reed.key}&view=plan`);
-    expect(screen.getByText(/^You start with/)).toHaveTextContent("You start with Rope");
+    expect(screen.getByText(/^Start:/)).toHaveTextContent("Start: Rope");
     expect(screen.getByText(/^Nothing planned yet/)).toBeInTheDocument();
     // A table without rows would only say zero.
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
@@ -581,7 +581,7 @@ describe("my Era", () => {
     const router = await openAt("/tech");
     // In a small window they are a dialog over the page.
     if (matches) await click(button("Filters"));
-    const dust = () => screen.getByRole("group", { name: "Helps with" }).querySelector("button")!;
+    const dust = () => screen.getByRole("group", { name: "Yield" }).querySelector("button")!;
     await click(dust());
     expect(router.state.location.search).toBe("?helps=dust");
     expect(router.state.location.hash).toBe(place);

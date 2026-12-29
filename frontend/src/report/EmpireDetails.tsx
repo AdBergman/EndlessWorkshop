@@ -41,7 +41,7 @@ export function EmpireDetails({ empire, report, onIsMine, ...turn }: EmpireDetai
           <Facts
             facts={[
               ...(onPhone ? notOnPhone.map((measure): [string, ReactNode] => [titles[measure], valueInCell(empire, measure)]) : []),
-              ["Highest score", led && `on ${led.on} of ${led.of} turns`],
+              ["Lead", led && `on ${led.on} of ${led.of} turns`],
               ["Faction", name.faction && <Link to={addressOf(name.faction)}>{name.faction.name}</Link>],
               [
                 "Researched",
@@ -52,10 +52,10 @@ export function EmpireDetails({ empire, report, onIsMine, ...turn }: EmpireDetai
                 ),
               ],
               [
-                "At the end",
+                "Final Cities",
                 cities > 0 && (
                   <Link to={addressWith({ view: "cities" })} state={its}>
-                    {cities} {cities === 1 ? "City" : "Cities"}
+                    {cities}
                   </Link>
                 ),
               ],

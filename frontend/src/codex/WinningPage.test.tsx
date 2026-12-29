@@ -141,7 +141,7 @@ describe("Winning", () => {
     const row = (name: string) => cells("Game speeds", name);
     expect(row("Last turn")).toEqual(["90 ", "180 The game's own text says 200"]);
     expect(row("Most prices")).toEqual(["× 1", "× 1.5"]);
-    expect(screen.getByText("These 5 prices are the same at every speed")).toBeInTheDocument();
+    expect(screen.getByText("5 fixed prices")).toBeInTheDocument();
     expect(screen.getByText(/^Only the Reed Folk:/)).toHaveTextContent("A Reed Torch costs 3 Copper to blow out");
     expect(row("First Tidefall on Puddles")).toEqual(["5 to 6", "10 to 12"]);
     expect(row("Turns to hold")).toEqual(["8", "10"]);

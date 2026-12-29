@@ -58,7 +58,7 @@ export function OverTheTurns({ report: { empires }, names, you, measure, onMeasu
       <div className={styles.heading}>
         <h2>
           <Choice
-            label="Lines of"
+            label="Measure"
             options={measures.map((one) => ({ value: one, name: titles[one] }))}
             value={measure}
             onChange={(next) => onMeasure(measures.find((one) => one === next)!)}
