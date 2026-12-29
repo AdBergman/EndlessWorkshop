@@ -51,4 +51,17 @@
   .withTabs h1 {
     min-width: 0;
   }
+
+  /* Or under the title and what stands beside it. */
+  .tabsUnder {
+    row-gap: 8px;
+  }
+
+  .tabsUnder h1 {
+    flex: 1 1 60%;
+  }
+
+  .tabsUnder nav {
+    flex-basis: 100%;
+  }
 }
