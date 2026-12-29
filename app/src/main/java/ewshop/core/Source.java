@@ -1,5 +1,6 @@
 package ewshop.core;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,6 +21,16 @@ import java.util.Optional;
 public record Source(Way way, Optional<Ref> from, Optional<String> name, Optional<Opens> opens, Optional<Integer> era,
                      Optional<Integer> step, Optional<String> answer, boolean sometimes, boolean oneOfSeveral, Optional<Integer> oneOf,
                      List<Ref> onlyFor) {
+    public static final Comparator<Source> SUREST_FIRST = Comparator.comparing(Source::rank);
+
+    private int rank() {
+        return switch (way) {
+            case STARTING_ARMY -> 0;
+            case TECHNOLOGY, MINOR_FACTION -> sometimes ? 4 : 1;
+            case QUEST, EVENT, WORLD_HERO -> 4;
+            default -> sometimes ? 4 : 2;
+        };
+    }
 
     public enum Way {
         ABILITY,

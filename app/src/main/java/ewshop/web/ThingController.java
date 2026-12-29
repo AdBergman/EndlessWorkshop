@@ -1,17 +1,14 @@
 package ewshop.web;
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
-import ewshop.core.EffectLine;
 import ewshop.core.GameData;
 import ewshop.core.OldBuildings;
-import ewshop.core.Piece;
 import ewshop.core.Ref;
-import ewshop.core.Thing;
-import ewshop.core.Things;
 import ewshop.core.codex.Codex;
 import ewshop.core.codex.Entry;
 import ewshop.core.codex.InTheFiles;
-import java.util.List;
+import ewshop.core.hint.Hint;
+import ewshop.core.hint.Hints;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,26 +18,18 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 class ThingController {
-    private static final int LINES_IN_A_TOOLTIP = 6;
-
-    private final Things things;
     private final Codex codex;
+    private final Hints hints;
     private final OldBuildings oldBuildings;
 
-    ThingController(GameData game, Codex codex) {
+    ThingController(GameData game, Codex codex, Hints hints) {
         this.codex = codex;
-        this.things = game.things();
+        this.hints = hints;
         this.oldBuildings = OldBuildings.of(game);
     }
 
     /** @param page what opens in its place, for a higher level of a District and for the key of an old link */
-    record Preview(Ref ref, Optional<Ref> page, Optional<Ref> faction, Optional<List<Piece>> text, List<EffectLine> effects,
-                   Optional<List<EffectLine>> never) {
-        static Preview of(Thing thing, Optional<Ref> page) {
-            List<EffectLine> first = thing.effects().stream().limit(LINES_IN_A_TOOLTIP).toList();
-            return new Preview(thing.ref(), page, thing.faction(), thing.text(), EffectLine.withoutHeadingAtTheEnd(first), thing.neverHappens());
-        }
-    }
+    record Preview(@JsonUnwrapped Hint hint, Optional<Ref> page) {}
 
     /** @param page what opens in its place, for a higher level of a District and for the key of an old link */
     record Looked(@JsonUnwrapped ThingWithFiles<Entry> entry, Optional<Ref> page) {}
@@ -57,7 +46,7 @@ class ThingController {
     @GetMapping("/api/game/things/{key}/preview")
     Preview preview(@PathVariable String key) {
         Optional<Ref> page = pageOf(key);
-        return things.find(key).or(() -> page.flatMap(today -> things.find(today.key()))).map(thing -> Preview.of(thing, page))
+        return hints.find(key).or(() -> page.flatMap(today -> hints.find(today.key()))).map(hint -> new Preview(hint, page))
                 .orElseThrow(ThingController::isNotThere);
     }
 

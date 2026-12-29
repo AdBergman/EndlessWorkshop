@@ -22,7 +22,7 @@ export function ThingLink({ thing, children = thing.name }: { thing: Ref; childr
   return use(WithoutPreviews) ? link : <Hint content={<ThingPreview thing={thing} />}>{link}</Hint>;
 }
 
-function ThingPreview({ thing }: { thing: Ref }) {
+export function ThingPreview({ thing }: { thing: Ref }) {
   return (
     <>
       <strong>{thing.name}</strong>
@@ -37,13 +37,14 @@ function PreviewContent({ thing }: { thing: Ref }) {
   const preview = use(load<Preview>(`/things/${encodeURIComponent(thing.key)}/preview`));
   return (
     <>
-      {preview.faction && <p className="muted">{preview.faction.name}</p>}
+      <p className="muted">{[preview.is, preview.faction?.name].filter(Boolean).join(" · ")}</p>
       {preview.text && (
         <p>
           <GameText text={preview.text} />
         </p>
       )}
       <EffectLines effects={preview.effects} never={preview.never} />
+      {preview.from && <p className="muted">{preview.from}</p>}
     </>
   );
 }

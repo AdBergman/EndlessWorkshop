@@ -872,7 +872,7 @@ describe("the details", () => {
   });
 
   it("show what is known of a thing that no list has", async () => {
-    others["/api/game/things/Resource_Ash/preview"] = {
+    others["/api/game/things/Resource_Ash"] = {
       ref: { kind: "resource", key: "Resource_Ash", name: "Ash" },
       text: [{ text: "Nobody trades it." }],
       effects: [],
@@ -883,7 +883,7 @@ describe("the details", () => {
 
   it("open the first level for a link to a higher one, and keep the rest of the address", async () => {
     const soup = { kind: "improvement", key: "Improvement_Soup", name: "Soup Kitchen" };
-    others["/api/game/things/Improvement_BigSoup/preview"] = { ref: soup, page: soup, effects: [] };
+    others["/api/game/things/Improvement_BigSoup"] = { ref: soup, page: soup, effects: [] };
     const router = await openAt("/cities?faction=Faction_Reed&open=Improvement_BigSoup");
     expect(router.state.location.search).toBe("?faction=Faction_Reed&open=Improvement_Soup");
     expect(details().getByRole("heading", { level: 2, name: "Soup Kitchen" })).toBeInTheDocument();
@@ -895,10 +895,10 @@ describe("the details", () => {
   });
 
   it("do not call a thing gone when its answer did not come", async () => {
-    others["/api/game/things/Improvement_Bakery/preview"] = 503;
+    others["/api/game/things/Improvement_Bakery"] = 503;
     await openAt("/cities?open=Improvement_Bakery");
     expect(details().getByRole("alert")).toHaveTextContent("The entry could not be loaded. Try again");
-    delete others["/api/game/things/Improvement_Bakery/preview"];
+    delete others["/api/game/things/Improvement_Bakery"];
     await click(details().getByRole("button", { name: "Try again" }));
     expect(details().getByText(/^Entry not found/)).toBeInTheDocument();
   });

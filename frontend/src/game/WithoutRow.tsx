@@ -5,14 +5,15 @@ import { useAddress } from "@/app/useAddress";
 import { Answer } from "./Answer";
 import { GameText } from "./GameText";
 import { load, useExtra } from "./load";
-import type { Preview, SearchAnswer } from "./types";
+import type { ThingAnswer } from "./codexTypes";
+import type { SearchAnswer } from "./types";
 import styles from "./WithoutRow.module.css";
 
 interface WithoutRowProps {
   /** The key in the address. */
   thing: string;
   /** What the page can say of it beside its name. */
-  more?: (preview: Preview) => ReactNode;
+  more?: (entry: ThingAnswer) => ReactNode;
 }
 
 /** A link can name something that no list of the page has: a higher level, what nobody can get, or what the game has dropped. */
@@ -27,8 +28,8 @@ export function WithoutRow({ thing, more }: WithoutRowProps) {
 function Known({ thing, more }: WithoutRowProps) {
   const { params, addressWith } = useAddress();
   const { pathname } = useLocation();
-  const preview = use(load<Preview>(`/things/${encodeURIComponent(thing)}/preview`));
-  const { ref, page, text } = preview;
+  const entry = use(load<ThingAnswer>(`/things/${encodeURIComponent(thing)}`));
+  const { ref, page, text = entry.lore } = entry;
 
   const [path, search] = addressOf(page ?? ref).split("?");
   const wanted = Object.fromEntries(new URLSearchParams(search));
@@ -43,7 +44,7 @@ function Known({ thing, more }: WithoutRowProps) {
           <GameText text={text} />
         </p>
       )}
-      {more?.(preview)}
+      {more?.(entry)}
     </>
   );
 }
