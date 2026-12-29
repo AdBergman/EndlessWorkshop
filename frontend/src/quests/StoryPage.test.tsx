@@ -137,6 +137,30 @@ describe("the map of a story", () => {
     expect(road("After Open the door").getByRole("heading", { name: "Chapter 3, step 2, if you chose Open the door in step 1" })).toBeInTheDocument();
   });
 
+  it("begins the road of an answer with the name of its chapter, if the road goes on into another one", async () => {
+    const { quest, roads } = reedFolk.steps[2];
+    for (const { steps } of roads) {
+      const [first] = steps;
+      const last = structuredClone(first);
+      Object.assign(last, { quest: { ...last.quest, key: `${last.quest.key}_4`, name: "Good Night" }, place: { ...last.place, chapter: 4 } });
+      steps.push(last);
+      // The same chapter as the step where the story parts.
+      first.quest = { ...first.quest, name: quest.name };
+      first.place.step = 2;
+    }
+    await openAt(map);
+
+    const titlesOf = (name: string) => road(name).getAllByRole("heading", { level: 2 }).map(wordsOf);
+    expect(titlesOf("After Open the door")).toEqual(["Chapter 3 Three Knocks if you chose Open the door in step 1", "Chapter 4 Good Night after Open the door"]);
+    expect(titlesOf("After Bolt the door")).toEqual(["Chapter 3 Three Knocks if you chose Bolt the door in step 1", "Chapter 4 Good Night after Bolt the door"]);
+    expect(chapters().getAllByRole("listitem").map(wordsOf).slice(-4)).toEqual([
+      "after Open the door3 Three Knocks",
+      "4 Good Night",
+      "after Bolt the door3 Three Knocks",
+      "4 Good Night",
+    ]);
+  });
+
   it("has each task beside its own reward where they bring something else, and the losses first", async () => {
     await openAt(map);
 

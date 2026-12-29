@@ -25,8 +25,9 @@ export interface Chapter {
 /**
  * The chapters of a story in the order of reading, one road after the other. Steps on a road that parts inside of a
  * chapter stand with that chapter.
+ * @param withHeads for a page that has the roads below each other: one that goes on into another chapter begins with a heading of its own
  */
-export function chaptersOf(steps: QuestStep[]): Chapter[] {
+export function chaptersOf(steps: QuestStep[], withHeads = false): Chapter[] {
   const chapters: Chapter[] = [];
   const walk = (steps: QuestStep[], before?: Chapter) => {
     let current = before;
@@ -38,7 +39,10 @@ export function chaptersOf(steps: QuestStep[]): Chapter[] {
         chapters.push(current);
       }
       current.steps.push(step);
-      for (const road of step.roads) walk(road.steps, current);
+      for (const road of step.roads) {
+        const goesOn = road.steps.some((one) => one.place.chapter !== place.chapter);
+        walk(road.steps, withHeads && goesOn ? undefined : current);
+      }
     }
   };
   walk(steps);
@@ -49,7 +53,7 @@ export function chaptersOf(steps: QuestStep[]): Chapter[] {
 export function headsOf(steps: QuestStep[], place = "chapter"): Map<string, ChapterHead> {
   const seen = new Map<number, number>();
   return new Map(
-    chaptersOf(steps).map(({ number, name, after, steps: [first] }) => {
+    chaptersOf(steps, true).map(({ number, name, after, steps: [first] }) => {
       const times = (seen.get(number) ?? 0) + 1;
       seen.set(number, times);
       return [first.quest.key, { id: `${place}-${number}${times > 1 ? `-${times}` : ""}`, number, name, after }];
