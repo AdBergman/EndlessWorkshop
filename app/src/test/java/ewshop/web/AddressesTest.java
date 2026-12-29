@@ -31,7 +31,7 @@ class AddressesTest {
                 old("units/beacon", "Unit_Beacon"), old("bonuses/dazzled/status-dazzled-2", "Status_Dazzled_2"), old("units/ghost", "Unit_Ghost"),
                 old("traits/evensong", "Trait_Choir_2"), old("abilities/wit-of-old", "UnitAbility_Hero_IntellectTrad"),
                 old("districts/tall-lamp-post", "District_Post_2"), old("districts/attic", "District_Tier2_HeroDen"),
-                Map.entry("districts/copper", new OldAddress("District_Copper", Optional.of("GameDust"), Optional.empty())),
+                Map.entry("districts/copper", new OldAddress("District_Copper", Optional.of("GameDust"))),
                 old("actions/mukag-light01", "ActionTypeMukagLight01"),
                 old("factions/reed-folk", "Faction_Reed"), old("minorfactions/marsh-choir", "Minor_Marsh"), old("quests/lights-out", "Story_Reed_1"),
                 old("councilors/mother-midge", "Notable_Elder_Marsh"), old("heroes/old-wickman", "Hero_Nobody"));

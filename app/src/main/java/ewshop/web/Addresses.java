@@ -8,7 +8,6 @@ import ewshop.domain.GameData;
 import ewshop.domain.Kind;
 import ewshop.domain.Ref;
 import ewshop.domain.faction.MinorFaction;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -68,7 +67,7 @@ class Addresses {
      * @param oldKey that nothing has any more
      */
     Optional<Ref> named(String name, String oldKey) {
-        return things.named(OldThings.inAddress(name), EnumSet.allOf(Kind.class), oldKey)
+        return things.named(OldThings.inAddress(name), oldKey)
                 .or(() -> things.find(FACTION_OF_A_DISTRICT.matcher(oldKey).replaceFirst("")));
     }
 

@@ -26,7 +26,7 @@ class OldCodexLinksTest {
     private static OldCodexLinks codexLinks() {
         var old = new HashMap<>(AddressesTest.oldAddresses());
         old.put("actions/copper-rush", new OldAddress("ActionTypeCopperRush"));
-        old.put("actions/oil-tax", new OldAddress("ActionTypeOilTax", Optional.of("GameDust"), Optional.empty()));
+        old.put("actions/oil-tax", new OldAddress("ActionTypeOilTax", Optional.of("GameDust")));
         old.put("actions/evensong", new OldAddress("ActionTypeEvensong"));
         return new OldCodexLinks(GAME, new Addresses(GAME, old), Map.of("Unit_Old_Heron", "Heron", "CostModifier_Old", "Oil -50%"));
     }
