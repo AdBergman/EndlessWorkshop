@@ -127,7 +127,7 @@ describe("the list of all factions", () => {
     await openAt("/factions/Minor_Moth");
     expect(screen.getByRole("alert")).toHaveTextContent("No minor faction has this address. These are all of them:");
     expect(await page().findByRole("button", { name: "Marsh Choir" })).toBeInTheDocument();
-    expect(page().getByRole("link", { name: "Minor factions" })).toHaveAttribute("aria-current", "page");
+    expect(page().getByRole("link", { name: "Minor" })).toHaveAttribute("aria-current", "page");
   });
 });
 

@@ -6,6 +6,7 @@ import type { TalkPage } from "@/game/questTypes";
 import tabs from "@/parts/Tabs.module.css";
 import { phone, useMedia } from "@/parts/useMedia";
 import { isBook, type QuestState } from "./addresses";
+import { overPage } from "./listState";
 import { ListButton } from "./QuestList";
 import { forWhomInWords, isNotAlways, speakerInWords } from "./words";
 import styles from "./PageHead.module.css";
@@ -16,25 +17,28 @@ interface PageHeadProps {
   facts: ReactNode[];
   /** Stays in view in a small window, in the place of the buttons. */
   line?: ReactNode;
-  /** The buttons of the page, before the one for the list. */
+  /** The buttons of the page. In a small window the one for the contents stands before them. */
   children?: ReactNode;
 }
 
 /** The title of a page for reading. */
-export const PageHead = ({ name, facts, line, children }: PageHeadProps) => (
-  <header className={styles.head}>
-    <h1 id={titleId} tabIndex={-1}>
-      {name}
-    </h1>
-    <p className={styles.facts}>{facts.map((fact, index) => fact && <span key={index}>{fact}</span>)}</p>
-    {line || (
-      <div className={styles.buttons}>
-        {children}
-        <ListButton />
-      </div>
-    )}
-  </header>
-);
+export function PageHead({ name, facts, line, children }: PageHeadProps) {
+  const isSmall = useMedia(overPage);
+  return (
+    <header className={styles.head}>
+      <h1 id={titleId} tabIndex={-1}>
+        {name}
+      </h1>
+      <p className={styles.facts}>{facts.map((fact, index) => fact && <span key={index}>{fact}</span>)}</p>
+      {line || (
+        <div className={styles.buttons}>
+          {isSmall && <ListButton />}
+          {children}
+        </div>
+      )}
+    </header>
+  );
+}
 
 /** The switch between what an answer brings and what is said. `answers`: what the first part is called. */
 export function Parts({ answers }: { answers: "Objectives" | "Choices" }) {

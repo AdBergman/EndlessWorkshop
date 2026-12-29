@@ -61,11 +61,16 @@ the rows.
    A row that already says everything does not open (Skills); one that opens never repeats what the row says.
 3. **Space belongs to the data.** One small bar at the top that scrolls away, about 53 px high. No bar at the bottom, not even for a
    message (`PlanMessage` shows where one stands). Between the
-   bar and the table stands one line: the title with its count and what belongs to the whole table. The first row (or the heading
+   bar and the table stands one line: the title line, see below. The first row (or the heading
    of the first group) begins within 175 px of the top at 1440 x 900.
-4. **The left side is for filters**, and it is closed at first. Closed it takes no room. What is on also stands in the title, with an
-   x to take it off, so nobody wonders where the rows went. On pages made for reading and in the Codex the chapters or
-   kinds stand there instead, open at first; they can be closed too.
+4. **The left side is for filters**, and it is closed at first. Closed it takes no room. What is on also stands beside the count, with an
+   x to take it off, so nobody wonders where the rows went. On pages made for reading and in the Codex the contents
+   stand there instead, open at first; they can be closed too. The Codex lists have their filters as a fold in the contents.
+   **Its button stands at the left edge of every page that has one, right over what it opens** (`Side`): "Filters" or "Contents". It is a
+   box without a fill, with a small sign, and never orange: it is no way to another page. Open it is the head of the side, with an x,
+   and stays in view. Nothing in the title line moves when it opens or closes. Escape in the side closes it. It counts only what takes rows away.
+   A list with one question of a few answers has it in the title line and no button (`isAtEdge`): Minor factions, "Peaceful" and "Hostile".
+   In a window without room for that it has the button like the others.
    In a small window the parts of a page to read are behind one button in a line that stays in view (`PagePartsLine`), so that every
    part is two touches away.
 5. **The factions are a dropdown in the bar**, in the same style as its buttons. It closes with every choice. A press outside only
@@ -116,13 +121,16 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
   a row that is gone, has a small message with Undo at the right end of the table's head. It goes after 8 seconds, but not while the
   pointer or the keyboard is on it. Ctrl+Z works all the same.
 - **Links:** a name that leads somewhere has a quiet line in its own colour, on every page: many of them stand together. Only what does something
-  for the whole page ("Copy the table") has an orange one. No page sets this itself; `theme.css` does.
-- **Title line:** title, count, subpages as the same small buttons, "Filters", then switches for the whole table; quiet text links at
-  the right for keys, copy and CSV.
-  A title beside subpages has one width everywhere (`TitleLine`), so their buttons stand still from page to page. It is therefore short: the
-  faction stands after the buttons, at 16 px with its emblem and an x. Only Units, without subpages, says it in the title.
-  The title of a list carries its count ("282 traits", "37 of 282 traits"), and no number stands beside the filters. The search field beside
-  it does not move while somebody types: the title keeps the room of its longest count (`widest`), on a phone the lines.
+  for the whole page ("Copy", "CSV") has an orange one. No page sets this itself; `theme.css` does.
+- **Title line** (`TitleLine`), from left to right: the button of the left side, the subpages as small buttons, then a gap and what the
+  table holds: the count and what limits it side by side ("79 technologies", "Kin of Sheredyn" with an x). At the right what belongs
+  to the whole table, then keys, copy and CSV as quiet text links.
+  The place of the button stays empty where only some subpages have one, so the subpages stand still from page to page. They begin at the
+  edge where none has one (Factions).
+  A faction, and the words of a search, stand at 16 px. Where a faction takes no row away its mark says what it does: "Kin of Sheredyn first".
+  Only Units, without subpages, says the faction in the title.
+  The title of a list carries its count ("282 traits", "37 of 282 traits"). A search field in the line stands before the title or at the
+  right end, so that it does not move while somebody types.
 - **Nothing at an address:** "Page not found" or "Entry not found", one line, and "Search for ..." with the words of the address where that
   finds something. It leads to the search of all sections. No second search field.
 - **Heading of a group** (an Era, a faction): its name in Georgia 18, count and price muted beside it, never orange.
@@ -144,8 +152,8 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
 - **What kind of effect it is** stands in front of it in the same line: "Economic: +15 Industry on Capital", "Haven: +2 Science per Hero Level".
   A line that only names a kind makes every row higher. Several short facts of one kind share a line: "Mercenary, Hero Draft".
 - **Numbers on a phone** have their name beside them where nobody knows them by their size: "Might 4" (`isNamed`).
-- **Subpages on a phone:** where their buttons and "Filters" do not fit into one line, they are one button with the name of the open one
-  (`isMenuOnPhone`). Two that fit stay side by side.
+- **Subpages on a phone:** "Filters" stands first there too. Where the subpages do not fit beside it, they are one button with the name of
+  the open one (`isMenuOnPhone`). Two that fit stay side by side. The title and what limits it follow under them.
 - **Compare:** two large pictures with the numbers between them, the prices last, the better one in orange.
 
 ## Never
@@ -155,7 +163,8 @@ These made an earlier version look generated, and it was thrown away for it.
 - Painted banners or any generated picture.
 - A small line of capitals over a title, or labels in spaced capitals.
 - A box around everything, a box in a box, rows of cards of the same size.
-- Diamonds, dots or drawn symbols in place of the real emblems and icons; generic line icons.
+- Diamonds, dots or drawn symbols in place of the real emblems and icons; generic line icons. The one
+  exception are the two signs of the left side, "Filters" and "Contents": the game has none for them.
 - Facts strung together with middle dots; arrows glued to links.
 - Rows of dropdowns and pills above a table.
 - Text below 14 px, or table text at 14 px other than the game's keys.

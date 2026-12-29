@@ -154,12 +154,23 @@ describe("the units page", () => {
     expect(count()).toHaveFocus();
     expect(shownUnits()).toHaveLength(3);
 
-    await click(button("Filters"));
+    await click(button("Filters 1"));
     expect(filters().getByRole("button", { name: /^Lantern Guild/ })).toHaveAttribute("aria-pressed", "true");
+    expect(button("Filters 1")).toHaveFocus();
     cleanup();
     // The next visit finds them open.
     await openAt("/units");
     expect(filters().getByRole("group", { name: "Class" })).toBeInTheDocument();
+  });
+
+  it("closes its filters with Escape, and before them nothing else", async () => {
+    withFilters();
+    await openAt("/units?open=Unit_Heron");
+    act(() => filters().getAllByRole("button", { pressed: false })[0].focus());
+    await press("{Escape}");
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(button("Filters")).toHaveFocus();
+    expect(screen.getByRole("region", { name: "Unit details" })).toBeInTheDocument();
   });
 
   it("says how many units each choice would leave, and offers none that leaves nothing", async () => {

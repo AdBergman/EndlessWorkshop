@@ -73,7 +73,6 @@ export default function WordsPage() {
       <PlaceName value={placeName}>
         <CodexFrame
           title={answer ? countOf(found?.length ?? words.length, words.length, "words") : "Words"}
-          widest={`${words.length} of ${words.length} words`}
           nav={{ here: "Words", children: !found && allLetters }}
           box={<SearchBox label="Search by word or meaning" value={typed} onChange={(q) => filterBy({ q }, "")} />}
           whole={<TakeAlong name="words" table="Words" rows={() => taken(words)} />}

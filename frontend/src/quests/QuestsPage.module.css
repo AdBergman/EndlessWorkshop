@@ -9,6 +9,10 @@
 
 /* At the right end of the title line. */
 .whole {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
   margin-left: auto;
 }
 

@@ -85,6 +85,7 @@ export function CustomIndex({ tabs }: ViewProps) {
           {
             name: "group",
             title: "Kind",
+            all: "All kinds",
             options: groups.map(({ id, title }) => ({ value: id, name: title })),
             count: (group) => leftIn(group).length,
           },

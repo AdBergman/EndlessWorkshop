@@ -5,6 +5,8 @@ import type { EventsAnswer } from "@/game/eventTypes";
 import { useExtra, useExtraOrFailure } from "@/game/load";
 import type { QuestAnswer, QuestRow, QuestsAnswer, QuestStop, QuestStoryAnswer } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
+import { Side, SideButton } from "@/parts/Side";
+import board from "@/parts/Side.module.css";
 import { useKept } from "@/parts/useKept";
 import { useMedia } from "@/parts/useMedia";
 import { eventsAddress, isBook, kindAddress, storyPath, type QuestState, type StoryState } from "./addresses";
@@ -16,24 +18,20 @@ import { StoryChapters } from "./StoryChapters";
 import { StoryLink } from "./StoryLink";
 import styles from "./QuestList.module.css";
 
-/** Opens and closes the list. It stands in the title line of every page. */
+/** Opens and closes the list: over it, and where that is closed at the same place, on every page. */
 export function ListButton() {
   const { isOpen, toggle } = use(ListContext);
-  return (
-    <button aria-expanded={isOpen} aria-controls="quest-list" className={styles.toggle} onClick={toggle}>
-      Quest list
-    </button>
-  );
+  return <SideButton name="Contents" opens="quest-list" isOpen={isOpen} onPress={toggle} />;
 }
 
 interface WithQuestListProps {
-  /** Over both. */
-  head?: ReactNode;
+  /** The page has the button in a title line of its own while the list is closed. */
+  hasTitleLine: boolean;
   children: ReactNode;
 }
 
 /** A page with all stories and all other quests at its left, or over it in a small window. Closed, the list is gone, also on the next visit. */
-export function WithQuestList({ head, children }: WithQuestListProps) {
+export function WithQuestList({ hasTitleLine, children }: WithQuestListProps) {
   const isSmall = useMedia(overPage);
   const [isKeptOpen, keepOpen] = useKept("questListOpen", isNotFalse);
   const [isOver, setOver] = useState(false);
@@ -41,20 +39,26 @@ export function WithQuestList({ head, children }: WithQuestListProps) {
   const toggle = () => (isSmall ? setOver(true) : keepOpen(() => !isKeptOpen));
   return (
     <ListContext value={{ isOpen: isBeside || (isSmall && isOver), isBeside, toggle }}>
-      {head}
-      <div className={styles.board}>
+      <div className={`${board.board} ${styles.board}`}>
         {isBeside && (
-          <aside id="quest-list" aria-label="Quest list" className={styles.list}>
-            <QuestSearch />
-            <Contents />
-          </aside>
+          <Side id="quest-list" label="Contents" head={<ListButton />} onClose={toggle}>
+            <div className={styles.list}>
+              <QuestSearch />
+              <Contents />
+            </div>
+          </Side>
+        )}
+        {!isBeside && !isSmall && !hasTitleLine && (
+          <div className={styles.closed}>
+            <ListButton />
+          </div>
         )}
         {isSmall && isOver && (
           <OverThePage onClose={() => setOver(false)}>
             <Contents />
           </OverThePage>
         )}
-        <div className={styles.rest}>{children}</div>
+        <div className={`${board.list} ${styles.rest}`}>{children}</div>
       </div>
     </ListContext>
   );
@@ -69,7 +73,7 @@ function OverThePage({ onClose, children }: { onClose: () => void; children: Rea
   }, []);
   const close = () => dialog.current?.close();
   return (
-    <dialog ref={dialog} id="quest-list" aria-label="Quest list" className={`${styles.list} ${styles.over}`} closedby="any" onClose={onClose}>
+    <dialog ref={dialog} id="quest-list" aria-label="Contents" className={`${styles.list} ${styles.over}`} closedby="any" onClose={onClose}>
       <button onClick={close}>Close</button>
       {/* A press on a link in it closes it. */}
       <div onClick={({ target }) => (target as Element).closest("a") && close()}>{children}</div>

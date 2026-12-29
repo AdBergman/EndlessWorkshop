@@ -30,7 +30,7 @@ afterEach(() => {
 
 /** The list comes when its tab is opened. */
 async function arrived() {
-  await screen.findByRole("button", { name: /^Filters/ });
+  await screen.findByRole("table");
   await act(async () => undefined);
 }
 
@@ -203,15 +203,14 @@ describe("the list of the treaties", () => {
   it("says when there is nothing", async () => {
     const router = await openAt(`${listed}&q=soup spoon`);
     expect(page().getByText('No treaty matches "soup spoon".')).toBeInTheDocument();
-    await press(page().getByRole("button", { name: "Remove the filter “soup spoon”" }));
+    await act(async () => userEvent.clear(page().getByRole("searchbox")));
     expect(names()).toHaveLength(4);
     expect(router.state.location.search).toBe("?view=treaties");
   });
 
   it("can be only those for a war", async () => {
     await openAt(listed);
-    await press(page().getByRole("button", { name: "Filters" }));
-    await press(page().getByRole("button", { name: "War 1" }));
+    await press(page().getByRole("button", { name: "War" }));
     expect(names()).toEqual(["Loud Bell"]);
     expect(page().getByRole("heading", { level: 1, name: "1 of 4 treaties" })).toBeInTheDocument();
   });

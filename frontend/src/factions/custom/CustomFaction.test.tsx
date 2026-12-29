@@ -77,10 +77,12 @@ const listed = "/factions?view=custom";
 const trait = (name: string): TraitForSale => answer.groups.flatMap(({ traits }) => traits).find((one) => one.trait.ref.name === name)!;
 const affinity = (index: number): Ref => answer.affinities[index].faction;
 
+const chooseKind = (kind: string) => act(async () => userEvent.selectOptions(page().getByRole("combobox", { name: "Kind" }), kind));
+
 describe("the traits for a custom faction", () => {
   it("stand in the groups of the game, with all that they do, close and cost", async () => {
     await openAt("/factions");
-    await press(page().getByRole("link", { name: "Custom faction" }));
+    await press(page().getByRole("link", { name: "Custom" }));
     await page().findByRole("table");
     expect(headings()).toEqual([
       "Affinity 3 one, 10 to 20 points",
@@ -165,7 +167,6 @@ describe("the traits for a custom faction", () => {
 
   it("can be searched by all that they say, and by the factions", async () => {
     await openAt(listed);
-    await press(page().getByRole("button", { name: "Filters" }));
     await act(async () => userEvent.type(page().getByRole("searchbox"), "songs"));
     // The affinity does something with them too.
     expect(names()).toEqual(["Reed Folk", "Heavy Boots"]);
@@ -234,17 +235,16 @@ describe("what else a player chooses", () => {
 
   it("can be the only thing that the table shows", async () => {
     await openAt(listed);
-    await press(page().getByRole("button", { name: "Filters" }));
-    await press(page().getByRole("button", { name: "Battle Affinity 2" }));
+    await chooseKind("Battle Affinity");
     expect(names()).toEqual(["Night Eyes", "Late Prize"]);
-    await press(page().getByRole("button", { name: "Take all filters off" }));
+    await chooseKind("All kinds");
     expect(names()).toHaveLength(17);
   });
 
   it("has no column for the factions where no part of the table says any", async () => {
     await openAt(`${listed}&group=affinity`);
     expect(table().queryByRole("columnheader", { name: "Factions" })).not.toBeInTheDocument();
-    await press(page().getByRole("button", { name: /^Remove the filter/ }));
+    await chooseKind("All kinds");
     expect(table().getByRole("columnheader", { name: "Factions" })).toBeInTheDocument();
     // The effect has its room in the groups without any.
     const effect = within(rowOf("Lantern Guild")).getAllByRole("cell")[0];

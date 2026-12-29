@@ -68,8 +68,6 @@ export default function ContentsPage() {
           <CodexFrame
             {...frame}
             title={question && hits.found ? `${hits.found.all} ${hits.found.all === 1 ? "result" : "results"}` : frame.title}
-            // Whoever types on the front is among the results with the first letter.
-            widest={frame.title}
             whole={question && <TakeAlong name="found-in-the-codex" table="Found" />}
           >
             {question ? <Hits hits={hits} question={question} list={here} opensFirst={opensFirst} onAll={() => adjust({ all: "1" })} /> : <Front />}

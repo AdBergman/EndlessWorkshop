@@ -56,8 +56,9 @@ export function ItemFilters({ answer: { heroes, classes }, items, result, findWi
       "Rarity",
       rarities.map((rarity) => ({ value: rarity, name: rarityOf({ rarity }), icon: <Icon src={gear} color={colorOf(rarity)} /> })),
     ),
-    filter("faction", "Faction", majorFactions(heroes).map((one) => ({ value: one.key, name: one.name, icon: <Emblem faction={one} /> })), {
+    filter("faction", "Faction", majorFactions(heroes).map((one) => ({ value: one.key, name: one.name, words: `${one.name} first`, icon: <Emblem faction={one} /> })), {
       note: "Items only for other factions stand last",
+      hidesNothing: true,
       count: undefined,
     }),
   ];

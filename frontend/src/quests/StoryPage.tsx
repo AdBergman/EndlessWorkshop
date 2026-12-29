@@ -117,13 +117,7 @@ function ChaptersLine({ story }: { story: QuestStoryAnswer }) {
     id,
     title: `Chapter ${number}, ${name}${after.length > 0 ? `, after ${anyOf(after)}` : ""}`,
   }));
-  return (
-    <PagePartsLine parts={parts} here={usePartInView(parts.map(({ id }) => id))}>
-      <div className={styles.list}>
-        <ListButton />
-      </div>
-    </PagePartsLine>
-  );
+  return <PagePartsLine parts={parts} here={usePartInView(parts.map(({ id }) => id))} before={<ListButton />} />;
 }
 
 const ReadIt = ({ first: { quest, place } }: { first: QuestStep }) => (
