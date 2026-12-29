@@ -89,12 +89,13 @@ record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, 
         Map<String, Place> places = quests.quests().stream().filter(quest -> quest.place().isPresent())
                 .collect(toMap(quest -> quest.ref().key(), quest -> quest.place().orElseThrow()));
         Map<String, String> buttons = buttons(quests);
-        Map<String, Long> thingsWith = things.stream().flatMap(thing -> texts(thing).map(Entry::withoutNumbers).distinct())
+        // What a companion gives is said a second time by its trait or its ability.
+        Map<String, Long> thingsWith = things.stream().filter(thing -> thing.ref().kind() != Kind.PARTNER_EFFECT).flatMap(thing -> texts(thing).map(Entry::withoutNumbers).distinct())
                 .collect(groupingBy(Function.identity(), counting()));
         return things.stream().map(thing -> of(thing, Optional.ofNullable(places.get(thing.ref().key())),
                 classes.getOrDefault(thing.ref().key(), ""), Optional.ofNullable(facts.get(thing.ref().key())),
                 Stream.of(Stream.ofNullable(buttons.get(thing.ref().key())),
-                        texts(thing).filter(text -> thingsWith.get(withoutNumbers(text)) < THINGS_WITH_A_VALUE),
+                        texts(thing).filter(text -> thingsWith.getOrDefault(withoutNumbers(text), 0L) < THINGS_WITH_A_VALUE),
                         Stream.ofNullable(inTheGame.get(thing.ref())).flatMap(one -> one.alsoCalled().stream())).flatMap(texts -> texts))).toList();
     }
 

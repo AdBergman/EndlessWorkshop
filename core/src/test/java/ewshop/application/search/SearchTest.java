@@ -271,6 +271,16 @@ class SearchTest {
         assertThat(found("oil")).containsExactly("Well filled: +5 Oil on every Unit");
     }
 
+    /** A companion says it a second time, so that makes the value no more common. */
+    @Test
+    void whatACompanionGivesDoesNotCountAgain() {
+        IntStream.range(0, 99).forEach(number -> add(Kind.TRAIT, "Lamp " + number, "+" + number + " Oil"));
+        IntStream.range(0, 99).forEach(number -> add(Kind.PARTNER_EFFECT, "Lamp " + number, "+" + number + " Oil", "+1 Song on Haven"));
+
+        assertThat(hits("Lamp 7")).filteredOn(hit -> hit.ref().name().equals("Lamp 7")).hasSize(2)
+                .allSatisfy(hit -> assertThat(hit.line()).contains("+7 Oil"));
+    }
+
     /** Its lines only tell a tale. A line of it that has the words still stands there. */
     @Test
     void aUnitIsShownWithWhatItIsAndCanDo() {
