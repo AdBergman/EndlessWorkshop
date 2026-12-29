@@ -108,7 +108,7 @@ describe("What a plan gives", () => {
         "Lamp Post",
         "1",
         "Postsyou start with it",
-        expect.stringMatching(/^\+4 Copper per Level.*Each\s*Bog \+1 Food.*Beside a\s*Lamp Post −2 Food$/),
+        expect.stringMatching(/^\+4 Copper per Level.*Each\s*Bog \+1 Food.*First\s*Lamp Post −2 Food$/),
         "one per Territory",
         expect.stringMatching(/^from 40 Labour/),
       ],

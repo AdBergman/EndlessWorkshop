@@ -114,6 +114,25 @@ class ApprovalReaderTest {
         assertThat(approval.takenByEvents()).as("what stays for good is not for a time").containsExactly(new ForATime(5, List.of(-3)));
     }
 
+    /** The site knows the name of the ability only from the file. When it is gone, the trait must not seem to need nothing. */
+    @Test
+    void whatALibraryNeedsIsReportedWhenTheFileNoLongerSaysIt() {
+        TestGameFile.change(file, "INSERT INTO texts (text_key, text) VALUES ('%Library', 'Library')");
+        TestGameFile.change(file, "INSERT INTO edges (from_path, json_pointer, to_key)"
+                + " VALUES ('StaticDataTooltipDefinition_Game/GameLibrary.json', '/references/RefIds/0/data/Title', '%Library')");
+        TestGameFile.change(file, "INSERT INTO tokens (token, print, word, forms) VALUES ('PublicOrderColored', 'word', 'Approval', '[\"Approval\"]')");
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_array(json('{\"kind\": \"propertyEffect\", \"key\": \"Joy\","
+                + " \"state\": \"rendered\", \"text\": \"+5 [PublicOrderColored] Approval on Library\"}'))"
+                + " WHERE field = 'tooltipLines' AND path = 'Descriptor/Effect_Glare.json'");
+        GameData game = GameFile.read(file);
+
+        assertThat(game.approval().fromFactions()).singleElement().satisfies(one -> assertThat(one.first()).get().satisfies(first -> {
+            assertThat(first.opener()).isEmpty();
+            assertThat(first.stages()).isEmpty();
+        }));
+        assertThat(game.leftOut()).anyMatch(what -> what.contains("CanEvolveObservatory")).anyMatch(what -> what.contains("tahukLibrary"));
+    }
+
     /** For whom something is, the quest, the hero or the faction behind it says. The Owl Court has no Notable with Candlelight, the Reed Folk no Post. */
     @Test
     void whatRaisesItIsOnlyForThoseWhoCanHaveIt() {

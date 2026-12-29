@@ -99,7 +99,7 @@ public final class GameFile {
                 .read(things.majorFactions(), things, new EventReader(export, catalogue, spoken, talks, outcomes, events).read());
         List<MajorFaction> majorFactions = factionReader.major(things, units, heroes, technologies, cities);
         List<MinorFaction> minorFactions = factionReader.minor(things, units, heroes, cities);
-        Causes causes = new ApprovalCauseReader(export, catalogue, yields, index)
+        Causes causes = new ApprovalCauseReader(export, catalogue, yields, index, new LibraryReader(export, catalogue, costs))
                 .read(things, technologies, cities, heroes, quests, majorFactions, minorFactions);
         return new GameData(version(export), things, units, technologies, cities, heroes, equipment, majorFactions, minorFactions,
                 winningOver, new CustomFactionReader(export, catalogue, texts, factions, effects, traits, names)

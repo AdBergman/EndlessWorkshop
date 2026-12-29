@@ -221,6 +221,7 @@ export const approval: Approval = {
     "givesFor": 8
   },
   "fromFactions": [ ],
+  "fromActions": [ ],
   "noneByWater": [
     {
       "kind": "majorFaction",

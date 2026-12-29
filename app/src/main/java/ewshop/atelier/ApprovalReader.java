@@ -171,7 +171,7 @@ final class ApprovalReader {
     Approval read(Causes causes, List<Deed> deeds, List<MajorFaction> majorFactions) {
         return new Approval(whole(numbers.added(EMPIRE, "BaseSettlementApproval")), all(OF_A_CITY, "steps of Approval", this::steps),
                 all(WITHOUT_ROOM, "Vocations", this::vocations), cityCap(deeds, majorFactions), causes.technologies(), causes.gains(), causes.losses(),
-                causes.givenByEvents(), causes.takenByEvents(), overthrow(), causes.fromFactions(), noneByWater(), ofTheirTile());
+                causes.givenByEvents(), causes.takenByEvents(), overthrow(), causes.fromFactions(), causes.fromActions(), noneByWater(), ofTheirTile());
     }
 
     /** Some of them would look like all of them. */
