@@ -505,7 +505,7 @@ describe("the units page", () => {
   it("says what is not known, and never 0", async () => {
     await openAt("/units?open=Unit_Lighthouse");
     // In the table once for the four values that stand together. That no Era is fixed is something else.
-    expect(rowOf("Lighthouse").slice(0, 5)).toEqual(["Fight values not known", "6", "?", "9", "No fixed Era"]);
+    expect(rowOf("Lighthouse").slice(0, 5)).toEqual(["Fight values not known", "6", "?", "9", "not fixed"]);
     expect(screen.getByText("? is not known: the game's files do not say it.")).toBeInTheDocument();
     // On a phone the details have the numbers: health, damage, defense, move and critical chance.
     expect(details().getAllByText("Not known")).toHaveLength(5);

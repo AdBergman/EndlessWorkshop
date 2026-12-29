@@ -1,4 +1,4 @@
 import styles from "./NoFixedEra.module.css";
 
-/** In the column of the Eras: it can be had, only not with an Era. "None" read as if nobody could have it. */
-export const NoFixedEra = () => <span className={`muted ${styles.words}`}>No&nbsp;fixed Era</span>;
+/** In a column with the title "Era": it can be had, only not with an Era. "None" read as if nobody could have it. */
+export const NoFixedEra = () => <span className={`muted ${styles.words}`}>not fixed</span>;

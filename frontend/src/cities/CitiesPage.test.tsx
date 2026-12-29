@@ -164,7 +164,7 @@ describe("the list of improvements", () => {
       "1",
       "City",
     ]);
-    expect(row("Long Perch")).toEqual(["Long Perch; Not for the Reed Folk", "2 Drifters, once", "65", "", "Night Owls Population", "No fixed Era", "Empire"]);
+    expect(row("Long Perch")).toEqual(["Long Perch; Not for the Reed Folk", "2 Drifters, once", "65", "", "Night Owls Population", "not fixed", "Empire"]);
   });
 
   it("says which answer in a quest unlocks a building", async () => {

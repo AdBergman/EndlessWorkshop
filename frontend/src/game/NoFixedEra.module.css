@@ -1,12 +1,6 @@
-/* Two short lines, so the column stays as narrow as its numbers allow. */
+/* On one line, and wider than any number of the column. They take a little of the air before it, but not so much that
+   "20" of the Upkeep and "not fixed" read as one. */
 .words {
-  display: inline-block;
-  line-height: 1.2;
-  white-space: normal;
-}
-
-@media (min-width: 851px) {
-  .words {
-    width: min-content;
-  }
+  margin-left: -4px;
+  white-space: nowrap;
 }
