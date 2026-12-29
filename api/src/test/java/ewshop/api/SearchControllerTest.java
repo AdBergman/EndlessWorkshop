@@ -3,7 +3,7 @@ package ewshop.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.testing.AnswerFile;
-import ewshop.testing.SiteTest;
+import ewshop.testing.ApiTest;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -12,7 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
-@SiteTest
+@ApiTest
 class SearchControllerTest {
     @Autowired MockMvcTester site;
 

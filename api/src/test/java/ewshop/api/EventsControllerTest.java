@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.JsonPath;
 import ewshop.testing.AnswerFile;
-import ewshop.testing.SiteTest;
+import ewshop.testing.ApiTest;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +15,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 /** One event in a storm, and one of a Doomwraith. */
-@SiteTest
+@ApiTest
 class EventsControllerTest {
     private static final String STORM = "/Event_Storm";
     private static final String VISIT = "/Event_Visit";

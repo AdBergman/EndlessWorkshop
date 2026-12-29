@@ -1,9 +1,7 @@
 package ewshop;
 
-import static java.util.Comparator.comparingInt;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,63 +12,64 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
-/** Keeps the borders of docs/backend/rebuild-architecture.md. */
+/** Keeps the borders of docs/backend/rebuild-architecture.md that the compiler does not: those inside a module, and what comes along with another. */
 class ArchitectureTest {
-    private static final Path SOURCES = Path.of("src/main/java/ewshop");
-    private static final Pattern OURS = Pattern.compile("\\bewshop\\.((?:[a-z]\\w*\\.)+)[A-Z*]");
-    private static final Pattern FRAMEWORK =
-            Pattern.compile("\\b(org\\.springframework|jakarta|java\\.sql|javax\\.sql|tools\\.jackson|com\\.fasterxml\\.jackson)\\.");
-    private static final Pattern SQL = Pattern.compile("JdbcClient|JdbcTemplate|java\\.sql");
+    private static final Path ROOT = Path.of("..");
+    private static final Pattern OURS = Pattern.compile("\\bewshop\\.([a-z]\\w*)\\.");
+    /** java.sql is a part of Java, and app sees Spring's part for databases because gamefile brings it. */
+    private static final Pattern SQL = Pattern.compile("\\b(org\\.springframework\\.jdbc|javax?\\.sql)\\.");
 
-    /** A line is for the packages inside it too, unless they have their own: "a.b" and "a.c" use each other only if their lines say so. */
-    private static final Map<String, Set<String>> MAY_USE = Map.of(
-            "Application", Set.of(),
-            "domain", Set.of(),
-            "application", Set.of("domain"),
-            "gamefile", Set.of("domain"),
-            "api", Set.of("domain", "application"),
-            "web", Set.of("domain", "application"),
-            "config", Set.of("domain", "application", "gamefile", "api", "web"));
-    /** Plain Java: no framework in them. */
-    private static final Set<String> INSIDE = Set.of("domain", "application");
+    /** Every package in its module, and what it must not use although it could. */
+    private static final Map<String, Set<String>> MUST_NOT_USE = Map.of(
+            "core/domain", Set.of("application"),
+            "core/application", Set.of(),
+            "gamefile/gamefile", Set.of("application"),
+            "api/api", Set.of(),
+            "app/web", Set.of("gamefile", "api", "config"),
+            "app/config", Set.of(),
+            "app/Application.java", Set.of());
 
-    /** Without this a new package, or one with a new name, would be checked by nobody. Beside the packages stands only the start. */
+    /** A new package has to be entered in the table, or nobody would check it. One in the wrong module would escape the compiler. */
     @Test
     void theTableHasEveryPackageAndNoOther() throws IOException {
-        assertThat(javaFiles().stream().map(ArchitectureTest::homeOf).distinct()).containsExactlyInAnyOrderElementsOf(MAY_USE.keySet());
+        assertThat(javaFiles().stream().map(ArchitectureTest::homeOf).distinct()).containsExactlyInAnyOrderElementsOf(MUST_NOT_USE.keySet());
     }
 
     @Test
-    void everyPackageUsesOnlyWhatItMay() throws IOException {
+    void noPackageUsesWhatItMustNot() throws IOException {
         var broken = new ArrayList<String>();
         for (Path file : javaFiles()) {
             String home = homeOf(file);
             String code = Files.readString(file);
-            OURS.matcher(code).results().map(found -> inTheTable(found.group(1))).distinct()
-                    .filter(used -> !used.equals(home) && !MAY_USE.getOrDefault(home, Set.of()).contains(used))
+            OURS.matcher(code).results().map(found -> found.group(1)).distinct()
+                    .filter(used -> MUST_NOT_USE.getOrDefault(home, Set.of()).contains(used))
                     .forEach(used -> broken.add(file + " uses " + used));
-            if (INSIDE.contains(home) && FRAMEWORK.matcher(code).find()) {
-                broken.add(file + " uses a framework");
-            }
-            if (!home.equals("gamefile") && SQL.matcher(code).find()) {
+            if (!home.equals("gamefile/gamefile") && SQL.matcher(code).find()) {
                 broken.add(file + " talks to a database");
             }
         }
         assertThat(broken).isEmpty();
     }
 
+    /** The module and the package, such as core/domain. */
     private static String homeOf(Path file) {
-        return inTheTable(SOURCES.relativize(file).toString().replace(File.separatorChar, '.').replaceFirst("java$", ""));
-    }
-
-    /** @param name of a package, with a dot at its end. It comes back as it is when the table does not know it */
-    private static String inTheTable(String name) {
-        return MAY_USE.keySet().stream().filter(known -> name.startsWith(known + ".")).max(comparingInt(String::length)).orElse(name);
+        Path inside = ROOT.relativize(file);
+        return inside.getName(0) + "/" + inside.getName(5);
     }
 
     private static List<Path> javaFiles() throws IOException {
-        try (var files = Files.walk(SOURCES)) {
-            return files.filter(file -> file.toString().endsWith(".java")).toList();
+        var files = new ArrayList<Path>();
+        for (Path module : modules()) {
+            try (var inside = Files.walk(module.resolve("src/main/java/ewshop"))) {
+                inside.filter(file -> file.toString().endsWith(".java")).forEach(files::add);
+            }
+        }
+        return files;
+    }
+
+    private static List<Path> modules() throws IOException {
+        try (var folders = Files.list(ROOT)) {
+            return folders.filter(folder -> Files.exists(folder.resolve("pom.xml"))).toList();
         }
     }
 }

@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.JsonPath;
 import ewshop.testing.AnswerFile;
-import ewshop.testing.SiteTest;
+import ewshop.testing.ApiTest;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -16,7 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /** The invented factions and why they are as they are: {@code game-data/factions.sql}. */
-@SiteTest
+@ApiTest
 class FactionsControllerTest {
     private static final String LANTERN = "/Faction_Lantern";
     private static final String REED = "/Faction_Reed";

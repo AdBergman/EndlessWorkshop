@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.JsonPath;
 import ewshop.testing.AnswerFile;
-import ewshop.testing.SiteTest;
+import ewshop.testing.ApiTest;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
@@ -17,7 +17,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 /** What the Codex says about one thing. */
-@SiteTest
+@ApiTest
 class CodexControllerTest {
     @Autowired MockMvcTester site;
 

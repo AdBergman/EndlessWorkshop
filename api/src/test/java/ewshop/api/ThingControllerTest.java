@@ -6,7 +6,7 @@ import ewshop.application.hint.Hint;
 import ewshop.application.hint.Hints;
 import ewshop.domain.EffectLine;
 import ewshop.testing.AnswerFile;
-import ewshop.testing.SiteTest;
+import ewshop.testing.ApiTest;
 import java.io.IOException;
 import java.util.Map;
 import java.util.Optional;
@@ -20,7 +20,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
-@SiteTest
+@ApiTest
 class ThingControllerTest {
     @Autowired MockMvcTester site;
     @Autowired Hints hints;
