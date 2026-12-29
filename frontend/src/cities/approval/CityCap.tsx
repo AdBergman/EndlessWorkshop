@@ -48,7 +48,7 @@ const columns: Column<CapRow>[] = [
       </>
     ),
   },
-  { id: "cap", title: "Cities", wraps: 300, place: "text", cell: ({ cap }) => cap },
+  { id: "cap", title: "Cities", wraps: 300, place: "text", cell: ({ cap }) => <p>{cap}</p> },
 ];
 
 const byEras = (changes: CapChange[]) => changes.filter(({ era, adds }) => era && adds);

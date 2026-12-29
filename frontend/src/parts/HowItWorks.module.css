@@ -11,6 +11,10 @@
   line-height: 1.4;
 }
 
+.line > p {
+  font-size: var(--text-size);
+}
+
 .how:hover,
 .parts summary:hover {
   color: var(--orange-soft);
@@ -34,8 +38,11 @@
 .notes {
   padding: 12px 10px 0;
   color: var(--muted);
-  font-size: var(--note-size);
-  line-height: 1.4;
+}
+
+.notes > *,
+.parts li {
+  max-width: var(--reading);
 }
 
 .how {
@@ -97,7 +104,6 @@ button.how[aria-expanded] {
 }
 
 .first {
-  max-width: 75ch;
   color: var(--head);
 }
 

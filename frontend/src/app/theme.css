@@ -52,6 +52,8 @@
   --name-size: 18px;
   --text-size: 16px;
   --note-size: 14px;
+  /* The longest line of a text, about 75 letters of its own size. Every <p> has it; what else is read asks for it. */
+  --reading: 32.5em;
   /* In a very wide window a page stays 1680 px wide, in the middle. */
   --pad: max(clamp(16px, 2.2vw, 32px), 50vw - 808px);
   /* At the left of a title line: the button for the filters or the contents, up to where the next thing begins. */
@@ -163,6 +165,10 @@ main.page {
 :where(.page nav) a,
 :where(.page) a:where(:has(strong, small)) {
   text-decoration: none;
+}
+
+:where(.page p) {
+  max-width: var(--reading);
 }
 
 :where(.page) small {

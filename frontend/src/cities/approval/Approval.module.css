@@ -52,7 +52,6 @@
 }
 
 .also {
-  max-width: 62ch;
   margin-top: 3px;
   color: var(--ink);
   text-wrap: pretty;
@@ -132,6 +131,13 @@
     flex: 0 1 auto;
     min-width: 0;
     text-overflow: ellipsis;
+  }
+}
+
+/* Both fields have no room beside the title. */
+@media (max-width: 359px) {
+  .choices {
+    flex-basis: 100%;
   }
 }
 

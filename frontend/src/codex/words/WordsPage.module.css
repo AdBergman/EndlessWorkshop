@@ -7,9 +7,8 @@
   font-size: var(--name-size);
 }
 
-/* As long as a line can be read. */
 .says {
-  max-width: 680px;
+  max-width: var(--reading);
 }
 
 .further {
