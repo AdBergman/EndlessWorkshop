@@ -3,11 +3,11 @@ import { Emblem } from "@/game/Emblem";
 import { whoHas } from "@/game/forWhom";
 import { nameOfYield } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
-import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
 import { NoFixedEra } from "@/game/NoFixedEra";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import { OwnLines } from "@/game/technologies/OwnLines";
+import { TechnologyName } from "@/game/technologies/TechnologyName";
 import { Unlocks } from "@/game/technologies/Unlocks";
 import type { Technology } from "@/game/technologyTypes";
 import type { MajorFaction, Ref } from "@/game/types";
@@ -112,7 +112,7 @@ export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
     {
       id: "name",
       title: "Technology",
-      wraps: 170,
+      wraps: 206,
       beside: onByEra && (
         <button className={`link ${styles.byEra}`} onClick={onByEra}>
           By Era
@@ -121,7 +121,7 @@ export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
       sortValue: ({ ref }) => ref.name,
       cell: (technology) => (
         <>
-          <NameAndDot thing={technology} dot={faction !== undefined} onOpen={onOpen} />
+          <TechnologyName technology={technology} dot={faction !== undefined} onOpen={onOpen} />
           {/* It does not stand under the heading of its Era. */}
           {!onByEra && isLast(technology) && <small className={styles.under}>{eraInWords(technology)}</small>}
         </>
@@ -144,7 +144,7 @@ export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
       sortValue: ({ onlyFor }) => whoHas(onlyFor, factions) || undefined,
       cell: ({ onlyFor }) => <ForWhom onlyFor={onlyFor} factions={factions} />,
     }),
-    { id: "field", title: "Field", leavesBelow: 1000, sortValue: ({ field }) => field, cell: ({ field }) => field },
+    { id: "field", title: "Field", leavesBelow: 1100, sortValue: ({ field }) => field, cell: ({ field }) => field },
     ...(question ? answerColumns(question, needs) : [unlocksColumn(itself, needs), givesColumn(itself, needs)]),
     {
       id: "science",

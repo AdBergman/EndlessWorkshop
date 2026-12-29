@@ -11,7 +11,7 @@ import { FirstWays } from "@/game/HowToGetIt";
 import { isFor } from "@/game/isFor";
 import type { Named } from "@/game/named";
 import { NotKnown } from "@/game/NotKnown";
-import { Drawing, Facts, ForModders } from "@/game/Opened";
+import { Facts, ForModders } from "@/game/Opened";
 import { whereInPlan } from "@/game/plan/planWords";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import { science } from "@/game/plan/words";
@@ -23,6 +23,7 @@ import { Icon } from "@/parts/Icon";
 import { RowSays } from "@/parts/standsAlone";
 import { OpenedBuilding } from "./OpenedBuilding";
 import { OwnLines } from "./OwnLines";
+import { pictureOf } from "./pictures";
 import styles from "./TechnologyDetails.module.css";
 import { UnitGains } from "./UnitGains";
 import { unlockIcon } from "./unlockIcon";
@@ -68,10 +69,8 @@ export function hasMore(props: Pick<TechnologyDetailsProps, "technology" | "fact
 
 /** What a technology is, under its row: its picture and its story, what it opens, and the facts. */
 export function TechnologyDetails(props: TechnologyDetailsProps) {
-  const { technology, units, plan, said, note, children } = props;
-  const [first, second] = inPageOrder(technology.unlocks);
-  // The sign of one form does not stand for several.
-  const picture = first && !(second && isEvolution(first)) && unlockIcon(first, units);
+  const { technology, plan, said, note, children } = props;
+  const picture = pictureOf(technology.ref);
   return (
     <>
       <div className={styles.look}>
@@ -81,7 +80,7 @@ export function TechnologyDetails(props: TechnologyDetailsProps) {
             {note && <small>{note}</small>}
           </div>
         )}
-        {picture && <Drawing {...picture} />}
+        {picture && <img src={picture} alt="" width={84} height={84} className={styles.picture} />}
         {technology.lore && (
           <p className={styles.lore}>
             <GameText text={technology.lore} />
@@ -145,8 +144,7 @@ function WhatItDoes(props: TechnologyDetailsProps) {
           const icon = unlockIcon(unlock, units);
           return (
             <li key={index}>
-              {/* The first one is large at the left. */}
-              {icon && unlocks.length > 1 && <Icon {...icon} className={styles.sign} />}
+              {icon && <Icon {...icon} className={styles.sign} />}
               <div>{contentOf(unlock)}</div>
             </li>
           );
