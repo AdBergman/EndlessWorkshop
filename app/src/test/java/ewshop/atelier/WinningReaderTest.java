@@ -71,11 +71,13 @@ class WinningReaderTest {
         assertThat(game.winning().difficulties().size() + game.winning().speeds().size()).isEqualTo(4);
     }
 
-    @Test
-    void aBonusThatThePageDoesNotShowIsReported() {
-        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, 'Fame on Cities', 'Fame on Ships') WHERE field = 'difficulty'");
+    @ParameterizedTest
+    @CsvSource({"Fame on Cities, Fame on Ships, does not show: -30% [CultureColored] Fame on Ships",
+            "+40% [Experience] Experience gain on Hero, +40% more [Experience] on Hero, does not show: +40% more [Experience] on Hero Unit"})
+    void aBonusThatThePageDoesNotShowIsReported(String old, String changed, String reported) {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE field = 'difficulty'", old, changed);
 
-        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("does not show: -30% [CultureColored] Fame on Ships");
+        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains(reported);
     }
 
     /** Such as the search, where nobody has said on which map he plays. */

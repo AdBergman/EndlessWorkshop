@@ -56,7 +56,9 @@ public final class GameFile {
         var bad = new BadRecords();
         var export = new Export(database, bad);
         export.hideWhatIsNoJson();
-        Conditions.reportLostSentences(export);
+        Stream.of(Conditions.SENTENCES, TerritoryWords.SENTENCES, OutcomeReader.SENTENCES)
+                .forEach(sentences -> export.reportLost(sentences, "questFlow", "narrativeEvent"));
+        export.reportLost(GainOrLoss.WORDS, "tooltipLines");
         Map<String, Token> tokens = Token.read(export);
         var catalogue = new Catalogue(export, new RichText(tokens, Map.of()));
         var texts = new RichText(tokens, catalogue.byKey());

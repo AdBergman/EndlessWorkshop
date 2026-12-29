@@ -116,6 +116,8 @@ final class OutcomeReader {
     private static final int LINES = 3;
     private static final String IS = "is ";
     private static final String AN_EMPIRE = "the empire the quest picks";
+    /** What a target begins with. Without it an answer does not say what goes with a Notable. */
+    static final List<String> SENTENCES = List.of(AN_EMPIRE, " the quest picks " + IS);
     /** Their lines say everything that they do. */
     private static final Set<Sort> ONLY_LINES = Set.of(Sort.STATUS, Sort.STATUS_ENDS, Sort.EMPIRE_EFFECT);
 

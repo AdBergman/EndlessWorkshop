@@ -70,9 +70,11 @@ final class EventReader {
 
     /** By name. */
     List<Event> read() {
-        return events.entrySet().stream().flatMap(event -> catalogue.at(event.getKey()).stream()
+        List<Event> read = events.entrySet().stream().flatMap(event -> catalogue.at(event.getKey()).stream()
                         .flatMap(ref -> bad.leaveOutIfBad(event.getKey(), "event", () -> event(event.getKey(), ref, event.getValue())).stream()))
                 .sorted(comparing(Event::ref, Ref.BY_NAME)).toList();
+        bad.reportIfNone("event that comes only once", read.stream().filter(Event::once));
+        return read;
     }
 
     private Event event(String path, Ref ref, EventFlow flow) {

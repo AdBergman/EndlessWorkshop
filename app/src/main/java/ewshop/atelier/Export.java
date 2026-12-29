@@ -3,6 +3,7 @@ package ewshop.atelier;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toMap;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -63,9 +64,14 @@ record Export(JdbcClient database, BadRecords bad) {
         }
     }
 
-    /** Whether any quest or event has these words. */
-    boolean says(String words) {
-        return sql("SELECT 1 FROM derived_fields WHERE field IN ('questFlow', 'narrativeEvent') AND instr(value, :words) LIMIT 1")
+    /** These words are Atelier's, and a reader looks for them. If Atelier says it in others, much is read wrongly, and nothing else would tell. */
+    void reportLost(Collection<String> words, String... fields) {
+        words.stream().filter(one -> !says(one, List.of(fields))).forEach(one -> bad.report("The game data file says nowhere in "
+                + String.join(" or ", fields) + ": " + one.strip() + ". Has Atelier other words for it?"));
+    }
+
+    private boolean says(String words, List<String> fields) {
+        return sql("SELECT 1 FROM derived_fields WHERE field IN (:fields) AND instr(value, :words) LIMIT 1").param("fields", fields)
                 .param("words", words.replace("\"", "\\\"")).query(Integer.class).optional().isPresent();
     }
 

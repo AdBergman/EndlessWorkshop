@@ -21,6 +21,9 @@ final class TerritoryWords {
     private static final String NOTE_OF_THE_GAME = "marked earlier";
     /** The game sees to it by itself. */
     private static final String ROOM = "has room for ";
+    /** What the patterns here look for. Without them no task says anything of its Territory. */
+    static final List<String> SENTENCES = List.of("the territory the quest picks ", "the territory of the minor faction that gives the quest ",
+            "the territory of the natural wonder the quest picks ", "the natural wonder the quest picks is ", NOTE_OF_THE_GAME);
 
     private TerritoryWords() {}
 

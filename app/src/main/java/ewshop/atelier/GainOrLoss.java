@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /** Whether what an answer brings is good for the player. A wrong sign here costs him his game, so where the file does not say it, nothing is said. */
 final class GainOrLoss {
@@ -21,10 +22,14 @@ final class GainOrLoss {
     private static final Set<Sort> LOSSES = Set.of(Sort.ENEMY_ARMY, Sort.UNIT_DIES, Sort.NOTABLE_LOST, Sort.COUNCILOR_LOST, Sort.TILE_STERILE);
     /** Their amount says it. */
     private static final Set<Sort> COUNTED = Set.of(Sort.AMOUNT, Sort.POPULATION, Sort.EXPERIENCE, Sort.HEALTH);
-    private static final Pattern MORE = Pattern.compile("\\+\\d|\\b(Gains|Adds)\\b");
-    private static final Pattern LESS = Pattern.compile("-\\d|\\b(Loses|Minimizes|cannot)\\b");
+    private static final List<String> SAY_MORE = List.of("Gains", "Adds");
+    private static final List<String> SAY_LESS = List.of("Loses", "Minimizes", "cannot");
     /** Of these less is better. */
-    private static final Pattern BURDEN = Pattern.compile("(?i)\\b(cost|upkeep|consumption|penalty|odds)\\b");
+    private static final List<String> BURDENS = List.of("cost", "Upkeep", "consumption", "Penalty", "odds");
+    static final List<String> WORDS = Stream.of(SAY_MORE, SAY_LESS, BURDENS).flatMap(List::stream).toList();
+    private static final Pattern MORE = Pattern.compile("\\+\\d|" + anyOf(SAY_MORE));
+    private static final Pattern LESS = Pattern.compile("-\\d|" + anyOf(SAY_LESS));
+    private static final Pattern BURDEN = Pattern.compile("(?i)" + anyOf(BURDENS));
 
     private record Polarity(String polarity) {}
 
@@ -76,6 +81,10 @@ final class GainOrLoss {
 
     private static boolean isBurden(EffectLine line) {
         return says(BURDEN, line);
+    }
+
+    private static String anyOf(List<String> words) {
+        return "\\b(" + String.join("|", words) + ")\\b";
     }
 
     private static boolean says(Pattern pattern, EffectLine line) {
