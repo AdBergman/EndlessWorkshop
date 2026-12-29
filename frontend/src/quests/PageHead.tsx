@@ -14,21 +14,25 @@ interface PageHeadProps {
   name: string;
   /** Where it stands: whose it is, its chapter. Without a value a fact is left out. */
   facts: ReactNode[];
+  /** Stays in view in a small window, in the place of the buttons. */
+  line?: ReactNode;
   /** The buttons of the page, before the one for the list. */
   children?: ReactNode;
 }
 
 /** The title of a page for reading. */
-export const PageHead = ({ name, facts, children }: PageHeadProps) => (
+export const PageHead = ({ name, facts, line, children }: PageHeadProps) => (
   <header className={styles.head}>
     <h1 id={titleId} tabIndex={-1}>
       {name}
     </h1>
     <p className={styles.facts}>{facts.map((fact, index) => fact && <span key={index}>{fact}</span>)}</p>
-    <div className={styles.buttons}>
-      {children}
-      <ListButton />
-    </div>
+    {line || (
+      <div className={styles.buttons}>
+        {children}
+        <ListButton />
+      </div>
+    )}
   </header>
 );
 

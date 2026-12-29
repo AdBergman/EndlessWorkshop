@@ -29,6 +29,15 @@
   padding-bottom: 0;
 }
 
+/* It holds for all rows below it. */
+.lines > .shared {
+  padding-bottom: 0;
+}
+
+.lines > .shared + li {
+  border-top: 0;
+}
+
 .more {
   display: block;
 }

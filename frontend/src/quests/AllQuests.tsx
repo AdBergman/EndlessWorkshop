@@ -12,11 +12,12 @@ import { Explained, Part } from "@/parts/HowItWorks";
 import { thenToCount } from "@/parts/thenToCount";
 import { phone, useMedia } from "@/parts/useMedia";
 import { CanGet, isAmong } from "./canGet";
-import { linesOf } from "./gives";
+import { linesOf, type Line } from "./gives";
 import { count, factionWith, groups, groupWith, questsOf, stepInWords, type GroupOfQuests } from "./groups";
 import { Explains, firstWithNumbers, useExplains } from "./ladder";
 import { QuestTable, type NameRow } from "./QuestTable";
 import { Objective, Objectives, Row } from "./Row";
+import { sharedOf } from "./shared";
 import { StepLink } from "./StepLink";
 import { StoryLink } from "./StoryLink";
 import { otherTasksInWords } from "./tasks";
@@ -152,41 +153,53 @@ function InShort({ answers }: { answers: QuestAnswerOption[] }) {
 }
 
 const nothing: Outcomes = { shown: [], notShown: [] };
+const none: Pick<Line, "gives" | "hidden"> = { gives: [], hidden: [] };
 
-/** One row for each task of each answer. */
-const Lines = ({ quest: { answers }, ofVillages }: { quest: QuestRow; ofVillages: boolean }) => (
-  <ul className={styles.lines}>
-    {answers.flatMap(({ word, tasks, decided, gives }, answer) => [
-      tasks.length > 1 && !decided && (
-        <li key={answer} className="muted">
-          The game picks one{word && ` after “${word}”`}:
-        </li>
-      ),
-      ...tasks.map((task, index) => {
-        const { shown, notShown } = gives ?? task.gives ?? nothing;
-        const others = ofVillages ? shown.filter(({ sort }) => sort !== "pacification") : shown;
-        const pacifies = others.length < shown.length;
-        const [line] = linesOf({ tasks: [task], gives: { shown: others, notShown } });
-        const objective = (
-          <>
-            <Objectives lines={[line]} index={0} isAnswer={word !== undefined} />
-            {task.failsWhen.map((sentence) => (
-              <small key={sentence} className={styles.more}>
-                {sentence}.
-              </small>
-            ))}
-            {ofVillages && !pacifies && <small className={styles.more}>With this task no Pacification.</small>}
-          </>
-        );
-        return (
-          <Row
-            key={`${answer} ${index}`}
-            word={word}
-            lines={[{ ...line, objective, ends: undefined }]}
-            nothing={pacifies ? "Only the Pacification" : "No reward"}
-          />
-        );
-      }),
-    ])}
-  </ul>
+/** One row for each task of each answer. A task that all answers share stands once above them. */
+function Lines({ quest: { answers }, ofVillages }: { quest: QuestRow; ofVillages: boolean }) {
+  // Of a village each task says whether it pacifies.
+  const { task: shared } = ofVillages ? {} : sharedOf(answers);
+  return (
+    <ul className={styles.lines}>
+      {shared && <Row className={styles.shared} lines={[{ objective: <WhatToDo line={{ tasks: [shared], ...none }} isAnswer />, ...none }]} />}
+      {answers.flatMap(({ word, tasks, decided, gives }, answer) => [
+        tasks.length > 1 && !decided && (
+          <li key={answer} className="muted">
+            The game picks one{word && ` after “${word}”`}:
+          </li>
+        ),
+        ...tasks.map((task, index) => {
+          const { shown, notShown } = gives ?? task.gives ?? nothing;
+          const others = ofVillages ? shown.filter(({ sort }) => sort !== "pacification") : shown;
+          const pacifies = others.length < shown.length;
+          const [line] = linesOf({ tasks: [task], gives: { shown: others, notShown } });
+          const objective = !shared && (
+            <>
+              <WhatToDo line={line} isAnswer={word !== undefined} />
+              {ofVillages && !pacifies && <small className={styles.more}>With this task no Pacification.</small>}
+            </>
+          );
+          return (
+            <Row
+              key={`${answer} ${index}`}
+              word={word}
+              lines={[{ ...line, objective, ends: undefined }]}
+              nothing={pacifies ? "Only the Pacification" : "No reward"}
+            />
+          );
+        }),
+      ])}
+    </ul>
+  );
+}
+
+const WhatToDo = ({ line, isAnswer }: { line: Line; isAnswer: boolean }) => (
+  <>
+    <Objectives lines={[line]} index={0} isAnswer={isAnswer} />
+    {line.tasks[0].failsWhen.map((sentence) => (
+      <small key={sentence} className={styles.more}>
+        {sentence}.
+      </small>
+    ))}
+  </>
 );
