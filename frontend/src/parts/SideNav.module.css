@@ -30,6 +30,11 @@
   line-height: 1.3;
 }
 
+/* The box around them would cut the mark of the keyboard. */
+.side li a:focus-visible {
+  outline-offset: -2px;
+}
+
 .side li a:hover,
 .line li a:hover {
   color: var(--orange);

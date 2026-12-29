@@ -12,6 +12,7 @@ it("goes with Escape, also when the mouse has opened it, and nothing under it he
   );
   await userEvent.hover(screen.getByRole("link"));
   expect(await screen.findByRole("tooltip")).toHaveTextContent("Loses 10% Health");
+  expect(screen.getByRole("link")).toHaveAccessibleDescription("Loses 10% Health");
   await userEvent.keyboard("{Escape}");
   await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeInTheDocument());
   expect(onEscape).not.toHaveBeenCalled();

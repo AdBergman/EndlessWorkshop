@@ -84,6 +84,11 @@
   border-bottom: 1px solid var(--rule);
 }
 
+/* The box around it would cut the mark of the keyboard. */
+.filters input:focus-visible {
+  outline-offset: -1px;
+}
+
 .filters h2 {
   padding: 0 0 6px 10px;
   font: 700 var(--name-size)/1.25 var(--serif);

@@ -16,6 +16,7 @@ import { Fold } from "@/parts/HowItWorks";
 import { Icon } from "@/parts/Icon";
 import { NumberChoice } from "@/parts/NumberChoice";
 import { Facts } from "@/parts/Opened";
+import { thenToCount } from "@/parts/thenToCount";
 import { AbilitySigns } from "./AbilitySigns";
 import { figures, isBetter, type Figure } from "./figures";
 import { HowAFightWorks } from "./HowAFightWorks";
@@ -94,7 +95,11 @@ function Compared({ compared, units, veterancy, ...known }: UnitComparisonProps 
       className={`${styles.dialog} ${isPair ? styles.pair : ""}`}
       style={{ "--many": compared.length } as CSSProperties}
       aria-label="Compare units"
-      onClose={() => go(noComparison)}
+      onClose={() => {
+        // Opened by its address, it has no button to go back to.
+        if (document.activeElement === document.body) thenToCount(() => go(noComparison));
+        else go(noComparison);
+      }}
     >
       <div className={styles.head}>
         <h2>Compare</h2>
@@ -194,7 +199,7 @@ function Pair({ compared: [one, other], sideOf, percent, children }: NumbersProp
     <div className={styles.duel}>
       {sideOf(one)}
       <div className={styles.middle}>
-        <table>
+        <table aria-label="Their numbers">
           <thead className="heard">
             <tr>
               <th scope="col">{one.ref.name}</th>
@@ -224,7 +229,7 @@ function Several({ compared, sideOf, percent, children }: NumbersProps) {
   return (
     <>
       <div className={styles.several}>
-        <table>
+        <table aria-label="Their numbers">
           <thead>
             <tr>
               <td />
