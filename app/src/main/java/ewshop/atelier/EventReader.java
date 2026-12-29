@@ -88,7 +88,7 @@ final class EventReader {
                 .onlyFor(onlyFor(asked))
                 .notFor(notFor(asked))
                 .broughtBy(Stream.ofNullable(flow.trigger().raisedBy()).flatMap(by -> by.factions().stream()).map(catalogue::withKey).toList())
-                .comes(waitOf(flow.pause(), others(asked)))
+                .comes(waitOf(flow.pause(), when(asked)))
                 .once(flow.again().equals(ONCE))
                 .question(talks.question(flow.windows(), flow.opening()))
                 .answers(possible.stream().map(index -> choice(path, index, flow.answers().get(index), asked, moment)).toList())
@@ -109,14 +109,14 @@ final class EventReader {
         return texts.plain(answer.title()).orElseThrow(() -> new IllegalStateException("has an answer without a word"));
     }
 
-    private static Optional<Wait> waitOf(EventFlow.@Nullable Pause pause, List<String> onlyIf) {
+    private static Optional<Wait> waitOf(EventFlow.@Nullable Pause pause, Optional<String> when) {
         Optional<Integer> fromTurn = Optional.ofNullable(pause).map(EventFlow.Pause::fromStart).filter(turn -> turn > 1);
         IntSummaryStatistics turns = Optional.ofNullable(pause).map(EventFlow.Pause::after).stream().flatMap(List::stream)
                 .mapToInt(EventFlow.After::turns).summaryStatistics();
         Optional<AfterAnother> afterAnother = turns.getCount() == 0 || turns.getMax() == 0 ? Optional.empty()
                 : Optional.of(new AfterAnother(turns.getMin(), turns.getMax()));
-        return fromTurn.isEmpty() && afterAnother.isEmpty() && onlyIf.isEmpty() ? Optional.empty()
-                : Optional.of(new Wait(fromTurn, Optional.empty(), afterAnother, onlyIf));
+        return fromTurn.isEmpty() && afterAnother.isEmpty() && when.isEmpty() ? Optional.empty()
+                : Optional.of(new Wait(fromTurn, Optional.empty(), afterAnother, when));
     }
 
     private Choice choice(String path, int index, EventFlow.Choice answer, List<Condition> asked, Moment moment) {
@@ -124,7 +124,7 @@ final class EventReader {
         List<Condition> conditions = Conditions.of(answer.onlyIf()).stream().filter(condition -> !known.contains(condition.plain())).toList();
         List<Found> effects = Found.in(path, answer.effects(), "$.answers[" + index + "].effects", links.getOrDefault(path, Map.of()));
         Outcomes gives = outcomes.read(effects, asked).map(outcome -> inFewWords(outcome, moment));
-        return new Choice(words(answer), texts.plain(answer.description()), others(conditions).stream().map(EventReader::inFewWords).toList(),
+        return new Choice(words(answer), texts.plain(answer.description()), when(conditions),
                 onlyFor(conditions), notFor(conditions), gives,
                 gives.giveSomethingThatStays(), gives.takeSomething());
     }
@@ -153,8 +153,9 @@ final class EventReader {
                 conditions.stream().flatMap(condition -> condition.forWhomItNeverHolds().stream())).distinct().map(catalogue::withKey).toList();
     }
 
-    private static List<String> others(List<Condition> conditions) {
-        return conditions.stream().filter(condition -> condition.whomHePlays().isEmpty())
-                .filter(condition -> !condition.isAMark() && !condition.isAboutTheReader()).map(Condition::plain).distinct().toList();
+    private static Optional<String> when(List<Condition> conditions) {
+        return WhenInWords.allOf(conditions.stream().filter(condition -> condition.whomHePlays().isEmpty())
+                .filter(condition -> !condition.isAMark() && !condition.isAboutTheReader())
+                .map(Condition::plain).map(EventReader::inFewWords).toList());
     }
 }

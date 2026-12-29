@@ -9,9 +9,9 @@
   }
 }
 
-/* On a phone the row above has the icon, and the numbers and words need the room. */
+/* On a phone the row above has the icon, and the numbers and words need the room. Not every hero has a drawing before them. */
 @container list (max-width: 640px) {
-  .look > :first-child {
+  .look > div:first-child {
     display: none;
   }
 }

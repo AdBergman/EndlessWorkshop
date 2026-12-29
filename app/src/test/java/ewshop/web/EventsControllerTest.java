@@ -65,7 +65,7 @@ class EventsControllerTest {
     void whatElseMustHoldStandsInWords() throws IOException {
         assertThat(this.<Integer>one(STORM, "$.comes.fromTurn")).isEqualTo(20);
         assertThat(this.<Map<String, Integer>>one(STORM, "$.comes.afterAnother")).isEqualTo(Map.of("least", 0, "most", 9));
-        assertThat(this.<String>all(STORM, "$.comes.onlyIf[*]")).containsExactly("you have a councilor with an Oil effect");
+        assertThat(this.<String>one(STORM, "$.comes.when")).isEqualTo("with a councilor with an Oil effect");
     }
 
     /**
@@ -75,9 +75,9 @@ class EventsControllerTest {
     @Test
     void anAnswerSaysWhenItIsOffered() throws IOException {
         assertThat(this.<String>all(STORM, "$.answers[*].word")).containsExactly("Hide", "Dance");
-        assertThat(this.<String>all(STORM, "$.answers[0].onlyIf[*]")).containsExactly("you have not learned to hide yet", "you have a table");
+        assertThat(this.<String>one(STORM, "$.answers[0].when")).isEqualTo("if you have not learned to hide yet, with a table");
         assertThat(this.<String>all(STORM, "$.answers[0].notFor[*].name")).containsExactly("Lantern Guild", "Reed Folk");
-        assertThat(this.<String>all(STORM, "$.answers[1]['onlyIf', 'notFor'][*]")).isEmpty();
+        assertThat(this.<String>all(STORM, "$.answers[1]['when', 'notFor'][*]")).isEmpty();
     }
 
     /** The storm never comes to the Owl Court, and only the Owl Court could sit it out. */
@@ -117,7 +117,7 @@ class EventsControllerTest {
     @Test
     void aStatusSaysOnWhatItIsAlsoWhereTheFileHasOnlyTheNameOfTheEffect() throws IOException {
         assertThat(this.<String>all(VISIT, "$.answers[0].gives.shown[2:].where"))
-                .containsExactly("all Cities and Camps that you have then", "an army, which one: Not known");
+                .containsExactly("all your Cities and Camps", "an army, which one: Not known");
     }
 
     @Test

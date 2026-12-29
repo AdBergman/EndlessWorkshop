@@ -71,7 +71,7 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
             if (!task.matches()) {
                 return plain;
             }
-            String what = task.group(2).replaceFirst(" in Empire$", "").replaceFirst("\\bNumber of ", "");
+            String what = task.group(2).replaceFirst(" in Empire$", "").replaceFirst("\\bNumber of ", "").replaceFirst("^(?=\\d)", AT_LEAST);
             if (task.group(3).equals("done already")) {
                 return (task.group(1).equals("Have ") ? "you have " : "you do not have ") + what;
             }

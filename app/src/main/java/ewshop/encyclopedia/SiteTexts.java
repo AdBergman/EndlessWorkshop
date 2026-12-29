@@ -144,7 +144,7 @@ record SiteTexts(GameData game, Codex codex, Addresses addresses, Names names, G
 
     private Html choice(Choice choice) {
         Html says = choice.says().map(sentence -> Html.tag("p", Html.text(GameWords.readable(sentence)))).orElse(Html.NOTHING);
-        String offered = Stream.of(choice.onlyIf().isEmpty() ? "" : "only if " + EntryWords.inOneSentence(choice.onlyIf(), "and"),
+        String offered = Stream.of(choice.when().map("only "::concat).orElse(""),
                 choice.onlyFor().isEmpty() ? "" : "only for " + ForWhom.names(choice.onlyFor()),
                 choice.notFor().isEmpty() ? "" : "not for " + ForWhom.names(choice.notFor())).filter(part -> !part.isEmpty()).collect(joining(", "));
         Html when = offered.isEmpty() ? Html.NOTHING : Html.styled("p", "muted", Html.text("Not always offered: " + offered + "."));

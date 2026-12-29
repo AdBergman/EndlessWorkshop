@@ -37,12 +37,14 @@ interface HeroDetailsProps {
 /** What a hero is, under the row: the numbers, what it brings and learns, and how it comes. */
 export function HeroDetails({ hero, heroes, answer, outsideFilters }: HeroDetailsProps) {
   const { ref, lore } = hero;
+  // The row has the icon of the class already.
+  const portrait = markOf(ref.key) ?? (use(StandsAlone) ? heroClassIcon(hero.heroClass) : undefined);
   const abilities = hero.abilities.flatMap(({ key }) => answer.abilities.find((one) => one.ref.key === key) ?? []);
   return (
     <WithStatusWords lines={abilities.flatMap(({ effects }) => effects)}>
       <NameAlone name={ref.name} isOutside={outsideFilters} />
       <div className={styles.look}>
-        <Drawing src={markOf(ref.key) ?? heroClassIcon(hero.heroClass) ?? ""} />
+        {portrait && <Drawing src={portrait} />}
         <HeroNumbers hero={hero} heroes={heroes} attributes={answer.attributes} traits={answer.traits} />
         {lore && (
           <p className={styles.lore}>

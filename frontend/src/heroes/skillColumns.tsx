@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { activeFacts } from "@/game/activeWords";
 import { changed } from "@/app/useAddress";
+import { linkedOnce } from "@/game/linkedOnce";
 import { LinesInRow } from "@/game/LinesInRow";
 import type { Ref } from "@/game/types";
 import { WithStatusWords } from "@/game/WithStatusWords";
@@ -52,9 +53,7 @@ export function skillColumns({ all, first, onJump, onByLevel }: ColumnNeeds): Co
       cell: (skill) => (
         <>
           <Used className={styles.folded} {...skill} />
-          <WithStatusWords lines={skill.effects}>
-            <LinesInRow effects={skill.effects} never={skill.never} />
-          </WithStatusWords>
+          <Does {...skill} />
           <LeadsTo skill={skill} all={all} onJump={onJump} />
         </>
       ),
@@ -88,6 +87,15 @@ const level: Column<LearnedSkill> = {
   sortValue: ({ level }) => level,
   cell: ({ level }) => levelInWords(level),
 };
+
+function Does({ effects, never }: LearnedSkill) {
+  const lines = linkedOnce(effects);
+  return (
+    <WithStatusWords lines={lines}>
+      <LinesInRow effects={lines} never={never && linkedOnce(never)} />
+    </WithStatusWords>
+  );
+}
 
 /** Only some are used by the player. All others work by themselves. */
 function Used({ active, className }: LearnedSkill & { className?: string }) {

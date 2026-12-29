@@ -11,6 +11,15 @@
   margin-bottom: -8px;
 }
 
+/* Over the columns of the answers. */
+.shared {
+  margin-top: 28px;
+}
+
+.shared h2 {
+  margin-bottom: 4px;
+}
+
 .answer h3 {
   margin-bottom: 4px;
 }

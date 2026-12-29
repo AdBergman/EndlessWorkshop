@@ -214,8 +214,8 @@ describe("the book", () => {
 });
 
 describe("pages that not everybody sees", () => {
-  const dark = { text: "no lamp burns" };
-  const light = { text: "a lamp burns" };
+  const dark = { text: "if no lamp burns" };
+  const light = { text: "if a lamp burns" };
   const either = (first: TalkPage, second: TalkPage) => [
     { ...first, insteadOf: [1] },
     { ...second, insteadOf: [0] },
@@ -254,7 +254,7 @@ describe("pages that not everybody sees", () => {
     ];
     await openAt("/quests/Reed_1?mode=lore");
     const [owls, reeds, hums] = page().getAllByText("Not always said");
-    expect(owls.closest("details")).toHaveTextContent("Only if another empire plays the Owl Court and no lamp burns.");
+    expect(owls.closest("details")).toHaveTextContent("Only if another empire plays the Owl Court and if no lamp burns.");
     expect(reeds.closest("details")).toHaveTextContent("Only if an empire in the game plays the Reed Folk.");
     expect(hums.closest("details")).toBeNull();
   });

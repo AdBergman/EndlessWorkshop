@@ -6,8 +6,9 @@
   font-weight: 600;
 }
 
-/* Events have these in the size of a text. */
+/* In events whom it reaches and for how long decides as much as what it does: there these have the size and the ink of a text. */
 .what + small {
+  color: var(--besides-ink, var(--muted));
   font-size: var(--besides, var(--note-size));
 }
 

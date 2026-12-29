@@ -52,9 +52,9 @@ public record Quest(Ref ref, boolean reachable, Optional<Group> group, Optional<
      * @param fromTurn     the first turn on which it can come
      * @param afterChapter of a quest in a story: how long after an earlier chapter began
      * @param afterAnother of an event: how long after some others
-     * @param onlyIf       all of this must hold
+     * @param when         that has to hold too: "after the first Tidefall"
      */
-    public record Wait(Optional<Integer> fromTurn, Optional<AfterChapter> afterChapter, Optional<AfterAnother> afterAnother, List<String> onlyIf) {}
+    public record Wait(Optional<Integer> fromTurn, Optional<AfterChapter> afterChapter, Optional<AfterAnother> afterAnother, Optional<String> when) {}
 
     /** @param quest the first one of that chapter */
     public record AfterChapter(int turns, int chapter, Ref quest) {}
