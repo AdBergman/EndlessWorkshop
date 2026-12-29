@@ -30,6 +30,8 @@ export interface CitiesAnswer {
       /** The speed of the game changes that price, but not how long it lasts. */
       followsSpeed: boolean;
     } | null;
+    /** What a Resource Deposit does. Empty if they are not all the same. */
+    onEveryDeposit: EffectLine[];
   };
 }
 
@@ -173,6 +175,8 @@ export interface Resource extends ThingWithFiles {
   /** What it gives when it is spent on a Resource Booster. Empty: it cannot be. */
   booster: EffectLine[];
   extractor?: { ref: Ref; costs: Cost[]; effects: EffectLine[] };
+  /** Where it lies on the map. */
+  deposit?: Ref;
   /** What else gives it than its extractor, by name, with the lines about it. Anything that a player can have or meet, such as a natural wonder. */
   givenBy: { ref: Ref; faction?: Ref; effects: EffectLine[] }[];
   /** What is paid with it: extractors, improvements, Districts and units. */

@@ -36,6 +36,12 @@ final class Owners {
                 .map(owner -> Map.entry(thing.getKey(), owner))).collect(toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
+    /** They hang on traits, whose owners have to be known first. */
+    static Map<String, Ref> ofPowers(GameData game) {
+        return FactionPowers.of(game).entrySet().stream().flatMap(power -> only(power.getValue()).stream()
+                .map(owner -> Map.entry(power.getKey().key(), owner))).collect(toMap(Map.Entry::getKey, Map.Entry::getValue));
+    }
+
     /** A trait that only the quests of one faction give is a trait of that faction. */
     private void addTraitsThatAreGiven(GameData game) {
         Map<String, Optional<Ref>> quests = game.quests().quests().stream().collect(toMap(quest -> quest.ref().key(), Owners::ownerOf));

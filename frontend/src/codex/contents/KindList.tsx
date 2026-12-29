@@ -24,7 +24,7 @@ import { EntryInRow } from "../entry/EntryInRow";
 import { useEntryLink } from "../entry/useEntryLink";
 import type { CodexList } from "../lists";
 import { kindColumns } from "./kindColumns";
-import { kindFilters, noKindFilters, passesAll } from "./kindFilters";
+import { kindFilters, noKindFilters, passesAll, whoseIs } from "./kindFilters";
 import { sharedLines } from "./sharedLines";
 import type { SearchHits } from "./useHits";
 import { useOpensFirst } from "./useOpensFirst";
@@ -134,8 +134,8 @@ export function KindList({ frame, list, question, hits, opensFirst }: KindListPr
 }
 
 /** With "and 12 more" the row has not named them all, and then the details name every one. */
-function namesIn({ faction, from = [], more, brings = [] }: KindRow): Ref[] {
-  return [...(faction ? [faction] : []), ...(more ? [] : from), ...(brings.length < mostBrought ? brings : [])];
+function namesIn({ from = [], more, brings = [], ...row }: KindRow): Ref[] {
+  return [...whoseIs(row), ...(more ? [] : from), ...(brings.length < mostBrought ? brings : [])];
 }
 
 /** The server knows which words mean which thing, and what fits best. */

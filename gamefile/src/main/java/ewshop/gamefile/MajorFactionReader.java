@@ -190,6 +190,7 @@ final class MajorFactionReader {
         Map<String, String> head = heads.getOrDefault(entry.path(), Map.of());
         return MajorFaction.builder()
                 .ref(faction)
+                .otherPowers(List.of()) // known only when everything is read
                 .quote(plain(head, "/Quote"))
                 .introduction(text(head, "/LobbyIntroduction"))
                 .summary(text(head, "/Description"))

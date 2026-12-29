@@ -99,7 +99,7 @@ const boughtTraits = ({ traits }: MajorFactionAnswer) => traits.filter((trait) =
 
 /** What it has and others do not, except its people, units, heroes, technologies and buildings, and what only others have. */
 function uniqueTo(faction: MajorFactionAnswer): Part[] {
-  const { affinity, affinityEffects, gauges, stances, prices, ownSeats, highestLevel, cannotHave, playedByTheComputer, versions } = faction;
+  const { affinity, affinityEffects, gauges, stances, prices, ownSeats, highestLevel, cannotHave, playedByTheComputer, versions, otherPowers } = faction;
   const traits = boughtTraits(faction);
   // The traits of a version stand beside those of the original.
   const isVersion = versions.some(({ isTheOriginal }) => isTheOriginal);
@@ -110,6 +110,8 @@ function uniqueTo(faction: MajorFactionAnswer): Part[] {
   const alwaysOpen = atSteps.filter(({ ref }) => !opened.includes(ref.key));
   // Links to an action lead to the first of these places.
   const home = gauges.findIndex(({ steps }) => steps.some(({ opens }) => opens.some(({ key }) => atSteps.some(({ ref }) => ref.key === key))));
+  // They stand further up, at the steps or beside the stances.
+  const hasPowers = home >= 0 || stances.length > 0;
   const words = faction.terms.filter(({ ref }) => ref.key !== outdatedWord);
   const parts: (Part | false)[] = [
     isVersion
@@ -140,15 +142,15 @@ function uniqueTo(faction: MajorFactionAnswer): Part[] {
     })),
     stances.length > 0 && {
       id: "actions",
-      title: "Actions",
+      title: "Faction powers",
       count: actions.length,
       content: <StanceActions faction={faction} actions={actions} />,
     },
-    alwaysOpen.length > 0 && {
-      id: home < 0 ? "actions" : "other-actions",
-      title: home < 0 ? "Actions" : "Other actions",
-      count: alwaysOpen.length,
-      content: <Actions actions={alwaysOpen} />,
+    alwaysOpen.length + otherPowers.length > 0 && {
+      id: hasPowers ? "other-actions" : "actions",
+      title: hasPowers ? "Other faction powers" : "Faction powers",
+      count: alwaysOpen.length + otherPowers.length,
+      content: <Actions actions={alwaysOpen} others={otherPowers} />,
     },
     stances.length > 0 && { id: "stances", title: "Stances", count: stances.length, content: <Stances stances={stances} actions={actions} highestLevel={highestLevel} /> },
     prices.length > 0 && { id: "prices", title: "Prices", count: prices.length, content: <OwnPrices prices={prices} /> },

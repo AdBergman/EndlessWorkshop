@@ -1,12 +1,41 @@
-import type { FactionAction } from "@/game/factionTypes";
+import type { FactionAction, MajorFactionAnswer } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
+import { Names } from "@/game/Names";
+import { ThingLink } from "@/game/ThingLink";
 import { actionPrice, actionWait } from "@/game/words";
 import { Rows } from "./Rows";
 import { actionNumber } from "./words";
 
-/** Actions that no step of a gauge opens, and whose price does not hang on a stance. */
-export const Actions = ({ actions }: { actions: FactionAction[] }) => (
-  <Rows rows={actions.map((action) => ({ title: action.ref.name, content: <WhatItCosts action={action} /> }))} />
+interface ActionsProps {
+  /** Those that no step of a gauge opens, and whose price does not hang on a stance. */
+  actions: FactionAction[];
+  others: MajorFactionAnswer["otherPowers"];
+}
+
+/** The powers that have no place of their own on the page. */
+export const Actions = ({ actions, others }: ActionsProps) => (
+  <Rows
+    rows={[
+      ...actions.map((action) => ({ title: action.ref.name, content: <WhatItCosts action={action} /> })),
+      ...others.map(({ ref, text, from }) => ({
+        title: <ThingLink thing={ref} />,
+        content: (
+          <>
+            {text && (
+              <p>
+                <GameText text={text} />
+              </p>
+            )}
+            {from.length > 0 && (
+              <p>
+                From <Names things={from} />
+              </p>
+            )}
+          </>
+        ),
+      })),
+    ]}
+  />
 );
 
 /** What an action does and what is paid each time. */

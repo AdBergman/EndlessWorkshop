@@ -11,6 +11,7 @@ import static java.util.stream.Collectors.toUnmodifiableSet;
 import ewshop.application.codex.Codex;
 import ewshop.application.search.Match.Fit;
 import ewshop.domain.Cities;
+import ewshop.domain.FactionPowers;
 import ewshop.domain.GameData;
 import ewshop.domain.Kind;
 import ewshop.domain.Ref;
@@ -45,7 +46,7 @@ public final class Search {
             Kind.HERO_SKILL, Kind.EQUIPMENT, Kind.ABILITY);
 
     /**
-     * @param onlyFor of a technology or a building: the factions that can have it; empty when all of them can
+     * @param onlyFor of a technology or a building: the factions that can have it; empty when all of them can. Of a power, if several factions have it
      * @param points what a trait costs in a faction that the player puts together. A faction can have a trait of the same name
      * @param place  of a quest in the story of its faction. The steps of a chapter have the same name
      * @param on     who can have the status. Two can have the same name, one for an army and one for a unit in a battle
@@ -95,14 +96,19 @@ public final class Search {
 
     public static Search of(GameData game, Codex codex) {
         return new Search(game.things(), game.units().units(), game.technologies().technologies(), game.cities(), game.quests(), game.codex(),
-                codex::broughtBy);
+                codex::broughtBy, FactionPowers.of(game));
     }
 
-    /** @param broughtBy what gives a status */
+    /**
+     * @param broughtBy what gives a status
+     * @param powers    who has each power of a faction
+     */
     Search(Things things, List<Unit> units, List<Technology> technologies, Cities cities, Quests quests, Facts codex,
-           Function<Ref, List<Ref>> broughtBy) {
-        onlyFor = Stream.concat(technologies.stream().map(one -> Map.entry(one.ref().key(), one.onlyFor())),
-                cities.buildings().stream().map(one -> Map.entry(one.ref().key(), one.onlyFor()))).filter(one -> !one.getValue().isEmpty())
+           Function<Ref, List<Ref>> broughtBy, Map<Ref, List<Ref>> powers) {
+        onlyFor = Stream.of(technologies.stream().map(one -> Map.entry(one.ref().key(), one.onlyFor())),
+                cities.buildings().stream().map(one -> Map.entry(one.ref().key(), one.onlyFor())),
+                powers.entrySet().stream().map(one -> Map.entry(one.getKey().key(), one.getValue()))
+                        .filter(one -> one.getValue().size() > 1)).flatMap(Function.identity()).filter(one -> !one.getValue().isEmpty())
                 .collect(toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
         sources = Stream.concat(units.stream().map(one -> Map.entry(one.ref().key(), one.sources())),
                 cities.buildings().stream().map(one -> Map.entry(one.ref().key(), one.sources()))).filter(one -> !one.getValue().isEmpty())

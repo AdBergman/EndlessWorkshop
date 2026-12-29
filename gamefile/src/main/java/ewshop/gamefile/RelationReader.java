@@ -180,7 +180,7 @@ final class RelationReader {
         Stream<Relation> asks = traits.whatAsksForThem().flatMap(one -> relation(one.trait(), Way.NEEDS, one.thing()));
         Map<String, List<String>> factions = export.sql(PARTS_OF_FACTIONS).query(Link.class).stream()
                 .collect(groupingBy(Link::of, mapping(Link::by, toList())));
-        return Stream.of(has, items(), paths(), deposits(), gives, gifts(factions), given(ACTIONS, "action that has to be unlocked", factions),
+        return Stream.of(has, items(), paths(), deposits(), gives, gifts(factions), given(ACTIONS, "action that has to be unlocked", factions), powers(factions),
                 given(OPINIONS_OF_FACTIONS, "opinion of a faction from the start", factions), afterAnEvent(), takesAway,
                         treaties, asks)
                 .flatMap(all -> all).distinct().toList();
@@ -232,6 +232,10 @@ final class RelationReader {
                 .flatMap(link -> whoGives(link.by, factions).flatMap(by -> relation(link.of, Way.GIVES, by))).toList();
         export.bad().reportIfNone(what, found.stream());
         return found.stream();
+    }
+
+    private Stream<Relation> powers(Map<String, List<String>> factions) {
+        return catalogue.powers().owners().stream().flatMap(link -> whoGives(link.by(), factions).flatMap(by -> relation(link.of(), Way.GIVES, by)));
     }
 
     private Stream<String> whoGives(String path, Map<String, List<String>> factions) {

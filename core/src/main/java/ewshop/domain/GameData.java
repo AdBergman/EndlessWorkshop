@@ -29,14 +29,15 @@ import lombok.With;
  * @param leftOut the records and fields that could not be read, and why
  */
 public record GameData(GameVersion version, @With Things things, Units units, Technologies technologies, Cities cities, Heroes heroes,
-                       Equipment equipment, List<MajorFaction> majorFactions, List<MinorFaction> minorFactions, WinningOver winningOver,
+                       Equipment equipment, @With List<MajorFaction> majorFactions, List<MinorFaction> minorFactions, WinningOver winningOver,
                        CustomFaction customFaction, Treaties treaties, Winning winning, Quests quests, Facts codex, Map<String, String> statusWords,
                        @With Approval approval, Map<String, List<Yield.Kind>> noUseFor, List<OldBuilding> oldBuildings, List<String> oldHeroes,
                        List<String> leftOut) {
 
     /** Only everything together tells who owns a trait or a skill, what no player can reach, and who can have what changes Approval. */
     public GameData withOwnersAndReach() {
-        return withThings(things.withoutInLists(outOfReach()).ownedBy(Owners.of(this))).withApproval(approval.forWhom(new WhoCanHave(this)));
+        GameData owned = withThings(things.withoutInLists(outOfReach()).ownedBy(Owners.of(this)));
+        return owned.withThings(owned.things.ownedBy(Owners.ofPowers(owned))).withMajorFactions(FactionPowers.onTheirPages(owned)).withApproval(approval.forWhom(new WhoCanHave(this)));
     }
 
     /** Only what is known about a status tells whom its lines are about, and whether they are true. */

@@ -296,7 +296,7 @@ class RealCustomFactionTest {
     }
 
     private static List<String> actions(CustomFaction.Affinity affinity) {
-        return affinity.opens().stream().filter(one -> one.kind() == Kind.ACTION).map(Ref::name).toList();
+        return affinity.opens().stream().filter(one -> one.key().startsWith("ActionType")).map(Ref::name).toList();
     }
 
     private static List<Ref> constructible(List<Ref> things) {

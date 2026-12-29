@@ -57,7 +57,6 @@ export const contents: { name: string; rows: ContentsRow[] }[] = [
       row("Districts", ["district"], { address: "/cities?view=districts" }),
       row("Improvements", ["improvement"], { address: "/cities" }),
       row("Resources", ["resource"], { address: "/cities?view=resources" }),
-      row("Resource deposits", ["resourceDeposit"]),
       row("Price changes", ["costModifier"], { note: "Discounts and surcharges" }),
       row("Actions", ["action", "constructionAction"]),
       row("Faction powers", ["factionAction"]),
@@ -85,8 +84,8 @@ export const contents: { name: string; rows: ContentsRow[] }[] = [
 
 const rows = contents.flatMap((group) => group.rows);
 
-/** What has its list in the Codex, or a page of it. */
-export const rowsHere = rows.filter(({ address }) => address.startsWith("/codex"));
+/** What has its list in the Codex, or a page of it. The resources stand with the Cities, and whoever reads about the realm looks for them here too. */
+export const rowsHere = rows.filter(({ name, address }) => address.startsWith("/codex") || name === "Resources");
 
 export const rowOf = (kind: ListKind) => rows.find(({ kinds }) => kinds?.includes(kind));
 
@@ -95,6 +94,8 @@ const withAnother: Partial<Record<ListKind, string>> = {
   battleSkill: "/codex?view=effects&kind=ability",
   extractor: "/cities?view=resources",
   heroSkillTree: "/heroes?view=skills",
+  // They all do the same, and each belongs to a resource.
+  resourceDeposit: "/cities?view=resources",
   victoryCondition: "/codex?view=winning",
 };
 

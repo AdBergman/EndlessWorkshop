@@ -97,7 +97,7 @@ export function StanceActions({ faction, actions }: StanceActionsProps) {
           </div>
         )}
       </div>
-      <DataTable label="Actions" columns={columns} rows={actions} rowKey={({ ref }) => ref.key} hasKeys empty={null} />
+      <DataTable label="Faction powers" columns={columns} rows={actions} rowKey={({ ref }) => ref.key} hasKeys empty={null} />
       <Statuses stances={stances} />
     </>
   );

@@ -34,8 +34,10 @@ public record Cities(List<District> districts, List<NamedDistrict> notInPrices, 
      * @param buying  a buyer pays the market's price so many times
      * @param selling a seller gets it so many times
      * @param booster only a resource that has a booster can be used for one
+     * @param onEveryDeposit what a deposit does, if it is the same for all of them; else empty
      */
-    public record ResourceRules(@Nullable BigDecimal buying, @Nullable BigDecimal selling, @Nullable Booster booster) {}
+    public record ResourceRules(@Nullable BigDecimal buying, @Nullable BigDecimal selling, @Nullable Booster booster,
+                                List<EffectLine> onEveryDeposit) {}
 
     /**
      * What a Resource Booster costs, in its resource, and how long it lasts.

@@ -122,16 +122,19 @@ final class Catalogue {
 
     private record Part(String part, String whole) {}
 
+    private final FactionPowerReader powers;
     private final Map<String, Entry> byPath = new LinkedHashMap<>();
     private final Map<String, Ref> byKey = new HashMap<>();
 
     Catalogue(Export export, RichText names) {
+        powers = new FactionPowerReader(export);
         export.needs("visibility", "displayText", "recordKind", "questFlow", "narrativeEvent", "eraEffect", "abilityParts", "sources",
-                "battleEffects", "councilorSources", "questStartReasons", "skillUse");
+                "battleEffects", "councilorSources", "questStartReasons", "skillUse", "sameAction");
         for (String sql : List.of(NAMED, TERMS, FORTIFICATION, VOCATIONS)) {
             export.sql(sql).query(Named.class).stream().forEach(named -> kindOf(named).ifPresent(kind ->
                     names.plain(named.title).ifPresent(name -> add(named, new Ref(kind, named.key, name), export.bad()))));
         }
+        byPath.replaceAll((path, entry) -> powers.isNotListed(path) ? entry.withListed(false) : entry);
         export.sql(PARTS).query(Part.class).stream().filter(this::isPartOfAnAbility)
                 .forEach(part -> byPath.computeIfPresent(part.part, (_, entry) -> entry.withListed(false)));
     }
@@ -196,12 +199,19 @@ final class Catalogue {
         return byKey;
     }
 
+    FactionPowerReader powers() {
+        return powers;
+    }
+
     private boolean isPartOfAnAbility(Part part) {
         return !part.whole.equals(part.part) && at(part.whole).filter(whole -> whole.kind() == Kind.ABILITY).isPresent();
     }
 
     /** Three kinds have no word of their own in the export. Whatever else it calls "other" is the inside of the game. */
-    private static Optional<Kind> kindOf(Named named) {
+    private Optional<Kind> kindOf(Named named) {
+        if (powers.isPower(named.path)) {
+            return Optional.of(Kind.FACTION_ACTION);
+        }
         if (named.key.equals(HAVEN)) {
             return Optional.of(Kind.DISTRICT);
         }

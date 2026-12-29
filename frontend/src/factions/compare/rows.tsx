@@ -145,10 +145,10 @@ const saysBuilding = ({ ref, era, effects }: BuildingRow) => said(`${ref.name} $
 const noEra = Infinity;
 const eraOf = ({ era = noEra }: TechnologyRow) => era;
 
-/** What opens step by step, then the actions that no step opens, its stances and its seat in the Council. */
-function powersOf({ gauges, actions, stances, ownSeats }: MajorFactionAnswer): { key: string; content: ReactNode }[] {
+/** What opens step by step, then the powers that no step opens, its stances and its seat in the Council. */
+function powersOf({ gauges, actions, otherPowers, stances, ownSeats }: MajorFactionAnswer): { key: string; content: ReactNode }[] {
   const atSteps = new Set(gauges.flatMap(({ steps }) => steps.flatMap(({ opens }) => opens.map(({ key }) => key))));
-  const others = actions.map(({ ref }) => ref).filter(({ key }) => !atSteps.has(key));
+  const others = [...actions, ...otherPowers].map(({ ref }) => ref).filter(({ key }) => !atSteps.has(key));
   const named = (name: string, content: ReactNode) => ({
     key: name,
     content: (
@@ -170,7 +170,7 @@ function powersOf({ gauges, actions, stances, ownSeats }: MajorFactionAnswer): {
           )),
       ),
     ),
-    ...(others.length > 0 ? [named(gauges.length > 0 ? "Other actions" : "Actions", <Names things={others} />)] : []),
+    ...(others.length > 0 ? [named(gauges.length > 0 ? "Other faction powers" : "Faction powers", <Names things={others} />)] : []),
     ...(stances.length > 0 ? [named("Stances", stances.map(({ name }) => name).join(", "))] : []),
     ...ownSeats.map(({ name }) => named("Council seat", name)),
   ];

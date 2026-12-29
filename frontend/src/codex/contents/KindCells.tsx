@@ -8,6 +8,7 @@ import { ThingLink } from "@/game/ThingLink";
 import type { EffectLine } from "@/game/types";
 import { saysTheSame } from "../entry/words";
 import { SaysNothing } from "../SaysNothing";
+import { whoseIs } from "./kindFilters";
 import { withoutShared } from "./sharedLines";
 
 interface WhatItDoesProps extends KindRow {
@@ -42,18 +43,18 @@ export function WhatItDoes({ ref, text, effects: all = [], brings, shared }: Wha
   );
 }
 
-export function WhereFrom({ faction, from = [], more = 0 }: KindRow) {
+export function WhereFrom({ from = [], more = 0, ...row }: KindRow) {
   // A name alone does not say that it is a quest. They stand in the order of their kinds.
   const kinds = [...new Set(from.map(({ kind }) => kind))];
   const isOne = kinds.length === 1 && from.length + more === 1;
   return (
     <>
-      {faction && (
-        <div>
+      {whoseIs(row).map((faction) => (
+        <div key={faction.key}>
           <Emblem faction={faction} />
           <ThingLink thing={faction} />
         </div>
-      )}
+      ))}
       {from.length > 0 && (
         <div>
           {kinds.length === 1 && <span className="muted">{isOne ? oneOf(kinds[0]) : allOfKind(kinds[0])}: </span>}

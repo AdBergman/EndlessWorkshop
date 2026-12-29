@@ -65,7 +65,7 @@ export function Difference({ faction, original: { faction: { key }, onlyHere, on
           )}
           {actions.length + otherActions.length > 0 &&
             row(
-              "Unique actions",
+              "Unique faction powers",
               actions.length > 0 ? <Names things={actions} /> : "–",
               otherActions.length > 0 ? <Names things={otherActions} /> : "–",
             )}
@@ -83,9 +83,11 @@ export function Difference({ faction, original: { faction: { key }, onlyHere, on
   );
 }
 
-/** The same action has the same name in both, and a key of its own. */
-const onlyIn = ({ actions }: MajorFactionAnswer, other: MajorFactionAnswer) =>
-  actions.map(({ ref }) => ref).filter(({ name }) => !other.actions.some(({ ref }) => ref.name === name));
+/** The same power has the same name in both, and it can have a key of its own. */
+const onlyIn = (faction: MajorFactionAnswer, other: MajorFactionAnswer) =>
+  powersOf(faction).filter(({ name }) => !powersOf(other).some((power) => power.name === name));
+
+const powersOf = ({ actions, otherPowers }: MajorFactionAnswer) => [...actions, ...otherPowers].map(({ ref }) => ref);
 
 /** Of what is special to them. They share what everybody has. */
 function isNothingShared(faction: MajorFactionAnswer, other: MajorFactionAnswer) {

@@ -9,11 +9,12 @@ import org.jspecify.annotations.Nullable;
  * A resource that the market has.
  *
  * @param booster what it gives when it is spent on a Resource Booster; nothing for one that cannot be
+ * @param deposit where it lies on the map
  * @param givenBy what else gives it than its extractor, by name
  * @param usedBy  what is paid with it
  */
 public record Resource(Ref ref, Group group, Optional<List<Piece>> text, @Nullable MarketPrice marketPrice, List<EffectLine> booster,
-                       Optional<Extractor> extractor, List<Giver> givenBy, List<Ref> usedBy) {
+                       Optional<Extractor> extractor, Optional<Ref> deposit, List<Giver> givenBy, List<Ref> usedBy) {
 
     public enum Group {
         LUXURY,

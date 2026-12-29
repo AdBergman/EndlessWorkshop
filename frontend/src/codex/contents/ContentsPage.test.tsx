@@ -68,8 +68,8 @@ describe("the front of the Codex", () => {
     const { contents } = await import("./contents");
     const { listOfKind } = await import("../lists");
     const there = contents.flatMap(({ rows }) => rows.flatMap(({ kinds = [] }) => kinds));
-    // These stand on the page of what they belong to: a hero has the tree, a resource the extractor, and Victory the conditions.
-    const withAnother = ["battleSkill", "heroSkillTree", "extractor", "victoryCondition"];
+    // These stand on the page of what they belong to: a hero has the tree, a resource the extractor and the deposit, and Victory the conditions.
+    const withAnother = ["battleSkill", "heroSkillTree", "extractor", "resourceDeposit", "victoryCondition"];
     expect(codex.kinds.map(({ kind }) => kind).filter((kind) => !there.includes(kind) && !withAnother.includes(kind))).toEqual([]);
     for (const { kinds = [], address } of contents.flatMap(({ rows }) => rows)) {
       if (address.includes("?kind=")) expect(new Set(kinds.flatMap((kind) => listOfKind(kind).kinds))).toEqual(new Set(kinds));
@@ -213,7 +213,8 @@ describe("the list of a kind", () => {
     ["activeSkill", "/codex?view=effects&group=activeSkill"],
     // Each of them repeats an ability.
     ["battleSkill", "/codex?view=effects&kind=ability"],
-  ])("is on the page of the abilities for the kind %s", async (kind, there) => {
+    ["resourceDeposit", "/cities?view=resources"],
+  ])("stands with what it belongs to for the kind %s", async (kind, there) => {
     const address = await openAt(`/codex?kind=${kind}`);
     expect(address()).toBe(there);
   });

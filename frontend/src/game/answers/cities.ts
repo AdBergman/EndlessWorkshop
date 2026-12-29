@@ -1060,6 +1060,11 @@ export const cities: CitiesAnswer = {
           }
         ]
       },
+      "deposit": {
+        "kind": "resourceDeposit",
+        "key": "Deposit_Honey",
+        "name": "Honey Hollow"
+      },
       "givenBy": [
         {
           "ref": {
@@ -1189,6 +1194,15 @@ export const cities: CitiesAnswer = {
       "forEachOtherTerritory": 5,
       "turns": 6,
       "followsSpeed": true
-    }
+    },
+    "onEveryDeposit": [
+      {
+        "text": [
+          {
+            "text": "Adds 3 Patience"
+          }
+        ]
+      }
+    ]
   }
 };

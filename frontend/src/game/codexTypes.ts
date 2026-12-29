@@ -263,6 +263,8 @@ export interface KindAnswer {
 export interface KindRow {
   ref: Ref;
   faction?: Ref;
+  /** The factions that have a power, if there are several. Then no single one stands there. */
+  onlyFor?: Ref[];
   /** What a trait costs in a faction of your own. */
   points?: number;
   /** That an Era effect comes with. */
