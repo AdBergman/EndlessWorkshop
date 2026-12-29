@@ -23,7 +23,7 @@ export function Classes({ of, says, besideEnemy = 0 }: ClassesProps) {
         <div className="muted">
           {percent}% {says}
         </div>
-        {percent + besideEnemy < 0 && <div className="muted">{-percent - besideEnemy}% less when adjacent to an enemy Unit</div>}
+        {percent + besideEnemy < 0 && <div className="muted">{-percent - besideEnemy}% less with an enemy beside it</div>}
       </div>
     );
   });

@@ -272,7 +272,7 @@ describe("the units page", () => {
   it("shows who is good against a class, and says it of the open unit", async () => {
     withFilters();
     const router = await openAt("/units?open=Unit_Spark");
-    expect(fact("Good against")).toBe(" Torchbearer and  Heroes9% more Damage to them16% less when adjacent to an enemy Unit");
+    expect(fact("Good against")).toBe(" Torchbearer and  Heroes9% more Damage to them16% less with an enemy beside it");
     expect(fact("Weak against")).toBe(" Torchbearer9% more Damage from them");
     await choose("Good against", "Heroes");
     expect(router.state.location.search).toBe("?open=Unit_Spark&against=hero");
