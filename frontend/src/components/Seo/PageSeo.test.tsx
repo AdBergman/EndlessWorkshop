@@ -1,4 +1,4 @@
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import PageSeo from "./PageSeo";
 import { TabTitle } from "./TabTitle";
@@ -115,6 +115,7 @@ describe("PageSeo", () => {
             '<meta property="og:title" content="Sent"><script type="application/ld+json">{}</script>';
         vi.resetModules();
         const { default: LaterPageSeo } = await import("./PageSeo");
+        const { setOpenedTitle } = await import("./openedTitle");
         const inHead = () => ({
             title: [...document.querySelectorAll("title")].map((tag) => tag.textContent),
             address: [...document.querySelectorAll('link[rel="canonical"]')].map((tag) => tag.getAttribute("href")),
@@ -123,6 +124,13 @@ describe("PageSeo", () => {
         const { rerender } = render(<LaterPageSeo key="own" title="Own" description="About it" path="/own" />);
         expect(inHead()).toEqual({ title: ["Own"], address: ["https://endlessworkshop.dev/own"], words: ["About it", "Own"] });
         expect(document.querySelector('script[type="application/ld+json"]')).toBeNull();
+
+        // What is open in a table has the words of the server: the page has not all of them.
+        act(() => setOpenedTitle("Sent"));
+        expect(inHead()).toEqual({ title: ["Sent"], address: ["https://endlessworkshop.dev/own"], words: ["Sent", "Sent"] });
+        act(() => setOpenedTitle("Another row"));
+        expect(inHead().words).toEqual(["About it", "Another row"]);
+        act(() => setOpenedTitle(undefined));
 
         rerender(<LaterPageSeo key="next" title="Next" description="About that" path="/next" />);
         expect(inHead()).toEqual({ title: ["Next"], address: ["https://endlessworkshop.dev/next"], words: ["About that", "Next"] });

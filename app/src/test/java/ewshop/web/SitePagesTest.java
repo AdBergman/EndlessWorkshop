@@ -29,7 +29,7 @@ class SitePagesTest {
 
     @ParameterizedTest
     @CsvSource({
-            "/, index", "/factions, factions", "/factions?view=else, factions", "/tech/, tech", "/tech?share=b1, tech", "/units?open=Unit_Heron, units",
+            "/, index", "/factions, factions", "/factions?view=else, factions", "/tech/, tech", "/tech?share=b1, tech", "/units?open=Nothing, units",
             "/heroes, heroes", "/cities, cities", "/codex?q=heron, codex", "/codex?view=entry&entry=, codex", "/quests, quests", "/quests/events/, quests",
             "/summary, summary", "/mods, mods", "/info, info"})
     void aSectionIsSentWithTheHeadOfItsFile(String address, String file) {
@@ -101,6 +101,23 @@ class SitePagesTest {
         assertThat(head.description()).contains(description);
         assertThat(head.address()).contains(address);
         assertThat(head.listed()).isTrue();
+    }
+
+    /** The row is a view of the list, so that keeps the address. What the page opens in another way or not at all has the head of the page. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            /units?open=Unit_Heron&faction=Faction_Reed | Heron · Reed Folk Unit | /units
+            /heroes?open=Hero_Ember | Ember · Lantern Guild Hero | /heroes
+            /tech?open=Tech_Rope | Rope · Technology, Era 1 | /tech
+            /cities?open=District_Post&view=districts | Lamp Post · District | /cities
+            /factions?view=treaties&open=Treaty_Lamp_Loan | Lamp Loan · Treaty | /factions?view=treaties
+            /units?open=GameDust | |
+            /units?open=Nothing | |
+            """)
+    void anOpenRowHasItsOwnTitle(String address, String title, String known) {
+        PageHead head = at(address);
+        assertThat(head == null ? null : head.title()).isEqualTo(title == null ? null : title + " | Endless Legend 2");
+        assertThat(head == null ? null : head.address().orElseThrow()).isEqualTo(known);
     }
 
     /** The page leads there in the browser. */

@@ -47,7 +47,7 @@ asks again, because the next version of the game can have another answer.
 | `/mods` | SPA shell | Forwards to `mods.html`. |
 | `/info` | SPA shell | Forwards to `info.html`. |
 | Any of these with `old=1` | old link | Was the page from before the rebuild. It opens the page of today. |
-| `/encyclopedia`, `/encyclopedia/{kind}` | permanent redirect | `301` to `/codex`; of `factions`, `minorfactions` and `quests` to `/factions`, `/factions?view=minor` and `/quests`. The server made pages for search engines there until the end of 2026. |
+| `/encyclopedia`, `/encyclopedia/{kind}` | permanent redirect | `301` to `/codex`, and of a kind to the list that has it today: `units` to `/units`, `districts` to `/cities?view=districts`, `traits` to `/codex?kind=trait` and so on. The bonuses are in several lists, so they lead to `/codex`. The server made pages for search engines there until the end of 2026. |
 | `/encyclopedia/{kind}/{name}`, `/encyclopedia/{kind}/{name}/{key}` | permanent redirect | `301` in one step to where the thing opens today, as a link of the site does: `/factions/{key}`, `/quests/{key}`, `/units?open={key}` and so on, otherwise `/codex?view=entry&entry={key}`. A higher level leads to its District or Extractor, an old key to the thing that has its place now, an Elder as a hero to `/factions/{key}#gets`, a quest that nobody can reach to the one that the old site showed for it. The 2,491 addresses of the old sitemap are saved with their keys in `old-encyclopedia-addresses.properties`. For 25 of them the list names the key of today: `districts/camp` for example is now the word Camp. |
 | `/abilities/{name}`, `/heroes/{name}`, `/tech/{name}`, `/units/{name}` | permanent redirect | The same as below `/encyclopedia`, at once. |
 | Any of these with `/` at its end | permanent redirect | The same, also in one step. |
@@ -65,7 +65,8 @@ Title and description of the pages, for the tab, a search and whoever gets a lin
 - An entry of the Codex says what the game says about it, then what it does, else its tale, else what the Codex is: `EntryHeading` and `EntrySeo`.
 - In the head a page replaces only what is its own: title, description, robots, canonical address and their copies for shared links. The picture, the name of the site
   and the icons are the same everywhere and stay as the html file has them.
-- What is open in a table (`/units?open={key}`) names the tab (`TabTitle`). Whoever gets a link to it sees the title of the page.
+- What is open in a table (`/units?open={key}`) names the tab (`TabTitle`). On Units, Heroes, Tech, Cities and Treaties the server writes that title too, and what the
+  thing does, for whoever gets a link to it. The canonical address stays that of the page: the row is only a view of it, and all rows stand on it.
 
 Current tests:
 
