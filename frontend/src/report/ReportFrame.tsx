@@ -2,9 +2,11 @@ import { useState } from "react";
 import { useAddress } from "@/app/useAddress";
 import { allOf, turns } from "@/game/words";
 import { Filtered, type FilteredProps } from "@/parts/Filtered";
+import { HowItWorks } from "@/parts/HowItWorks";
 import { AboutReport } from "./AboutReport";
-import { Choosing } from "./Choosing";
+import { ChooseFile, Choosing, OrDrop, WhatIsWrong } from "./Choosing";
 import type { EmpireName } from "./empires";
+import { howToGetOne, HowToGetOne, itStays } from "./HowToGetOne";
 import type { LoadedReport } from "./loadedReport";
 import { knownVersion } from "./readReport";
 import { viewAt, views } from "./tabs";
@@ -12,21 +14,38 @@ import type { FileReading } from "./useReading";
 import styles from "./ReportPage.module.css";
 
 export interface FrameNeeds {
-  loaded: LoadedReport;
+  /** Undefined while the example is on its way. */
+  loaded?: LoadedReport;
   reading: FileReading;
   names: Map<number, EmpireName>;
 }
 
-/** Around every part of the report: its title line, what is wrong with the file, and at the foot what there is to know about it. */
-export function ReportFrame({ loaded, reading, names, whole, children, ...rest }: FrameNeeds & Omit<FilteredProps, "tabs">) {
+/**
+ * Around every part of the report: its title line, what is wrong with the file, and at the foot what there is to know about it. The example
+ * has over it how to open a file of one's own.
+ */
+export function ReportFrame({ loaded, reading, names, title, inLine, whole, children, ...rest }: FrameNeeds & Omit<FilteredProps, "tabs">) {
   const { params, addressWith } = useAddress();
   const [isChoosing, setChoosing] = useState(false);
   const isOpen = isChoosing || reading.problem !== undefined;
   const view = viewAt(params);
-  const { version, missing } = loaded.report;
+  const { version = null, missing = [] } = loaded?.report ?? {};
+  const isExample = !loaded || loaded.isExample;
   return (
     <Filtered
       {...rest}
+      title={!isExample ? title : view ? `Example: ${title}` : "Summary of an example"}
+      inLine={
+        isExample ? (
+          <>
+            <ChooseFile reading={reading} />
+            {/* The titles of the other parts need the room. */}
+            {!view && <OrDrop what="it" />}
+          </>
+        ) : (
+          inLine
+        )
+      }
       tabs={{
         label: "Parts of the report",
         tabs: [
@@ -36,21 +55,31 @@ export function ReportFrame({ loaded, reading, names, whole, children, ...rest }
       }}
       whole={
         <>
-          <button
-            className="link"
-            aria-expanded={isOpen}
-            onClick={() => {
-              reading.forgetProblem();
-              setChoosing(!isOpen);
-            }}
-          >
-            Load another file
-          </button>
+          {!isExample && (
+            <button
+              className="link"
+              aria-expanded={isOpen}
+              onClick={() => {
+                reading.forgetProblem();
+                setChoosing(!isOpen);
+              }}
+            >
+              Load another file
+            </button>
+          )}
           {whole}
         </>
       }
     >
-      {isOpen && (
+      {isExample && (
+        <div className={styles.example}>
+          <WhatIsWrong reading={reading} />
+          <HowItWorks sentence={itStays} title={howToGetOne} beside={loaded && inLine}>
+            <HowToGetOne />
+          </HowItWorks>
+        </div>
+      )}
+      {!isExample && isOpen && (
         <div className={styles.choosing}>
           <Choosing reading={reading} />
         </div>
@@ -66,7 +95,7 @@ export function ReportFrame({ loaded, reading, names, whole, children, ...rest }
         </p>
       )}
       {children}
-      <AboutReport loaded={loaded} names={names} />
+      {loaded && <AboutReport loaded={loaded} names={names} />}
     </Filtered>
   );
 }

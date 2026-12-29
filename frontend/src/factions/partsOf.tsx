@@ -18,7 +18,8 @@ import { Units } from "./Units";
 import { isTechnologyFromTheStart } from "./words";
 
 /**
- * What the page of a faction shows, in its order. What a faction does not have is not here.
+ * What the page of a faction shows, in its order: first what a player moves about, then what lies behind it. What a faction does not have is
+ * not here.
  *
  * @param others how many other factions there are
  */
@@ -31,6 +32,20 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
   const parts: (Part | false)[] = [
     { id: "plays", title: "How it plays", content: <HowItPlays faction={faction} /> },
     { id: "start", title: "You start with", content: <StartsWith faction={faction} /> },
+    units.length > 0 && {
+      id: "units",
+      title: "Units",
+      count: units.length,
+      more: { to: `/units?${chosen}`, words: "Damage, abilities and prices" },
+      content: <Units units={units} faction={faction} />,
+    },
+    heroes.length > 0 && {
+      id: "heroes",
+      title: "Heroes",
+      count: heroes.length,
+      more: { to: `/heroes?${chosen}`, words: "Council seats and skills" },
+      content: <Heroes faction={faction} />,
+    },
     systems.length > 0 && { id: "systems", title: "What is its own", content: null, own: systems },
     original
       ? { id: "traits", title: `Different from the ${original.faction.name}`, content: <Compared faction={faction} original={original} traits={traits} /> }
@@ -46,20 +61,6 @@ export function partsOf(faction: MajorFactionAnswer, others: number): Part[] {
           ),
         },
     populations.length > 0 && { id: "population", title: "Population", count: populations.length, content: <People faction={faction} /> },
-    units.length > 0 && {
-      id: "units",
-      title: "Units",
-      count: units.length,
-      more: { to: `/units?${chosen}`, words: "Damage, abilities and prices" },
-      content: <Units units={units} faction={faction} />,
-    },
-    heroes.length > 0 && {
-      id: "heroes",
-      title: "Heroes",
-      count: heroes.length,
-      more: { to: `/heroes?${chosen}`, words: "Council seats and skills" },
-      content: <Heroes faction={faction} />,
-    },
     technologies.length > 0 && {
       id: "research",
       title: "Research",

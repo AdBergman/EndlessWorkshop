@@ -201,7 +201,7 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
           open ? (
             <span id={nothingPlanned} tabIndex={-1}>
               Nothing planned yet. Add technologies on <Link to={addressWith({ view: null })}>Research</Link>, or begin with a game you played:{" "}
-              <Link to="/summary">Game report</Link>.
+              <Link to="/summary">Summary</Link>.
             </span>
           ) : (
             "Nothing is planned here."

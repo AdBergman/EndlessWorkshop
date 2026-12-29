@@ -25,6 +25,9 @@ describe("the file of a player", () => {
     const titles = new Set<string>();
     const watcher = new MutationObserver(() => titles.add(document.title));
     watcher.observe(document.head, { childList: true, subtree: true, characterData: true });
+    // The example is asked for before there is a file. From here on nothing else than without a file.
+    expect(server.sent).toEqual([`/EL2_EndGame_20260221_090536.json ""`]);
+    server.sent = [];
     await choose(theFile());
 
     // Everything on the page is pointed at, opened and changed.
@@ -79,11 +82,36 @@ describe("the file of a player", () => {
     // It walks through the whole page, and rests on every link for as long as a preview needs.
   }, 30_000);
 
+  it("has the example in its place until there is one", async () => {
+    openPage();
+    // Before the example is there, too.
+    expect(screen.getByRole("heading", { name: "Summary of an example" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Choose a file" })).toBeInTheDocument();
+    expect(screen.getByText(/^The file stays on your computer./)).toBeInTheDocument();
+    const field = document.querySelector("input[type=file]");
+    expect(rowsOf(await overview())).toHaveLength(4);
+    // Nobody has opened it.
+    expect(document.body).toHaveFocus();
+    // A reader can be looking for a file while it comes.
+    expect(document.querySelector("input[type=file]")).toBe(field);
+    await userEvent.click(screen.getByRole("button", { name: "How to get a file" }));
+    expect(screen.getByRole("link", { name: "End Game Report" })).toHaveAttribute("href", "/mods");
+    await goTo("Cities");
+    expect(await screen.findByRole("heading", { name: "Example: 2 Cities" })).toBeInTheDocument();
+    await goTo("Overview");
+    drop(fileWith(""));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/cannot be read/);
+    expect(screen.getByRole("button", { name: "Choose a file" })).toHaveFocus();
+
+    await choose(theFile());
+    expect(await screen.findByRole("heading", { name: "Lantern Guild and 3 others" })).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "Choose a file" })).not.toBeInTheDocument();
+  });
+
   it("can be chosen, dropped anywhere, or be the example, and whoever opened it goes on at its first line", async () => {
     openPage();
-    expect(screen.getByText(/^The file stays on your computer./)).toBeInTheDocument();
     drop(theFile());
-    await overview();
+    await screen.findByRole("button", { name: "Load another file" });
     expect(screen.getByRole("heading", { name: "Lantern Guild and 3 others" })).toHaveFocus();
     expect(screen.getByText("5 turns, Murderous, Vastish map, Snailish speed")).toBeInTheDocument();
 
@@ -91,12 +119,14 @@ describe("the file of a player", () => {
     server.example = async () => Response.json({ ...inventedReport, gameId: "Second", allStats: { ...allStats, maxTurn: 4 } });
     await userEvent.click(screen.getByRole("button", { name: "Load the example" }));
     expect(await screen.findByText(/^4 turns, Murderous/)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
-    expect(screen.queryByRole("button", { name: "Choose a file" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Summary of an example" })).toHaveFocus();
   });
 
-  it("is chosen with the keyboard alone", async () => {
+  it("is chosen with the keyboard alone, also where the example does not come", async () => {
+    server.example = async () => new Response(null, { status: 404 });
     openPage();
+    expect(await screen.findByRole("heading", { name: "Summary" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     const click = vi.spyOn(HTMLInputElement.prototype, "click").mockImplementation(() => undefined);
     await userEvent.tab();
     expect(screen.getByRole("button", { name: "Choose a file" })).toHaveFocus();

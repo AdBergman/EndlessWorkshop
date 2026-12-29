@@ -1,7 +1,3 @@
-.name a[data-opens] {
-  text-decoration: none;
-}
-
 .name small {
   display: block;
 }

@@ -21,7 +21,7 @@
   padding-inline: 0;
 }
 
-.without code {
+.path {
   font: 400 var(--note-size)/1.4 var(--mono);
   overflow-wrap: anywhere;
 }
@@ -68,6 +68,15 @@
   font: 700 var(--title-size)/1.12 var(--serif);
   /* Or it would take the file from the page and flicker. */
   pointer-events: none;
+}
+
+/* What a reader needs who has only the example, in one line over it. */
+.example {
+  padding: 0 10px;
+}
+
+.example > div {
+  margin-bottom: 0;
 }
 
 /* ---- the title line, and what is wrong with the file ---- */
@@ -263,6 +272,14 @@
 
   .buttons button {
     min-height: 44px;
+  }
+
+  .example > div {
+    margin-bottom: 8px;
+  }
+
+  .example > div > p {
+    flex-basis: 100%;
   }
 
   /* Nobody drops a file on a phone. */

@@ -28,10 +28,6 @@
   padding-left: 46px;
 }
 
-:is(.name, .plain) a[data-opens] {
-  text-decoration: none;
-}
-
 @container list (max-width: 640px) {
   .its {
     gap: 10px;

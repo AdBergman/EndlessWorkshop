@@ -16,10 +16,6 @@
   grid-column: 2;
 }
 
-.unit a {
-  text-decoration: none;
-}
-
 .unit small {
   display: block;
 }
