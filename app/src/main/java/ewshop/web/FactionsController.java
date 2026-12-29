@@ -1,6 +1,7 @@
 package ewshop.web;
 
 import ewshop.core.GameData;
+import ewshop.core.Kind;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.faction.BuildingRow;
@@ -17,6 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -41,15 +43,21 @@ class FactionsController {
     record FactionsAnswer(List<MajorLine> major, List<MinorLine> minor, List<Temper> tempers, WinningOver winningOver, SameForAll sameForAll) {}
 
     /**
-     * @param variantOf the faction that it is a version of
-     * @param units     how many
+     * @param variantOf  the faction that it is a version of
+     * @param startsWith the army of the first turn, and then the technologies that are known from it on
+     * @param units      how many
      */
     record MajorLine(Ref ref, List<Piece> summary, String affinity, String archetype, String difficulty, Optional<Ref> variantOf,
-                     int units, int heroes) {
+                     List<Ref> startsWith, int units, int heroes) {
         static MajorLine of(MajorFaction faction) {
             return new MajorLine(faction.ref(), faction.summary(), faction.affinity(), faction.archetype(), faction.difficulty(),
                     faction.versions().stream().filter(Version::isTheOriginal).map(Version::faction).findFirst(),
+                    Stream.concat(faction.startsWith().stream(), technologiesOf(faction)).toList(),
                     faction.units().size(), faction.heroes().size());
+        }
+
+        private static Stream<Ref> technologiesOf(MajorFaction faction) {
+            return faction.traits().stream().flatMap(trait -> trait.gives().stream()).filter(given -> given.kind() == Kind.TECHNOLOGY);
         }
     }
 

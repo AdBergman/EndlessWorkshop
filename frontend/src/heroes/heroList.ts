@@ -14,7 +14,7 @@ export interface KnownHero extends Hero {
   councilorPlace: number;
 }
 
-export function knownHeroes({ heroes, councilorEffects, traits, attributes, rules }: HeroesAnswer): KnownHero[] {
+function knownHeroes({ heroes, councilorEffects, traits, attributes, rules }: HeroesAnswer): KnownHero[] {
   const kinds = kindsOfCouncilor({ councilorEffects, heroes, rules });
   // An attribute is known by its name: "+2 Might".
   const isAttribute = (line: EffectLine) => attributes.some(({ ref }) => lineInWords(line).endsWith(` ${ref.name}`));
@@ -42,11 +42,6 @@ export function placeFirst(line: EffectLine): EffectLine {
   const end = line.text.at(-1)!;
   return { ...line, text: [{ text: "Haven: " }, ...line.text.slice(0, -1), { ...end, text: end.text?.replace(onHaven, "") }] };
 }
-
-const onEachOne = / on .*\b(Districts|Cities|Units)\b| on .*\b(District|City|Unit)$/;
-/** It gives something on every District, or on every one of a kind, on every City or on every Unit. */
-export const isForEachOne = ({ effects, yields }: CouncilorEffect) =>
-  effects.some((line) => onEachOne.test(lineInWords(line))) || yields.some(({ districts }) => districts.length > 0);
 
 /** "Economic Councilor" and the others, in the order in which their seats open. Of two at the same time, the one with more heroes. */
 export function kindsOfCouncilor({ councilorEffects, heroes, rules }: Pick<HeroesAnswer, "councilorEffects" | "heroes" | "rules">): string[] {
@@ -124,16 +119,16 @@ export interface HeroGroup {
   heroes: KnownHero[];
 }
 
-/** For a faction: by how it gets them, its own first. Without one: by the faction they belong to. */
+/** For a faction: by how it gets them, its own first. Without one: by the faction they belong to. Most minor factions have only one. */
 export function groupsOf(heroes: KnownHero[], faction: Ref | undefined): HeroGroup[] {
   if (!faction) {
-    const groups = factionsOf(heroes).map((one) => ({
-      id: one.key,
-      title: one.name,
-      faction: one,
-      heroes: heroes.filter((hero) => hero.faction?.key === one.key),
-    }));
-    return [...groups, { id: "no-faction", title: "Of no faction", heroes: heroes.filter((hero) => !hero.faction) }];
+    const of = (one: Ref) => heroes.filter((hero) => hero.faction?.key === one.key);
+    const minor = factionsOf(heroes).filter(({ kind }) => kind === "minorFaction");
+    return [
+      ...majorFactions(heroes).map((one) => ({ id: one.key, title: one.name, faction: one, heroes: of(one) })),
+      { id: "minor-factions", title: "Minor factions", heroes: minor.flatMap(of) },
+      { id: "no-faction", title: "Of no faction", heroes: heroes.filter((hero) => !hero.faction) },
+    ];
   }
   const some = (group: Group) => heroes.filter((hero) => groupFor(hero, faction) === group);
   return [

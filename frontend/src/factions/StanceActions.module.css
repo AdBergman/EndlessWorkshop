@@ -1,34 +1,34 @@
-.actions {
-  table-layout: fixed;
+.action > strong {
+  color: var(--head);
+  font: 700 var(--name-size)/1.35 var(--serif);
 }
 
-.actions th:first-child {
-  width: 34%;
+.action small {
+  display: block;
+  margin-top: 4px;
+}
+
+/* All stances have the same room. */
+.stance {
+  width: 23%;
 }
 
 .view > strong {
-  display: block;
+  color: var(--head);
+  font-weight: 600;
 }
 
-.view > strong + strong {
-  margin-bottom: 3px;
-}
-
-.view .forbidden {
-  color: var(--worse);
-}
-
-.view p,
-.view ul,
-.view .follows {
+.view :is(p, .follows) {
   color: var(--muted);
-  font-size: var(--note-size);
-  line-height: 1.45;
+}
+
+.view ul {
   list-style: none;
 }
 
-.view .follows {
-  margin-top: 3px;
+.view > * + *,
+.follows + .follows {
+  margin-top: 4px;
 }
 
 .view em {
@@ -37,21 +37,25 @@
 }
 
 .status {
-  margin-top: 9px;
+  max-width: var(--column);
+  margin-top: 12px;
   scroll-margin-top: var(--place-top);
-  font-size: var(--note-size);
-  line-height: 1.5;
 }
 
 .status:focus {
   outline: 0;
 }
 
+.status strong {
+  color: var(--head);
+  font-weight: 600;
+}
+
 .choices {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 20px;
-  margin-bottom: 10px;
+  margin-block: 14px 6px;
 }
 
 .count {
@@ -62,12 +66,9 @@
 
 .count button {
   min-width: 36px;
-  padding: 7px 10px;
 }
 
 .count [aria-disabled="true"] {
-  border-color: var(--rule);
-  color: inherit;
   opacity: 0.55;
   cursor: default;
 }
@@ -88,14 +89,14 @@
   flex: 1;
 }
 
-.stances button[aria-pressed="true"] {
-  border-color: var(--orange);
-  background: var(--well);
-  color: var(--orange);
-}
-
 @media (max-width: 850px) {
-  .actions th:first-child {
+  .stance {
     width: auto;
+  }
+
+  .count button,
+  .stances button {
+    min-width: 44px;
+    min-height: 41px;
   }
 }

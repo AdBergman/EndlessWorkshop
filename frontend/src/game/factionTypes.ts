@@ -64,6 +64,8 @@ export interface MajorFactionLine {
   difficulty: string;
   /** The faction that it is a version of. */
   variantOf?: Ref;
+  /** The army of the first turn, in which the same unit can stand twice, and then the technologies that are known from it on. */
+  startsWith: Ref[];
   /** How many units and heroes stand on its page. */
   units: number;
   heroes: number;

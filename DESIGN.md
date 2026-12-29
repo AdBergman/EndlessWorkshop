@@ -19,6 +19,10 @@ colors:
   influence: "#b974fd"
   approval: "#f0529d"
   fortification: "#dc5361"
+  legendary: "#edbe4f"
+  rare: "#5fa8f5"
+  uncommon: "#7bcf86"
+  common: "#b9c4cd"
 typography:
   title: { fontFamily: Georgia, fontSize: 40px, fontWeight: 700, lineHeight: 1.12 }
   part: { fontFamily: Georgia, fontSize: 24px, fontWeight: 700, lineHeight: 1.25 }
@@ -72,7 +76,8 @@ the rows.
 
 Warm near-black and cream, with one orange. Orange means "here you are" and "this one is better", and nothing else; at most one thing in
 view is filled with it. The colours of Food, Industry, Dust, Science, Influence, Approval and Fortification belong to the icons and
-the numbers of those resources. The colour of a faction appears on its emblem and its upgrade lines. Never colour alone: a
+the numbers of those resources. The colour of a faction appears on its emblem and its upgrade lines. The rarity of an item colours
+its icon, and the word stands beside it. Never colour alone: a
 better value is also said in words for a screen reader. A loss has no colour of its own: its minus sign says it.
 
 ## Type
@@ -93,7 +98,7 @@ Text that is spoken in a quest stands upright, not in italics.
 - **Table:** hairlines between groups, or between rows that are several lines high. An upgrade line is drawn in the name column. A number that stayed the same
   from one step to the next is muted.
 - **Opened row:** picture or large icon at the left, what it does in the middle, price, source and uses at the right. It says nothing
-  again that stands in the row above it, the name least of all.
+  again that stands in the row above it, the name least of all; the middle may then hold only the game's own words about it.
 - **How it works:** what is the same for all rows stands closed under the table and costs no line above it. The opened row leads there,
   and so does the search.
 - **Compare:** two large pictures with the numbers between them, the better one in orange.

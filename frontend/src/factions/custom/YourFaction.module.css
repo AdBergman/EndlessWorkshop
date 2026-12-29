@@ -1,72 +1,80 @@
-.own {
-  margin-bottom: 16px;
-  font-size: var(--note-size);
-  line-height: 1.45;
+.start {
+  white-space: nowrap;
 }
 
-.own > p {
-  margin-top: 8px;
+/* Under the whole table, so it goes from edge to edge. */
+.bar.bar {
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  max-height: 50vh;
+  /* Also under a short table it stands at the lower edge. */
+  margin: auto 0 0;
+  overflow-y: auto;
+  font-size: var(--text-size);
 }
 
-.line {
+.bar > strong {
+  color: var(--head);
+  font: 700 var(--name-size)/1.3 var(--serif);
+}
+
+.costs {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 22px;
+  gap: 0 20px;
+  color: var(--muted);
+  font-size: var(--note-size);
+  list-style: none;
 }
 
-.line select {
-  margin-left: 4px;
+.costs :is(b, .name) {
+  color: var(--ink);
 }
 
-.filter {
-  display: block;
-  width: fit-content;
-  margin-top: 8px;
-  cursor: pointer;
+.costs b {
+  font-weight: 600;
 }
 
-.conflict {
-  color: var(--worse);
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
 }
 
-.conflict button {
+/* What does not go together, under all that. */
+.news {
+  display: grid;
+  flex-basis: 100%;
+  gap: 6px;
+  order: 3;
+  list-style: none;
+}
+
+.news:empty {
+  display: none;
+}
+
+.news button {
   margin-left: 6px;
 }
 
-/* In the bar with the sum. */
-.button {
-  flex: none;
-}
-
-.button[aria-pressed="true"] {
-  border-color: var(--orange);
-  background: var(--well);
-  color: var(--orange);
-}
-
 @media (max-width: 850px) {
-  .button {
-    padding-inline: 9px;
+  .bar.bar {
+    gap: 6px 14px;
+    padding-block: 8px;
   }
 
-  .line {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 8px 12px;
+  /* The table says the names. */
+  .costs {
+    gap: 0 12px;
   }
 
-  .line > span {
-    display: contents;
+  .name {
+    display: none;
   }
 
-  .line select {
-    width: 100%;
+  .buttons {
     margin-left: 0;
-  }
-
-  .filter {
-    padding-block: 10px;
-    margin-top: 0;
   }
 }

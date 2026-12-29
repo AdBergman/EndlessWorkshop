@@ -4,7 +4,7 @@ import { Answer } from "@/game/Answer";
 import type { FactionTrait, FactionVersion, MajorFactionAnswer } from "@/game/factionTypes";
 import { Difference } from "./Difference";
 import { Traits } from "./Traits";
-import styles from "./Versions.module.css";
+import rows from "./rows.module.css";
 
 interface ComparedProps {
   faction: MajorFactionAnswer;
@@ -21,7 +21,7 @@ export function Compared({ faction, original, traits }: ComparedProps) {
       of={name}
       failed={(tryAgain) => (
         <>
-          <p role="alert" className={styles.note}>
+          <p role="alert" className={rows.lead}>
             The {name} could not be loaded, so only the traits of the {faction.ref.name} stand here.{" "}
             <button onClick={tryAgain}>Try again</button>
           </p>
@@ -37,7 +37,7 @@ export function Compared({ faction, original, traits }: ComparedProps) {
 /** Leads from a faction to its versions, each of which says what is different in it. */
 export function Versions({ of: { versions } }: { of: MajorFactionAnswer }) {
   return versions.map(({ faction }) => (
-    <p key={faction.key} className={styles.note}>
+    <p key={faction.key} className={rows.lead}>
       There is a version of this faction, the {faction.name}: <Link to={`${addressOf(faction)}#traits`}>what is different there</Link>
     </p>
   ));

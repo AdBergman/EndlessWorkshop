@@ -1,10 +1,10 @@
 import { Fragment } from "react";
-import type { ExplainedRef, MajorFactionAnswer, PriceRule } from "@/game/factionTypes";
-import { GameText } from "@/game/GameText";
+import type { MajorFactionAnswer, PriceRule } from "@/game/factionTypes";
 import { ThingLink } from "@/game/ThingLink";
 import type { Kind } from "@/game/types";
+import { signed } from "@/game/words";
+import { Rows } from "./Rows";
 import styles from "./OwnThings.module.css";
-import rows from "./rows.module.css";
 
 /** What changes a price, for names that also belong to something else: "Necrophage, a population". */
 const kinds: Partial<Record<Kind, string>> = {
@@ -44,36 +44,9 @@ export function OwnPrices({ prices }: { prices: PriceRule[] }) {
 function howMuch({ how, amount }: PriceRule["changedBy"][number]): string {
   if (amount === null || how === "other") return "by how much is not known";
   if (how === "times") return `× ${amount}`;
-  const number = how === "share" ? `${Math.abs(Math.round(amount * 1000) / 10)}%` : `${Math.abs(amount)}`;
-  return `${amount < 0 ? "−" : "+"}${number}`;
+  return how === "share" ? `${signed(Math.round(amount * 1000) / 10)}%` : signed(amount);
 }
 
-export function OwnSeats({ seats }: { seats: MajorFactionAnswer["ownSeats"] }) {
-  return (
-    <dl className={rows.rows}>
-      {seats.map(({ name, text }) => (
-        <div key={name}>
-          <dt>{name}</dt>
-          <dd>{text}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-export function OwnWords({ words }: { words: ExplainedRef[] }) {
-  return (
-    <div className={styles.words}>
-      {words.map(({ ref, text }) => (
-        <div key={ref.key}>
-          <h4>{ref.name}</h4>
-          {text && (
-            <p>
-              <GameText text={text} />
-            </p>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
+export const OwnSeats = ({ seats }: { seats: MajorFactionAnswer["ownSeats"] }) => (
+  <Rows rows={seats.map(({ name, text }) => ({ title: name, content: text }))} />
+);

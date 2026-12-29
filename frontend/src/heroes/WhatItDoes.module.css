@@ -1,40 +1,31 @@
+/* The other columns take only what they need: the more room for these words, the lower the rows. */
+.column {
+  width: 33%;
+}
+
 .does {
-  padding-block: 7px;
-  line-height: 1.4;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.does + .does {
+  margin-top: 4px;
+}
+
+.does > i {
+  width: 22px;
+  height: 22px;
+}
+
+.does > div {
+  grid-column: 2;
 }
 
 .does strong {
-  color: var(--head);
   font-weight: 600;
 }
 
-.active {
-  color: var(--head);
-}
-
-.numbers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 12px;
-}
-
-.numbers b {
-  font-weight: 500;
-}
-
-@media (max-width: 850px) {
-  .does {
-    padding-block: 0;
-    color: var(--ink);
-  }
-
-  .numbers {
-    margin-bottom: 2px;
-    color: var(--muted);
-    font-size: var(--note-size);
-  }
-
-  .numbers b {
-    color: var(--ink);
-  }
+.does small {
+  display: block;
 }

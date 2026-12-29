@@ -9,6 +9,7 @@ import type { WordsAnswer } from "@/game/codexTypes";
 import { GameText } from "@/game/GameText";
 import { useExtraOrFailure } from "@/game/load";
 import { Names } from "@/game/Names";
+import { Waiting } from "@/game/Waiting";
 import { WithoutRow } from "@/game/WithoutRow";
 import { textInWords } from "@/game/words";
 import { DataTable, type Column } from "@/parts/DataTable";
@@ -22,7 +23,6 @@ import { useOpened } from "@/parts/useOpened";
 import { useShowsKeys } from "@/parts/useShowsKeys";
 import { CodexFrame } from "../CodexFrame";
 import { EntryInRow } from "../entry/EntryInRow";
-import { Waiting } from "../Waiting";
 import { allRows, byLetter, findWords, withItsNoun, type WordRow } from "./wordList";
 import styles from "./WordsPage.module.css";
 

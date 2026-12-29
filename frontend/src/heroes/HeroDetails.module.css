@@ -1,114 +1,58 @@
-.heading {
-  display: flex;
-  align-items: center;
-  gap: 9px;
+/* Room for the numbers and the words beside them. */
+.details {
+  --look: 340px;
 }
 
-.heading img {
-  width: 35px;
-  height: 35px;
-  object-fit: contain;
-  filter: var(--orange-filter);
+@container list (max-width: 1080px) {
+  .details {
+    --look: 270px;
+  }
 }
 
-.heading h2 {
-  font-size: var(--part-size);
+/* On a phone the row above has the icon, and the numbers and words need the room. */
+@container list (max-width: 640px) {
+  .look > :first-child {
+    display: none;
+  }
 }
 
-.heading small {
-  display: block;
-  margin: 3px 0;
-  font-size: var(--note-size);
-}
-
-.heading small a {
-  color: inherit;
-}
-
-.heading small a:hover {
-  color: var(--orange);
-}
-
-.numbers {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin: 14px 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.numbers dt {
-  margin-bottom: 2px;
-  color: var(--muted);
-  font-size: var(--note-size);
-}
-
-.numbers dd {
-  font-size: var(--name-size);
-}
-
-.numbers small {
-  display: block;
-  font-size: var(--note-size);
-}
-
-.attributes {
-  grid-template-columns: repeat(4, auto);
-  padding-top: 12px;
-  border-top: 1px solid var(--rule);
-}
-
-.gear,
-.text,
-.skills {
-  font-size: var(--note-size);
-  line-height: 1.45;
-}
-
-.text {
-  margin-top: 8px;
-  color: var(--muted);
-}
-
-.gear {
-  color: var(--muted);
-}
-
-.note {
-  display: block;
-  margin-top: 6px;
-  font-size: var(--note-size);
-  line-height: 1.4;
-}
-
-.skills + .skills {
-  margin-top: 6px;
-}
-
-.skills > span:first-child {
-  display: block;
-}
-
-.allSkills {
-  display: block;
-  margin-top: 10px;
-  padding: 7px 9px;
-  border: 1px solid var(--rule);
-  border-radius: 5px;
-  background: var(--raised);
-  text-align: center;
-}
-
-.allSkills:hover {
-  border-color: var(--orange);
-  color: var(--orange);
+.lore {
+  margin-top: 16px;
+  font: italic 400 var(--text-size)/1.5 var(--serif);
 }
 
 .used {
   display: block;
-  font-size: var(--note-size);
 }
 
-.active {
-  color: var(--head);
+.skills {
+  margin-top: 26px;
+}
+
+.levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px 16px;
+  margin-block: 6px 12px;
+}
+
+.levels ul {
+  list-style: none;
+}
+
+.levels li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
+  padding-block: 3px;
+}
+
+.levels li i {
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+}
+
+.levels li > span {
+  grid-column: 2;
 }

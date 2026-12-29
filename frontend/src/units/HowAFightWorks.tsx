@@ -1,10 +1,10 @@
+import { heroes } from "@/game/against";
 import type { Ref } from "@/game/types";
 import type { Fight, UnitsAnswer } from "@/game/unitTypes";
 import type { UnitBonus } from "@/game/winningTypes";
 import { allOf, anyOf, signed } from "@/game/words";
 import { FirstSentence, Part, Proof } from "@/parts/HowItWorks";
 import { phone, useMedia } from "@/parts/useMedia";
-import { heroes } from "./against";
 import type { PathUnit } from "./paths";
 import styles from "./HowAFightWorks.module.css";
 

@@ -5,13 +5,15 @@ import { isAmong } from "../words";
 import { pointsInWords, the, traitsOf, withTheFactions } from "./words";
 
 export type Affinity = CustomFactionAnswer["affinities"][number];
-type Roster = CustomFactionAnswer["rosters"][number];
+export type Roster = CustomFactionAnswer["rosters"][number];
+
+export type BattleAffinity = CustomFactionAnswer["battleAffinities"][number];
 
 /** What a player has put together so far. All of it stands in the address, so a link has it too. */
 export interface OwnFaction {
   affinity?: Affinity;
   units?: Roster;
-  battleAffinity?: CustomFactionAnswer["battleAffinities"][number];
+  battleAffinity?: BattleAffinity;
   /** In the order of the table. */
   traits: TraitForSale[];
 }
@@ -133,14 +135,8 @@ export function costOf({ points, rosters, battleAffinities }: CustomFactionAnswe
   return { units, battleAffinity, traits: forTraits, givenBack: sumOf(traits.filter((one) => one.points < 0)), used, left: points - used };
 }
 
-/** "85 of 100 used, 15 left". */
-export const usedInWords = ({ used, left }: { used: number; left: number }) =>
-  `${pointsInWords(used)} of ${used + left} used, ${left < 0 ? `${-left} ${left === -1 ? "point" : "points"} too many` : `${left} left`}`;
+export type Cost = ReturnType<typeof costOf>;
 
-/** What of the table a player wants to see. */
-export function isShown(show: string | null, choice: TraitForSale, own: OwnFaction, left: number): boolean {
-  const isMine = own.traits.includes(choice);
-  if (show === "mine") return isMine;
-  // One that costs nothing or gives points back can be taken with none left.
-  return show !== "fitting" || (!isMine && whyNotWithYours(choice, own).length === 0 && choice.points <= Math.max(left, 0));
-}
+/** "85 of 100 points used, 15 left". */
+export const usedInWords = ({ used, left }: { used: number; left: number }) =>
+  `${pointsInWords(used)} of ${used + left} points used, ${left < 0 ? `${-left} too many` : `${left} left`}`;

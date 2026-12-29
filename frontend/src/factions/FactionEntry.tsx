@@ -15,14 +15,15 @@ import { PartOfPage } from "./Part";
 import type { Part } from "./parts";
 import styles from "./FactionEntry.module.css";
 
-interface FactionEntryProps<Faction extends { ref: Ref }> {
+interface FactionEntryProps<Faction> {
   /** What the list of all factions says about it. It is there first. */
   line: { ref: Ref; summary: Text };
   /** Where its own answer comes from. */
   path: string;
-  navigation: Pick<FactionNavProps, "ways" | "groups">;
-  /** Its name, and what stands around it. The faction is not there while it is on the way. */
-  head: (faction?: Faction) => ReactNode;
+  /** The factions of the same kind. */
+  groups: FactionNavProps["groups"];
+  /** Its name, and what stands around it. */
+  head: ReactNode;
   partsOf: (faction: Faction) => Part[];
   /** The links that stay on the page. */
   linksOf?: (faction: Faction) => LinkTo;
@@ -46,7 +47,7 @@ export function FactionEntry<Faction extends { ref: Ref }>(props: FactionEntryPr
         of={ref.name}
         failed={(tryAgain) => (
           <Entry {...props}>
-            <p role="alert">
+            <p role="alert" className={styles.failed}>
               Everything else about the {ref.name} could not be loaded. <button onClick={tryAgain}>Try again</button>
             </p>
           </Entry>
@@ -73,22 +74,28 @@ function LoadedEntry<Faction extends { ref: Ref }>(props: FactionEntryProps<Fact
   );
 }
 
-interface EntryProps<Faction extends { ref: Ref }> extends FactionEntryProps<Faction> {
+interface EntryProps<Faction> extends FactionEntryProps<Faction> {
   faction?: Faction;
   /** What stands there without the faction. */
   children: ReactNode;
 }
 
-function Entry<Faction extends { ref: Ref }>({ line, navigation, head, partsOf, linksOf, faction, children }: EntryProps<Faction>) {
+function Entry<Faction extends { ref: Ref }>({ line, groups, head, partsOf, linksOf, faction, children }: EntryProps<Faction>) {
   const parts = faction ? partsOf(faction) : [];
   const content = parts.map((part) => <PartOfPage key={part.id} part={part} />);
   return (
     <>
-      <FactionNav {...navigation} faction={line.ref} parts={parts.filter((part) => !part.isEmpty)} />
+      <FactionNav groups={groups} faction={line.ref} parts={parts} />
       <article>
-        {head(faction)}
+        {head}
         {faction && linksOf ? <LinkOnThisPage value={linksOf(faction)}>{content}</LinkOnThisPage> : content}
-        {faction ? <ForModders thing={faction} /> : children}
+        {faction ? (
+          <div className={styles.key}>
+            <ForModders thing={faction} />
+          </div>
+        ) : (
+          children
+        )}
       </article>
     </>
   );

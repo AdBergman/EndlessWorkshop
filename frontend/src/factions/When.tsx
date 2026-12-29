@@ -5,7 +5,7 @@ import { gaugePlace } from "./parts";
 
 interface WhenProps {
   unit: UnitRow;
-  faction: MajorFactionAnswer;
+  faction: Pick<MajorFactionAnswer, "startsWith" | "gauges">;
   /** The faction has another page than this one, so its gauge does not stand here. */
   isElsewhere?: boolean;
 }
