@@ -372,7 +372,7 @@ describe("the rewards", () => {
     const { shown, notShown } = lines();
 
     expect(shown).toMatch(/^Reward−1 Songs Sulking \(negative\), 3 turns, on Old Pike−1 Night Owls Population in your capital−1 Songs/);
-    expect(shown).toContain("−2 Naps+1 Yawns−1 Beds Wide Awake (mostly positive), 8 turns, and 1 more");
+    expect(shown).toContain("−2 Naps+1 Yawns−1 Beds Wide Awake (mostly positive), 8 turns, 1 more effect");
     expect(shown).toContain("If you already have it, instead: +300 Copper");
     // Nobody should learn of it only afterwards.
     expect(shown).toContain("−1 Songs Sulking (negative), permanent, not shown in the game");

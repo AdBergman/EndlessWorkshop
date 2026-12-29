@@ -12,6 +12,7 @@ import { useLater } from "@/parts/useLater";
 import { eventsAddress, storyAddress } from "./addresses";
 import { AllEvents } from "./AllEvents";
 import { AllQuests } from "./AllQuests";
+import { ChooseEra } from "./ChooseEra";
 import { Hits } from "./Hits";
 import { count, titleOf } from "./groups";
 import { useIsBeside } from "./listState";
@@ -112,6 +113,7 @@ function TitleOfQuests() {
         </div>
       )}
       <div className={styles.whole}>
+        <ChooseEra />
         <TakeAlong name="quests" table="Quests" />
       </div>
     </TitleLine>

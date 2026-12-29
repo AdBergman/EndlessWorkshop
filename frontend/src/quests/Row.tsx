@@ -16,6 +16,7 @@ import {
   onlyIfInWords,
   otherTasksInShort,
   otherTasksInWords,
+  priceInWords,
   taskInWords,
   upToInWords,
 } from "./tasks";
@@ -91,10 +92,11 @@ interface ObjectivesProps {
 export function Objectives({ lines, index, isAnswer, isShort }: ObjectivesProps) {
   const { tasks, decided } = lines[index];
   const explains = useExplains();
+  const [{ era }] = useMyGame();
   const objective = (task?: QuestTask) => <Objective task={task} isAnswer={isAnswer} />;
   if (lines.length === 1) {
     const inWords = isShort ? otherTasksInShort : otherTasksInWords;
-    const others = tasks.length > 0 && inWords(tasks, decided, explains(tasks[0]));
+    const others = tasks.length > 0 && inWords(tasks, decided, explains(tasks[0]), era);
     return (
       <>
         {objective(tasks.at(0))} <Territory task={tasks.at(0)} />
@@ -104,7 +106,7 @@ export function Objectives({ lines, index, isAnswer, isShort }: ObjectivesProps)
   }
   const drawn = lastDrawn(lines.flatMap((line) => line.tasks), decided);
   return unlike(tasks).map((task, other) => {
-    const when = [upToInWords(task, explains(task)), onlyIfInWords(task), oftenInWords(task)].filter(Boolean).join(", ");
+    const when = [priceInWords(task, era), upToInWords(task, explains(task)), onlyIfInWords(task), oftenInWords(task)].filter(Boolean).join(", ");
     return (
       <span key={taskInWords(task)} className={styles.task}>
         {index + other > 0 && <small>{beforeInWords(task)} </small>}

@@ -2,7 +2,7 @@ import type { QuestAnswerOption, QuestTask } from "@/game/questTypes";
 import type { Text } from "@/game/types";
 import { anyOf, textInWords } from "@/game/words";
 import { capitalized } from "@/parts/capitalized";
-import { numberOf } from "./words";
+import { decidedBy, numberOf } from "./words";
 
 export interface TaskGroup {
   /** What stands over them: how or when the game picks one of them. Absent: there is only this one. */
@@ -38,10 +38,13 @@ export function withoutCondition({ tasks }: Pick<QuestAnswerOption, "tasks">): Q
   return usual.some(({ when }) => when.length > 0) ? usual.filter(({ when }) => when.length === 0) : [];
 }
 
+/** The game's word where the price of the task knows the number. */
+const some = /\bsome\b/;
+
 /** What has to be done. The game writes "Bring some Titanium", and the price of the task says how much that is: "Bring 10 to 35 Titanium". */
 export function objectiveIn({ objective, price }: QuestTask, era?: number): Text | null {
   const amounts = price.flatMap(({ amount }) => (amount ? numberOf(amount, era) : []));
-  return objective && objective.map((piece) => ({ ...piece, text: piece.text?.replace(/\bsome\b/g, (some) => amounts.shift() ?? some) }));
+  return objective && objective.map((piece) => ({ ...piece, text: piece.text?.replace(new RegExp(some, "g"), (word) => amounts.shift() ?? word) }));
 }
 
 /** The same with the name of the action in it as a link. */
@@ -75,24 +78,23 @@ export const atOnceInWords = (isAnswer: boolean) => (isAnswer ? "No objective: t
 const dependsOnTheGame = "or another objective, depending on your game";
 
 /** The same as below, without what the game asks for before it picks that one. */
-export function otherTasksInShort(tasks: QuestTask[], decided: true | undefined, explains: boolean): string {
+export function otherTasksInShort(tasks: QuestTask[], decided: true | undefined, explains: boolean, era?: number): string {
   const hasOther = tasks.some((task) => taskInWords(task) !== taskInWords(tasks[0]));
-  if (!hasOther || tasks.every(({ when }) => when.length === 0)) return otherTasksInWords(tasks, decided, explains);
-  return [upToInWords(tasks[0], explains), dependsOnTheGame].filter(Boolean).join(", ");
+  if (!hasOther || tasks.every(({ when }) => when.length === 0)) return otherTasksInWords(tasks, decided, explains, era);
+  return [priceInWords(tasks[0], era), upToInWords(tasks[0], explains), dependsOnTheGame].filter(Boolean).join(", ");
 }
 
 /**
  * What a row says behind the first objective: "up to 2,000, rises with your Fortification", "only with a door, otherwise another
  * objective", "most likely, or another objective, the game decides". Tasks with the same words and the same rewards are one for the player.
  */
-export function otherTasksInWords(tasks: QuestTask[], decided: true | undefined, explains: boolean): string {
+export function otherTasksInWords(tasks: QuestTask[], decided: true | undefined, explains: boolean, era?: number): string {
   const [first] = tasks;
   const { twins = [], others = [] } = Object.groupBy(tasks, (task) => (taskInWords(task) === taskInWords(first) ? "twins" : "others"));
   // Where two have the same words and no other is beside them, their rewards say when they come.
   const when = (others.length > 0 || twins.length === 1) && onlyIfInWords(...twins);
-  return [upToInWords(first, explains), when, ...(others.length > 0 ? [oftenInWords(first), otherwiseInWords(tasks, others, decided)] : [])]
-    .filter(Boolean)
-    .join(", ");
+  const other = others.length > 0 ? [oftenInWords(first), otherwiseInWords(tasks, others, decided)] : [];
+  return [priceInWords(first, era), upToInWords(first, explains), when, ...other].filter(Boolean).join(", ");
 }
 
 function otherwiseInWords(tasks: QuestTask[], others: QuestTask[], decided?: true): string {
@@ -115,6 +117,12 @@ export function lastDrawn(tasks: QuestTask[], decided?: true): QuestTask[] {
 export function onlyIfInWords(...tasks: QuestTask[]): string | false {
   const all = new Set(tasks.flatMap(({ when }) => when));
   return tasks.every(({ when }) => when.length > 0) && `${tasks[0].atOnce ? "Only" : "only"} ${anyOf([...all])}`;
+}
+
+/** "amount by Era", behind an objective that asks for "10 to 35 Titanium". */
+export function priceInWords({ objective, price }: QuestTask, era?: number): string | undefined {
+  const [decided] = price.flatMap(({ amount }) => (amount && decidedBy(amount, era)) ?? []);
+  return objective?.some(({ text }) => text && some.test(text)) ? decided && `amount ${decided}` : undefined;
 }
 
 /** "up to 2,000, rises with your Fortification", for those who have more. */

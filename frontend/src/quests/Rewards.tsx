@@ -52,13 +52,13 @@ export function RewardList({ gives, hidden, faction, before, nothing }: RewardLi
     <ul className={styles.rewards}>
       {lossesFirst(gives).map((reward, index) => (
         <li key={index}>
-          <OutcomeLine {...reward} before={before} faction={faction} />
+          <OutcomeLine {...reward} before={before} faction={faction} isListed />
           <Details outcome={reward.outcome} />
         </li>
       ))}
       {hidden.length > 0 && (
         <li>
-          <Hidden rewards={hidden} before={gives.length === 0 ? before : undefined} faction={faction} />
+          <Hidden rewards={hidden} before={gives.length === 0 ? before : undefined} faction={faction} isListed />
           {hidden.map(({ outcome }, index) => (
             <Details key={index} outcome={outcome} />
           ))}

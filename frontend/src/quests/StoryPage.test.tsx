@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { AppRoutes } from "@/app/App";
+import { info } from "@/game/answers/info";
 import { quest } from "@/game/answers/quest";
 import { quests } from "@/game/answers/quests";
 import { questStory } from "@/game/answers/questStory";
@@ -26,6 +27,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", async (address: string) => {
     const path = address.replace("/api/game", "");
     if (path === "/quests") return Response.json(quests);
+    if (path === "/info") return Response.json(info);
     if (path.startsWith("/quests/stories/")) return stories(path.replace("/quests/stories/", ""));
     if (path === "/quests/Story_Reed_1_Next") return Response.json(quest);
     return new Response(null, { status: 404 });
@@ -76,7 +78,7 @@ describe("the map of a story", () => {
     expect(page().getByRole("heading", { level: 1, name: "The story of the Reed Folk" })).toBeInTheDocument();
     expect(page().getByText("Begins on turn 5 at Night speed.")).toBeInTheDocument();
     const wicks = row(/^Chapter 1, step 1, Have at least 3 Flame Wicks for 1 turn/);
-    expect(wicks).toContain("up to 5, rises with your Flame Wicks +100 to 400 Copper");
+    expect(wicks).toContain("up to 5, rises with your Flame Wicks +100 to 400 Copper, by Era");
     expect(row("Chapter 1, step 2, Hit the drum")).toContain(
       "No objective: the choice decides at once. Only if nobody sleepsYour stance becomes Loud",
     );
@@ -93,11 +95,14 @@ describe("the map of a story", () => {
     expect(page().getAllByText(/rises with your/)).toHaveLength(1);
   });
 
-  it("says how much it is in the Era of My game", async () => {
-    localStorage.setItem("myGame", JSON.stringify({ era: 2 }));
+  it("says that the Era decides how much it is, and how much as soon as the Era is chosen", async () => {
     await openAt(map);
+    expect(row(/^Chapter 1, step 1,/)).toContain("+100 to 400 Copper, by Era");
 
+    await press(page().getByRole("button", { name: "Choose your Era" }));
+    await press(within(screen.getByRole("region", { name: "My faction" })).getByRole("button", { name: "Era 2" }));
     expect(row(/^Chapter 1, step 1,/)).toContain("+200 Copper in Era 2");
+    expect(page().queryByRole("button", { name: "Choose your Era" })).not.toBeInTheDocument();
   });
 
   it("parts where the story parts, one road below the other, and says where they meet or end", async () => {
@@ -125,7 +130,7 @@ describe("the map of a story", () => {
     await openAt(map);
 
     const tasks = row(/Stand at the door$/);
-    expect(tasks).toMatch(/Stand at the door ?Heron joins you ?or Look through the window \(the game decides which\) ?−5 to −10 Lamp Oil/);
+    expect(tasks).toMatch(/Stand at the door ?Heron joins you ?or Look through the window \(the game decides which\) ?−5 to −10 Lamp Oil, by/);
     expect(tasks).toMatch(/or if the map has no place for it Wait An army appears: 2 × Heron, 2 Units/);
     expect(row(/Use action "Hush" and pay$/)).toContain("−1 Songs Sulking (negative), 3 turns, on Old Pike");
     // The game does not show this one, and nobody should learn of it only afterwards.
@@ -138,7 +143,7 @@ describe("the map of a story", () => {
     step.answers[0].tasks = [{ ...first, when: ["if it is dark"] }, { ...first, gives: second.gives, when: ["if it is late"] }];
     await openAt(map);
 
-    expect(row(/Stand at the door$/)).toMatch(/Stand at the door ?If it is late: −5 to −10 Lamp Oil ?If it is dark: Heron joins you/);
+    expect(row(/Stand at the door$/)).toMatch(/Stand at the door ?If it is late: −5 to −10 Lamp Oil, by Tidefall ?If it is dark: Heron joins you/);
     expect(row(/Stand at the door$/)).not.toContain("another objective");
   });
 
@@ -152,7 +157,7 @@ describe("the map of a story", () => {
     ];
     await openAt(map);
 
-    expect(row(/Stand at the door/)).toMatch(/Sometimes: −5 to −10 Lamp Oil ?Heron joins you/);
+    expect(row(/Stand at the door/)).toMatch(/Sometimes: −5 to −10 Lamp Oil, by Tidefall ?Heron joins you/);
   });
 
   it("says when it is the first task, where nothing is drawn", async () => {
@@ -212,7 +217,7 @@ describe("the map of a story", () => {
     look.leadsTo = { quest: { ...step.quest, key: "Story_Reed_Before" }, place: { ...step.place, step: step.place.step - 1, after: [] } };
     await openAt(map);
 
-    expect(row(/Stand at the door/)).toMatch(/Heron joins you ?Then this step comes again\..*Lamp Oil ?Then back to chapter 3, step 0\./);
+    expect(row(/Stand at the door/)).toMatch(/Heron joins you ?Then this step comes again\..*by Tidefall ?Then back to chapter 3, step 0\./);
   });
 
   it("says which task comes most often", async () => {
@@ -234,8 +239,8 @@ describe("the map of a story", () => {
   });
 
   it.each([
-    [undefined, "Bring 10 to 20 Lamp Oil to the door"],
-    [2, "Bring 20 Lamp Oil to the door"],
+    [undefined, "Bring 10 to 20 Lamp Oil to the door amount by Era"],
+    [2, "Bring 20 Lamp Oil to the door amount in Era 2"],
   ])("says how much a task asks for in Era %s", async (era, words) => {
     if (era) localStorage.setItem("myGame", JSON.stringify({ era }));
     const [, hit] = reedFolk.steps[1].answers;

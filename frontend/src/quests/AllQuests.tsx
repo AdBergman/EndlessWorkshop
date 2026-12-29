@@ -4,6 +4,7 @@ import { useAddress } from "@/app/useAddress";
 import { Answer } from "@/game/Answer";
 import { Emblem } from "@/game/Emblem";
 import { load } from "@/game/load";
+import { useMyGame } from "@/game/myGame";
 import type { Outcomes, QuestAnswerOption, QuestRow, QuestsAnswer } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
 import type { RowGroup } from "@/parts/DataTable";
@@ -168,10 +169,11 @@ function HowTheyWork({ group, quests }: { group: GroupOfQuests; quests: QuestRow
 /** On a phone: the words on the buttons, or the first task. The quest has the rest. */
 function InShort({ answers }: { answers: QuestAnswerOption[] }) {
   const explains = useExplains();
+  const [{ era }] = useMyGame();
   const words = answers.flatMap(({ word }) => word ?? []);
   if (words.length > 0) return words.join(" or ");
   const [{ tasks, decided }] = answers;
-  const others = tasks.length > 0 && otherTasksInWords(tasks, decided, explains(tasks[0]));
+  const others = tasks.length > 0 && otherTasksInWords(tasks, decided, explains(tasks[0]), era);
   return (
     <>
       <Objective task={tasks.at(0)} isAnswer={false} /> {others && <small className={styles.when}>{others}</small>}
