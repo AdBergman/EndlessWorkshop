@@ -61,10 +61,11 @@ export function usualOf<Value extends string | number | null>(values: Value[]): 
   return values.toSorted((a, b) => howMany(b) - howMany(a)).at(0);
 }
 
-/** "Most others have another form of it, in Era 2". */
+/** "Other factions: own version, Era 5", and "Most other factions" where some have nothing of that name. */
 export function othersInWords({ factions, era, same }: ForOthers, others: number): string {
-  const who = factions * 2 > others ? "Most others have" : factions === 1 ? "One other faction has" : `${factions} other factions have`;
-  return `${who} ${same ? "the same" : "another form of it"}${era ? `, in Era\u00a0${era}` : ""}`;
+  const isMost = factions * 2 > others;
+  const who = factions === others ? "Other factions" : isMost ? "Most other factions" : factions === 1 ? "One other faction" : `${factions} other factions`;
+  return `${who}: ${same ? "the same" : "own version"}${era ? `, Era\u00a0${era}` : ""}`;
 }
 
 const isBroughtBy = ({ from, answer }: Source, quest: Ref) => answer !== undefined && from?.key === quest.key;
