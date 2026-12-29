@@ -49,11 +49,15 @@
   /* As wide as a small picture, so that a row of them stands in the columns of the words. */
   --picture: 200px;
   display: grid;
-  grid-template:
-    "first name words download" auto
-    "first others others others" 1fr / var(--picture) var(--picture) minmax(0, 75ch) 1fr;
+  grid-template: "pictures name words download" / var(--picture) var(--picture) minmax(0, 75ch) 1fr;
   gap: 12px 24px;
   padding: 16px 0;
+}
+
+.withSeveral {
+  grid-template-areas:
+    "name words words download"
+    "pictures pictures pictures pictures";
 }
 
 .mod + .mod {
@@ -91,14 +95,13 @@
   white-space: nowrap;
 }
 
-.first {
-  grid-area: first;
+.pictures {
+  grid-area: pictures;
 }
 
-.others {
-  grid-area: others;
+.withSeveral .pictures {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, var(--picture)));
+  grid-template-columns: repeat(6, minmax(0, var(--picture)));
   gap: 12px 24px;
 }
 
@@ -168,16 +171,22 @@
 @media (max-width: 1250px) {
   .mod {
     grid-template:
-      "first name download" auto
-      "first words words" auto
-      "first others others" 1fr / var(--picture) minmax(0, 1fr) auto;
+      "pictures name download" auto
+      "pictures words words" 1fr / var(--picture) minmax(0, 1fr) auto;
+  }
+
+  .withSeveral {
+    grid-template-areas:
+      "name name download"
+      "words words words"
+      "pictures pictures pictures";
   }
 
   .mod > .words {
     margin-top: -6px;
   }
 
-  .others {
+  .withSeveral .pictures {
     gap: 12px;
   }
 }
@@ -201,12 +210,19 @@
   .mod {
     --picture: 128px;
     grid-template:
-      "first name" auto
-      "first what" 1fr
+      "pictures name" auto
+      "pictures what" 1fr
       "more more" auto
-      "download download" auto
-      "others others" auto / var(--picture) minmax(0, 1fr);
+      "download download" auto / var(--picture) minmax(0, 1fr);
     gap: 8px 16px;
+  }
+
+  .withSeveral {
+    grid-template-areas:
+      "name name"
+      "what what"
+      "more more"
+      "pictures pictures";
   }
 
   /* What it is stands beside the picture, and more about it under both. */
@@ -227,7 +243,7 @@
     text-align: left;
   }
 
-  .others {
+  .withSeveral .pictures {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 

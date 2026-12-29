@@ -136,7 +136,7 @@ export default function ModsPage() {
 
 interface ModProps {
   name: string;
-  /** The first stands at the left of the row, the others under the words. */
+  /** One stands at the left of the row. Several stand in a row of their own under the words. */
   screenshots: Screenshot[];
   /** One that comes with a pack has none of its own. */
   download?: ReactNode;
@@ -145,20 +145,14 @@ interface ModProps {
 }
 
 function Mod({ name, screenshots, download, onEnlarge, children }: ModProps) {
-  const [first, ...others] = screenshots;
   return (
-    <article className={styles.mod}>
+    <article className={screenshots.length > 1 ? `${styles.mod} ${styles.withSeveral}` : styles.mod}>
       <h3>{name}</h3>
-      <div className={styles.first}>
-        <Screenshots of={name} all={[first]} onEnlarge={onEnlarge} />
-      </div>
       <div className={styles.words}>{children}</div>
       {download && <p className={styles.download}>{download}</p>}
-      {others.length > 0 && (
-        <div className={styles.others}>
-          <Screenshots of={name} all={others} onEnlarge={onEnlarge} />
-        </div>
-      )}
+      <div className={styles.pictures}>
+        <Screenshots of={name} all={screenshots} onEnlarge={onEnlarge} />
+      </div>
     </article>
   );
 }
