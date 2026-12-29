@@ -566,8 +566,10 @@
   font-size: inherit;
 }
 
+/* The next one goes to a line of its own before two lie over each other. */
 .blocks tbody .named {
-  width: 50%;
+  flex-basis: 50%;
+  width: auto;
 }
 
 .blocks tbody .named::before {
