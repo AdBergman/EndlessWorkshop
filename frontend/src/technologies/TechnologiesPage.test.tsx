@@ -71,7 +71,7 @@ describe("the technologies page", () => {
   it("has the Eras under each other, each with what its technologies share", async () => {
     await openAt("/tech?faction=Faction_Lantern");
     expect(lines()).toEqual([
-      expect.stringMatching(/^Era 1.?1 technology from 13 Science ?Add all to my plan$/),
+      expect.stringMatching(/^Era 1.?1 technology from 13 Science ?Add all to the plan$/),
       "Rope",
       expect.stringMatching(/^Era 2.?1 technology from 44 Science opens after 2 technologies/),
       "Ground Lens",
@@ -87,16 +87,25 @@ describe("the technologies page", () => {
   it("says in the row what a technology opens and gives, and what stands in its way", async () => {
     await openAt("/tech?faction=Faction_Lantern");
     expect(cell("Rope", "Unlocks")).toEqual(["Soup Kitchen improvement", "Dim the Lamps order", "Wax Works converter"]);
-    expect(cell("Rope", "In my plan")).toEqual(["You start with it"]);
-    expect(cell("Twin Mirror", "Gives")).toEqual([
+    expect(cell("Rope", "Plan")).toEqual(["Start"]);
+    expect(cell("Twin Mirror", "Effect")).toEqual([
       "Strangers offer to carry the lamp",
       "Choose 1 of 5 Heroes, level 2 to 4",
       "Silver Snuffer",
     ]);
-    expect(cell("Twin Mirror", "Needs")).toEqual(["Rope", "Not with Ground Lens"]);
-    expect(cell("Talking to Owls", "Needs")).toEqual(["The quest Afraid of the Dark"]);
-    expect(cell("Talking to Owls", "Gives")).toContain("(7 + 3 × Era) Dust");
+    expect(cell("Twin Mirror", "Requires")).toEqual(["Rope", "Exclusive with Ground Lens"]);
+    expect(cell("Talking to Owls", "Requires")).toEqual(["Quest Afraid of the Dark"]);
+    expect(cell("Talking to Owls", "Effect")).toContain("(7 + 3 × Era) Dust");
     expect(within(nameIn("Ground Lens").closest("tr")!).getByText("Only Lantern Guild")).toBeInTheDocument();
+  });
+
+  it("has one link for many units that a technology lets others become", async () => {
+    const technologies = structuredClone(backendAnswer);
+    const lens = technologies.technologies.find(({ ref }) => ref.name === "Ground Lens")!;
+    lens.unlocks = Array.from({ length: 6 }, () => lens.unlocks[0]);
+    answers.mockImplementation((path) => (path === "/api/game/technologies" ? Response.json(technologies) : answerOf(path)));
+    await openAt("/tech?faction=Faction_Lantern");
+    expect(cell("Ground Lens", "Unlocks")).toEqual(["6 units to specialize into"]);
   });
 
   it("says what an Era brings for the chosen faction", async () => {
@@ -107,10 +116,10 @@ describe("the technologies page", () => {
     const withCart = { ...backendAnswer, technologies: [...backendAnswer.technologies, cart] };
     answers.mockImplementation((path) => (path === "/api/game/technologies" ? Response.json(withCart) : answerOf(path)));
     await openAt("/tech?faction=Faction_Reed");
-    const brings = screen.getByText("Era 3 brings").closest("details")!;
+    const brings = screen.getByText("Effects of Era 3").closest("details")!;
     expect(within(brings).getAllByRole("listitem", { hidden: true }).map(wordsOf)).toEqual(["Heron", "−1 Supper eaten", "+2 Songs"]);
     await choose("Faction", "Lantern Guild");
-    expect(screen.queryByText("Era 3 brings")).not.toBeInTheDocument();
+    expect(screen.queryByText("Effects of Era 3")).not.toBeInTheDocument();
   });
 
   it("keeps the filters in the address, and counts what each would leave", async () => {
@@ -118,9 +127,9 @@ describe("the technologies page", () => {
     const router = await openAt("/tech");
     expect(title()).toBe("All 5 technologies");
     // How many technologies somebody has says something only for a faction.
-    expect(screen.queryByLabelText(/^I have/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Already researched/)).not.toBeInTheDocument();
     await choose("Faction", "Reed Folk");
-    expect(screen.getByLabelText(/^I have/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Already researched/)).toBeInTheDocument();
     expect(shown()).toEqual(["Rope", "Endless Wick"]);
     expect(within(screen.getByRole("group", { name: "Field" })).getByRole("button", { name: "Company 1" })).toBeInTheDocument();
     await choose("Field", "Company");
@@ -135,12 +144,12 @@ describe("the technologies page", () => {
     const router = await openAt("/tech?era=2");
     expect(shown()).toEqual(["Ground Lens"]);
     await choose("Era", "Era 2");
-    await choose("Needs", "Another technology");
+    await choose("Requires", "Another technology");
     expect(shown()).toEqual(["Twin Mirror"]);
     expect(router.state.location.search).toBe("?needs=technology");
-    await choose("Needs", "A choice");
+    await choose("Requires", "A choice");
     expect(shown()).toEqual(["Ground Lens", "Twin Mirror"]);
-    await choose("Needs", "A quest");
+    await choose("Requires", "A quest");
     expect(shown()).toEqual(expect.arrayContaining(["Endless Wick", "Talking to Owls"]));
   });
 
@@ -187,14 +196,14 @@ describe("the technologies page", () => {
   it("shows only what no other faction has for who comes from its page, and all of it with one press", async () => {
     const router = await openAt("/tech?faction=Faction_Reed&own=1");
     expect(shown()).toEqual(["Endless Wick"]);
-    await click(button("Remove the filter What only the Reed Folk have"));
+    await click(button("Remove the filter Unique to the Reed Folk"));
     expect(shown()).toEqual(["Rope", "Endless Wick"]);
     expect(router.state.location.search).toBe("?faction=Faction_Reed");
   });
 
   it("says which answer in a quest gives a technology", async () => {
     await openAt("/tech?faction=Faction_Reed&open=Tech_Wick");
-    expect(fact("Comes from")).toBe("Quest: Afraid of the Dark, if you answer Light a candle, only for the Reed Folk");
+    expect(fact("Source")).toBe("Quest: Afraid of the Dark, if you answer Light a candle, only for the Reed Folk");
   });
 
   it("has the details closed until a name is pressed, and Back leads to the one before", async () => {
@@ -203,18 +212,18 @@ describe("the technologies page", () => {
     await click(nameIn("Twin Mirror"));
     // The place stays, so Back does not move the table.
     expect(router.state.location.search + router.state.location.hash).toBe("?faction=Faction_Lantern&open=Tech_Mirror#era-2");
-    expect(fact("Needs")).toBe("Rope, Era 1, you start with it");
+    expect(fact("Requires")).toBe("Rope, Era 1, you start with it");
     // The two of a choice side by side.
-    expect(fact("Not with")).toMatch(/^Ground Lens, Era 2.?Beacon out of the Spark.?Lets a Spark/);
+    expect(fact("Exclusive with")).toMatch(/^Ground Lens, Era 2.?Beacon out of the Spark.?Lets a Spark/);
     // The row has said the rest.
-    expect(details().queryByText("By itself")).not.toBeInTheDocument();
+    expect(details().queryByText("Effect")).not.toBeInTheDocument();
 
     await click(details().getByRole("button", { name: "Rope" }));
-    expect(about("Soup Kitchen")).toBe("80 Labour, one in each City−1 Supper eaten+2 Songs");
+    expect(about("Soup Kitchen")).toBe("80 Labour, one per City−1 Supper eaten+2 Songs");
     expect(about("Dim the Lamps")).toBe("The army waits in the dark.");
     expect(about("Wax Works")).toBe("Turns Labour into candles.");
-    expect(fact("Leads to")).toBe("Twin Mirror, Era 3");
-    expect(fact("Also from")).toContain("Trait: Born with Rope");
+    expect(fact("Required by")).toBe("Twin Mirror, Era 3");
+    expect(fact("Other source")).toContain("Trait: Born with Rope");
     // The keyboard is at the row that has opened.
     expect(nameIn("Rope")).toHaveFocus();
     await act(async () => router.navigate(-1));
@@ -226,7 +235,7 @@ describe("the technologies page", () => {
     answers.mockImplementation((path) => (path === "/api/game/units" ? new Response(null, { status: 503 }) : answerOf(path)));
     await openAt("/tech?open=Tech_Lens");
     expect(about("Beacon")).toBe("");
-    expect(details().getByText(/^What they gain could not be loaded/)).toBeInTheDocument();
+    expect(details().getByText(/^The changes could not be loaded/)).toBeInTheDocument();
     answers.mockImplementation(answerOf);
     await click(details().getByRole("button", { name: "Try again" }));
     expect(document.activeElement).not.toBe(document.body);
@@ -237,7 +246,7 @@ describe("the technologies page", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     answers.mockImplementation((path) => (path === "/api/game/cities" ? new Response(null, { status: 503 }) : answerOf(path)));
     await openAt("/tech?open=Tech_Rope");
-    expect(screen.getByRole("alert")).toHaveTextContent("What the buildings do could not be loaded. Try again");
+    expect(screen.getByRole("alert")).toHaveTextContent("The effects of the buildings could not be loaded. Try again");
     expect(about("Soup Kitchen")).toBe("");
     answers.mockImplementation(answerOf);
     await click(button("Try again"));

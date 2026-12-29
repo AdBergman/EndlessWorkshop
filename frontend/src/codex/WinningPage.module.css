@@ -36,6 +36,12 @@
   margin-top: 6px;
 }
 
+/* What a heading leaves open. */
+.under {
+  margin: -6px 0 12px;
+  color: var(--muted);
+}
+
 .heading span {
   margin-left: 3px;
   font: 400 var(--text-size) var(--sans);

@@ -41,7 +41,7 @@ export function Brings({ thing: { ref, brings = [] } }: { thing: ThingAnswer }) 
         </Part>
       )}
       {spread.length > 0 && (
-        <Part title="What it spreads" count={spread.length} note={`To ${whomItReaches(spread[0].reaches ?? [], isBad(spread[0].ref))}, if the target has it already.`}>
+        <Part title="Spreads" count={spread.length} note={`To ${whomItReaches(spread[0].reaches ?? [], isBad(spread[0].ref))}, if the target has it already.`}>
           <NamesInLine things={spread} most={12} />
         </Part>
       )}

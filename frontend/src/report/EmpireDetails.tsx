@@ -33,7 +33,7 @@ export function EmpireDetails({ empire, report, onIsMine, ...turn }: EmpireDetai
   const its = stepWith({ whose: `${index}` });
   return (
     <>
-      <OpenedSection title="Economy over the turns">
+      <OpenedSection title="Economy by turn">
         <TurnLines {...turn} title="The economy" lines={lines} hidden={hidden} onHide={setHidden} isLow />
       </OpenedSection>
       <div>

@@ -1,5 +1,6 @@
 package ewshop.atelier;
 
+import ewshop.atelier.ApprovalCauseReader.Causes;
 import ewshop.core.Cities;
 import ewshop.core.Equipment;
 import ewshop.core.Fight;
@@ -13,6 +14,7 @@ import ewshop.core.Things;
 import ewshop.core.Units;
 import ewshop.core.Winning;
 import ewshop.core.Winning.Difficulty;
+import ewshop.core.faction.MinorFaction;
 import ewshop.core.faction.MinorFaction.Way;
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.WinningOver;
@@ -96,15 +98,17 @@ public final class GameFile {
         Quests quests = new QuestReader(export, catalogue, factions, flows, stories, talks, tasks, earlier, events)
                 .read(things.majorFactions(), things, new EventReader(export, catalogue, spoken, talks, outcomes, events).read());
         List<MajorFaction> majorFactions = factionReader.major(things, units, heroes, technologies, cities);
-        return new GameData(version(export), things, units, technologies, cities, heroes, equipment, majorFactions,
-                factionReader.minor(things, units, heroes, cities),
+        List<MinorFaction> minorFactions = factionReader.minor(things, units, heroes, cities);
+        Causes causes = new ApprovalCauseReader(export, catalogue, yields, index)
+                .read(things, technologies, cities, heroes, quests, majorFactions, minorFactions);
+        return new GameData(version(export), things, units, technologies, cities, heroes, equipment, majorFactions, minorFactions,
                 winningOver, new CustomFactionReader(export, catalogue, texts, factions, effects, traits, names)
                         .read(things, technologies, cities, majorFactions),
                 new TreatyReader(export, catalogue, factions, effects).read(things), winning.with(quests), quests,
                 new CodexReader(export, catalogue, effects, actives, traits,
                         new CouncilReader(export, catalogue, factions, sources, names)).read(factionReader.peopleOfNoFaction(things)),
                 new StatusWordsReader(export, catalogue, effects).read(),
-                new ApprovalReader(export, catalogue, texts, factions, yields).read(things, quests, winning.deeds(), majorFactions),
+                new ApprovalReader(export, catalogue, texts, factions).read(causes, winning.deeds(), majorFactions),
                 factions.noUseFor(),
                 new OldBuildingReader(export, texts, levels).read(), HeroReader.allKeys(export), bad.all()).withOwnersAndReach().inPlainWords();
     }

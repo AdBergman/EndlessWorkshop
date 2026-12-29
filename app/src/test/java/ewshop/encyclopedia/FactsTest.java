@@ -63,7 +63,7 @@ class FactsTest {
     @Test
     void aUnitSaysWhatItEvolvesFromAndIntoWhatItCanDoAndHowToGetIt() {
         assertThat(words("Unit_Beacon")).containsSubsequence("Open in Units", "Evolution Evolves from Spark Evolves into Lighthouse",
-                "Abilities Glow Comes with its class When it burns: Adds 3 Flames", "How to get it Technology Ground Lens (Era 2)", "Costs more copper");
+                "Abilities Glow Comes with its class When it burns: Adds 3 Flames", "Source Technology Ground Lens (Era 2)", "Costs more copper");
         assertThat(page("Unit_Beacon")).contains("<a href=\"/encyclopedia/units/lighthouse/unit-lighthouse\">Lighthouse</a>");
         // What every one of its class has comes after what is its own. The game says nothing about some.
         assertThat(words("Unit_Spark")).contains("Abilities 3 Kindle +1 Range on everybody Sudden Flash The game says nothing about it. Glow Comes with its class");
@@ -88,7 +88,7 @@ class FactsTest {
     @Test
     void aSkillSaysWhereAHeroLearnsItAndWhoCan() {
         assertThat(words("Ability_Wide_Swing")).contains("Active Skill Wide Swing Open in Heroes", "Hero Skill, level 4 of the Tree of Nets. Twice in a battle",
-                "Which Heroes can learn it 2 Ember and Old Pike").doesNotContain("Who has it");
+                "Heroes 2 Ember and Old Pike").doesNotContain("Owners");
         assertThat(words("Ability_Swing")).contains("Hero Skill, from the start in the Tree of Lanterns and the Tree of Nets.");
         assertThat(words("Ability_Glow")).doesNotContain("Hero Skill");
     }
@@ -96,7 +96,7 @@ class FactsTest {
     @Test
     void equipmentSaysWhatItAddsWhereItCanBeFoundAndItsTaleLast() {
         assertThat(words("Equipment_Snuffer")).containsSubsequence("Defense +10 Strength +2 Type One-handed weapon Rarity Uncommon For Lamplighters only Sells for 50 Dust",
-                "What it does Blinding Glare Once in a battle", "Where it can come from Curiosity Crate Fortress Old Cellar, danger level 2",
+                "Abilities Blinding Glare Once in a battle", "Source Curiosity Crate Fortress Old Cellar, danger level 2",
                 "After a battle with Lantern Guild and Marsh Choir ; Rats A Hero has it Ember Hero skill Lantern Swing (one of several)");
         assertThat(words("Equipment_Rod")).contains("Sells for Not known").containsSubsequence("Open in Heroes", "Catches moths, too.");
         assertThat(words("Equipment_Firefly")).contains("It cannot be sold. An empire can have only one.",
@@ -108,8 +108,8 @@ class FactsTest {
         assertThat(words("Population_Owls")).containsSubsequence("Eats 8 Soup each turn Base food cost 80 Soup",
                 "Not every faction feeds them: with the Lantern Guild each eats nothing, with the Owl Court each costs as much Copper instead"
                         + " and with the Reed Folk each turns into Copper.", "+2 Songs",
-                "What enough of them bring The numbers count your whole empire.", "With 2 +1 Lamp Cap With 6 (the Lantern Guild: 5) Opens Long Perch")
-                .doesNotContain("What it opens");
+                "Bonuses The numbers count your whole empire.", "With 2 +1 Lamp Cap With 6 (the Lantern Guild: 5) Opens Long Perch")
+                .doesNotContain("Unlocks");
         assertThat(SearchResult.of(entry("Population_Owls"), facts.of(entry("Population_Owls"))).description()).isEqualTo("+2 Songs. With 2: +1 Lamp Cap. With 6: opens Long Perch. Eats 8 Soup each turn.");
         assertThat(words("Population_Embers")).contains("Eats Not known", "Made by Faction actions Signal Fire").doesNotContain("cost", "enough");
     }
@@ -144,11 +144,11 @@ class FactsTest {
     @Test
     void aTechnologySaysItsPriceWhatItOpensAndWhatItGives() {
         assertThat(words("Tech_Rope")).containsSubsequence("Era 1 Field Trade Price from 13 Science",
-                "What it opens 3 Build Soup Kitchen Order Dim the Lamps : The army waits in the dark. Converter Wax Works: Turns Labour into candles.",
-                "With other technologies Needed by Twin Mirror", "Other ways to get it Trait Born with Rope");
-        assertThat(words("Tech_Mirror")).contains("What it gives at once Heroes the choice of 1 of 5, level 2 to 4 Equipment Silver Snuffer",
+                "Unlocks 3 Build Soup Kitchen Order Dim the Lamps : The army waits in the dark. Converter Wax Works: Turns Labour into candles.",
+                "Related technologies Required by Twin Mirror", "Other sources Trait Born with Rope");
+        assertThat(words("Tech_Mirror")).contains("Immediate effect Heroes the choice of 1 of 5, level 2 to 4 Equipment Silver Snuffer",
                 "Prerequisite Rope Exclusive with Ground Lens");
-        assertThat(words("Tech_Owl")).contains("It can be researched after the quest Afraid of the Dark.", "Dust 7 + 3 × Era", "How to get it Quest");
+        assertThat(words("Tech_Owl")).contains("It can be researched after the quest Afraid of the Dark.", "Dust 7 + 3 × Era", "Source Quest");
         assertThat(words("Tech_Wick")).contains("It comes finished, without research.").doesNotContain("Price");
     }
 
@@ -156,9 +156,9 @@ class FactsTest {
     void aDistrictSaysItsPriceItsLevelsAndWhoHasAnotherOne() {
         assertThat(words("District_Post")).containsSubsequence("Era 1 Price from 40 Labour · Copper, by a rule Limit One per Territory",
                 "Not for the Reed Folk. Era 2 for the Lantern Guild.", "+4 Copper per Level",
-                "Its levels Level 2 Tall Lamp Post with 3 Districts beside it, only for the Lantern Guild with 1 Reed Torch beside it, only for the Owl Court. "
+                "Levels Level 2 Tall Lamp Post with 3 Districts beside it, only for the Lantern Guild with 1 Reed Torch beside it, only for the Owl Court. "
                         + "Not certain: the game's data does not say it +4 Copper Level 3",
-                "Where it can stand Beside a wick", "Other versions Reed Folk Reed Torch",
+                "Placement Beside a wick", "Other versions Reed Folk Reed Torch",
                 "Unlocked by Technology Rope (Era 1, only for the Owl Court) and Ground Lens (Era 2, only for the Lantern Guild)");
         assertThat(words("District_Torch")).contains("Other versions In place of Lamp Post");
         assertThat(words("District_HeroDen")).contains("Unlocked by A Hero builds it out of boxes.").doesNotContain("Price");
@@ -166,19 +166,19 @@ class FactsTest {
 
     @Test
     void anImprovementSaysWhatComesWithItAndAResourceWhoMakesIt() {
-        assertThat(words("Improvement_Perch")).contains("Price 65 Labour Limit One per Empire Not for the Reed Folk.", "What comes with it 2 × Drifter",
+        assertThat(words("Improvement_Perch")).contains("Price 65 Labour Limit One per Empire Not for the Reed Folk.", "Units 2 × Drifter",
                 "Unlocked by Population Night Owls (step 2)");
-        assertThat(words("Resource_Honey")).containsSubsequence("Group Luxury Its extractor 25 Labour · 2 Lamp Oil", "As a Resource Booster: −1 Supper eaten",
-                "Who makes it 2 Honey Press 25 Labour · 2 Lamp Oil +1 Night Honey per Level Soup Kitchen Reed Folk +1 Night Honey on Empire", "Tastes of nothing");
-        assertThat(words("Resource_Oil")).contains("Pays for 2 Extractors Honey Press Units Beacon").doesNotContain("As a Resource Booster");
-        assertThat(words("Extractor_Honey")).contains("Price 25 Labour · 2 Lamp Oil", "What it extracts Night Honey");
+        assertThat(words("Resource_Honey")).containsSubsequence("Group Luxury Extractor 25 Labour · 2 Lamp Oil", "As a Resource Booster: −1 Supper eaten",
+                "Produced by 2 Honey Press 25 Labour · 2 Lamp Oil +1 Night Honey per Level Soup Kitchen Reed Folk +1 Night Honey on Empire", "Tastes of nothing");
+        assertThat(words("Resource_Oil")).contains("Use 2 Extractors Honey Press Units Beacon").doesNotContain("As a Resource Booster");
+        assertThat(words("Extractor_Honey")).contains("Price 25 Labour · 2 Lamp Oil", "Resource Night Honey");
     }
 
     @Test
     void aPathSaysWhatItAsksForAndAGoalWhichPathAsksForIt() {
-        assertThat(words("Path_Bright")).contains("What it asks for 2 Clear Sight Research 2 lenses . Good Company Sing with … choirs of your neighbours.");
-        assertThat(words("Goal_Lenses")).contains("Which path asks for it Outshine What counts for it Technologies Ground Lens and Twin Mirror");
-        assertThat(words("Goal_Torches")).contains("Which path asks for it Outlast What counts for it Buildings 3 × Reed Torch");
+        assertThat(words("Path_Bright")).contains("Goals 2 Clear Sight Research 2 lenses . Good Company Sing with … choirs of your neighbours.");
+        assertThat(words("Goal_Lenses")).contains("Victory path Outshine Requirements Technologies Ground Lens and Twin Mirror");
+        assertThat(words("Goal_Torches")).contains("Victory path Outlast Requirements Buildings 3 × Reed Torch");
     }
 
     @ParameterizedTest

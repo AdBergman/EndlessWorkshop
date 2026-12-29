@@ -103,3 +103,9 @@ UPDATE records SET json = json_insert(json, '$.Effects[#]', json('{"Path": {"Pro
 INSERT INTO records (path, json) SELECT path, '{}' FROM approval_name WHERE path LIKE 'PopulationCategoryDefinition/%';
 INSERT INTO derived_fields (path, field, value) SELECT DISTINCT path, 'tooltipLines', '[{"kind": "propertyEffect", "key": "CityCap", "state": "hidden"}]'
     FROM approval_change WHERE property = 'CityCap';
+-- The Torch gives once more what its tile gives, and the Post only some Light.
+INSERT INTO records (path, json) VALUES ('Descriptor/Effect_Once_More.json', '{"Effects": [
+    {"Path": {"PropertyToFollow": ["Tile"], "Validations": []}, "PropertyEffects": [
+        {"TargetProperty": "ApprovalProduced", "ToTargetOperation": 0, "RpnOperationStack": [8], "ConstantStack": [], "PropertyLocalName": ["ApprovalProduced"]}]}]}');
+INSERT INTO edges (from_path, json_pointer, to_path) VALUES
+    ('DistrictDefinition/District_Torch.json', '/OwnDescriptorReferences/8/serializableElementName', 'Descriptor/Effect_Once_More.json');

@@ -16,7 +16,7 @@ export function WhatTheyNeed({ people: { of: people, baseFoodCost, otherMeals } 
 export function WhatEnoughOfThemBring({ people: { of: people } }: { people: People }) {
   if (people.collection.length === 0) return null;
   return (
-    <Part title="What enough of them bring" note={`The numbers count your whole empire. ${bonusesStay}`}>
+    <Part title="Bonuses" note={`The numbers count your whole empire. ${bonusesStay}`}>
       <ul className={styles.rows}>
         {people.collection.map(({ number, at, exceptions, opens, effects }) => (
           <li key={number}>

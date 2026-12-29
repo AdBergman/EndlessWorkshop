@@ -1,24 +1,24 @@
 /* No higher than the words around it. */
 .beginning {
   display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  align-items: baseline;
+  gap: 6px;
   white-space: nowrap;
 }
 
 .beginning input {
-  min-height: 26px;
+  min-height: 24px;
 }
 
-/* The head of the table begins right below. */
+/* The heading of the Era is as high as that. */
 .beginning input:focus-visible {
   outline-offset: -1px;
 }
 
+/* A line of its own. */
 @media (max-width: 850px) {
-  /* The first word of the line says of what. */
-  .what {
-    display: none;
+  .beginning {
+    display: flex;
   }
 
   .beginning input {

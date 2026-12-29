@@ -9,24 +9,15 @@ interface CodexFrameProps extends Omit<ComponentProps<typeof Filtered>, "nav" | 
   nav?: CodexNavProps;
   /** A SearchBox. It stays in view: searching is what most come for. A page to read has none. */
   box?: ReactNode;
-  /** How much there is, or was found. Behind the box, or that would move with every letter. */
-  count?: string;
 }
 
-/** Around every list of the Codex: the title, the search, and at the left the way to the other lists. */
-export const CodexFrame = ({ nav, box, count, children, ...rest }: CodexFrameProps) => (
+/** Around every list of the Codex: the title with the count, the search, and at the left the way to the other lists. */
+export const CodexFrame = ({ nav, box, children, ...rest }: CodexFrameProps) => (
   <div onKeyDown={intoNames}>
     <Filtered
       {...rest}
       nav={nav && { name: "Kinds", content: <CodexNav {...nav} /> }}
-      inLine={
-        box && (
-          <div className={styles.search}>
-            {box}
-            <p role="status">{count}</p>
-          </div>
-        )
-      }
+      inLine={box && <div className={styles.search}>{box}</div>}
     >
       {children}
     </Filtered>

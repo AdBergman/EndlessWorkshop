@@ -131,7 +131,7 @@ class RealGameFileTest {
         assertThat(approval.steps()).hasSize(4);
         assertThat(approval.vocations()).hasSize(4);
         assertThat(approval.cityCap().changes()).isNotEmpty();
-        assertThat(approval.fromEvents()).isNotEmpty();
+        assertThat(approval.takenByEvents()).isNotEmpty();
         assertThat(approval.losses()).extracting(loss -> loss.by().kind())
                 .contains(Kind.IMPROVEMENT, Kind.POPULATION, Kind.COUNCILOR_EFFECT, Kind.STATUS);
         assertThat(approval.losses().stream().filter(loss -> loss.lines().isEmpty())).as("Corruption").hasSize(1);
@@ -220,6 +220,8 @@ class RealGameFileTest {
                 .filter(thing -> thing.listed() && thing.ref().kind() == Kind.TECHNOLOGY).toList());
         assertThat(technologies).noneMatch(technology ->
                 technology.unlocks().isEmpty() && technology.gives().isEmpty() && technology.effects().isEmpty());
+        assertThat(technologies.stream().flatMap(technology -> technology.gives().stream()).flatMap(gift -> gift.amountOfDust().stream()))
+                .containsExactly("Era 1 to 6: 300 / 600 / 1,100 / 1,800 / 2,700 / 3,800");
     }
 
     /** The example of the game summary: eight orders of research from February 2026, with many keys that are gone since. */

@@ -29,7 +29,7 @@ export function Front() {
           .
         </span>{" "}
         <span>
-          An icon on your Unit? Here are <Link to="/codex?view=effects&show=icons">all icons</Link>.
+          <Link to="/codex?view=effects&show=icons">All icons</Link>
         </span>
       </p>
       <div className={styles.groups}>

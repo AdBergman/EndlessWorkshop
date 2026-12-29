@@ -53,11 +53,11 @@ export function Cities({ report, names, you, factions, frame }: TabProps) {
       filters={[
         {
           name: "whose",
-          title: "Whose",
+          title: "Empire",
           options: empires.map(([index, one]) => ({ value: `${index}`, name: inWords(one), icon: <Emblem faction={one.faction} /> })),
           count: (value) => cities.filter(({ empire }) => `${empire}` === value).length,
         },
-        { name: "by", title: "In groups", options: [{ value: "empire", name: "By empire" }] },
+        { name: "by", title: "Grouping", options: [{ value: "empire", name: "By empire" }] },
       ]}
       more={
         // The rows of a phone have no titles for the numbers in the opened row.

@@ -34,7 +34,7 @@ export function howItEnds({ status, broughtBy = [] }: Pick<ThingAnswer, "status"
   const usual = endByRule(status) ?? (inBattle ? endOfBattle(broughtBy, ends) : forGood ? "It stays until something takes it away." : undefined);
   if (usual) return [usual];
   const isKnown = ends.length > 0 || turns !== undefined || broughtBy.some((cause) => cause.forGood || cause.turns !== undefined);
-  return isKnown ? [] : ["How long it stays: Not known."];
+  return isKnown ? [] : ["Duration: Not known."];
 }
 
 /** Whoever hits a Unit with it uses it up. */

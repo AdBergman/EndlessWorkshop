@@ -34,8 +34,9 @@ public record Cities(List<District> districts, List<NamedDistrict> notInPrices, 
      * @param buying  a buyer pays the market's price so many times
      * @param selling a seller gets it so many times
      * @param booster in words; only a resource that has a booster can be used for one
+     * @param boosterForEachCity so many of its resource it costs for each City. The words say what else counts
      * @param boosterFollowsSpeed the price of a booster is another one at another speed of the game
      */
     public record ResourceRules(@Nullable BigDecimal buying, @Nullable BigDecimal selling, @Nullable String booster,
-                                boolean boosterFollowsSpeed) {}
+                                @Nullable Integer boosterForEachCity, boolean boosterFollowsSpeed) {}
 }

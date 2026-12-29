@@ -46,7 +46,7 @@ export function OfAllEmpires({ rows, empires, you, question, openKey, opened, is
   ];
   const onlyOnPhone: Column<TechnologyRow> = {
     id: "who",
-    title: "Who had it",
+    title: "Researched by",
     place: "text",
     // One without a name to press has no details that would say the rest.
     cell: (row) => (row.technology ? youAndFirst(row, empires, you) : row.entries.map(({ empire, turn }) => `${nameOf(empires, empire)}: turn ${turn}`)).map((words) => <div key={words}>{words}</div>),

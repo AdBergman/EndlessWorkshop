@@ -88,7 +88,7 @@ class SitePagesTest {
 
     @Test
     void thePageAboutWinningSaysThatNoneIsByInfluence() {
-        assertThat(at("/codex?view=winning").content()).contains("There is no victory by Influence: none of these ways to win asks for it.");
+        assertThat(at("/codex?view=winning").content()).contains("There is no victory by Influence.");
     }
 
     @ParameterizedTest

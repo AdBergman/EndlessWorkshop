@@ -43,6 +43,7 @@ final class ResourceReader {
 
     private static final String RULES = """
             SELECT price.value ->> '$.price' AS name, price.value ->> '$.words' AS words, price.value ->> '$.numbers.times' AS times,
+                   price.value ->> '$.numbers.perCity' AS for_each_city,
                    price.value ->> '$.gameSpeed' IS NOT NULL AS follows_speed
             FROM derived_fields rules, json_each(rules.value) price
             WHERE rules.field = 'basePrices' AND words IS NOT NULL
@@ -55,9 +56,10 @@ final class ResourceReader {
 
     /**
      * @param times        what the market's price is taken by, only for buying and selling
+     * @param forEachCity  only of a booster
      * @param followsSpeed the speed of the game has a factor for this price, which the words do not say
      */
-    private record Rule(String name, String words, @Nullable BigDecimal times, boolean followsSpeed) {}
+    private record Rule(String name, String words, @Nullable BigDecimal times, @Nullable Integer forEachCity, boolean followsSpeed) {}
 
     /** @param slot the game shows them in this order */
     private record Row(String kind, int slot, boolean allowBooster) {}
@@ -98,7 +100,8 @@ final class ResourceReader {
 
     ResourceRules rules() {
         return new ResourceRules(rule("marketBuying").map(Rule::times).orElse(null), rule("marketSelling").map(Rule::times).orElse(null),
-                rule("resourceBooster").map(Rule::words).orElse(null), rule("resourceBooster").map(Rule::followsSpeed).orElse(false));
+                rule("resourceBooster").map(Rule::words).orElse(null), rule("resourceBooster").map(Rule::forEachCity).orElse(null),
+                rule("resourceBooster").map(Rule::followsSpeed).orElse(false));
     }
 
     private Optional<Rule> rule(String name) {

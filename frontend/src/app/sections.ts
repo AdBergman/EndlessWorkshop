@@ -77,10 +77,12 @@ export const sections: Section[] = [
     address: "/mods",
     prepare: pages.mods,
   },
+  {
+    name: "Info",
+    address: "/info",
+    prepare: pages.info,
+  },
 ];
-
-/** Pages beside these. In the footer, and in the menu of a small window. */
-export const morePages = [{ name: "Info", address: "/info", prepare: pages.info }];
 
 /** Where a section opens for a reader who has said what they play. */
 export const openingOf = ({ address, startFilters }: Section, game: MyGame) => (startFilters ? changed(address, startFilters(game)) : address);

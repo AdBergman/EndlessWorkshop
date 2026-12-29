@@ -45,7 +45,7 @@ export function OpenedTable({ list, ...props }: OpenedTableProps) {
         failed={(tryAgain) => (
           <>
             <p role="alert" className={styles.failed}>
-              What the units can do could not be loaded. <button onClick={tryAgain}>Try again</button>
+              The values of the units could not be loaded. <button onClick={tryAgain}>Try again</button>
             </p>
             <Units {...props} />
           </>
@@ -116,7 +116,7 @@ function Table<Row extends Opened>({ list, rows, columns, of, units, openKey, op
       hasKeys
       openKey={marked?.thing.key}
       opened={opened(marked && "name")}
-      empty={`Nothing in this plan opens ${list === "districts" ? "a District" : list === "units" ? "a unit" : "an improvement"}.`}
+      empty={`No ${list} in this plan.`.replace("districts", "Districts")}
     />
   );
 }
@@ -134,12 +134,12 @@ function Buildings({ list, plan, cities, factions, ...rest }: OpenedTableProps) 
   const columns: Column<OpenedBuilding>[] = [
     {
       id: "gives",
-      title: "What it gives",
+      title: "Effect",
       wraps: 240,
       place: "text",
       cell: whenKnown((building, { district }) => <BuildingLines building={building} district={district} player={player} />),
     },
-    { id: "limit", title: "How many", wraps: 90, place: "value", cell: whenKnown(limitInWords) },
+    { id: "limit", title: "Limit", wraps: 90, place: "value", cell: whenKnown(limitInWords) },
     { id: "price", title: "Price", wraps: 110, place: "value", cell: whenKnown(pricesOf) },
   ];
   return <Table list={list} rows={rows} columns={columns} {...rest} />;

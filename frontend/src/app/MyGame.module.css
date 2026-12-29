@@ -91,6 +91,13 @@
   color: var(--ink);
 }
 
+/* There the search makes the room. */
+@media (min-width: 1440px) {
+  .myGame {
+    flex: none;
+  }
+}
+
 @media (max-width: 1100px) {
   .factions button,
   .foot > div button {

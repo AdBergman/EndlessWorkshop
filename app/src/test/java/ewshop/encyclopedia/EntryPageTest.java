@@ -68,10 +68,10 @@ class EntryPageTest {
     void theWayInStandsFirstThenTheAnswerThenTheOthers() {
         assertThat(words("Status_Dazzled")).startsWith("Negative status · on a Unit, in battle Dazzled Open in the Codex Search every word, ability and status"
                         + " While dazzled: −2 Range It ends with the Battle Round. Shaded makes immune.")
-                .containsSubsequence("What brings it Sudden Flash when attacking: on the target; when defending: on enemy Units beside it, for the Battle Round Units Spark",
-                        "What spreads it Only from a Unit that has it already. Sudden Flash on enemy Units beside the target",
-                        "What takes it away Hand Mirror from itself and friendly Units beside it Units Drifter",
-                        "Together with others No effect while the Unit has Dazzled, badly");
+                .containsSubsequence("Source Sudden Flash when attacking: on the target; when defending: on enemy Units beside it, for the Battle Round Units Spark",
+                        "Spread by Only from a Unit that has it already. Sudden Flash on enemy Units beside the target",
+                        "Removed by Hand Mirror from itself and friendly Units beside it Units Drifter",
+                        "Conflicts Overridden by Dazzled, badly");
         assertThat(page("Status_Dazzled")).startsWith("<header><p class=\"kicker\"><a href=\"/encyclopedia/bonuses\">Negative status · on a Unit, in battle</a></p>"
                 + "<h1 id=\"title\">Dazzled</h1></header><p class=\"way-in\">").contains("<a href=\"/encyclopedia/units/spark/unit-spark\">Spark</a>");
     }
@@ -90,17 +90,17 @@ class EntryPageTest {
 
     @Test
     void whatTheGameDoesNotSayIsSaidToBeUnknown() {
-        assertThat(words("Status_Forgotten")).contains("How long it stays: Not known.",
-                "What brings it Nothing in the game&#39;s files gives it. Either the game sets it itself, or it is not used.");
+        assertThat(words("Status_Forgotten")).contains("Duration: Not known.",
+                "Source Nothing in the game&#39;s files gives it. Either the game sets it itself, or it is not used.");
         assertThat(words("Ability_Lost")).contains("The game says nothing about it.",
-                "Who has it Not known. Something in the game&#39;s files names it, and they do not say how a player comes by it.");
+                "Owners Not known. Something in the game&#39;s files names it, and they do not say how a player comes by it.");
         assertThat(words("Status_Dazzled_2")).contains("Not known: the game&#39;s own text is a draft.").doesNotContain("40 lamps", "says nothing about it");
         assertThat(words("Ability_Lost")).contains("Dazzled, badly on the target, until the Battle ends Not known: the game&#39;s own text is a draft.");
         Entry shift = entry("Status_Night_Shift").toBuilder().broughtBy(Optional.empty()).build();
-        assertThat(pages.of(shift).code()).contains("<h2>What brings it</h2><p>Some Monsoons give it to the armies of Minor Factions.</p>");
+        assertThat(pages.of(shift).code()).contains("<h2>Source</h2><p>Some Monsoons give it to the armies of Minor Factions.</p>");
         var byARule = new Status(Status.On.EMPIRE, false, true, Optional.empty(), false, Optional.empty(), true, false, Optional.empty(), Optional.empty());
         assertThat(pages.of(shift.toBuilder().status(Optional.of(byARule)).build()).code())
-                .contains("<h2>What brings it</h2><p>The game brings it by a rule of its own.</p>");
+                .contains("<h2>Source</h2><p>The game brings it by a rule of its own.</p>");
     }
 
     @Test
@@ -124,7 +124,7 @@ class EntryPageTest {
         assertThat(words("Council_Oil")).contains("can have it from Era 1 on, but only in an empire with their affinity.",
                 "A random Notable can have it from Era 3 on.", "The Slipperer has it, a Hero from the quest Afraid of the Dark (answer “Light a candle”).");
         assertThat(words("Council_Oil")).contains("Kind of Councilor: Keeper of the Oil");
-        assertThat(page("Council_Oil")).contains("<h2>Who has it <small>5</small></h2>",
+        assertThat(page("Council_Oil")).contains("<h2>Owners <small>5</small></h2>",
                 "<p>A random Notable of the <a href=\"/factions/Faction_Owl\">Owl Court</a> can have it");
 
         Entry candle = entry("Council_Candle").toBuilder().whoHas(Optional.empty()).effects(entry("Council_Candle").effects().map(all -> all.subList(0, 1))).build();
@@ -140,7 +140,7 @@ class EntryPageTest {
                 .whoHas(Optional.of(List.of(new Ref(Kind.UNIT, "Unit_Spark", "Spark")))).build();
         String page = pages.of(entry("Status_Dazzled").toBuilder().sameName(Optional.of(List.of(army))).build()).code();
 
-        assertThat(TAGS.matcher(page).replaceAll("")).contains("The same nameStatus on a Unit, in battleThe game says the same about it.Who has it: Spark");
+        assertThat(TAGS.matcher(page).replaceAll("")).contains("Same nameStatus on a Unit, in battleThe game says the same about it.Owners: Spark");
     }
 
     @Test
@@ -153,15 +153,15 @@ class EntryPageTest {
         Entry beacon = entry("Unit_Beacon").toBuilder().sameName(Optional.of(List.of(unit))).build();
         Entry pull = rope().ref(new Ref(Kind.FACTION_ACTION, "Action_First", "Pull")).sameName(Optional.of(List.of(twin))).build();
 
-        assertThat(TAGS.matcher(pages.of(beacon).code()).replaceAll(" ")).containsPattern("The same name +Unit +Reed Folk +Costs more")
+        assertThat(TAGS.matcher(pages.of(beacon).code()).replaceAll(" ")).containsPattern("Same name +Unit +Reed Folk +Costs more")
                 .doesNotContain("+62 Health");
-        assertThat(pages.of(pull).code()).doesNotContain("The same name");
+        assertThat(pages.of(pull).code()).doesNotContain("Same name");
     }
 
     @Test
     void whatDependsOnItStandsUnderItsConditionAndWhatItKeepsAwayBesides() {
-        assertThat(words("Status_Dazzled_2")).contains("What depends on it If the target has the status Dazzled, badly: Unkind Word");
-        assertThat(words("Trait_Reed_Flattery")).contains("Not with this trait Treaties Polite Nod");
+        assertThat(words("Status_Dazzled_2")).contains("Interactions If the target has the status Dazzled, badly: Unkind Word");
+        assertThat(words("Trait_Reed_Flattery")).contains("Exclusive with Treaties Polite Nod");
     }
 
     @Test
@@ -212,7 +212,7 @@ class EntryPageTest {
         var names = IntStream.rangeClosed(1, 9).mapToObj(i -> new Owner(Kind.UNIT, "Unit_" + i, "Moth " + Math.max(i, 2), Optional.empty())).toList();
 
         assertThat(pages.of(rope().ref(new Ref(Kind.ABILITY, "Ability_Rope", "Rope")).whoHas(Optional.of(names)).build()).code())
-                .contains("<h2>Who has it <small>9</small></h2>", ">Moth 2</a><span class=\"muted\"> (2)</span>, ",
+                .contains("<h2>Owners <small>9</small></h2>", ">Moth 2</a><span class=\"muted\"> (2)</span>, ",
                         ">Moth 7</a> and <details><summary>2 more</summary> <a href=\"/encyclopedia/units/moth-8/unit-8\">Moth 8</a> and <a ");
     }
 
@@ -229,7 +229,7 @@ class EntryPageTest {
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
             "Status_Dazzled | Dazzled · Status            | Negative Status: While dazzled: −2 Range. Brought by Sudden Flash.",
-            "Ability_Flash  | Sudden Flash · Ability      | Dazzles its target. Who has it: Spark.",
+            "Ability_Flash  | Sudden Flash · Ability      | Dazzles its target. Owners: Spark.",
             "Ability_Swing  | Lantern Swing · Hero Skill  | When swinging: Gives Flames to everybody near: 2 per Patience + 1 per Wit. Works once per Night.",
             "GameDust       | Copper explained            | Swept up by every wick.",
             "Status_Shaded  | Shaded · Status             | Shaded in Endless Legend 2: Status, on a Unit, in battle. Brought by Wide Hat."})

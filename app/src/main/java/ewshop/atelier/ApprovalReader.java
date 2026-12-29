@@ -1,56 +1,40 @@
 package ewshop.atelier;
 
-import static java.util.Comparator.comparing;
-import static java.util.stream.Collectors.flatMapping;
 import static java.util.stream.Collectors.groupingBy;
-import static java.util.stream.Collectors.toCollection;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toSet;
 
+import ewshop.atelier.ApprovalCauseReader.Causes;
 import ewshop.atelier.RuleNumbers.Change;
 import ewshop.atelier.RuleNumbers.Operation;
 import ewshop.core.Approval;
 import ewshop.core.Approval.Amount;
 import ewshop.core.Approval.CapChange;
 import ewshop.core.Approval.CityCap;
-import ewshop.core.Approval.ForATime;
 import ewshop.core.Approval.ForFaction;
 import ewshop.core.Approval.GaugeStep;
-import ewshop.core.Approval.Loss;
-import ewshop.core.Approval.OfFaction;
 import ewshop.core.Approval.Overthrow;
 import ewshop.core.Approval.OwnPeople;
 import ewshop.core.Approval.Share;
 import ewshop.core.Approval.Step;
 import ewshop.core.Approval.Vocation;
-import ewshop.core.EffectLine;
-import ewshop.core.EffectLine.How;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
-import ewshop.core.Things;
 import ewshop.core.Winning.Deed;
 import ewshop.core.Yield;
 import ewshop.core.faction.MajorFaction;
-import ewshop.core.quest.Outcome;
-import ewshop.core.quest.Outcome.Sort;
-import ewshop.core.quest.Quests;
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.TreeMap;
-import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
-/** Reads what Approval is good for, and everything the file knows that takes some. */
+/** Reads what Approval is good for, and the rules by which it falls. What else raises it or takes some, {@link ApprovalCauseReader} reads. */
 final class ApprovalReader {
     private static final String OF_A_CITY = "SettlementApprovalDefinition";
     private static final String OF_AN_EMPIRE = "EmpireApprovalDefinition";
@@ -100,6 +84,15 @@ final class ApprovalReader {
     private static final Set<String> ALL_YIELDS = Set.of("FoodProduced", "IndustryProduced", "MoneyProduced", "ScienceProduced",
             "InfluenceProduced", "ApprovalProduced");
 
+    /** The effect of the District takes the amount from the Tile that it stands on. */
+    private static final String OF_THEIR_TILE = """
+            SELECT DISTINCT own.from_path FROM edges own JOIN records effect ON effect.path = own.to_path,
+                json_each(effect.json, '$.Effects') part, json_each(part.value, '$.PropertyEffects') change
+            WHERE own.proof = 'proven' AND own.json_pointer LIKE '/OwnDescriptorReferences/%'
+                AND part.value ->> '$.Path.PropertyToFollow' = '["Tile"]' AND change.value ->> '$.TargetProperty' = 'ApprovalProduced'
+                AND change.value ->> '$.PropertyLocalName[0]' = 'ApprovalProduced'
+            """;
+
     /** Every effect that changes the City Cap, and what has it. A gauge hangs on the affinity of a faction. */
     private static final String CITY_CAP = """
             SELECT giver.from_path AS path, giver.to_path AS effect, era.value ->> '$.era' AS era, gauge.from_path AS affinity,
@@ -146,14 +139,6 @@ final class ApprovalReader {
             "IndustryPerPopulation", Yield.Kind.INDUSTRY, "MoneyPerPopulation", Yield.Kind.DUST, "SciencePerPopulation", Yield.Kind.SCIENCE,
             "InfluencePerPopulation", Yield.Kind.INFLUENCE, "ApprovalPerPopulation", Yield.Kind.APPROVAL);
 
-    private static final Set<Kind> TAKE_SOME = Set.of(Kind.IMPROVEMENT, Kind.POPULATION, Kind.COUNCILOR_EFFECT, Kind.STATUS);
-    /** It takes a share of all yields, which grows with the Districts that it has reached. */
-    private static final String CORRUPTION = "Status_Settlement_CorruptionNegative";
-
-    /** Of a status that comes in steps, one takes the place of another. */
-    private static final String OTHER_STEPS =
-            "SELECT DISTINCT to_key FROM edges WHERE from_key IN (:keys) AND to_category = from_category AND proof = 'proven'";
-
     private record StepRow(String scale, String title, int starts, int ends, @Nullable String effect) {}
 
     private record VocationRow(String path, String title, String effect) {}
@@ -172,26 +157,21 @@ final class ApprovalReader {
     private final Catalogue catalogue;
     private final RichText texts;
     private final Factions factions;
-    private final YieldReader yields;
     private final RuleNumbers numbers;
 
-    ApprovalReader(Export export, Catalogue catalogue, RichText texts, Factions factions, YieldReader yields) {
+    ApprovalReader(Export export, Catalogue catalogue, RichText texts, Factions factions) {
         export.needs("valueRange");
         this.export = export;
         this.catalogue = catalogue;
         this.texts = texts;
         this.factions = factions;
-        this.yields = yields;
         numbers = new RuleNumbers(export);
     }
 
-    Approval read(Things things, Quests quests, List<Deed> deeds, List<MajorFaction> majorFactions) {
-        List<Outcome> forATime = quests.events().stream().flatMap(event -> event.answers().stream())
-                .flatMap(answer -> answer.gives().shown().stream()).filter(outcome -> outcome.sort() == Sort.STATUS && outcome.turns().isPresent())
-                .toList();
+    Approval read(Causes causes, List<Deed> deeds, List<MajorFaction> majorFactions) {
         return new Approval(whole(numbers.added(EMPIRE, "BaseSettlementApproval")), all(OF_A_CITY, "steps of Approval", this::steps),
-                all(WITHOUT_ROOM, "Vocations", this::vocations), cityCap(deeds, majorFactions), losses(things, forATime), fromEvents(forATime),
-                overthrow(), majorFactions.stream().flatMap(ApprovalReader::fromTraits).toList(), noneByWater());
+                all(WITHOUT_ROOM, "Vocations", this::vocations), cityCap(deeds, majorFactions), causes.technologies(), causes.gains(), causes.losses(),
+                causes.givenByEvents(), causes.takenByEvents(), overthrow(), causes.fromFactions(), noneByWater(), ofTheirTile());
     }
 
     /** Some of them would look like all of them. */
@@ -275,6 +255,13 @@ final class ApprovalReader {
         return dry;
     }
 
+    private List<Ref> ofTheirTile() {
+        List<Ref> found = export.sql(OF_THEIR_TILE).query(String.class).stream().flatMap(path -> catalogue.at(path).stream())
+                .filter(ref -> ref.kind() == Kind.DISTRICT).distinct().toList();
+        export.bad().reportIfNone("District that gives a share of what its tile gives", found.stream());
+        return found;
+    }
+
     private static boolean takesAll(Change change) {
         return change.on(TILES).share().filter(share -> share.compareTo(BigDecimal.ONE.negate()) == 0).isPresent();
     }
@@ -339,38 +326,6 @@ final class ApprovalReader {
                 .flatMap(gauge -> Stream.ofNullable(gauge.unit())).findFirst());
     }
 
-    /** What an event gives for a time stands with the events. Nothing gives the other steps of it. */
-    private List<Loss> losses(Things things, List<Outcome> forATime) {
-        Set<String> fromEvents = forATime.stream().flatMap(outcome -> outcome.things().stream()).map(Ref::key).collect(toSet());
-        fromEvents.addAll(export.sql(OTHER_STEPS).param("keys", Set.copyOf(fromEvents)).query(String.class).list());
-        return things.byKey().values().stream()
-                .filter(thing -> thing.listed() && TAKE_SOME.contains(thing.ref().kind()) && !fromEvents.contains(thing.ref().key()))
-                .map(thing -> new Loss(thing.ref(), thing.effects().stream().filter(ApprovalReader::takesSome).toList()))
-                .filter(loss -> !loss.lines().isEmpty() || loss.by().key().equals(CORRUPTION))
-                .sorted(comparing((Loss loss) -> loss.by().kind()).thenComparing(this::greatest).thenComparing(Loss::by, Ref.BY_NAME)).toList();
-    }
-
-    private int greatest(Loss loss) {
-        return amounts(loss.lines()).min().orElse(0);
-    }
-
-    private static boolean takesSome(EffectLine line) {
-        return line.change().filter(change -> change.how() == How.TAKES && change.of().contains(Yield.Kind.APPROVAL)).isPresent();
-    }
-
-    private List<ForATime> fromEvents(List<Outcome> forATime) {
-        Map<Integer, Set<Integer>> amounts = forATime.stream().collect(groupingBy(outcome -> outcome.turns().orElseThrow(), TreeMap::new,
-                flatMapping(status -> amounts(status.does()).boxed(), toCollection(() -> new TreeSet<Integer>(Comparator.reverseOrder())))));
-        return amounts.entrySet().stream().filter(time -> !time.getValue().isEmpty())
-                .map(time -> new ForATime(time.getKey(), List.copyOf(time.getValue()))).toList();
-    }
-
-    /** What the lines take. */
-    private IntStream amounts(List<EffectLine> lines) {
-        return lines.stream().filter(ApprovalReader::takesSome).flatMap(line -> yields.changesIn(line, List.of()).stream())
-                .filter(change -> change.of() == Yield.Kind.APPROVAL).flatMap(change -> change.amount().stream()).mapToInt(Integer::intValue);
-    }
-
     private @Nullable Overthrow overthrow() {
         Optional<OverthrowRow> rule = export.sql(OVERTHROW).query(OverthrowRow.class).stream().findFirst();
         export.bad().reportIfNone("Overthrow at Normal speed", rule.stream());
@@ -382,26 +337,6 @@ final class ApprovalReader {
         return new Overthrow(row.starts, row.lasts, shares(numbers.changes(row.during).stream()
                 .filter(change -> CITIES.equals(change.receivers())).map(change -> change.on(CITIES))),
                 whole(always(gift.on(CITIES), Change::added)), row.givesFor);
-    }
-
-    private static Stream<OfFaction> fromTraits(MajorFaction faction) {
-        return faction.traits().stream().map(trait -> new OfFaction(faction.ref(), trait.ref(), raising(trait.effects())))
-                .filter(one -> !one.lines().isEmpty());
-    }
-
-    private static List<EffectLine> raising(List<EffectLine> lines) {
-        List<EffectLine> raising = new ArrayList<>();
-        Optional<EffectLine> heading = Optional.empty();
-        for (EffectLine line : lines) {
-            if (!line.under()) {
-                heading = Optional.of(line);
-            }
-            if (line.change().filter(change -> change.how() == How.GIVES && change.of().contains(Yield.Kind.APPROVAL)).isPresent()) {
-                heading.filter(one -> line.under() && !raising.contains(one)).ifPresent(raising::add);
-                raising.add(line);
-            }
-        }
-        return raising;
     }
 
     private static @Nullable Integer whole(Optional<BigDecimal> number) {

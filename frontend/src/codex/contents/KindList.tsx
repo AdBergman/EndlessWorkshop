@@ -9,6 +9,7 @@ import { NothingFound } from "@/game/NothingFound";
 import type { Ref } from "@/game/types";
 import { Waiting } from "@/game/Waiting";
 import { WithoutRow } from "@/game/WithoutRow";
+import { countOf } from "@/parts/countOf";
 import { DataTable } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { Notes } from "@/parts/HowItWorks";
@@ -58,7 +59,7 @@ export function KindList({ frame, list, question, hits, opensFirst }: KindListPr
   const columns = kindColumns({ rows, onOpen: ({ ref }) => opened.open(ref.key), linkTo, byKey });
   const sorting = sortingFrom(params.get("sort"));
   const left = sorted(found.filter((row) => passesAll(row, params)), columns, sorting);
-  // The rows know their kinds. "Reasons of public opinion" are statuses, and all of one list.
+  // The rows know their kinds. "Opinion modifiers" are statuses, and all of one list.
   const kinds = list.kinds.length > 1 ? list.kinds.filter((kind) => rows.some(({ ref }) => ref.kind === kind)) : [];
   const groups = kinds
     .map((kind) => ({ kind, rows: left.filter(({ ref }) => ref.kind === kind) }))
@@ -73,10 +74,13 @@ export function KindList({ frame, list, question, hits, opensFirst }: KindListPr
     return <NothingFound one={oneOf(list.kinds[0]).toLowerCase()} question={question} onWithoutFilters={isHidden ? () => filterBy(noKindFilters) : undefined} />;
   };
   const shownRows = hits.hasFailed ? nothingYet : left;
+  /** "traits". */
+  const things = (list.kinds.length > 1 ? list.name : allOfKind(list.kinds[0])).toLowerCase();
   return (
     <CodexFrame
       {...frame}
-      count={answer && (shownRows.length < rows.length ? `${shownRows.length} of ${rows.length}` : `${rows.length}`)}
+      title={answer ? countOf(shownRows.length, rows.length, things) : frame.title}
+      widest={`${rows.length} of ${rows.length} ${things}`}
       filters={kindFilters(rows, found, params)}
       onReset={() => filterBy(noKindFilters)}
       whole={<TakeAlong name={frame.title.toLowerCase().replace(/\W+/g, "-")} table={frame.title} />}
@@ -110,7 +114,7 @@ export function KindList({ frame, list, question, hits, opensFirst }: KindListPr
         {rows.some(({ points }) => points !== undefined) && (
           <Notes>
             <p>
-              Points are what a trait costs in <Link to="/factions?view=custom">a faction of your own</Link>. One below zero gives you points.
+              Points: the cost in a <Link to="/factions?view=custom">custom faction</Link>. A trait below zero gives points.
             </p>
           </Notes>
         )}

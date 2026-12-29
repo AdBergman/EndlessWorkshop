@@ -25,11 +25,11 @@ export function Speeds({ winning: { speeds, maps, turnsToHold, fixedPrices } }: 
         </>
       ),
     },
-    { name: "Most prices", cell: ({ prices }) => (prices === 1 ? "As usual" : `× ${prices}`) },
+    { name: "Most prices", cell: ({ prices }) => `× ${prices}` },
     ...tidefalls,
-    ...(turnsToHold ? [{ name: "Turns to hold what a path asks for", cell: ({ hold }: Speed) => wholeTurns(turnsToHold * hold) }] : []),
+    ...(turnsToHold ? [{ name: "Turns to hold the goals of a path", cell: ({ hold }: Speed) => wholeTurns(turnsToHold * hold) }] : []),
     { name: "Turns without a Capital until an empire is out", cell: ({ turnsWithoutCapital }) => turnsWithoutCapital },
-    { name: "Turns without Dust until it is out", cell: ({ turnsWithoutDust }) => turnsWithoutDust },
+    { name: "Turns without Dust until an empire is out", cell: ({ turnsWithoutDust }) => turnsWithoutDust },
   ];
   const drawnAtTheStart = maps.filter(({ tidefalls }) => !tidefalls).map(({ name }) => name);
   return (
@@ -56,7 +56,7 @@ export function Speeds({ winning: { speeds, maps, turnsToHold, fixedPrices } }: 
         {speeds.every(({ statuses }) => statuses === 1) && <p>Movement and the turns of a status are the same at every speed.</p>}
         <p>
           How the game rounds the turns is not known.
-          {drawnAtTheStart.length > 0 && ` Nor is when the Tidefalls come on a map of the type ${and.format(drawnAtTheStart)}.`}
+          {drawnAtTheStart.length > 0 && ` When the Tidefalls come on a map of the type ${and.format(drawnAtTheStart)} is not known either.`}
         </p>
       </div>
     </section>

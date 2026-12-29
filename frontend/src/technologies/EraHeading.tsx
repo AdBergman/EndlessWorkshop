@@ -33,14 +33,14 @@ export function EraHeading({ era, amount, start, price, nextPrice, missing, plan
   const facts: ReactNode[] = [
     !onPhone && technologies(amount),
     ...(nextPrice !== undefined
-      ? [<>your next one costs <Science amount={nextPrice} /></>]
+      ? [<>next price <Science amount={nextPrice} /></>]
       : [
           price !== undefined && <>from <Science amount={price} /></>,
           start && (onPhone ? `after ${start.technologies}` : `opens after ${technologies(start.technologies)}`),
-          missing && `you need ${missing} more`,
+          missing && `${missing} more needed`,
         ]),
-    planned > 0 && `${planned} in my plan`,
-    short && (onPhone ? `plan ${short} short` : `my plan is ${short} short`),
+    planned > 0 && `${planned} in the plan`,
+    short && `${missing ? "plan: " : ""}${short} more needed`,
   ];
   return (
     <GroupHeading
@@ -81,7 +81,7 @@ function Brings({ era, brings }: Pick<EraExtrasProps, "era" | "brings">) {
   );
   return (
     <details className={styles.brings}>
-      <summary>Era {era} brings</summary>
+      <summary>Effects of Era {era}</summary>
       <ul>
         {parts.map((part, index) => (
           <li key={index}>{part}</li>

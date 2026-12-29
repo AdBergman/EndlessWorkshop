@@ -33,7 +33,7 @@ export function InTheFiles({ of }: { of: string }) {
         </ul>
       )}
       {/* Without values the fold itself is called that. */}
-      {values.length > 0 && askedForBy.length > 0 && <h3 className="kicker">What depends on it</h3>}
+      {values.length > 0 && askedForBy.length > 0 && <h3 className="kicker">Interactions</h3>}
       {askedForBy.map((asking, index) => (
         <div key={index} className={styles.asking}>
           <p>{askedInWords(asking)}</p>

@@ -22,7 +22,7 @@ export function UnitGains({ units }: { units: Ref[] }) {
           <Forms units={units} />
           <li role="alert">
             <div>
-              What they gain could not be loaded. <button onClick={tryAgain}>Try again</button>
+              The changes could not be loaded. <button onClick={tryAgain}>Try again</button>
             </div>
           </li>
         </>

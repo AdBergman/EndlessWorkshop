@@ -6,12 +6,12 @@ import styles from "./Entry.module.css";
 /** Which statuses of a battle do nothing beside each other. */
 export function Together({ thing: { status, takesTheEffectOf = [] } }: { thing: ThingAnswer }) {
   const rows = [
-    { words: "No effect while the Unit has", others: status?.noEffectWhile ?? [] },
-    { words: "Takes away the effect of", others: takesTheEffectOf },
+    { words: "Overridden by", others: status?.noEffectWhile ?? [] },
+    { words: "Overrides", others: takesTheEffectOf },
   ].filter(({ others }) => others.length > 0);
   if (rows.length === 0) return null;
   return (
-    <Part title="Together with others">
+    <Part title="Conflicts">
       <dl className={styles.together}>
         {rows.map(({ words, others }) => (
           <div key={words}>

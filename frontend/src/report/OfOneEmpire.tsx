@@ -30,7 +30,7 @@ export function OfOneEmpire({ entries, empire, faction, question, openKey, opene
       .map(({ era, from, entries: some }) => ({
         id: `game-era-${era}`,
         heading: (
-          <GroupHeading title={!era ? "In the order of the game" : from === undefined ? "Era 1" : `Era ${era}, from turn ${from}`} amount={some.length} />
+          <GroupHeading title={!era ? "Research order" : from === undefined ? "Era 1" : `Era ${era}, from turn ${from}`} amount={some.length} />
         ),
         rows: some,
       })),
@@ -46,7 +46,7 @@ export function OfOneEmpire({ entries, empire, faction, question, openKey, opene
   const name: Column<Entry> = { id: "name", title: "Technology", wraps: 170, cell: (entry) => <TechnologyName of={entry} saidBy={[entry]} onOpen={onOpen} /> };
   const gives: Column<Entry> = {
     id: "gives",
-    title: "Opens and gives",
+    title: "Effect",
     wraps: 240,
     place: "text",
     cell: ({ technology }) =>

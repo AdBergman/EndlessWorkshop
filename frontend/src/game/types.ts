@@ -336,7 +336,7 @@ export interface Active {
  */
 export type StatusWords = Record<string, string>;
 
-/** Why Approval falls, and what it is good for. Null and an empty list are not known. */
+/** What Approval is good for, what raises it and why it falls. Null and an empty list are not known. */
 export interface Approval {
   /** Every City has it before anything else counts. */
   start: number | null;
@@ -344,20 +344,56 @@ export interface Approval {
   steps: ApprovalStep[];
   vocations: Vocation[];
   cityCap: CityCap;
-  /** Improvements, peoples, Councilors and statuses that take some, of each the greatest loss first, with the game's own lines about that. */
-  losses: ApprovalLoss[];
-  /** Some answers in events take one of these amounts for a time. */
-  fromEvents: { turns: number; amounts: number[] }[];
+  /** What raises it as soon as it is researched. */
+  technologies: ApprovalFromTechnology[];
+  /**
+   * Councilors, Anomalies, peoples, minor factions as a Protectorate, statuses and traits of Heroes that raise it, with the game's own lines
+   * about that. Of each kind the greatest first. What a City builds stands in the answer about Cities.
+   */
+  gains: ApprovalCause[];
+  /** Improvements, peoples, Councilors and statuses that take some, in the same way. */
+  losses: ApprovalCause[];
+  /** Some answers in events give one of these amounts for a time, and some take one: those are below 0. */
+  givenByEvents: ForATime[];
+  takenByEvents: ForATime[];
   overthrow: Overthrow | null;
-  /** What raises it because of a trait. */
-  fromFactions: { faction: Ref; trait: Ref; lines: EffectLine[] }[];
+  fromFactions: ApprovalFromTrait[];
   /** For these a tile beside a River or a Lake gives none, nor any other yield. */
   noneByWater: Ref[];
+  /** Districts that give a share of what their own tile gives, and so only where the tile gives some. */
+  ofTheirTile: Ref[];
 }
 
-/** Without a line, how much it takes is not one number. */
-export interface ApprovalLoss {
+export interface ApprovalFromTechnology {
   by: Ref;
+  era?: number;
+  lowestPrice?: number;
+  lines: EffectLine[];
+  /** Empty: all of them. */
+  onlyFor: Ref[];
+}
+
+export interface ApprovalCause {
+  by: Ref;
+  /** So many of the people an empire must have, and the factions that need another number. */
+  needs?: { at: string; exceptions: { at: string; factions: Ref[] }[] };
+  /** Without a line, how much it takes is not one number. */
+  lines: EffectLine[];
+  /** The factions that can have it and get something from it. Empty: all of them. */
+  onlyFor: Ref[];
+}
+
+export interface ForATime {
+  turns: number;
+  amounts: number[];
+}
+
+/** A trait that raises it. What stands under a heading comes with the heading. */
+export interface ApprovalFromTrait {
+  faction: Ref;
+  trait: Ref;
+  /** What gives the trait. Absent: the faction begins with it. */
+  quest?: Ref;
   lines: EffectLine[];
 }
 

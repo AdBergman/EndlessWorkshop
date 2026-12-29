@@ -51,11 +51,11 @@ const cells = (table: string, row: string) =>
 describe("Winning", () => {
   it("says what each goal asks for, and what helps to plan for it", async () => {
     await openAt(page);
-    expect(await screen.findByRole("heading", { name: "Two paths, from the Owls Ask on" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Two victory paths" })).toBeInTheDocument();
     expect(under("Clear Sight")).toHaveTextContent("Research 2 lenses.These count: Ground Lens, Twin Mirror");
     expect(under("Good Company")).toHaveTextContent("Sing with about 25 choirs of your neighbours.Owl Court cannot Parley or Bribe");
-    expect(under("Torchlight")).toHaveTextContent("Price of all 3: 18 Moths at Normal speed");
-    expect(under("Outlast")).toHaveTextContent("The path givesTorches for AllOpens the District Reed Torch");
+    expect(under("Torchlight")).toHaveTextContent("Base price of all 3: 18 Moths at Normal speed");
+    expect(under("Outlast")).toHaveTextContent("EffectTorches for AllOpens the District Reed Torch");
   });
 
   it("says for whom a goal is harder or easier, and what quests can add", async () => {
@@ -96,56 +96,56 @@ describe("Winning", () => {
     winning.reckoning = null;
     winning.turnsToHold = null;
     await openAt(page);
-    expect(await screen.findByRole("heading", { name: "Two paths" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Two victory paths" })).toBeInTheDocument();
     expect(under("Good Company")).toHaveTextContent("Sing with Not known choirs of your neighbours.");
-    expect(under("Torchlight")).toHaveTextContent("Price of all 3: Not known");
-    expect(screen.getByText("When").nextElementSibling).toHaveTextContent("Not known");
-    expect(screen.queryByRole("group", { name: "Your map" })).not.toBeInTheDocument();
+    expect(under("Torchlight")).toHaveTextContent("Base price of all 3: Not known");
+    expect(screen.getByText("Start").nextElementSibling).toHaveTextContent("Not known");
+    expect(screen.queryByRole("group", { name: "Map" })).not.toBeInTheDocument();
     expect(screen.queryByRole("row", { name: /^Turns to hold/ })).not.toBeInTheDocument();
   });
 
-  it("tells which deeds come first, and what only the first empire gets", async () => {
+  it("tells which deeds come first, and what the first empire gets", async () => {
     await openAt(page);
     const rows = within(screen.getByRole("table", { name: "Deeds" })).getAllByRole("row").map((row) => row.textContent);
     expect(rows.slice(1)).toEqual([
       "First Tidefall",
-      "First Lightlight 12 Beacons.+1 Protectorate slot, 2 Heroes of level 8 to choose from",
+      "First LightLight 12 Beacons.+1 Protectorate slot, 2 Heroes of level 8 to choose from",
       "Second Tidefall",
-      "Second Windstay awake for 5 Nights.+1 Songs outside battle",
+      "Second WindStay awake for 5 Nights.+1 Songs outside battle",
     ]);
   });
 
   it("compares the difficulties", async () => {
     await openAt(page);
     const row = (name: string) => cells("Difficulties", name);
-    expect(row("Peace with you")).toEqual(["The whole game", "Until turn 20", "None"]);
-    expect(row("May plan a war")).toEqual(["Never", "From turn 20", "From the start"]);
-    expect(row("Technologies")).toEqual(["No more than you", "No limit", "No limit"]);
-    expect(row("Territories")).toEqual(["No more than you", "3 more than you", "No limit"]);
-    expect(row("Armies it aims for")).toEqual(["−60%", "As usual", "+25%"]);
-    expect(row("Industry and Dust of its Cities in Era 1 / 3 / 6")).toEqual(["As usual", "As usual", "+20 / +80 / +640%"]);
-    expect(row("Influence of its Cities")).toEqual(["−30%", "As usual", "+40 / +160 / +1280%"]);
-    expect(row("Pays less Industry")).toEqual(["As usual", "As usual", "−20%"]);
-    expect(row("Pays less Influence for Foundations")).toEqual(["As usual", "As usual", "−30%"]);
-    expect(row("Upkeep of its Units")).toEqual(["As usual", "As usual", "−2%and after each Tidefall −1.5% more"]);
-    expect(row("Its Units")).toEqual([
+    expect(row("Peace with the player")).toEqual(["The whole game", "Until turn 20", "None"]);
+    expect(row("War planning")).toEqual(["Never", "From turn 20", "From the start"]);
+    expect(row("Technologies")).toEqual(["No more than the player", "No limit", "No limit"]);
+    expect(row("Territories")).toEqual(["No more than the player", "3 more than the player", "No limit"]);
+    expect(row("Army target")).toEqual(["−60%", "–", "+25%"]);
+    expect(row("Industry and Dust in Cities in Era 1 / 3 / 6")).toEqual(["–", "–", "+20 / +80 / +640%"]);
+    expect(row("Influence in Cities")).toEqual(["−30%", "–", "+40 / +160 / +1280%"]);
+    expect(row("Industry prices")).toEqual(["–", "–", "−20%"]);
+    expect(row("Influence prices for Foundations")).toEqual(["–", "–", "−30%"]);
+    expect(row("Upkeep of Units")).toEqual(["–", "–", "−2%and after each Tidefall −1.5% more"]);
+    expect(row("AI Units")).toEqual([
       "−15% Damage and Health",
-      "As usual",
+      "–",
       "+4% Damage, +5% Health, +7% Experienceand after each Tidefall +2% Damage, +6.5% Health, +9% Experience more",
     ]);
-    expect(row("Your Units")).toEqual(["+25% Damage and Health, +40% Experience", "As usual", "As usual"]);
+    expect(row("Player Units")).toEqual(["+25% Damage and Health, +40% Experience", "–", "–"]);
   });
 
   it("compares the speeds", async () => {
     await openAt(page);
     const row = (name: string) => cells("Game speeds", name);
     expect(row("Last turn")).toEqual(["90 ", "180 The game's own text says 200"]);
-    expect(row("Most prices")).toEqual(["As usual", "× 1.5"]);
+    expect(row("Most prices")).toEqual(["× 1", "× 1.5"]);
     expect(screen.getByText("These 5 prices are the same at every speed")).toBeInTheDocument();
     expect(screen.getByText(/^Only the Reed Folk:/)).toHaveTextContent("A Reed Torch costs 3 Copper to blow out");
     expect(row("First Tidefall on Puddles")).toEqual(["5 to 6", "10 to 12"]);
     expect(row("Turns to hold")).toEqual(["8", "10"]);
-    expect(under("Game speed")).toHaveTextContent("Nor is when the Tidefalls come on a map of the type Any.");
+    expect(under("Game speed")).toHaveTextContent("When the Tidefalls come on a map of the type Any is not known either.");
   });
 
   it("has the place that every link of the site leads to", async () => {

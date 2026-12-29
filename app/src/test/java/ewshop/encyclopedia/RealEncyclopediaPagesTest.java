@@ -99,7 +99,7 @@ class RealEncyclopediaPagesTest {
                 "Eats 4 Food each turn", "Base food cost 60 Food", "+3 Approval on Scribes", "With 5", "Opens Noquensii Playhouse", "With 15",
                 "+1 Influence on Noquensii Population", "With 30", "+10% Influence");
         assertThat(thingsWithAPage().filter(thing -> thing.kind() == Kind.POPULATION && isListed(thing))).hasSize(28)
-                .allSatisfy(people -> assertThat(encyclopedia.pageOf(people).content()).contains("What enough of them bring", "<dt>With "));
+                .allSatisfy(people -> assertThat(encyclopedia.pageOf(people).content()).contains("Bonuses", "<dt>With "));
         assertThat(thingsWithAPage().filter(thing -> thing.kind() == Kind.UNIT))
                 .allSatisfy(unit -> assertThat(encyclopedia.pageOf(unit).content()).contains("<dt>Vision Range</dt>"));
     }

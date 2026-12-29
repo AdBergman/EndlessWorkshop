@@ -4,18 +4,20 @@ import { GameText } from "@/game/GameText";
 import type { Named } from "@/game/named";
 import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
-import type { Approval, Vocation } from "@/game/types";
-import { allOf, anyOf, signed, turns } from "@/game/words";
+import { isFor } from "@/game/isFor";
+import type { Approval, ApprovalCause, Ref, Vocation } from "@/game/types";
+import { allOf, anyOf, signed } from "@/game/words";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { Notes } from "@/parts/HowItWorks";
-import { AllLosses } from "./AllLosses";
 import styles from "./Approval.module.css";
+import { Folds } from "./Folds";
 import { Section } from "./Section";
-import { approvalOf, changeInWords } from "./words";
+import { approvalOf, changeAsText, forATime } from "./words";
 
 interface LowersProps {
   approval: Approval;
   answer: CitiesAnswer;
+  factions: Ref[];
   /** Who reads it. */
   faction?: Named;
 }
@@ -23,29 +25,36 @@ interface LowersProps {
 interface Cause {
   key: string;
   name: ReactNode;
-  note?: string;
+  /** One fact a line. */
+  notes?: string[];
   /** One fact a line. */
   takes: ReactNode[];
   /** What a player can do about it, and what that costs. */
-  ways: string[];
+  ways?: ReactNode[];
 }
 
 /** "Why is my Approval falling?" */
-export function Lowers({ approval, answer, faction }: LowersProps) {
-  const { vocations } = approval;
+export function Lowers({ approval, answer, factions, faction }: LowersProps) {
+  const { vocations, losses } = approval;
   const free = vocations.find((one) => !one.whenFull && approvalOf(one) === 0);
-  const causes = [...ofGrowth(approval, free, faction), ...ofCities(approval), ...ofPlaces(approval, answer, faction), ...ofTheRest(approval)];
+  const worst = losses.find((loss) => loss.by.kind === "status" && isFor(loss, faction));
+  const ownPeople = vocations
+    .flatMap(({ exceptions }) => exceptions)
+    .flatMap(({ faction: of, own }) => (own && (!faction || of.key === faction.key) ? own.people.key : []));
+  const others = losses.filter((loss) => loss !== worst && !ownPeople.includes(loss.by.key));
+  const causes = [...ofGrowth(approval, free, faction), ...ofCities(approval), ...ofPlaces(approval, answer, faction), ...ofTheRest(approval, worst)];
   return (
-    <Section id="lowers" title="What lowers it" begins={<Example approval={approval} faction={faction} />}>
-      <DataTable label="What lowers Approval" columns={columns} rows={causes} rowKey={({ key }) => key} empty={undefined} />
+    <Section id="lowers" title="Losses" begins={<Example approval={approval} faction={faction} />}>
+      <DataTable label="Losses" columns={columns} rows={causes} rowKey={({ key }) => key} empty={undefined} />
       <Notes>
         {free && (
           <p>
-            {free.name} cost no Approval. What a move gives is before other bonuses, and only while the {free.name} have a free slot.
+            {free.name} cost no Approval. A move needs a free slot. Its numbers are before other bonuses.
           </p>
         )}
       </Notes>
-      <AllLosses losses={approval.losses} improvements={answer.improvements} faction={faction} />
+      {/* What the table says already is left out. */}
+      <Folds causes={others} improvements={answer.improvements} factions={factions} faction={faction} />
     </Section>
   );
 }
@@ -53,12 +62,14 @@ export function Lowers({ approval, answer, faction }: LowersProps) {
 const columns: Column<Cause>[] = [
   {
     id: "cause",
-    title: "Cause",
+    title: "Source",
     className: styles.first,
-    cell: ({ name, note }) => (
+    cell: ({ name, notes = [] }) => (
       <>
         <strong className={styles.name}>{name}</strong>
-        {note && <small>{note}</small>}
+        {notes.map((note) => (
+          <small key={note}>{note}</small>
+        ))}
       </>
     ),
   },
@@ -72,16 +83,16 @@ const columns: Column<Cause>[] = [
   },
   {
     id: "ways",
-    title: "What you can do, and what it costs",
+    title: "Remedy and its cost",
     wraps: 300,
     place: "text",
-    cell: ({ ways }) => ways.map((way) => <div key={way}>{way}</div>),
+    cell: ({ ways }) => ways?.map((way, index) => <div key={index}>{way}</div>),
   },
 ];
 
 /** The people of a City, by what they work as. */
 function ofGrowth({ vocations }: Approval, free: Vocation | undefined, faction?: Named): Cause[] {
-  const move = (from: Vocation, of?: Named) => (free && !from.whenFull ? changeInWords(from, free, of) : undefined);
+  const move = (from: Vocation, of?: Named) => (free && !from.whenFull ? <GameText text={changeAsText(from, free, of)} /> : undefined);
   return vocations.flatMap((vocation) => {
     const amount = approvalOf(vocation, faction);
     const others = vocation.exceptions.filter((one) => !faction || one.faction.key === faction.key);
@@ -91,18 +102,18 @@ function ofGrowth({ vocations }: Approval, free: Vocation | undefined, faction?:
       key: vocation.name,
       name: vocation.name,
       takes: [
-        `${signed(amount)} for each`,
+        `${signed(amount)} each`,
         ...others.flatMap(({ faction: of, own }) => {
           const theirs = approvalOf(vocation, of);
-          const said = [theirs !== amount && `${signed(theirs)} for each`, own && `${signed(own.approval)} more for each ${own.people.name}`];
+          const said = [theirs !== amount && `${signed(theirs)} each`, own && `${signed(own.approval)} more for each ${own.people.name}`];
           const words = said.filter(Boolean).join(", ");
-          return words ? `${faction ? "" : `For the ${of.name} `}${words}` : [];
+          return words ? `${faction ? "" : `${of.name}: `}${words}` : [];
         }),
       ],
       ways: [
-        ...(vocation.whenFull ? ["Only whoever finds no free slot in the others is one of them"] : []),
-        ...(moved ? [`Move one to the ${free!.name}: ${moved}`] : []),
-        ...(moved && !faction ? others.map((one) => `For the ${one.faction.name}: ${move(vocation, one.faction)}`) : []),
+        ...(vocation.whenFull ? ["Only when all other slots are full"] : []),
+        ...(moved ? [<>Move one to the {free!.name}: {moved}</>] : []),
+        ...(moved && !faction ? others.map((one) => <>{one.faction.name}: {move(vocation, one.faction)}</>) : []),
       ],
     };
   });
@@ -111,9 +122,12 @@ function ofGrowth({ vocations }: Approval, free: Vocation | undefined, faction?:
 const ofCities = ({ cityCap: { first, further } }: Approval): Cause[] => [
   {
     key: "city-cap",
-    name: "Cities above your City Cap",
-    note: "Occupied Cities count too",
-    takes: first !== null && further !== null ? [`${signed(-first)} in every City and Camp for the first, ${signed(-further)} more for each further one`] : [<NotKnown />],
+    name: "Overexpansion",
+    notes: ["Cities above your City Cap", "Occupied Cities count too"],
+    takes:
+      first !== null && further !== null
+        ? [`${signed(-first)} in every City and Camp for the first`, `${signed(-further)} more for each further one`]
+        : [<NotKnown />],
     ways: ["Attach a Territory instead of founding a City"],
   },
 ];
@@ -122,38 +136,35 @@ const ofCities = ({ cityCap: { first, further } }: Approval): Cause[] => [
 function ofPlaces({ noneByWater }: Approval, { districts }: CitiesAnswer, faction?: Named): Cause[] {
   const dry = noneByWater.filter(({ key }) => !faction || key === faction.key);
   return [
-    ...districts.flatMap(({ building, adjacency }) =>
-      adjacency.flatMap(({ of, amount, beside }) =>
-        of === "approval" && amount && amount < 0
-          ? { key: building.ref.key, name: building.ref.name, note: `beside ${anyOf(beside.map(({ name }) => name))}`, takes: [signed(amount)], ways: [] }
-          : [],
+    ...districts
+      .filter(({ building }) => isFor(building, faction))
+      .flatMap(({ building, adjacency }) =>
+        adjacency.flatMap(({ of, amount, beside }) =>
+          of === "approval" && amount && amount < 0
+            ? { key: building.ref.key, name: building.ref.name, notes: [`beside ${anyOf(beside.map(({ name }) => name))}`], takes: [signed(amount)] }
+            : [],
+        ),
       ),
-    ),
     ...(dry.length > 0
       ? [
           {
             key: "water",
-            name: "A tile beside a River or Lake",
-            note: faction ? undefined : `For the ${allOf(dry.map(({ name }) => name))}`,
-            takes: ["It gives none, nor any other yield"],
-            ways: [],
+            name: "Tile beside a River or Lake",
+            notes: faction ? [] : [`Only ${allOf(dry.map(({ name }) => name))}`],
+            takes: ["No Approval, no yields"],
           },
         ]
       : []),
   ];
 }
 
-function ofTheRest({ losses, fromEvents }: Approval): Cause[] {
-  const worst = losses.find(({ by }) => by.kind === "status");
+function ofTheRest({ takenByEvents }: Approval, worst?: ApprovalCause): Cause[] {
   return [
-    ...(worst?.lines[0] ? [{ key: worst.by.key, name: <ThingLink thing={worst.by} />, takes: [<GameText text={worst.lines[0].text} />], ways: [] }] : []),
-    ...fromEvents.map((some) => ({
-      key: `events ${some.turns}`,
-      name: "Some events",
-      takes: [`${anyOf(some.amounts.map(signed))} for ${turns(some.turns)}`],
-      ways: [],
-    })),
-    { key: "war", name: "War Fatigue, and a lack of Dust", takes: [<NotKnown />], ways: [] },
+    ...(worst?.lines[0]
+      ? [{ key: worst.by.key, name: <ThingLink thing={worst.by} />, takes: [<GameText text={worst.lines[0].text} />] }]
+      : []),
+    ...takenByEvents.map((some) => ({ key: `events ${some.turns}`, name: "Events", takes: [<GameText text={forATime(some)} />] })),
+    { key: "war", name: "War Fatigue, lack of Dust", takes: [<NotKnown />] },
   ];
 }
 

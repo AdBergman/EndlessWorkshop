@@ -28,8 +28,8 @@ export function AboutReport({ loaded, names }: { loaded: LoadedReport; names: Ma
         </div>
       </Part>
       {names.size > 0 && (
-        <Part title="Who you are">
-          <p>The mod takes the host of the game for "you". If you were a guest, say whom you played.</p>
+        <Part title="Played empire">
+          <p>The mod takes the host of the game for "you". If you were a guest, choose your empire.</p>
           <p className={styles.played}>
             You played{" "}
             <Choice
@@ -42,7 +42,7 @@ export function AboutReport({ loaded, names }: { loaded: LoadedReport; names: Ma
           </p>
         </Part>
       )}
-      <Part title="Where it is">
+      <Part title="Privacy">
         <p>{itStays}</p>
         <p>It is gone when you close this window.</p>
       </Part>

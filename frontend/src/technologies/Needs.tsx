@@ -23,8 +23,7 @@ export function Needs({ technology, without = [], onOpen }: NeedsProps) {
     <>
       {quest && (
         <div>
-          The quest {quest.source?.from ? <ThingLink thing={quest.source.from} /> : quest.source?.name}
-          {quest.isGiven && " gives it finished"}
+          {quest.isGiven ? "Reward of the quest" : "Quest"} {quest.source?.from ? <ThingLink thing={quest.source.from} /> : quest.source?.name}
         </div>
       )}
       {others(technology.requires).map((other) => (
@@ -32,7 +31,7 @@ export function Needs({ technology, without = [], onOpen }: NeedsProps) {
       ))}
       {others(technology.excludes).map((other) => (
         <div key={other.key}>
-          <span className="muted">Not with</span> {name(other)}
+          <span className="muted">Exclusive with</span> {name(other)}
         </div>
       ))}
     </>

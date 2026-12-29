@@ -27,14 +27,14 @@ export function Eras({ empires: rows }: { empires: EmpireRow[] }) {
   ];
   return (
     <section>
-      <h2>When each Era began</h2>
+      <h2>Eras</h2>
       {eras.length === 0 ? (
         <p>Nobody came out of Era 1.</p>
       ) : (
         <>
-          <DataTable label="The turn on which each Era began" columns={columns} rows={empires} rowKey={({ index }) => `${index}`} empty="" />
+          <DataTable label="Start of each Era, by turn" columns={columns} rows={empires} rowKey={({ index }) => `${index}`} empty="" />
           <Notes>
-            <p>The turn. – means never.</p>
+            <p>Start of each Era, by turn. –: not reached</p>
           </Notes>
         </>
       )}

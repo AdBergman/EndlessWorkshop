@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { morePages, sections } from "@/app/sections";
+import { sections } from "@/app/sections";
 
 /** The server writes the pages of the encyclopedia into this file. It has no script of ours, so its links stand in it by hand. */
 const page = new DOMParser().parseFromString(readFileSync("encyclopedia.html", "utf8"), "text/html");
@@ -11,12 +11,8 @@ const namesAndAddresses = (pages: { name: string; address: string }[]) => pages.
 
 describe("the html file of the encyclopedia", () => {
   it("has the sections of the site in its header and its foot", () => {
-    expect(linksIn("header nav")).toEqual(namesAndAddresses([...sections, ...morePages]));
-    expect(linksIn("footer nav:first-of-type")).toEqual(namesAndAddresses(sections));
-  });
-
-  it("has all other pages in its foot", () => {
-    expect(linksIn("footer nav:last-of-type")).toEqual([{ name: "Encyclopedia", address: "/encyclopedia" }, ...namesAndAddresses(morePages)]);
+    expect(linksIn("header nav")).toEqual(namesAndAddresses(sections));
+    expect(linksIn("footer")).toEqual([...namesAndAddresses(sections), { name: "Encyclopedia", address: "/encyclopedia" }]);
   });
 
   it("has the search and My faction at the end of its header, each with a way to it", () => {
