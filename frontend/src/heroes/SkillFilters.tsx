@@ -76,7 +76,7 @@ export function SkillFilters({ answer, all, faction, heroClass, who, result, tab
         </>
       }
       onChange={(changes) => ("q" in changes ? searchFor(changes.q) : choose(changes))}
-      onReset={() => choose({ q: null, faction: null, class: null })}
+      onReset={() => choose({ q: null, faction: null, class: null, sort: null })}
       whole={
         <>
           {result && <TreeChoice heroes={heroes} isTree={!!faction && !!heroClass} onChoose={choose} />}
