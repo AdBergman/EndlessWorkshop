@@ -411,11 +411,11 @@ describe("the details of a District", () => {
     );
   });
 
-  it("does not say again what its row says of the neighbours, only where it has no row", async () => {
+  it("says of the neighbours in its row only how they count, and all of it where it has no row", async () => {
     answer = besideAPost;
     const router = await openAt("/cities?open=District_HeroDen");
     expect(cell("Attic", "From its neighbours")).toBe("Beside a Lamp Post +1 Dust");
-    expect(details().queryByRole("heading", { name: "Gains from its neighbours" })).not.toBeInTheDocument();
+    expect(section("Gains from its neighbours")).toBe("A second Lamp Post adds nothing");
     await act(() => router.navigate("/cities?open=District_HeroDen&q=nothing"));
     expect(section("Gains from its neighbours")).toBe("Beside a Lamp Post +1 Dust A second one adds nothing");
     await click(details().getByRole("button", { name: "Lamp Post" }));
