@@ -16,7 +16,7 @@
 }
 
 .eras a:hover {
-  background: var(--well);
+  background-image: var(--pointed);
 }
 
 .choice select {

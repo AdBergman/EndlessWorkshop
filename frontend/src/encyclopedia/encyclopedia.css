@@ -20,6 +20,7 @@
 .site-search:hover,
 .site-mine:hover {
   border-color: var(--button-line-strong);
+  background-image: var(--pointed);
 }
 
 /* In a wide window it is a part of the bar and not something that opens. */

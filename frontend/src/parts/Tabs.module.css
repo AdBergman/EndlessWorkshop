@@ -21,12 +21,13 @@
 
 .tabs a:hover {
   border-color: var(--button-line-strong);
+  background-image: var(--pointed);
   color: var(--head);
 }
 
 .tabs a[aria-current] {
   border-color: var(--here-line);
-  background: var(--here);
+  background-color: var(--here);
   color: var(--orange);
   font-weight: 600;
 }
@@ -65,7 +66,7 @@
   gap: 8px;
   min-height: 41px;
   border-color: var(--here-line);
-  background: var(--here);
+  background-color: var(--here);
   color: var(--orange);
   font-weight: 600;
 }

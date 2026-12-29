@@ -37,7 +37,7 @@
 
 .side li a:hover,
 .line li a:hover {
-  color: var(--orange);
+  color: var(--orange-soft);
 }
 
 .side a[aria-current="page"],

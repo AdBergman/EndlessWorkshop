@@ -84,10 +84,6 @@
   cursor: pointer;
 }
 
-.folds summary:hover {
-  color: var(--orange-soft);
-}
-
 /* The second column begins at one line in all tables of the page. */
 @media (min-width: 851px) {
   .first.first {

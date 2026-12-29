@@ -58,7 +58,7 @@
 }
 
 .list li > a:hover {
-  background: var(--raised);
+  background-image: var(--pointed);
 }
 
 /* What is open is in it. */
@@ -69,7 +69,7 @@
 
 /* Here you are. */
 .list li > a[aria-current="page"] {
-  background: var(--here);
+  background-color: var(--here);
   color: var(--orange);
 }
 
@@ -104,10 +104,6 @@
 
 .over li > a {
   min-height: 44px;
-}
-
-.over li > a:hover {
-  background: var(--well);
 }
 
 @media (max-width: 1240px) {

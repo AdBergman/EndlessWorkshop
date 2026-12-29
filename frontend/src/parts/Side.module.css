@@ -50,7 +50,7 @@
   gap: 8px;
   padding-inline: 9px;
   border-color: var(--button-line);
-  background: none;
+  background-color: transparent;
   color: inherit;
   white-space: nowrap;
 }

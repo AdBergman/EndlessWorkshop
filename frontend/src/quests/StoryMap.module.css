@@ -57,7 +57,7 @@
 }
 
 .step:hover {
-  background: var(--raised);
+  background-image: var(--pointed);
 }
 
 /* A stop on the line. */

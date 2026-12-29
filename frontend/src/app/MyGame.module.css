@@ -42,11 +42,11 @@
 }
 
 .panel button:hover {
-  background: var(--well);
+  background-image: var(--pointed);
 }
 
 .panel button[aria-pressed="true"] {
-  background: var(--here);
+  background-color: var(--here);
   font-weight: 600;
 }
 

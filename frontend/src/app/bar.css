@@ -71,12 +71,13 @@
 
 .site-sections a:hover {
   border-color: var(--button-line-strong);
+  background-image: var(--pointed);
   color: var(--head);
 }
 
 .site-sections a[aria-current] {
   border-color: var(--here-line);
-  background: var(--here);
+  background-color: var(--here);
   color: var(--orange);
   font-weight: 600;
 }

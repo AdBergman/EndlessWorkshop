@@ -37,7 +37,7 @@
 }
 
 .letters a:hover {
-  background: var(--raised);
+  background-image: var(--pointed);
 }
 
 /* The whole line of a letter can be pressed. */

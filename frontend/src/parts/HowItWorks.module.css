@@ -11,8 +11,7 @@
   line-height: 1.4;
 }
 
-.how:hover,
-.parts summary:hover {
+.how:hover {
   color: var(--orange-soft);
 }
 
