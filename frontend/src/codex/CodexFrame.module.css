@@ -14,7 +14,7 @@
 
 @media (max-width: 1000px) {
   .search input {
-    min-height: 41px;
+    min-height: var(--finger);
   }
 }
 

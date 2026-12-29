@@ -66,7 +66,7 @@ export function OfOneEmpire({ entries, empire, faction, question, openKey, opene
       rowKey={({ id }) => id}
       openKey={openKey && entries.find(({ technology }) => technology?.ref.key === openKey)?.id}
       opened={opened}
-      empty={<NothingFound one="technology" question={question} />}
+      empty={<NothingFound question={question} />}
     />
   );
 }

@@ -82,10 +82,10 @@
 
   .stepper button {
     width: 46px;
-    height: 42px;
+    height: var(--finger);
   }
 
   .stepper input {
-    height: 42px;
+    height: var(--finger);
   }
 }

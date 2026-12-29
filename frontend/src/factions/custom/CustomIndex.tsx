@@ -129,7 +129,7 @@ export function CustomIndex({ tabs }: ViewProps) {
               }
               empty={
                 answer ? (
-                  <NothingFound one="part" question={question} onWithoutFilters={hasFilters ? () => filterBy({ group: null, show: null }) : undefined} />
+                  <NothingFound question={question} onWithoutFilters={hasFilters ? () => filterBy({ group: null, show: null }) : undefined} />
                 ) : (
                   <Waiting path={path} of="parts" />
                 )

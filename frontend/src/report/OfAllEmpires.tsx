@@ -73,7 +73,7 @@ export function OfAllEmpires({ rows, empires, you, question, openKey, opened, is
       onSort={onSort}
       openKey={openKey && rows.find(({ entries }) => entries.some(({ technology }) => technology?.ref.key === openKey))?.id}
       opened={opened}
-      empty={<NothingFound one="technology" question={question} />}
+      empty={<NothingFound question={question} />}
     />
   );
 }

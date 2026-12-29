@@ -49,7 +49,7 @@ export function HowApprovalWorks({ tabs, ...props }: HowApprovalWorksProps) {
             onChange={(era) => adjust({ era: era || null })}
           />
         </div>
-        <PageParts parts={parts} className={styles.parts} />
+        <PageParts parts={parts} className={`${styles.parts} jumps`} />
       </TitleLine>
       <Answer of="rules of Approval">
         <Rules {...props} />

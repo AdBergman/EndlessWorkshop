@@ -131,7 +131,7 @@ describe("the search of the Codex", () => {
   it("says when nothing has these words, and when it could not be loaded", async () => {
     find = (question) => ({ q: question.get("q") ?? "", all: 0, kinds: [], hits: [] });
     await openAt("/codex?q=xyz");
-    expect(await screen.findByText("Nothing found for “xyz”. Try a shorter word.")).toBeInTheDocument();
+    expect(await screen.findByText("Nothing found for “xyz”.")).toBeInTheDocument();
     find = () => undefined;
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     await userEvent.type(box(), "z");

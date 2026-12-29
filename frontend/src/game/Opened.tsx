@@ -1,10 +1,11 @@
-import { use, type CSSProperties, type ReactNode } from "react";
+import { use, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { PlaceName } from "@/app/whereFrom";
 import { TabTitle } from "@/components/Seo/TabTitle";
 import { CopyButton } from "@/parts/CopyButton";
 import { Icon, type IconProps } from "@/parts/Icon";
 import { Key } from "@/parts/Key";
 import { StandsAlone } from "@/parts/standsAlone";
+import { phone, useMedia } from "@/parts/useMedia";
 import type { Opened as OpenedThing } from "@/parts/useOpened";
 import { FoldedValues } from "./FoldedValues";
 import styles from "./Opened.module.css";
@@ -29,9 +30,13 @@ interface OpenedProps {
 /** The details of the open row. A DataTable puts them under it. */
 export function Opened({ kind, opened, inPlaces, hidesKey, className = "", style, children }: OpenedProps) {
   const { shown, gone, title, close } = opened;
+  const box = useRef<HTMLElement>(null);
+  const onPhone = useMedia(phone);
+  const isLong = useIsLong(box, shown?.ref.key ?? gone);
   if (!shown && !gone) return null;
   return (
     <section
+      ref={box}
       aria-label={`${kind} details`}
       data-details
       className={`${styles.opened} ${inPlaces && shown ? `${styles.places} ${inPlaces === 2 ? styles.two : ""}` : styles.flowing} ${className}`}
@@ -45,8 +50,25 @@ export function Opened({ kind, opened, inPlaces, hidesKey, className = "", style
       {shown && !use(StandsAlone) && <h2 className="heard">{shown.ref.name}</h2>}
       <PlaceName value={shown?.ref.name}>{children}</PlaceName>
       {shown && !inPlaces && !hidesKey && <ForModders thing={shown} />}
+      {onPhone && isLong && (
+        <button className={styles.foot} onClick={close}>
+          Close
+        </button>
+      )}
     </section>
   );
+}
+
+/** Whether its end can be read while its beginning, with the cross, is out of the window. What it has can come later. */
+function useIsLong(box: RefObject<HTMLElement | null>, open: string | undefined): boolean {
+  const [isLong, setLong] = useState(false);
+  useLayoutEffect(() => {
+    if (!box.current || !window.ResizeObserver) return;
+    const observer = new ResizeObserver(([{ contentRect }]) => setLong(contentRect.height > 0.8 * window.innerHeight));
+    observer.observe(box.current);
+    return () => observer.disconnect();
+  }, [box, open]);
+  return isLong;
 }
 
 interface NameAloneProps {

@@ -233,5 +233,5 @@ function Empty({ answer: { improvements, districts, resources }, player, filters
         ? findDistricts(districts, all, player)
         : findImprovements(improvements, all, player);
   const withoutFilters = () => filterBy({ faction: null, era: null, helps: null });
-  return <NothingFound one={one} question={q} tabs={tabs} onWithoutFilters={found.length > 0 ? withoutFilters : undefined} />;
+  return <NothingFound question={q} tabs={tabs} onWithoutFilters={found.length > 0 ? withoutFilters : undefined} />;
 }

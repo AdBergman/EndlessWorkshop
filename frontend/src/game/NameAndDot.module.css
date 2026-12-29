@@ -14,7 +14,10 @@
   text-align: left;
 }
 
-.name button:hover,
+.name button:hover {
+  color: var(--orange-soft);
+}
+
 tr[aria-current] .name button {
   color: var(--orange);
 }

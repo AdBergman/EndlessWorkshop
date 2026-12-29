@@ -30,11 +30,11 @@
 }
 
 .nav li > a:hover {
-  background: var(--raised);
+  background-image: var(--pointed);
 }
 
 .nav li > a[aria-current] {
-  background: var(--here);
+  background-color: var(--here);
   color: var(--orange);
   font-weight: 600;
 }
@@ -50,6 +50,6 @@
 /* A finger needs more. */
 @media (max-width: 1000px) {
   .nav li > a {
-    min-height: 42px;
+    min-height: var(--finger);
   }
 }

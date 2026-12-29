@@ -108,7 +108,7 @@ describe("the list of the minor factions", () => {
     expect(names()).toEqual(["Bog Drummers"]);
 
     await act(async () => userEvent.type(box, "x"));
-    expect(page().getByText('No minor faction matches "grumpy napsx".')).toBeInTheDocument();
+    expect(page().getByText("Nothing found for “grumpy napsx”.")).toBeInTheDocument();
     await act(async () => userEvent.clear(box));
     expect(names()).toHaveLength(2);
     expect(router.state.location.search).toBe("?view=minor");

@@ -59,7 +59,6 @@ export default function EffectsPage() {
   const isAnyFilterOn = !!filters.does || !!filters.who || filters.isNegative || !!kind;
   const empty = answer ? (
     <NothingFound
-      one={kind ? oneOf(kind).toLowerCase() : "ability or status"}
       question={question}
       onWithoutFilters={isAnyFilterOn && (result.more > 0 || !question) ? () => filterBy(noEffectFilters) : undefined}
     />
@@ -93,6 +92,7 @@ export default function EffectsPage() {
             />
           }
           filters={effectFilters(rows, params)}
+          isWaiting={!answer}
           onReset={() => filterBy(noEffectFilters)}
           whole={
             <>

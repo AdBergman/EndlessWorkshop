@@ -97,6 +97,6 @@
   .count button,
   .stances button {
     min-width: 44px;
-    min-height: 41px;
+    min-height: var(--finger);
   }
 }
