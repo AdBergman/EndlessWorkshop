@@ -8,8 +8,8 @@ import { useMyGame } from "@/game/myGame";
 import { Icon } from "@/parts/Icon";
 import { Key } from "@/parts/Key";
 import { useMarks } from "@/parts/useMarks";
-import { allFound, nameOfPlace, type Found } from "./found";
-import { ask, fewestLetters, useSearch } from "./useSearch";
+import { nameOfPlace, type Found } from "./found";
+import { ask, fewestLetters, prepareSearch, useSearch } from "./useSearch";
 import styles from "./SearchDialog.module.css";
 
 /** The search over all sections. The keyboard stays in the box; the first row is chosen from the start, and the arrows choose another. */
@@ -27,7 +27,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
   const question = typed.trim();
   const { answer, error, tryAgain } = useSearch(question);
   const isFirstOnItsWay = question.length >= fewestLetters && !answer;
-  const { rows, all } = answer ? allFound(answer, mine) : { rows: [], all: 0 };
+  const { rows, all } = answer?.foundFor(mine) ?? { rows: [], all: 0 };
   const byArrows = rows.findIndex(({ key }) => key === chosenKey);
   const chosen = byArrows >= 0 ? byArrows : 0;
   useMarks(list, answer?.q ?? "");
@@ -35,6 +35,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     if (dialog.current?.open) return;
+    prepareSearch();
     dialog.current?.showModal();
     box.current?.focus();
   }, []);
@@ -50,7 +51,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
     ask(question).then(
       (best) => {
         const isStillTyped = dialog.current?.open && box.current?.value.trim() === question;
-        if (isStillTyped) open(allFound(best, mine).rows[0], best.q);
+        if (isStillTyped) open(best.foundFor(mine).rows[0], best.q);
       },
       () => undefined, // useSearch asked the same and shows it.
     );

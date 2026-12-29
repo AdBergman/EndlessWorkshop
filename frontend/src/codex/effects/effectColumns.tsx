@@ -16,5 +16,12 @@ export const effectColumns = (onOpen: (row: EffectRow) => void): Column<EffectRo
     },
   },
   { id: "does", title: "What it does", place: "text", wraps: 300, cell: (row) => <WhatItDoes row={row} /> },
-  { id: "who", title: "Who has or brings it", place: "text", wraps: 150, cell: (row) => whoInWords(row).map((words) => <div key={words}>{words}</div>) },
+  {
+    id: "who",
+    title: "Who has or brings it",
+    place: "text",
+    wraps: 150,
+    cell: (row) => whoInWords(row).map((words) => <div key={words}>{words}</div>),
+    unknown: (row) => (whoInWords(row).length === 0 ? "Not known" : undefined),
+  },
 ];

@@ -28,7 +28,7 @@ const noFilters = { q: null, group: null, show: null };
 
 /** What a player can put a faction together from, what each part costs, and what the own one comes to. */
 export function CustomIndex({ tabs }: ViewProps) {
-  const { params, adjust, go } = useAddress();
+  const { params, adjust, go, filterBy } = useAddress();
   const { answer } = useExtraOrFailure<CustomFactionAnswer>(path);
   const groups = useMemo(() => (answer ? groupsOf(answer) : []), [answer]);
   const parts = useMemo(() => groups.flatMap((group) => group.parts), [groups]);
@@ -74,7 +74,7 @@ export function CustomIndex({ tabs }: ViewProps) {
             label="Search parts and what they do"
             example="Names and what they do: Dust"
             value={question}
-            onChange={(q) => adjust({ q })}
+            onChange={(q) => filterBy({ q })}
           />
         }
         filters={[
@@ -89,7 +89,7 @@ export function CustomIndex({ tabs }: ViewProps) {
           { name: "show", words: show ? shows[show] : undefined },
           { name: "q", words: question && `“${question}”` },
         ]}
-        onReset={() => adjust(noFilters)}
+        onReset={() => filterBy(noFilters)}
         whole={<TakeAlong name="custom-faction" table={tableName} />}
       >
         {answer && <PageIsThere />}
@@ -122,7 +122,7 @@ export function CustomIndex({ tabs }: ViewProps) {
               }
               empty={
                 answer ? (
-                  <NothingFound one="part" question={question} onWithoutFilters={hasFilters ? () => adjust({ group: null, show: null }) : undefined} />
+                  <NothingFound one="part" question={question} onWithoutFilters={hasFilters ? () => filterBy({ group: null, show: null }) : undefined} />
                 ) : (
                   <Waiting path={path} of="parts" />
                 )

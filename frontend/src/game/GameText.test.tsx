@@ -24,12 +24,12 @@ test("what only the text promises stands apart from what the rules rule out", ()
   const { container } = render(<EffectLines effects={[]} never={[{ text: [{ text: "Can stare again" }] }, ...promised]} />);
 
   expect(container).toHaveTextContent(
-    "By the game's rules this never happens:Can stare againThe game's text says “When healing: Applies Dazzled”; its data has no such effect.",
+    "By the game's rules this never happens:Can stare againThe game's text also says “When healing: Applies Dazzled”, but its data has no such effect.",
   );
 });
 
 test("a table has the same words behind what a thing does", () => {
   const { container } = render(<LinesInRow effects={[{ text: [{ text: "+2 Hold" }] }]} never={promised} />);
 
-  expect(container).toHaveTextContent("+2 HoldThe game's text says “When healing: Applies Dazzled”; its data has no such effect.");
+  expect(container).toHaveTextContent("+2 HoldThe game's text also says “When healing: Applies Dazzled”, but its data has no such effect.");
 });

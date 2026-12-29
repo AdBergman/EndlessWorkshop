@@ -5,7 +5,7 @@ import { Hint } from "./Hint";
 import { Key } from "./Key";
 import { RowIsOpen } from "./RowButton";
 import { nextSort } from "./sorted";
-import { StandsAlone } from "./standsAlone";
+import { RowSays, StandsAlone } from "./standsAlone";
 import { TitleIsUnseen } from "./titleIsUnseen";
 import { useHeldRow } from "./useHeldRow";
 import { useListPlace } from "./useListPlace";
@@ -113,6 +113,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const stands = ({ leavesBelow = 0, place }: Column<Row>) => width === undefined || width >= leavesBelow || (isBlocks && place !== undefined);
   const columns = [first, ...keys, ...others].filter(stands);
   const folded = [...others, ...keys].filter((column) => !stands(column));
+  const said = new Set([...columns, ...folded.filter(({ foldsInto }) => foldsInto)].map(({ id }) => id));
 
   const rowOf = (row: Row) => {
     const key = rowKey(row);
@@ -162,7 +163,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
           // With a name of its own, or a screen reader would take every word of the details for it.
           <tr role="row" aria-label="Details" className={styles.details}>
             <td role="cell" colSpan={columns.length}>
-              {opened}
+              <RowSays value={said}>{opened}</RowSays>
             </td>
           </tr>
         )}

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { contentsAddress } from "@/app/addresses";
+import { Amounts } from "@/game/AboutAmounts";
 import type { CustomFactionAnswer } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { Names } from "@/game/Names";
@@ -40,6 +41,7 @@ export function HowItCounts({ answer }: { answer: CustomFactionAnswer }) {
           </p>
         </Part>
       )}
+      <Amounts things={traitsOf(answer).map(({ trait }) => trait)} />
       <Part title="For the computer">
         <p>
           {forTheComputer.length} more traits say how the computer plays a faction: <Names things={forTheComputer} />.

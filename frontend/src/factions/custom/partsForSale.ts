@@ -62,7 +62,7 @@ export function groupsOf({ affinities, rosters, battleAffinities, groups }: Cust
 
 /** What is so for a whole group of traits. */
 function noteOf(traits: TraitForSale[], faction?: Ref): string | undefined {
-  if (traits.every(({ trait }) => isTechnologyFromTheStart(trait))) return "you start with it; without the trait you research it";
+  if (traits.every(({ trait }) => isTechnologyFromTheStart(trait))) return "you start with it, and without the trait you research it";
   if (!faction) return traits.every(({ factions }) => factions.length === 0) ? "no faction of the game begins with one" : undefined;
   const bound = traits.filter(({ onlyWith }) => onlyWith.length > 0);
   return bound.length > 0 ? `${bound.length} only for ${withTheFactions(bound[0].onlyWith)}, the others for any affinity` : "for any affinity";

@@ -68,9 +68,13 @@ it("keeps the row that is pressed in its place when details above it close", asy
     };
   });
   const moved = vi.spyOn(window, "scrollBy").mockImplementation(() => undefined);
+  // A browser scrolls by itself when something above closes, but not always by enough, and there is no event for it yet.
+  let position = 500;
+  const scrolled = vi.spyOn(window, "scrollY", "get").mockImplementation(() => position--);
   await press(screen.getByRole("button", { name: "Wick" }));
   await press(screen.getByRole("button", { name: "Lantern" }));
   expect(moved.mock.calls.map(([how]) => (how as ScrollToOptions).top)).toEqual([0, -200]);
+  scrolled.mockRestore();
   moved.mockRestore();
 });
 

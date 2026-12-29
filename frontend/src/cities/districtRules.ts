@@ -143,3 +143,6 @@ export function firstPrices({ grows }: Cost, { limit }: Building): number[] | un
   const step = grows.by.filter((part) => part.itself).reduce((sum, part) => sum + part.amount, 0);
   return step > 0 ? [0, 1, 2].map((before) => grows.from + before * step) : undefined;
 }
+
+/** Whether there is more to say of a price than a row does. */
+export const hasPriceRules = (building: Building) => building.costs.some((cost) => cost.rule || firstPrices(cost, building));

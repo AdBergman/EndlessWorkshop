@@ -1,5 +1,5 @@
 import type { Hit, Kind, Ref } from "@/game/types";
-import { allFound } from "./found";
+import { allFound } from "./allFound";
 
 const reeds: Ref = { kind: "majorFaction", key: "Faction_Reed", name: "Reed Folk" };
 const lanterns: Ref = { kind: "majorFaction", key: "Faction_Lantern", name: "Lantern Guild" };

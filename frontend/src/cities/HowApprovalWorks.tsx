@@ -190,7 +190,10 @@ function Chapters({ approval, improvements, districts, faction }: ChaptersProps)
           <Losses title="Peoples" losses={lossesOf("population")} />
           <Losses title="Councilors" losses={lossesOf("councilorEffect")} />
           <Losses title="Statuses" losses={lossesOf("status")} />
-          <Proof />
+          <details>
+            <summary>Where the amounts come from</summary>
+            <Proof />
+          </details>
         </>
       ),
     },
@@ -341,7 +344,7 @@ function Moves({ vocations, faction }: { vocations: Vocation[]; faction?: Named 
     says: `For the ${other.name}: ${moves
       .filter(({ exceptions }) => exceptions.some((one) => one.faction.key === other.key))
       .map((one) => `${oneOf(one)} ${changeInWords(one, free, other)}`)
-      .join("; ")}.`,
+      .join(", ")}.`,
   }));
   return (
     <>

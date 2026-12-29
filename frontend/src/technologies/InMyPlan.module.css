@@ -1,10 +1,10 @@
-/* A quiet word in every row. */
+/* Every row has one. It looks like the button that it is, and quieter than the name. */
 .add,
 .add[aria-pressed] {
-  min-height: 0;
-  margin: -4px -6px;
-  padding: 4px 6px;
-  border-color: transparent;
+  min-height: 34px;
+  margin-block: -5px;
+  padding: 3px 12px;
+  border-color: var(--button-line);
   background: none;
   white-space: nowrap;
 }
@@ -32,6 +32,5 @@
   .add[aria-pressed] {
     min-height: 41px;
     margin: 0;
-    border-color: var(--button-line);
   }
 }

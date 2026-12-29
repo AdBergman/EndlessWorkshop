@@ -7,7 +7,7 @@ import { allOf } from "@/game/words";
 import { Icon } from "@/parts/Icon";
 import { itemAbilityIcon } from "./heroIcons";
 import type { KnownItem } from "./itemList";
-import type { Bonus } from "./itemWords";
+import { isShortInRow, type Bonus } from "./itemWords";
 import styles from "./WhatItDoes.module.css";
 
 interface WhatItDoesProps {
@@ -20,7 +20,7 @@ interface WhatItDoesProps {
   foundIn: FoundIn[];
 }
 
-/** In a row: what always works with its words, and what somebody has to use only by its name. All of a consumable is there to be used. */
+/** In a row: what always works with its words, and what somebody has to use only by its name. */
 export function WhatItDoes({ item, numbers, without = [], attributes, foundIn }: WhatItDoesProps) {
   return (
     <>
@@ -29,7 +29,7 @@ export function WhatItDoes({ item, numbers, without = [], attributes, foundIn }:
         .filter((ability) => !without.includes(ability))
         .map((ability) => {
           const { ref, effects, never, active } = ability;
-          const isShort = active && item.type !== "consumable";
+          const isShort = isShortInRow(ability, item);
           // What the search has found stands in the row, and says itself what its amounts grow with.
           const lines = isShort ? (foundIn.find((one) => one.ref.key === ref.key)?.lines ?? []) : effects;
           const icon = itemAbilityIcon(ref.key);
@@ -44,7 +44,7 @@ export function WhatItDoes({ item, numbers, without = [], attributes, foundIn }:
                 ) : (
                   <strong>{ref.name}</strong>
                 )}
-                {isShort && lines.length === 0 && <small>{["Active", growsInWords(active, attributes)].filter(Boolean).join(", ")}</small>}
+                {isShort && lines.length === 0 && <small>{["Active", active && growsInWords(active, attributes)].filter(Boolean).join(", ")}</small>}
                 <LinesInRow effects={lines} never={isShort ? undefined : never} />
               </div>
             </div>

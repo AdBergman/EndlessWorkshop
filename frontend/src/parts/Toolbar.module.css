@@ -1,16 +1,3 @@
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 16px;
-}
-
-/* Not as wide as their longest name, or they would grow when the names come. */
-.toolbar select {
-  width: 150px;
-}
-
 .search {
   position: relative;
   flex: 1;
@@ -37,22 +24,13 @@
   color: var(--muted);
 }
 
-/* All of it, and "My game" with it, on one line. */
 @media (min-width: 851px) and (max-width: 1000px) {
-  .toolbar select {
-    width: 125px;
-  }
-
   .search {
     min-width: 120px;
   }
 }
 
 @media (max-width: 850px) {
-  .toolbar {
-    margin-bottom: 8px;
-  }
-
   .search {
     min-width: 0;
     max-width: none;

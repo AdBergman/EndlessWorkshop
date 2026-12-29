@@ -1,4 +1,5 @@
 import { Emblem } from "@/game/Emblem";
+import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
 
 /** "Only Aspects", in words and with its colour. Nothing where several factions can have a building. */
@@ -7,7 +8,7 @@ export function OnlyFor({ building: { onlyFor } }: { building: { onlyFor: Ref[] 
   return (
     <>
       <Emblem faction={onlyFor[0]} />
-      Only {onlyFor[0].name}
+      Only <ThingLink thing={onlyFor[0]} />
     </>
   );
 }

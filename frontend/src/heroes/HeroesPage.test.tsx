@@ -270,10 +270,9 @@ describe("the heroes", () => {
     );
     expect(rules).toContain("Seat of the Oil: 2");
     expect(rules).toContain("Seat of Dreams: Only the Owl Court can have this seat.");
-    expect(rules).toContain("otherwise 15 Dust, and 25 more each time.");
+    expect(rules).toContain("Otherwise they cost 15 Dust, and 25 more each time.");
     expect(rules).toContain(
-      "Strength Damage: 1 to the lowest and 2 to the highest per StrengthThe game's tooltip says: Adds 2 lamps." +
-        "This amount comes from the game's own rules; not yet seen in play.",
+      "Strength Damage: 1 to the lowest and 2 to the highest per Strength",
     );
     expect(rules).toContain("Warmth Adds 8 blankets.");
     expect(rules).toContain("A Hero needs level 7 to build a Haven.");
@@ -314,7 +313,7 @@ describe("the details of a hero", () => {
   it("says the numbers with the gear, and those without it where they differ", async () => {
     await openAt("/heroes?open=Hero_Ember");
     const number = (name: string) => wordsOf(details().getByText(name, { selector: "dt" }).closest("div")!);
-    expect(["Health", "Damage", "Defense", "Critical", "Range", "Move", "Strength", "Patience"].map(number)).toEqual([
+    expect(["Health", "Damage", "Defense", "Critical", "Range", "Move", "Strength"].map(number)).toEqual([
       "Health120+8 a level",
       "Damage12–18+1 a level, 10–14 without gear",
       "Defense100 without gear",
@@ -322,8 +321,9 @@ describe("the details of a hero", () => {
       "Range3",
       "Move3",
       "Strength64 without gear",
-      "Patience5",
     ]);
+    // Its gear changes nothing about the other one, and the row has it.
+    expect(details().queryByText("Patience")).not.toBeInTheDocument();
     expect(fact("Wears")).toBe("Silver Snuffer");
     // It fights as the units of its class do.
     expect(fact("Good against")).toBe("Torchbearer and Heroes9% more Damage to them");
@@ -333,10 +333,19 @@ describe("the details of a hero", () => {
   it("says when the game's file has far less Damage than for every other hero", async () => {
     await openAt("/heroes?open=Rush");
     expect(details().getByText(/^Without gear/)).toHaveTextContent(
-      "Without gear the Damage is 2–5 in the game's data, every other Hero's 7–21. Not yet seen in play.",
+      "Without gear the Damage is 2–5, every other Hero's 7–21.",
     );
     await click(button("Ember"));
     expect(details().queryByText(/^Without gear/)).not.toBeInTheDocument();
+  });
+
+  it("says what it gives to the Council only where the row has no room for all of it", async () => {
+    await openAt("/heroes?open=Hero_Ember");
+    expect(fact("In the Council")).toBe("Oil for All");
+    await click(button("Wick"));
+    expect(rowOf("Wick").cells[5]).toContain("more");
+    expect(brings("Long Naps")).toContain("+4 Slippers");
+    expect(details().queryByText("In the Council", { selector: "dt" })).not.toBeInTheDocument();
   });
 
   it("says of its traits only what is true for them", async () => {
@@ -347,10 +356,10 @@ describe("the details of a hero", () => {
     expect([fact("Class"), fact("Faction")]).toEqual(["Lamplighter, Torchbearer", "Lantern Guild"]);
     expect(brings("Drowsy")).toBe("Drowsy Trait+1 WarmthThis Hero is Drowsy and cannot have a Pillow.");
     expect(brings("Warm Home")).toBe("Warm Home Trait+2 Copper per Hero Level on HavenA Hero needs level 7 to build a Haven.");
-    expect(details().getByText("They count what Drowsy gives.")).toBeInTheDocument();
+    expect(details().getByText("What Drowsy gives is counted.")).toBeInTheDocument();
     await click(button("Wick"));
     expect(details().queryByText("Outside the current filters")).not.toBeInTheDocument();
-    expect(details().queryByText(/^They count/)).not.toBeInTheDocument();
+    expect(details().queryByText(/is counted/)).not.toBeInTheDocument();
   });
 
   it("says the price with the Upkeep, and for whom a way is", async () => {
@@ -365,9 +374,7 @@ describe("the details of a hero", () => {
     await openAt("/heroes?open=Hero_Ember");
     expect(brings("Blinding Glare")).toBe(
       "Blinding Glare AbilityWhen looked at:" +
-        "Shield: 3 per Patience + 2 per WitThe game's tooltip says: Takes 3 extra Copper per Patience; Takes 1 extra Copper per Wit" +
-        "Hats helpThe game's tooltip says: Ignores hats" +
-        "This amount comes from the game's own rules; not yet seen in play." +
+        "Shield: 3 per Patience + 2 per WitHats help" +
         "By the game's rules this never happens:Can stare again",
     );
     expect(brings("Every Torchbearer Unit")).toBe("Every Torchbearer Unit When it burns:Adds 3 Flames+2 Copper per Turn");

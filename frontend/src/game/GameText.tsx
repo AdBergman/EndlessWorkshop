@@ -47,7 +47,7 @@ interface EffectLinesProps {
   never?: EffectLine[];
 }
 
-/** What a thing does, line by line. */
+/** What a thing does, line by line, with the right amounts. A page of things that have others in their tooltips says so at its foot: AboutAmounts. */
 export function EffectLines({ effects, never }: EffectLinesProps) {
   const impossible = ruledOut(never);
   const inVain = promisedInVain(never);
@@ -57,18 +57,9 @@ export function EffectLines({ effects, never }: EffectLinesProps) {
         {effects.map((line, index) => (
           <li key={index} className={line.under ? styles.under : undefined}>
             <RightLine line={line} />
-            {line.really && !line.really.leftOpen && (
-              <small className={styles.note}>
-                The game's tooltip says:{" "}
-                <GameText text={line.text.map((piece) => ({ ...piece, text: piece.text?.replaceAll("\n", "; ") }))} />
-              </small>
-            )}
           </li>
         ))}
       </ul>
-      {effects.some((line) => line.really) && (
-        <small className={styles.note}>This amount comes from the game's own rules; not yet seen in play.</small>
-      )}
       {impossible.length > 0 && (
         <div className="muted">
           {neverHappens}:
@@ -88,21 +79,21 @@ export function EffectLines({ effects, never }: EffectLinesProps) {
 export function InVain({ lines }: { lines: EffectLine[] }) {
   return (
     <>
-      The game's text says “
+      The game's text also says “
       {lines.map(({ text }, index) => (
         <Fragment key={index}>
           {index > 0 && (isHeading(lines[index - 1]) ? " " : ", ")}
           <GameText text={text} />
         </Fragment>
       ))}
-      ”; its data has no such effect.
+      ”, but its data has no such effect.
     </>
   );
 }
 
 const isHeading = ({ text }: EffectLine) => text.at(-1)?.text?.endsWith(":");
 
-/** What a line says, with the right amount instead of a wrong one, or behind the words that leave it open. */
+/** What a line says, with the right amount instead of a wrong one, or behind the words that leave it open. The foot of the page says where it comes from: AboutAmounts. */
 export function RightLine({ line: { text, really } }: { line: EffectLine }) {
   if (!really) return <GameText text={text} />;
   const amount = withMinus(really.amount);

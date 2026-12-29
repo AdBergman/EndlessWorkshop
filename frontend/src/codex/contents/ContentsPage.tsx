@@ -20,7 +20,7 @@ const KindList = lazy(async () => ({ default: (await import("./KindList")).KindL
 
 /** The way into the Codex: a search over everything, and below it the contents, what the search finds, or the list of a kind. */
 export default function ContentsPage() {
-  const { params, adjust } = useAddress();
+  const { params, adjust, filterBy } = useAddress();
   const typed = params.get("q") ?? "";
   const kind = params.get("kind");
   const asked = askedFor(params);
@@ -38,7 +38,7 @@ export default function ContentsPage() {
   // Without words the list of the Units is that of their own page. Whoever takes the words away wants other words first.
   const type = (q: string) => {
     setEntered(undefined);
-    adjust({ q, all: null, kind: elsewhere && !q ? null : kind });
+    filterBy({ q, all: null, kind: elsewhere && !q ? null : kind });
   };
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key === "Enter" && event.target instanceof HTMLInputElement) setEntered(question);

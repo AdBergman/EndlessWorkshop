@@ -2,6 +2,7 @@ import { flushSync } from "react-dom";
 import { titleOf } from "@/app/titles";
 import { useAddress } from "@/app/useAddress";
 import { TabTitle } from "@/components/Seo/TabTitle";
+import { Amounts } from "@/game/AboutAmounts";
 import type { HeroesAnswer } from "@/game/heroTypes";
 import { NothingFound, type ListTab } from "@/game/NothingFound";
 import type { Ref } from "@/game/types";
@@ -9,6 +10,7 @@ import { DataTable } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { Explained } from "@/parts/HowItWorks";
 import { TakeAlong } from "@/parts/TakeAlong";
+import { sorted, sortingFrom } from "@/parts/sorted";
 import { phone, useMedia } from "@/parts/useMedia";
 import { bringIntoView } from "./bringIntoView";
 import { EveryClass } from "./EveryClass";
@@ -32,7 +34,7 @@ interface SkillsProps {
 /** What to learn: the tree of one class of one faction, or a table of all that some heroes can learn. */
 export function Skills({ answer, isThere, tabs }: SkillsProps) {
   const { classes, skills } = answer;
-  const { params, go } = useAddress();
+  const { params, go, adjust } = useAddress();
   const { faction, heroClass, learners, all, result } = skillsFor(answer, params);
   const onPhone = useMedia(phone);
 
@@ -41,15 +43,21 @@ export function Skills({ answer, isThere, tabs }: SkillsProps) {
   // The tree has no room for what others learn. The table says who does.
   const isTree = faction && heroClass && found.length > 0 && onlyOutside.length === 0;
 
+  const needs = { all, onJump: jumpTo, onByLevel: () => adjust({ sort: null }) };
+  const asked = sortingFrom(params.get("sort"));
+  // An address can ask for a column that is not there.
+  const sorting = skillColumns(needs).some(({ id, sortValue }) => id === asked?.column && sortValue) ? asked : undefined;
+  const rows = sorted(found, skillColumns(needs), sorting ?? { column: "level", down: false });
+
   const question = params.get("q") ?? "";
   const openKey = params.get("open") ?? undefined;
   const opened = skills.find(({ ref }) => ref.key === openKey);
   /** To another skill, also to one that the search hides. */
-  const jumpTo = ({ key }: Ref) => {
+  function jumpTo({ key }: Ref) {
     const isHidden = !found.some(({ ref }) => ref.key === key);
     flushSync(() => go({ open: key, ...(isHidden && { q: null }) }));
     bringIntoView(document.getElementById(key));
-  };
+  }
 
   const nothing = question ? (
     <NothingFound one="skill" question={question} tabs={tabs} />
@@ -67,7 +75,7 @@ export function Skills({ answer, isThere, tabs }: SkillsProps) {
       who={whoInWords(faction, heroClass)}
       result={isThere ? result : undefined}
       tabs={tabs}
-      whole={<TakeAlong name="skills" table="Skills" rows={() => skillRows(byLevel(found, levels))} />}
+      whole={<TakeAlong name="skills" table="Skills" rows={() => skillRows(rows)} />}
     >
       {opened && <TabTitle title={titleOf(opened)} />}
       {isTree ? (
@@ -79,13 +87,11 @@ export function Skills({ answer, isThere, tabs }: SkillsProps) {
       ) : (
         <DataTable
           label="Skills"
-          hideTitles={onPhone}
-          columns={skillColumns({ all, first: found.find(({ level }) => level === levels[0]), onJump: jumpTo })}
-          rows={found}
-          groups={levels.map((level) => {
-            const rows = found.filter((skill) => skill.level === level);
-            return { id: placeOfLevel(level), rows, heading: <GroupHeading title={levelInWords(level)} amount={rows.length} /> };
-          })}
+          columns={skillColumns({ ...needs, first: rows[0], onByLevel: sorting && needs.onByLevel })}
+          rows={rows}
+          groups={sorting ? undefined : levels.map((level) => groupOf(level, rows))}
+          sorting={sorting}
+          onSort={(sort) => adjust({ sort })}
           rowKey={(skill) => skill.ref.key}
           hasKeys
           openKey={openKey}
@@ -95,13 +101,17 @@ export function Skills({ answer, isThere, tabs }: SkillsProps) {
       {isThere && (
         <Explained id="skills" title="How skills work">
           <HowSkillsWork heroClass={classes.find(({ name }) => name === heroClass)} />
+          <Amounts things={skills} />
         </Explained>
       )}
     </SkillFilters>
   );
 }
 
-const byLevel = (skills: LearnedSkill[], levels: number[]) => levels.flatMap((level) => skills.filter((skill) => skill.level === level));
+function groupOf(level: number, skills: LearnedSkill[]) {
+  const rows = skills.filter((skill) => skill.level === level);
+  return { id: placeOfLevel(level), rows, heading: <GroupHeading title={levelInWords(level)} amount={rows.length} /> };
+}
 
 /** On a phone the levels stand under each other. */
 const LevelLinks = ({ levels }: { levels: number[] }) => (

@@ -60,7 +60,7 @@ export function Research(props: ResearchProps) {
   const { tabs, isThere, technologies, priceLists, eras, factions, filters, ask, plan, openKey, opened, notice, onOpen } = props;
   const { q, faction, question } = filters;
   const helps = question && nameOfYield(question.kind);
-  const { adjust, go, place, params } = useAddress();
+  const { adjust, go, place, params, filterBy } = useAddress();
   const onPhone = useMedia(phone);
   const [game] = useMyGame();
   // The table stands without them. They have the pictures of the units.
@@ -72,7 +72,7 @@ export function Research(props: ResearchProps) {
   const myPlace = place || (game.era ? `#${placeOfEra(game.era)}` : "");
   const filter = (changes: AddressChanges) => {
     const isChosen = Object.entries(changes).some(([name, value]) => name !== "q" && value);
-    adjust(changes, placeOnTop() || (onPhone && isChosen ? myPlace : ""));
+    filterBy(changes, placeOnTop() || (onPhone && isChosen ? myPlace : ""));
   };
 
   const result = findTechnologies(technologies, filters);
@@ -212,7 +212,7 @@ function ToEra({ eras }: { eras: number[] }) {
 
 /** Whoever has said which faction they play plans for it at once. */
 function ToPlan() {
-  const { adjust } = useAddress();
+  const { filterBy } = useAddress();
   const [{ faction }] = useMyGame();
   if (!faction) {
     return (
@@ -222,7 +222,7 @@ function ToPlan() {
     );
   }
   return (
-    <button className="link" onClick={() => thenToCount(() => adjust({ faction: faction.key }))}>
+    <button className="link" onClick={() => thenToCount(() => filterBy({ faction: faction.key }))}>
       Plan for the {faction.name}
     </button>
   );

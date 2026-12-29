@@ -16,13 +16,22 @@ interface Needs {
 
 export function kindColumns({ rows, onOpen, byKey }: Needs): Column<KindRow>[] {
   const has = (value: (row: KindRow) => unknown) => rows.some((row) => value(row) !== undefined);
+  const isPlain = !rows.some(({ ref }) => iconOf(ref.key));
   const columns: (Column<KindRow> | false)[] = [
     {
       id: "name",
       title: "Name",
       sortValue: ({ ref }) => ref.name,
       wraps: 165,
-      cell: (row) => <RowName name={row.ref.name} icon={iconOf(row.ref.key)} note={byKey.has(row.ref.key) && <Key of={row.ref.key} />} onOpen={() => onOpen(row)} />,
+      cell: (row) => (
+        <RowName
+          name={row.ref.name}
+          icon={iconOf(row.ref.key)}
+          isPlain={isPlain}
+          note={byKey.has(row.ref.key) && <Key of={row.ref.key} />}
+          onOpen={() => onOpen(row)}
+        />
+      ),
     },
     has(({ points }) => points) && {
       id: "points",
@@ -59,6 +68,8 @@ export function kindColumns({ rows, onOpen, byKey }: Needs): Column<KindRow>[] {
       wraps: 185,
       sortValue: ({ faction, from }) => faction?.name ?? from?.[0].name,
       cell: (row) => <WhereFrom {...row} />,
+      // Its details say what the game's files have, and what not.
+      unknown: ({ faction, from, origin }) => (origin && !faction && !from ? "Not known" : undefined),
     },
   ];
   return columns.filter((column) => column !== false);

@@ -1,13 +1,18 @@
 import type { Active } from "./types";
 
-/** "once in a battle; up to 3 tiles away; hits 7 tiles". `who` uses it. */
-export function activeInWords({ use, range, around, tiles }: Active, who: "Hero" | "Unit" = "Hero"): string {
+type User = "Hero" | "Unit";
+
+/** "once in a battle, up to 3 tiles away, hits 7 tiles". `who` uses it. */
+export const activeInWords = (active: Active, who?: User): string => activeFacts(active, who).join(", ");
+
+/** The same, each for a line of its own: when it can be used, how far away, and how much it hits. */
+export function activeFacts({ use, range, around, tiles }: Active, who: User = "Hero"): string[] {
   const isAroundIt = range === 0 && around;
   return [
-    `${use.charAt(0).toLowerCase()}${use.slice(1)}`,
+    `${use.charAt(0).toLowerCase()}${use.slice(1)}`.replaceAll("; ", ", "),
     isAroundIt ? `around the ${who}, up to 1 tile away` : rangeInWords(range, who),
     ...(isAroundIt || tiles === 1 ? [] : [tiles === null ? "how many tiles it hits is not known" : `hits ${tiles} tiles`]),
-  ].join("; ");
+  ];
 }
 
 function rangeInWords(range: number | undefined, who: string): string {

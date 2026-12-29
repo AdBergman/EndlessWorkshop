@@ -34,12 +34,12 @@ interface SkillFiltersProps {
 /** The page with its title and its filters: with a faction and a class it shows a tree. */
 export function SkillFilters({ answer, all, faction, heroClass, who, result, tabs, whole, children }: SkillFiltersProps) {
   const { heroes, classes } = answer;
-  const { params, go, adjust } = useAddress();
+  const { params, go, filterBy } = useAddress();
   const q = params.get("q") ?? "";
   /** Other skills. The one that was open, and whose they were, belong to those before. */
-  const choose = (changes: AddressChanges) => adjust({ hero: null, open: null, ...changes });
+  const choose = (changes: AddressChanges) => filterBy({ hero: null, open: null, ...changes });
   // An open skill that comes back while somebody types would take the keyboard.
-  const searchFor = (question: string | null | undefined) => adjust({ q: question, open: null });
+  const searchFor = (question: string | null | undefined) => filterBy({ q: question, open: null });
 
   const amountFor = (faction: string, heroClass: string) => {
     const own = skillsOf(heroesOf(heroes, faction, heroClass), answer);
@@ -76,7 +76,7 @@ export function SkillFilters({ answer, all, faction, heroClass, who, result, tab
         </>
       }
       onChange={(changes) => ("q" in changes ? searchFor(changes.q) : choose(changes))}
-      onReset={() => choose({ q: null, faction: null, class: null })}
+      onReset={() => choose({ q: null, faction: null, class: null, sort: null })}
       whole={
         <>
           {result && <TreeChoice heroes={heroes} isTree={!!faction && !!heroClass} onChoose={choose} />}

@@ -1,17 +1,33 @@
 import { useEffect, useRef, useState } from "react";
 import { forgetFailed, load } from "@/game/load";
+import type { Named } from "@/game/named";
 import type { SearchAnswer } from "@/game/types";
+import type { allFound } from "./allFound";
 
 /** A letter alone finds nothing, on the server too. */
 export const fewestLetters = 2;
 const pauseAfterALetter = 80;
 
-export const ask = (question: string) => load<SearchAnswer>(`/search?${new URLSearchParams({ q: question })}`);
+/** What was found for the question `q`. The faction that a reader plays changes where it leads. */
+interface Answered {
+  q: string;
+  foundFor: (mine?: Named) => ReturnType<typeof allFound>;
+}
+
+/** The pages of the site and all that they answer to are many words. They come when the search is opened, and not with every page. */
+const loadList = () => import("./allFound");
+export const prepareSearch = () => void loadList().catch(() => undefined); // Whoever asks hears of it.
+
+export async function ask(question: string): Promise<Answered> {
+  const answer = await load<SearchAnswer>(`/search?${new URLSearchParams({ q: question })}`);
+  const { allFound } = await loadList();
+  return { q: answer.q, foundFor: (mine) => allFound(answer, mine) };
+}
 
 interface Shown {
   /** Which question this is the answer to, counted from the first. */
   number: number;
-  answer?: SearchAnswer;
+  answer?: Answered;
   error?: unknown;
 }
 

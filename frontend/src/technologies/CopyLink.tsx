@@ -77,5 +77,5 @@ export function CopyLink({ plan }: { plan: Plan }) {
 function whatItOpens(shared: Plan, now: Plan): string {
   if (shared.id !== now.id) return `It opens “${shared.name}”, not the plan you see now.`;
   if (contentOf(shared) !== contentOf(now)) return "It opens the plan as it was before you changed it: copy it again for the new one.";
-  return "It keeps this order; later changes need a new link.";
+  return "It keeps this order. Later changes need a new link.";
 }

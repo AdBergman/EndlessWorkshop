@@ -1,6 +1,7 @@
 import { useMemo, type CSSProperties } from "react";
 import { Navigate } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
+import { Amounts } from "@/game/AboutAmounts";
 import { Answer } from "@/game/Answer";
 import { readEra } from "@/game/eras";
 import { factionColor } from "@/game/factionColor";
@@ -54,7 +55,7 @@ function Units() {
   const answer = useAnswer<UnitsAnswer>("/units");
   const { classes, criticalDamagePercent, veterancy, ...data } = answer ?? nothingYet;
   const units = useMemo(() => inLines(withPaths(data.units)), [data.units]);
-  const { params, addressWith, go, adjust } = useAddress();
+  const { params, addressWith, go, adjust, filterBy } = useAddress();
   const [{ era: myEra }] = useMyGame();
   const [pickedKeys, changePicked] = useKept("units.compared", readKeys);
 
@@ -155,7 +156,7 @@ function Units() {
             pickedKeys={picked.map(({ ref }) => ref.key)}
             empty={
               answer ? (
-                <NothingFound one="unit" question={q} onWithoutFilters={isHidden ? () => adjust({ ...noFilters, q }) : undefined} />
+                <NothingFound one="unit" question={q} onWithoutFilters={isHidden ? () => filterBy({ ...noFilters, q }) : undefined} />
               ) : (
                 "Loading units"
               )
@@ -174,6 +175,7 @@ function Units() {
         {answer && (
           <Explained id="fight" title="How a fight works">
             <HowAFightWorks fight={answer.fight} criticalDamagePercent={criticalDamagePercent} units={units} onAgainst={showWhoIsGoodAgainst} />
+            <Amounts things={answer.abilities} />
           </Explained>
         )}
       </UnitFilters>

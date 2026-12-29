@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
+import { Amounts } from "@/game/AboutAmounts";
 import type { EquipmentAnswer } from "@/game/equipmentTypes";
 import type { Hero, HeroesAnswer } from "@/game/heroTypes";
 import { LinesInRow } from "@/game/LinesInRow";
@@ -42,7 +43,7 @@ interface EquipmentProps {
 /** Whom to give an item to, where to find it, and whether to sell it. */
 export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProps) {
   const { heroes, attributes } = heroesAnswer;
-  const { params, adjust } = useAddress();
+  const { params, adjust, filterBy } = useAddress();
   const answer = useAnswer<EquipmentAnswer>("/equipment");
   const onPhone = useMedia(phone);
   const { loot, rules, items: raw } = answer ?? nothingYet;
@@ -57,7 +58,7 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
   const question = params.get("q") ?? "";
   const isHidden = findWith(new URLSearchParams({ q: question })).length > 0;
   // A faction hides nothing, so it stays.
-  const withoutFilters = () => adjust({ ...noItemFilters, q: question, faction: params.get("faction") });
+  const withoutFilters = () => filterBy({ ...noItemFilters, q: question, faction: params.get("faction") });
 
   // Pets are only a look, so they stay folded. Whoever asks for them or follows a link still finds them.
   const [areUnfolded, areWanted] = [params.has("pets"), params.has("q") || params.get("type") === "pet" || shown?.type === "pet"];
@@ -67,12 +68,13 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
   const sorting = sortingFrom(params.get("sort"));
   const groupsOf = (some: KnownItem[]) => groupsOfItems(some, faction);
   const ofOthers = groupsOf(result.found).find(({ type }) => !type)?.items ?? [];
+  const saidOf = (item: KnownItem) => (sorting || ofOthers.includes(item) ? undefined : shared.get(item.type));
   const columns = itemColumns({
     shown: result.found,
     attributes,
     faction,
     loot,
-    saidOf: (item) => (sorting || ofOthers.includes(item) ? undefined : shared.get(item.type)),
+    saidOf,
     foundIn: result.foundIn,
     onPhone,
     onByType: sorting && (() => adjust({ sort: null })),
@@ -148,6 +150,7 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
                     attributes={attributes}
                     loot={loot}
                     faction={faction}
+                    inHeading={saidOf(shown)}
                     outsideFilters={!result.found.includes(shown)}
                   />
                 )}
@@ -166,13 +169,14 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
       {isReady && (
         <Explained id="equipment" title="How equipment works">
           <HowEquipmentWorks rules={rules} />
+          <Amounts things={items.flatMap(({ does }) => does)} />
         </Explained>
       )}
     </ItemFilters>
   );
 }
 
-/** "for Defenders only; most start with Short Sword". */
+/** "for Defenders only, most start with Short Sword". */
 function ForWhom({ type, items, heroes }: ItemGroup & { heroes: Hero[] }) {
   const { addressWith } = useAddress();
   const first = items.find((item) => item.type === type)!;
@@ -182,7 +186,7 @@ function ForWhom({ type, items, heroes }: ItemGroup & { heroes: Hero[] }) {
       for {first.heroClass ? `${plural(first.heroClass)} only` : "every class"}
       {first.heroClass && start && (
         <>
-          ; most start with <Link to={addressWith({ open: start.ref.key })}>{start.ref.name}</Link>
+          , most start with <Link to={addressWith({ open: start.ref.key })}>{start.ref.name}</Link>
         </>
       )}
     </>
@@ -203,5 +207,5 @@ function aboutPets(pets: KnownItem[]): string | undefined {
     ({ sale, does, bonus, sources }) =>
       !sale && does.length === 0 && Object.keys(bonus).length === 0 && sources.every(({ way }) => way === "profile"),
   );
-  return areOnlyALook ? "only a look, from your player profile; they cannot be sold" : undefined;
+  return areOnlyALook ? "only a look from your player profile, and they cannot be sold" : undefined;
 }

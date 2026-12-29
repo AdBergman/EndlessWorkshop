@@ -53,7 +53,7 @@ const views = ["districts", "resources", "neighbours", "approval"] as const;
 function Cities() {
   const cities = useAnswer<CitiesAnswer>("/cities");
   const info = useAnswer<InfoAnswer>("/info");
-  const { params, adjust, addressWith } = useAddress();
+  const { params, addressWith } = useAddress();
   const view = views.find((one) => one === params.get("view"));
   const isOfMinor = !view && params.get("faction") === ofMinorFactions;
   const minor = useExtraOrFailure<FactionsAnswer>(isOfMinor ? "/factions" : undefined);
@@ -217,14 +217,14 @@ interface EmptyProps {
 }
 
 function Empty({ answer: { improvements, districts, resources }, player, filters: { q, faction, era, helps }, tabs }: EmptyProps) {
-  const { params, adjust } = useAddress();
+  const { params, filterBy } = useAddress();
   const { one } = tabs.find(({ current }) => current)!;
   if (!q && helps) {
     return (
       <>
         {/* Asked what helps, the first list has everything. */}
         {one === "improvement" ? "Nothing" : `No ${one}`} {faction ? `the ${faction.name}` : "a City"} can have{era && ` by Era ${era}`} helps with {nameOfYield(helps)}.{" "}
-        {era && <button onClick={() => thenToCount(() => adjust({ era: null }))}>Show later Eras</button>}
+        {era && <button onClick={() => thenToCount(() => filterBy({ era: null }))}>Show later Eras</button>}
       </>
     );
   }
@@ -236,6 +236,6 @@ function Empty({ answer: { improvements, districts, resources }, player, filters
       : view === "districts"
         ? findDistricts(districts, all, player)
         : findImprovements(improvements, all, player);
-  const withoutFilters = () => adjust({ faction: null, era: null, helps: null });
+  const withoutFilters = () => filterBy({ faction: null, era: null, helps: null });
   return <NothingFound one={one} question={q} tabs={tabs} onWithoutFilters={found.length > 0 ? withoutFilters : undefined} />;
 }

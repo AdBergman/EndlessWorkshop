@@ -24,7 +24,7 @@ type Row = City & { of: EmpireName; ref: { key: string; name: string } };
 /** Every City as it was at the end of the game. */
 export function Cities({ report, names, you, factions, frame }: TabProps) {
   const step = useStep();
-  const { params, adjust } = step;
+  const { params, adjust, filterBy } = step;
   const onPhone = useMedia(phone);
   const cities = report.cities.map((city): Row => ({ ...city, of: names.get(city.empire)!, ref: { key: city.id, name: city.name ?? "City" } }));
   const opened = useOpenedAt(step, cities);
@@ -73,7 +73,7 @@ export function Cities({ report, names, you, factions, frame }: TabProps) {
           </div>
         )
       }
-      onReset={() => adjust({ whose: null, by: null })}
+      onReset={() => filterBy({ whose: null, by: null })}
       whole={<TakeAlong name="cities" table={table} withoutKeys />}
     >
       <DataTable
