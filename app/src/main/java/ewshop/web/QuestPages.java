@@ -48,10 +48,9 @@ class QuestPages {
         headings = new QuestHeadings(all);
     }
 
-    /** Not a permanent redirect: a browser would remember it, but the next version of the game can have another answer. */
     @GetMapping(path = {"/quests", "/quests/"}, params = {"quest", "quest!="})
-    String openFromTheList(@RequestParam String quest, @RequestParam(defaultValue = "") String mode) {
-        return "redirect:" + addressOf(old.find(quest).map(Ref::key).orElse(quest), mode);
+    ModelAndView openFromTheList(@RequestParam String quest, @RequestParam(defaultValue = "") String mode) {
+        return ShortRedirect.to(addressOf(old.find(quest).map(Ref::key).orElse(quest), mode));
     }
 
     @GetMapping({"/quests/events", "/quests/events/"})
@@ -75,7 +74,7 @@ class QuestPages {
             Heading heading = headings.of(quest);
             return new PageHead(heading.title(), Optional.of(heading.description()), Optional.of(addressOf(key, "")), quest.reachable()).in(FILE, request);
         }
-        return old.find(key).map(today -> new ModelAndView("redirect:" + addressOf(today.key(), mode)))
+        return old.find(key).map(today -> ShortRedirect.to(addressOf(today.key(), mode)))
                 .orElseGet(() -> PageHead.nothingHere("No such quest", FILE, request));
     }
 
