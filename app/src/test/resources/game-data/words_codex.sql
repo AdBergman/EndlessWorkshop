@@ -12,6 +12,7 @@ INSERT INTO codex_thing VALUES
     ('UnitStatusDefinition_Battle/Status_Dazzled.json',    'status',           'Dazzled',      NULL),
     ('UnitStatusDefinition_Battle/Status_Dazzled_2.json',  'status',           'Dazzled, badly', NULL),
     ('UnitStatusDefinition_Battle/Status_Shaded.json',     'status',           'Shaded',       NULL),
+    ('UnitStatusDefinition_Battle/Status_Long_Stride.json', 'status',          'Long Stride',  NULL),
     ('StatusDefinition/Status_Night_Shift.json',           'status',           'Night Shift',  'Somebody has to.'),
     ('StatusDefinition/Status_Forgotten.json',             'status',           'Forgotten',    'Nobody remembers.'),
     ('StatusDefinition/Status_Rumour.json',                'status',           'Rumour',       NULL),

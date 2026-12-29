@@ -101,7 +101,7 @@ export const codex: CodexAnswer = {
     },
     {
       "kind": "status",
-      "count": 10
+      "count": 11
     },
     {
       "kind": "technology",

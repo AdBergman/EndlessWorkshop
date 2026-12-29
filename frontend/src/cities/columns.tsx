@@ -14,11 +14,12 @@ import { sortingFrom } from "@/parts/sorted";
 import { BuildingName } from "./BuildingName";
 import { eraOf, type Entry, type Filters } from "./cityList";
 import { ComesWith } from "./ComesWith";
-import { builderOf } from "./districtRules";
+import { builderInShort } from "./districtRules";
 import { iconOfResource } from "./look";
 import { boosterOf } from "./resourceList";
 import { RowLines } from "./RowLines";
 import { Versions } from "./Versions";
+import { WhereBuilt } from "./WhereBuilt";
 import { limitSaid } from "./words";
 import styles from "./columns.module.css";
 
@@ -81,6 +82,7 @@ export function columnsOf({ factions, player, helps, plan, onOpen }: ColumnNeeds
         <>
           <RowLines lines={lines} isAsked={helps !== undefined} nothing={givesAnything(building) || district ? nothingFor(faction) : undefined} />
           <Versions of={building} versions={versions} />
+          <WhereBuilt district={district} />
         </>
       );
     },
@@ -128,13 +130,16 @@ export function columnsOf({ factions, player, helps, plan, onOpen }: ColumnNeeds
     foldsInto: "name",
     place: "text",
     className: styles.with,
-    cell: ({ entry }) =>
-      entry && (
-        // On a phone the Era says when it comes, and only what has none says how.
-        <div className={eraOf(entry, faction) ? styles.hasEra : undefined}>
-          <ComesWith building={entry.building} faction={faction} plan={plan} builtBy={entry.district && builderOf(entry.district)} />
+    cell({ entry }) {
+      if (!entry) return undefined;
+      const builtBy = entry.district && builderInShort(entry.district).who;
+      return (
+        // On a phone the Era says when it comes, and only what has none, or what no City builds, says how.
+        <div className={eraOf(entry, faction) && !builtBy ? styles.hasEra : undefined}>
+          <ComesWith building={entry.building} faction={faction} plan={plan} builtBy={builtBy} />
         </div>
-      ),
+      );
+    },
   };
   const era: Column<Row> = {
     id: "era",

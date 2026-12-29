@@ -2,6 +2,11 @@
   white-space: pre-line;
 }
 
+/* A line never ends between a picture and its word: browsers may end one behind every picture, but not where a box forbids it. */
+.beforeItsWord {
+  white-space: nowrap;
+}
+
 .effects {
   list-style: none;
   line-height: 1.5;

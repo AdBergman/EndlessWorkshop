@@ -56,6 +56,17 @@ export const effects: EffectsAnswer = {
     {
       "ref": {
         "kind": "status",
+        "key": "Status_Long_Stride",
+        "name": "Long Stride"
+      },
+      "group": "battleStatus",
+      "who": {
+        "ability": 1
+      }
+    },
+    {
+      "ref": {
+        "kind": "status",
         "key": "Status_Shaded",
         "name": "Shaded"
       },
@@ -242,6 +253,9 @@ export const effects: EffectsAnswer = {
             }
           ]
         }
+      ],
+      "does": [
+        "givesStatus"
       ],
       "origin": "nothing"
     },
