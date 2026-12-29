@@ -57,6 +57,7 @@ export function districtColumns({ helps, player, ...needs }: ColumnNeeds): Colum
     {
       id: "price",
       title: "Price",
+      numeric: true,
       lowestFirst: true,
       wraps: 125,
       place: "text",

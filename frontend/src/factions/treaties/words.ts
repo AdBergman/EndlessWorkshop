@@ -46,7 +46,7 @@ export function withoutStart(text: Text, start: string): Text {
   return withCapital(rest);
 }
 
-const isFree = ({ highest }: TreatyPrice) => highest === 0;
+export const isFree = ({ highest }: TreatyPrice) => highest === 0;
 
 /** "150 at opinion 100, free at −100", the higher first. Nothing for a price that no opinion changes. */
 export function endsOfPrice(price: TreatyPrice, lowestOpinion: number, highestOpinion: number): string | undefined {

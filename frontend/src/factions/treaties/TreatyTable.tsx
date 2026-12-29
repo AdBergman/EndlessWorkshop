@@ -1,17 +1,17 @@
-import { use, type ReactNode } from "react";
-import type { Treaty } from "@/game/factionTypes";
+import type { ReactNode } from "react";
+import type { Treaty, TreatyPrice } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { LinesInRow } from "@/game/LinesInRow";
 import { useMyGame } from "@/game/myGame";
+import { ShortPrice } from "@/game/ShortPrice";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { RowName } from "@/parts/RowName";
-import { TitleIsUnseen } from "@/parts/titleIsUnseen";
 import { phone, useMedia } from "@/parts/useMedia";
 import { treatyIcon } from "./treatyIcons";
 import { canBeDeclaredTo, groupsOf, whyNever } from "./treatyList";
 import { TreatyNeeds } from "./TreatyNeeds";
-import { alsoIn, howLong, pricesInWords, sharedStart, withoutStart, type PriceLine } from "./words";
+import { alsoIn, howLong, isFree, sharedStart, withoutStart } from "./words";
 import styles from "./TreatyTable.module.css";
 
 interface TreatyTableProps {
@@ -71,7 +71,7 @@ export function TreatyTable({ treaties, found, openKey, onOpen, opened, empty }:
   );
 }
 
-/** So wide the table has to be for two columns of prices. */
+/** So wide the table has to be for the column of the prices. */
 const roomForPrices = 1020;
 
 /** @param faction the one of the reader */
@@ -113,40 +113,30 @@ const columnsFor = (onOpen: (key: string) => void, faction?: { key: string }): C
     },
   },
   {
-    id: "propose",
-    title: "Propose",
-    wraps: 110,
+    id: "price",
+    title: "Price",
+    numeric: true,
     leavesBelow: roomForPrices,
     foldsInto: "needs",
     place: "value",
     className: styles.price,
-    cell: ({ treaty, isSaid }) => <Price price={pricesInWords(treaty).toPropose} isSaid={isSaid.free} />,
-  },
-  {
-    id: "revoke",
-    title: "Revoke",
-    wraps: 110,
-    leavesBelow: roomForPrices,
-    foldsInto: "needs",
-    place: "value",
-    className: styles.price,
-    cell: ({ treaty, isSaid }) => <Price price={pricesInWords(treaty).toRevoke} isSaid={isSaid.forever} />,
+    cell: ({ treaty: { toPropose, toRevoke }, isSaid }) => (
+      <>
+        <Price of="Propose" price={toPropose} isSaid={isSaid.free} />
+        {toRevoke ? (
+          <Price of="Revoke" price={toRevoke} isSaid={isSaid.forever} />
+        ) : (
+          <div className={`muted ${isSaid.forever ? "heard" : ""}`}>Cannot be revoked</div>
+        )}
+      </>
+    ),
   },
 ];
 
-/** @param isSaid by the heading of the group. Then it is only for who hears the table or copies it, and under the title stands a dash. */
-function Price({ price: { label, amount }, isSaid }: { price: PriceLine; isSaid: boolean }) {
-  const isUnseen = use(TitleIsUnseen);
-  const words = (
-    <>
-      {label && isUnseen && <span className="muted">{label} </span>}
-      <span className={label ? undefined : "muted"}>{amount}</span>
-    </>
-  );
-  if (!isSaid) return words;
-  return (
-    <span className={isUnseen ? "heard" : styles.dash}>
-      <span className={isUnseen ? undefined : "heard"}>{words}</span>
-    </span>
-  );
-}
+/** "Propose 10 [sign]". Where the heading of the group says it, it is only for who hears the table or copies it. */
+const Price = ({ of, price, isSaid }: { of: string; price: TreatyPrice; isSaid: boolean }) => (
+  <div className={isSaid ? "heard" : undefined}>
+    <span className="muted">{of} </span>
+    {isFree(price) ? "Free" : <ShortPrice costs={[{ currency: price.paidIn, amount: price.base }]} />}
+  </div>
+);

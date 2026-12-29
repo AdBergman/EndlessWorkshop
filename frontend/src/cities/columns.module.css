@@ -15,12 +15,35 @@ td.gives {
   width: 30%;
 }
 
-td.industry {
-  font-weight: 600;
+:is(.price, .era) {
+  width: 1%;
 }
 
-:is(.industry, .resources, .era, .market) {
-  width: 1%;
+/* What is paid besides the Industry hangs out at its right, so the amounts of Industry stand under each other, with the title over them. */
+@media (min-width: 851px) {
+  .aligned {
+    --besides: 52px;
+    display: inline-grid;
+    grid-template-columns: auto var(--besides);
+    justify-items: end;
+  }
+
+  .aligned > :first-child {
+    grid-area: 1 / 1;
+  }
+
+  .aligned > :not(:first-child) {
+    grid-column: 2;
+  }
+
+  thead tr > .inIndustry {
+    padding-right: calc(52px + var(--air));
+  }
+
+  /* Not one price with the one before it. */
+  tr > .price + .price {
+    padding-left: 32px;
+  }
 }
 
 .itself {
@@ -37,10 +60,6 @@ td.industry {
 
 [data-keys] :is(.itself, .neighbours) {
   width: 20%;
-}
-
-.resources {
-  text-align: right;
 }
 
 /* Under the name nobody sees the title of its column. */
@@ -84,7 +103,7 @@ td.industry {
 
 /* What it gives stands right under the name, and the numbers in one line below. */
 @media (max-width: 850px) {
-  tr > [data-title]:is(.name, .gives, .itself, .neighbours, .price, .use, .extractor, .market, .industry, .resources, .era, .with) {
+  tr > [data-title]:is(.name, .gives, .itself, .neighbours, .price, .use, .era, .with) {
     width: auto;
   }
 
@@ -97,30 +116,22 @@ td.industry {
     padding-left: 44px;
   }
 
-  tr > [data-title]:is(.industry, .resources, .era, .price, .extractor, .market) {
+  tr > [data-title]:is(.era, .price) {
     order: 2;
     padding-right: 14px;
     font-size: inherit;
     text-align: left;
   }
 
-  tr > [data-title]:is(.industry, .price, .extractor, .market) {
-    flex: 0 1 auto;
-    padding-left: 44px;
-  }
-
-  /* Without a price in Industry the other one stands in its place. */
-  tr > [data-title].industry:empty {
-    display: none;
-  }
-
-  tr > .industry:empty + [data-title].resources {
-    padding-left: 44px;
-  }
-
   /* A long price takes several lines and leaves the Era its place. */
   tr > [data-title].price {
     flex: 1 1 0;
+    padding-left: 44px;
+  }
+
+  /* Two prices, two lines. */
+  tr > [data-title].price:is(:has(+ .price), .price + *) {
+    flex-basis: 100%;
   }
 
   tr > [data-title].era {
@@ -128,13 +139,8 @@ td.industry {
     padding-right: 0;
   }
 
-  .resources > div {
-    display: inline;
-    margin-right: 10px;
-  }
-
   /* Without its title a number says itself what it is. These words are no part of the table, so nobody copies them. */
-  tr > [data-title]:is(.era, .market, .extractor):not(:empty)::before {
+  tr > [data-title]:is(.era, .price):not(:empty)::before {
     content: attr(data-title) " ";
   }
 
@@ -146,12 +152,8 @@ td.industry {
     content: "Pays for ";
   }
 
-  tr > [data-title].industry:not(:has(span), :empty)::after {
-    content: " " attr(data-title);
-  }
-
-  /* One without a fixed Era has no number there. */
-  tr > [data-title].era:has(.onlyWide)::before {
+  /* One without a fixed Era has no number there, and one without a price has none either. */
+  tr > [data-title]:is(.era, .price):has(.onlyWide)::before {
     content: none;
   }
 

@@ -5,9 +5,10 @@ import { linesOf, neighbourLinesOf, ranks, rowLine } from "@/game/buildings/line
 import type { District } from "@/game/cityTypes";
 import { emblemOf } from "@/game/emblems";
 import { forWhom } from "@/game/forWhom";
-import { GameText } from "@/game/GameText";
-import { isHelping, nameOfYield, pictureOf } from "@/game/helpsWith";
+import { isHelping } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
+import { science } from "@/game/price";
+import { ShortPrice } from "@/game/ShortPrice";
 import { ThingLink } from "@/game/ThingLink";
 import type { ApprovalAction, ApprovalFromTechnology, ApprovalFromTrait, EffectLine, Ref } from "@/game/types";
 import { NoFixedEra } from "@/game/NoFixedEra";
@@ -18,15 +19,16 @@ import { GroupHeading } from "@/parts/GroupHeading";
 import { Notes } from "@/parts/HowItWorks";
 import { RowName } from "@/parts/RowName";
 import { sorted } from "@/parts/sorted";
+import { TitleIsUnseen } from "@/parts/titleIsUnseen";
+import { phone, useMedia } from "@/parts/useMedia";
 import { BuildingName } from "../BuildingName";
 import { asDistrictEntry, eraOf, findImprovements, inOrder, traitsFor, type Entry } from "../cityList";
 import { improvementColumns, rowOf, sortingOf, type Row } from "../columns";
 import { iconOfResource } from "../look";
-import { findResources, pictureOfResource } from "../resourceList";
+import { findResources } from "../resourceList";
 import { RowLines } from "../RowLines";
 import { boosterInWords } from "../words";
 import columnStyles from "../columns.module.css";
-import styles from "./Approval.module.css";
 import { GainsOfAction, PriceOfAction, PricesOfStages } from "./byChoice";
 import { Folds } from "./Folds";
 import type { ApprovalProps } from "./HowApprovalWorks";
@@ -51,9 +53,9 @@ export function Raises(props: ApprovalProps) {
   const eraOfRow = (row: Giver) => eraWithout(row) ?? (row.entry && eraOf(row.entry, faction));
   // Nobody can say when something without a fixed Era comes, so it stays with what can be had.
   const isLater = (row: Giver) => era !== undefined && (eraOfRow(row) ?? 0) > era;
-  const industry = columns.find(({ id }) => id === "industry");
+  const price = columns.find(({ id }) => id === "price");
   // Next to amounts of Industry another price would seem to be the lowest.
-  const costsOther = (row: Giver) => sorting.column === "industry" && industry?.sortValue?.(row) === undefined;
+  const costsOther = (row: Giver) => sorting.column === "price" && price?.sortValue?.(row) === undefined;
   const group = (later: boolean, other: boolean) => {
     const its = rows.filter((row) => isLater(row) === later && costsOther(row) === other);
     const time = later ? `From Era ${era! + 1} on` : era && `By Era ${era}`;
@@ -63,20 +65,24 @@ export function Raises(props: ApprovalProps) {
   };
   const groups = [group(false, false), group(false, true), group(true, false), group(true, true)].filter((one) => one.rows.length > 0);
   const boosterRule = boosterInWords(answer.resourceRules);
+  const onPhone = useMedia(phone);
   return (
     <Section id="raises" title="Gains">
-      <DataTable
-        label="Gains"
-        columns={columns}
-        rows={rows}
-        groups={groups}
-        rowKey={({ key }) => key}
-        sorting={sorting}
-        onSort={(sort) => adjust({ sort })}
-        openKey={openKey}
-        opened={opened}
-        empty="Nothing that this faction can have."
-      />
+      {/* There the head has long gone off the screen, and no finger can ask a sign for its name. */}
+      <TitleIsUnseen value={onPhone}>
+        <DataTable
+          label="Gains"
+          columns={columns}
+          rows={rows}
+          groups={groups}
+          rowKey={({ key }) => key}
+          sorting={sorting}
+          onSort={(sort) => adjust({ sort })}
+          openKey={openKey}
+          opened={opened}
+          empty="Nothing that this faction can have."
+        />
+      </TitleIsUnseen>
       {boosterRule && rows.some(({ booster }) => booster) && (
         <Notes>
           <p>{boosterRule}</p>
@@ -163,15 +169,15 @@ function columnsOf({ approval, answer, factions, player, plan, onOpen }: Approva
       const lines = traits.flatMap((one) => one.lines).filter((line) => isHelping(line, helps));
       return <RowLines lines={[...lines.map((line) => rowLine(line, helps)), ...linesOf(entry.building, player, helps)]} isAsked />;
     },
-    resources({ entry, booster, technology, traits: [one] = [], action }) {
+    price({ entry, booster, technology, traits: [one] = [], action }) {
       if (action) return <PriceOfAction stances={action.stances} />;
       if (!entry && one?.first) return <PricesOfStages stages={one.first.stages} />;
       if (technology?.lowestPrice !== undefined) {
-        return <Amount before="from " number={technology.lowestPrice} icon={pictureOf("science")} name={nameOfYield("science")} />;
+        return <ShortPrice costs={[{ currency: science, amount: technology.lowestPrice }]} before="from " className={columnStyles.aligned} />;
       }
       const amount = answer.resourceRules.booster?.forEachCity;
       if (!booster || amount === undefined) return undefined;
-      return <Amount number={amount} icon={pictureOfResource(booster)} name={booster.ref.name} after=" per City" />;
+      return <ShortPrice costs={[{ currency: booster.ref, amount }]} after=" per City" />;
     },
     with({ entry, booster, traits: [one] = [], action }) {
       // Its extractor needs no technology, but a deposit, so nobody can say when.
@@ -203,23 +209,6 @@ function columnsOf({ approval, answer, factions, player, plan, onOpen }: Approva
 
 /** "Quest Forgotten Power". The first two words stay together, so that the narrow column has room for them and the name takes two lines. */
 const FromQuest = ({ quest }: { quest: Ref }) => <>Quest&nbsp;<ThingLink thing={quest} /></>;
-
-interface AmountProps {
-  before?: string;
-  number: number;
-  icon?: string;
-  name: string;
-  after?: string;
-}
-
-/** "from 245 Science", "10 Klax per City". The icon stands for the name, which is only heard. */
-const Amount = ({ before = "", number, icon, name, after }: AmountProps) => (
-  <span className={styles.amount}>
-    <GameText text={[{ text: `${before}${number.toLocaleString("en")} ` }, ...(icon ? [{ icon }] : [])]} />
-    <span className={icon && "heard"}>{name}</span>
-    {after}
-  </span>
-);
 
 /** What a row that is no building is sorted by. */
 function valueOf(row: Giver, column: string): string | number | undefined {

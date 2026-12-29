@@ -1,13 +1,12 @@
 import type { Player } from "@/game/buildings/forPlayer";
 import { linesOf, neighbourLinesOf } from "@/game/buildings/linesOf";
 import type { Building, Resource } from "@/game/cityTypes";
-import { Costs } from "@/game/Costs";
-import { nameOfYield } from "@/game/helpsWith";
 import type { Named } from "@/game/named";
 import { NoFixedEra } from "@/game/NoFixedEra";
 import type { OpenPlan } from "@/game/plan/usePlans";
-import { firstPrice, firstPriceInWords } from "@/game/price";
-import type { Cost, MajorFaction, YieldKind } from "@/game/types";
+import { firstPrice } from "@/game/price";
+import { ShortPrice } from "@/game/ShortPrice";
+import type { MajorFaction, YieldKind } from "@/game/types";
 import type { Column, Sorting } from "@/parts/DataTable";
 import { RowName } from "@/parts/RowName";
 import { sortingFrom } from "@/parts/sorted";
@@ -40,10 +39,6 @@ export interface ColumnNeeds {
   plan?: OpenPlan;
   onOpen: (thing: Named) => void;
 }
-
-/** A price in this stands in a column of its own, because every improvement has one. */
-const isIndustry = ({ currency }: Cost) => currency.key === "GameIndustry";
-const industryOf = ({ costs }: Building) => costs.find(isIndustry);
 
 /** Where there is something, but not for the faction. Without one a dash is enough. */
 export const nothingFor = (faction?: MajorFaction) => faction && `Nothing for the ${faction.name}`;
@@ -87,40 +82,21 @@ export function columnsOf({ factions, player, helps, plan, onOpen }: ColumnNeeds
       );
     },
   };
-  const industry: Column<Row> = {
-    id: "industry",
-    title: nameOfYield("industry"),
+  const price: Column<Row> = {
+    id: "price",
+    title: "Price",
     numeric: true,
     lowestFirst: true,
+    // On a phone up to four currencies take two lines.
+    wraps: 60,
     place: "value",
-    className: styles.industry,
+    className: `${styles.price} ${styles.inIndustry}`,
+    // Different currencies have no order, and every improvement costs Industry.
     sortValue: ({ entry }) => {
-      const cost = entry && industryOf(entry.building);
+      const cost = entry?.building.costs.find(({ currency }) => currency.key === "GameIndustry");
       return cost && firstPrice(cost).price;
     },
-    cell: ({ entry }) => {
-      const cost = entry && industryOf(entry.building);
-      if (!cost) return entry?.building.costs.length === 0 && noPrice;
-      const { from, price } = firstPrice(cost);
-      return (
-        <>
-          {from}
-          {price?.toLocaleString("en") ?? "By a rule"}
-        </>
-      );
-    },
-  };
-  const resources: Column<Row> = {
-    id: "resources",
-    title: "Resources",
-    place: "value",
-    className: styles.resources,
-    cell: ({ entry }) =>
-      entry?.building.costs
-        .filter((cost) => !isIndustry(cost))
-        .map((cost) => (
-          <div key={cost.currency.key}>{cost.amount === undefined ? firstPriceInWords(cost) : <Costs costs={[cost]} isShort />}</div>
-        )),
+    cell: ({ entry }) => entry && (entry.building.costs.length > 0 ? <ShortPrice costs={entry.building.costs} className={styles.aligned} /> : noPrice),
   };
   const comesWith: Column<Row> = {
     id: "with",
@@ -170,12 +146,12 @@ export function columnsOf({ factions, player, helps, plan, onOpen }: ColumnNeeds
     // Most rows have this one, so the others stand out.
     cell: ({ entry }) => entry && <span className={entry.building.limit === "onePerCity" ? "muted" : undefined}>{limitSaid(entry.building)}</span>,
   };
-  return { name, gives, industry, resources, comesWith, era, limit };
+  return { name, gives, price, comesWith, era, limit };
 }
 
 export function improvementColumns(needs: ColumnNeeds): Column<Row>[] {
-  const { name, gives, industry, resources, comesWith, era, limit } = columnsOf(needs);
-  return [name("Improvement"), gives, industry, resources, comesWith, era, limit];
+  const { name, gives, price, comesWith, era, limit } = columnsOf(needs);
+  return [name("Improvement"), gives, price, comesWith, era, limit];
 }
 
 /** By Era. Whoever asks what can be had by an Era finds the newest first, because most of the older ones are built by then. */

@@ -1,10 +1,10 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Costs } from "@/game/Costs";
 import { factionColor } from "@/game/factionColor";
 import { unitClassIcon } from "@/game/icons";
 import { NoFixedEra } from "@/game/NoFixedEra";
+import { ShortPrice } from "@/game/ShortPrice";
 import type { Ability, Ref } from "@/game/types";
-import { eraOf, priceAt, priceEra, stepInLine, strokesOf, type PathUnit } from "@/game/units/paths";
+import { eraOf, priceAt, priceEra, stepInLine, strokesOf, upgradeInWords, type PathUnit } from "@/game/units/paths";
 import type { Combat, Unit } from "@/game/unitTypes";
 import { critical, damage, unknown } from "@/game/unitWords";
 import { signed } from "@/game/words";
@@ -32,6 +32,9 @@ interface ColumnNeeds {
   onOpen: (unit: Ref) => void;
 }
 
+/** Of a table with upgrade lines. */
+export const aboutGrey = "A grey number is the same as one step before.";
+
 /** On a phone the numbers of these stand in the opened row. */
 const onlyWide = 641;
 
@@ -51,7 +54,13 @@ export function unitColumns({ abilities, gained, era, lines, saysFaction, onByLi
     sortValue: valueOf,
     cell: (unit) => {
       const before = lines && unit !== unit.line && unit.path.at(-2);
-      return before && valueOf(before) === valueOf(unit) ? <span className={styles.same}>{print(unit)}</span> : print(unit);
+      return before && valueOf(before) === valueOf(unit) ? (
+        <span className={styles.same} title={`The same as ${before.ref.name}`}>
+          {print(unit)}
+        </span>
+      ) : (
+        print(unit)
+      );
     },
     ...more,
   });
@@ -74,6 +83,7 @@ export function unitColumns({ abilities, gained, era, lines, saysFaction, onByLi
     {
       id: "name",
       title: "Unit",
+      hint: lines && aboutGrey,
       className: styles.name,
       beside: onByLine && (
         <button className={`link ${styles.byLine}`} onClick={onByLine}>
@@ -105,6 +115,7 @@ export function unitColumns({ abilities, gained, era, lines, saysFaction, onByLi
     fight("damage", "Damage", ({ damageMin, damageMax }) => damageMin + damageMax / 10000, damage, {
       gained: inPercent(gained.damage),
       leavesBelow: undefined,
+      className: gained.damage > 0 ? styles.fractions : undefined,
     }),
     fight("defense", "Defense", ({ defense }) => defense, undefined, { gained: gained.defense > 0 ? signed(gained.defense) : undefined }),
     fight("critical", "Critical", ({ criticalChance }) => criticalChance, critical),
@@ -130,7 +141,7 @@ export function unitColumns({ abilities, gained, era, lines, saysFaction, onByLi
       className: styles.price,
       numeric: true,
       leavesBelow: 336,
-      cell: (unit) => <Costs costs={priceAt(unit, priceEra(unit, era))} isShort />,
+      cell: (unit) => <ShortPrice costs={priceAt(unit, priceEra(unit, era))} purpose={upgradeInWords(unit)} />,
     },
     {
       id: "abilities",

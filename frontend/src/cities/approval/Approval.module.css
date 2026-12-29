@@ -59,11 +59,6 @@
 }
 
 /* A number and its icon stay together. */
-.amount,
-.amount span {
-  white-space: nowrap;
-}
-
 /* What is to be read under a table. */
 .under {
   padding: 10px 10px 0;

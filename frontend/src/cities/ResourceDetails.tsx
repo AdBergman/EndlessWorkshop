@@ -7,7 +7,7 @@ import { EffectLines, GameText } from "@/game/GameText";
 import type { Named } from "@/game/named";
 import { Facts, ForModders, NameAlone, OpenedList, OpenedSection, ValuesInFiles } from "@/game/Opened";
 import { ThingLink } from "@/game/ThingLink";
-import { RowSays, StandsAlone } from "@/parts/standsAlone";
+import { StandsAlone } from "@/parts/standsAlone";
 import { iconOfResource } from "./look";
 import { PaysFor } from "./PaysFor";
 import { boosterOf } from "./resourceList";
@@ -27,7 +27,6 @@ export function ResourceDetails({ resource, answer, player, outsideFilters, onOp
   const { ref, group, text, marketPrice, booster, extractor, givenBy, usedBy } = resource;
   const { improvements, districts, resourceRules } = answer;
   const isAlone = use(StandsAlone);
-  const rowSays = use(RowSays);
   const buildings = [...improvements, ...districts.map(({ building }) => building)];
   return (
     <>
@@ -44,12 +43,7 @@ export function ResourceDetails({ resource, answer, player, outsideFilters, onOp
             {extractor && (
               <>
                 <p>
-                  {extractor.ref.name}
-                  {!rowSays.has("extractor") && (
-                    <>
-                      , <Costs costs={extractor.costs} />
-                    </>
-                  )}
+                  {extractor.ref.name}, <Costs costs={extractor.costs} />
                 </p>
                 <EffectLines effects={extractor.effects} />
               </>

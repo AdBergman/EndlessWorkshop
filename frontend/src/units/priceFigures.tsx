@@ -1,4 +1,4 @@
-import { Costs } from "@/game/Costs";
+import { ShortPrice } from "@/game/ShortPrice";
 import type { Cost } from "@/game/types";
 import type { Figure } from "@/game/units/figures";
 import { firstEraOf, priceAt, wholePrice, type PathUnit } from "@/game/units/paths";
@@ -16,7 +16,7 @@ export function priceFigures(compared: PathUnit[], chosenEra: number): Figure<Pa
     return {
       title,
       icon: "",
-      words: (unit) => (costsOf(unit).length > 0 ? <Costs costs={costsOf(unit)} isShort /> : undefined),
+      words: (unit) => (costsOf(unit).length > 0 ? <ShortPrice costs={costsOf(unit)} /> : undefined),
       // 300 Industry are neither more nor less than 200 Dust: a price is better when it is less of one thing and not more of another.
       lessIsBetter: true,
       amounts: (unit) => {

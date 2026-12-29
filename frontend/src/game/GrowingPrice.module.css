@@ -3,3 +3,14 @@
   font-size: var(--note-size);
   line-height: 16px;
 }
+
+.parts > span {
+  white-space: nowrap;
+}
+
+/* One currency under the other. */
+@media (min-width: 851px) {
+  .lines > span {
+    display: block;
+  }
+}

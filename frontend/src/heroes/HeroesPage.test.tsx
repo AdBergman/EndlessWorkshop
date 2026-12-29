@@ -53,7 +53,9 @@ const box = () => screen.getByRole("searchbox");
 const wordsOf = (element: Element) => element.textContent?.replace(/\s+/g, " ").trim();
 const linesOf = (table: string) => within(screen.getByRole("table", { name: table })).getAllByRole("row").slice(1);
 /** Every line of the table: the heading of a group, or only the name of a hero. */
-const shown = () => linesOf("Heroes").map((row) => wordsOf(row.querySelector("[data-opens]") ?? row));
+const shown = () => linesOf("Heroes").map((row) => wordsOf(row.querySelector("[data-opens]") ?? row)?.replace(aboutBold, ""));
+/** Stands in the first line, whatever that is. */
+const aboutBold = "Attributes: 4 is usual, bold more, grey less";
 const rowOf = (name: string) => {
   const row = button(name).closest("tr")!;
   return { name: wordsOf(within(row).getByRole("rowheader")), cells: within(row).getAllByRole("cell").map(wordsOf) };
@@ -82,6 +84,7 @@ describe("the heroes", () => {
       "Rush",
     ]);
     expect(screen.getByText("9 heroes")).toBeInTheDocument();
+    expect(wordsOf(linesOf("Heroes")[0])).toBe(`Lantern Guild 4${aboutBold}`);
     expect(button("Remove the filter Lantern Guild")).toBeInTheDocument();
   });
 

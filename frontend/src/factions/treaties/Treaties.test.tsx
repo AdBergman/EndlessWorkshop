@@ -71,30 +71,27 @@ describe("the list of the treaties", () => {
     await press(page().getByRole("link", { name: "Treaties" }));
     await arrived();
     expect(rows()).toEqual([
-      ["Treaty", "Effect", "Requires", "Propose", "Revoke"],
+      ["Treaty", "Effect", "Requires", "Price"],
       ["Treaties 1 in peace, both sides sign, all free to propose"],
       [
         "Lamp Loan12 turns, Also in a truce",
         "You lend a lamp. You hope.+2 Vision on the lamp",
         "One of you is not the Owl CourtGround Lens (proposer)" +
           "Instead of all that: the trait Sweet Talk of the Lantern Guild and the Reed Folk, from Twin Mirror in Era 3 or the quest A Lost Slipper",
-        "Free",
-        `3 ${paidIn}`,
+        `Propose FreeRevoke 3 ${paidIn}`,
       ],
       ["Declarations 2 in peace, one side alone"],
       [
         "Cold PorridgeNo set end",
         "Served without a word.",
         "–",
-        `7 ${paidIn}`,
-        "Cannot be revoked",
+        `Propose 7 ${paidIn}Cannot be revoked`,
       ],
       [
         "Polite NodDuration: Not known, Also in a war or a truce",
         "Nobody has to stop walking.",
         "–",
-        "Free",
-        "Free",
+        "Propose FreeRevoke Free",
       ],
       ["War 1 only during a war, none can be revoked, each gives a truce of 4 turns"],
       [
@@ -102,8 +99,7 @@ describe("the list of the treaties", () => {
         "Everybody stops to listen.+1.5 Dust for you and −3 Influence for the other empire per Coral that the non-Aspect empire exploits" +
           "+50% for the one who has the trait Sweet Talk",
         "Your public opinion about the other empire is −30 or higherYour war score is higher than theirs. By how much is not known",
-        `40 ${paidIn}`,
-        "Cannot be revoked",
+        `Propose 40 ${paidIn}Cannot be revoked`,
       ],
     ]);
     expect(page().getByText("4 treaties")).toBeInTheDocument();

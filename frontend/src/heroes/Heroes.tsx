@@ -8,6 +8,7 @@ import { Opened } from "@/game/Opened";
 import { TakeAlong } from "@/game/TakeAlong";
 import { ThingLink } from "@/game/ThingLink";
 import { WithoutRow } from "@/game/WithoutRow";
+import { withA } from "@/game/words";
 import { DataTable, type RowGroup } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { Explained, Notes } from "@/parts/HowItWorks";
@@ -16,10 +17,11 @@ import { useLater } from "@/parts/useLater";
 import { phone, useMedia } from "@/parts/useMedia";
 import { useOpened } from "@/parts/useOpened";
 import { heroColumns } from "./columns";
+import columnStyles from "./columns.module.css";
 import { EveryClass } from "./EveryClass";
 import styles from "./HeroDetails.module.css";
 import { HeroFilters } from "./HeroFilters";
-import { findHeroes, groupsOf, helpsFrom, heroesFor, inPageOrder, noFilters, type HeroGroup, type KnownHero } from "./heroList";
+import { findHeroes, groupsOf, helpsFrom, heroesFor, inPageOrder, noFilters, usualAttribute, type HeroGroup, type KnownHero } from "./heroList";
 import { HowHeroesWork } from "./HowHeroesWork";
 import { NotListed } from "./NotListed";
 import { PanelLinks } from "./PanelLinks";
@@ -78,7 +80,7 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
         label="Heroes"
         columns={columns}
         rows={rows}
-        groups={rows.length > 0 && !isOneList ? rowGroups(groups, own, onPhone) : undefined}
+        groups={rows.length > 0 && !isOneList ? rowGroups(groups, own, onPhone, <AboutBold heroes={heroes} />) : undefined}
         rowKey={(hero) => hero.ref.key}
         hasKeys
         sorting={sorting}
@@ -98,6 +100,12 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
       />
       {rows.length > 0 && (
         <Notes>
+          {isOneList && (
+            <p>
+              <AboutBold heroes={heroes} />
+            </p>
+          )}
+          {isOneList && <AboutBold heroes={heroes} />}
           <p>All numbers are for level 1 with starting gear.</p>
           <p>A Councilor works in any seat. An effect on Districts, Cities or Units counts for each one.</p>
           {answer.rules.havenLevel !== null && <p>A Hero needs level {answer.rules.havenLevel} to build a Haven.</p>}
@@ -123,18 +131,34 @@ const thingsOf = ({ skills, traits, abilities, attributes }: HeroesAnswer) => [
 ];
 
 /** Only the group of the chosen faction stays when the filters empty it: that is an answer too. */
-const rowGroups = (groups: HeroGroup[], own: HeroGroup | undefined, onPhone: boolean): RowGroup<KnownHero>[] =>
+const rowGroups = (groups: HeroGroup[], own: HeroGroup | undefined, onPhone: boolean, key: ReactNode): RowGroup<KnownHero>[] =>
   groups
     .filter((group) => group.heroes.length > 0 || group === own)
-    .map(({ note, ...group }) => ({
+    .map(({ note, ...group }, index) => ({
       id: group.id,
       rows: group.heroes,
-      heading: <Heading {...group} note={onPhone ? undefined : note} />,
+      heading: (
+        <Heading {...group} note={onPhone ? undefined : note}>
+          {!onPhone && index === 0 && key}
+        </Heading>
+      ),
       // There the heading has room for one line only.
-      under: onPhone && note,
+      under: onPhone && (note || index === 0) && (
+        <>
+          {note}
+          {index === 0 && key}
+        </>
+      ),
     }));
 
-function Heading({ title, note, faction, heroes }: HeroGroup) {
+/** Without it nobody can read the numbers of the attributes. */
+const AboutBold = ({ heroes }: { heroes: KnownHero[] }) => (
+  <span className={columnStyles.key}>
+    Attributes: {usualAttribute(heroes)} is usual, <strong>bold</strong> more, grey less
+  </span>
+);
+
+function Heading({ title, note, faction, heroes, children }: HeroGroup & { children?: ReactNode }) {
   const missing = useMissing();
   const nobody = heroes.length === 0 && `${missing ? `no ${missing}` : "none"} among them`;
   return (
@@ -150,7 +174,9 @@ function Heading({ title, note, faction, heroes }: HeroGroup) {
       }
       amount={heroes.length}
       note={nobody || note}
-    />
+    >
+      {children}
+    </GroupHeading>
   );
 }
 
@@ -173,7 +199,7 @@ function Nobody({ heroes, tabs }: { heroes: KnownHero[]; tabs: ListTab[] }): Rea
   }
   return (
     <>
-      No {heroClass} is {/^[aeiou]/i.test(council) ? "an" : "a"} {council}. <EveryClass />
+      No {heroClass} is {withA(council)}. <EveryClass />
     </>
   );
 }
