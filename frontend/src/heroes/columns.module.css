@@ -85,6 +85,15 @@
   margin-left: auto;
 }
 
+/* Without the attributes there is nothing to say of them. */
+@media (min-width: 851px) {
+  @container list (width < 900px) {
+    .key {
+      display: none;
+    }
+  }
+}
+
 /* A phone has no title over it, and it is no price to pay. */
 @media (max-width: 850px) {
   td.sale:not(:has(:global(.muted)))::after {

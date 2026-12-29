@@ -70,7 +70,7 @@ export function heroColumns(needs: ColumnNeeds): Column<KnownHero>[] {
     },
     ...attributes.map((attribute) => ({
       ...attributeColumn(attribute, usual),
-      leavesBelow: 865,
+      leavesBelow: 900,
     })),
     {
       id: "council",

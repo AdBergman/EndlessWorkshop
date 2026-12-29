@@ -92,7 +92,7 @@ export function itemColumns(needs: ColumnNeeds): Column<KnownItem>[] {
       id: "from",
       title: "Source",
       wraps: 165,
-      leavesBelow: 900,
+      leavesBelow: 955,
       cell: (item) => (isOnlyForOthers(item, faction) ? onlyFrom([item], ownersOf(item).join(", ")) : someOf(placesOf(item, loot, faction))),
     },
     {
