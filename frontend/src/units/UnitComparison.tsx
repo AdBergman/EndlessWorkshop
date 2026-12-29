@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useAddress } from "@/app/useAddress";
 import { abilityIcon } from "@/game/abilityIcons";
 import { Costs } from "@/game/Costs";
@@ -16,6 +16,7 @@ import { Fold } from "@/parts/HowItWorks";
 import { Icon } from "@/parts/Icon";
 import { NumberChoice } from "@/parts/NumberChoice";
 import { Facts } from "@/parts/Opened";
+import { WholeWindow } from "@/parts/WholeWindow";
 import { AbilitySigns } from "./AbilitySigns";
 import { figures, isBetter, type Figure } from "./figures";
 import { HowAFightWorks } from "./HowAFightWorks";
@@ -68,10 +69,6 @@ const inAddress = (some: AtLevel[]) => ({ compare: some.map(({ ref }) => ref.key
 /** Units beside each other, as large as the window. */
 function Compared({ compared, units, veterancy, ...known }: UnitComparisonProps & { compared: AtLevel[] }) {
   const { params, go, adjust } = useAddress();
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
-  }, []);
   // Never the Era of the reader's own game: a link shows the same to everyone.
   const era = readEra(params.get("at")) ?? firstEraOf(...compared);
   const isPair = compared.length === 2;
@@ -89,49 +86,41 @@ function Compared({ compared, units, veterancy, ...known }: UnitComparisonProps 
     />
   );
   return (
-    <dialog
-      ref={dialog}
-      className={`${styles.dialog} ${isPair ? styles.pair : ""}`}
-      style={{ "--many": compared.length } as CSSProperties}
-      aria-label="Compare units"
+    <WholeWindow
+      label="Compare units"
+      title="Compare"
       onClose={() => go(noComparison)}
+      className={`${styles.content} ${isPair ? styles.pair : ""}`}
+      style={{ "--many": compared.length } as CSSProperties}
     >
-      <div className={styles.head}>
-        <h2>Compare</h2>
-        <button className={styles.close} aria-label="Close" onClick={() => dialog.current?.close()}>
-          ✕
-        </button>
-      </div>
-      <div className={styles.content}>
-        <Numbers compared={compared} sideOf={sideOf} percent={known.criticalDamagePercent}>
-          {!isPair && <p>The differences are from the {compared[0].ref.name}. Press another name to measure from that one.</p>}
-          {levels.map((level) => (
-            <p key={level}>{gainedInWords(level, gainedAt(level, veterancy))}</p>
+      <Numbers compared={compared} sideOf={sideOf} percent={known.criticalDamagePercent}>
+        {!isPair && <p>The differences are from the {compared[0].ref.name}. Press another name to measure from that one.</p>}
+        {levels.map((level) => (
+          <p key={level}>{gainedInWords(level, gainedAt(level, veterancy))}</p>
+        ))}
+        <p>This does not say who wins: class, ground and striking back are not counted.</p>
+      </Numbers>
+      <Fold title="How a fight works">
+        <HowAFightWorks {...known} units={units} />
+      </Fold>
+      <WhatTheyDo compared={compared} {...known} />
+      <section>
+        <div className={styles.title}>
+          <h3>What they cost</h3>
+          <NumberChoice
+            label="Prices in Era"
+            numbers={Array.from({ length: erasToChoose }, (_, index) => index + 1)}
+            chosen={era}
+            onChoose={(one) => adjust({ at: `${one}` })}
+          />
+        </div>
+        <div className={styles.columns}>
+          {compared.map((unit) => (
+            <Getting key={unit.ref.key} unit={unit} chosenEra={era} />
           ))}
-          <p>This does not say who wins: class, ground and striking back are not counted.</p>
-        </Numbers>
-        <Fold title="How a fight works">
-          <HowAFightWorks {...known} units={units} />
-        </Fold>
-        <WhatTheyDo compared={compared} {...known} />
-        <section>
-          <div className={styles.title}>
-            <h3>What they cost</h3>
-            <NumberChoice
-              label="Prices in Era"
-              numbers={Array.from({ length: erasToChoose }, (_, index) => index + 1)}
-              chosen={era}
-              onChoose={(one) => adjust({ at: `${one}` })}
-            />
-          </div>
-          <div className={styles.columns}>
-            {compared.map((unit) => (
-              <Getting key={unit.ref.key} unit={unit} chosenEra={era} />
-            ))}
-          </div>
-        </section>
-      </div>
-    </dialog>
+        </div>
+      </section>
+    </WholeWindow>
   );
 }
 
