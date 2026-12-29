@@ -13,6 +13,9 @@ const withPicture = ["Status_Dazzled", "Status_Shaded"];
 
 let isThere = true;
 
+// The page loads it once its list stands.
+beforeAll(() => import("../entry/EntryInRow"));
+
 beforeEach(() => {
   forgetAll();
   isThere = true;
@@ -34,9 +37,6 @@ async function openAt(address: string) {
 const head = (name: RegExp) => screen.getByRole("button", { name });
 const row = (name: string) => screen.getByRole("button", { name }).closest("tr")!;
 const names = () => [...document.querySelectorAll("tbody [data-opens]")].map(({ textContent }) => textContent);
-
-// The page loads it when the list stands. No test waits for that.
-beforeAll(() => import("../entry/EntryInRow"));
 
 describe("Abilities and statuses", () => {
   it("begins with what stands on a Unit in a battle, with everything that it does and who brings it", async () => {

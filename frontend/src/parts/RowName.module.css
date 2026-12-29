@@ -19,6 +19,11 @@
   display: block;
 }
 
+/* What the table has no column for goes on under the name. */
+.its ~ [data-folded] {
+  padding-left: 46px;
+}
+
 .name a[data-opens] {
   text-decoration: none;
 }

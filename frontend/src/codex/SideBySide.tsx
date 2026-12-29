@@ -13,7 +13,7 @@ interface SideBySideProps<Choice> {
   place: string;
   columns: Choice[];
   rows: Row<Choice>[];
-  /** So wide that its words can be read. In a small window it then scrolls inside its box, and the names of the rows stay. */
+  /** So wide that its words can be read. On a phone it then scrolls inside its box, and the names of the rows stay. */
   isWide?: true;
 }
 

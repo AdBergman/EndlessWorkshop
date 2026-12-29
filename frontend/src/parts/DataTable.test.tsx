@@ -4,13 +4,14 @@ import { useState } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { DataTable, type Column } from "./DataTable";
 import { RowButton } from "./RowButton";
+import { rowsOf } from "./rowsOf";
 
 /** Each row is 10 high and the details of one are 200. jsdom has no layout, so it is told here. */
 function Things() {
   const [open, setOpen] = useState<string>();
   const columns: Column<string>[] = [
     { id: "name", title: "Name", cell: (name) => <RowButton onClick={() => setOpen(name === open ? undefined : name)}>{name}</RowButton> },
-    { id: "of", title: "Of", cell: () => <a href="#tower">Tower</a> },
+    { id: "of", title: "Of", leavesBelow: 900, foldsInto: "name", cell: () => <a href="#tower">Tower</a> },
     { id: "light", title: "Light", numeric: true, cell: (name) => name.length },
   ];
   return (
@@ -19,8 +20,9 @@ function Things() {
         label="Things"
         columns={columns}
         rows={["Wick", "Moss", "Lantern"]}
-        rowKey={(name) => name}
-        openKey={open}
+        rowKey={(name) => `Thing_${name}`}
+        hasKeys
+        openKey={open && `Thing_${open}`}
         opened={open && <p>All about {open}</p>}
         empty="None"
       />
@@ -62,4 +64,19 @@ it("keeps the row that is pressed in its place when details above it close", asy
   await press(screen.getByRole("button", { name: "Lantern" }));
   expect(moved.mock.calls.map(([how]) => (how as ScrollToOptions).top)).toEqual([0, -200]);
   moved.mockRestore();
+});
+
+it("says a column that has no room under the words of another one, and copies it from there", () => {
+  localStorage.setItem("showKeys", "true");
+  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  const room = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(700);
+  render(<Things />);
+  expect(screen.getAllByRole("columnheader").map(({ textContent }) => textContent)).toEqual(["Name", "Light"]);
+  const name = within(row("Wick")).getByRole("rowheader");
+  expect(within(name).getByRole("link", { name: "Tower" })).toBeInTheDocument();
+  expect(within(name).getByRole("button", { name: "Thing_Wick" })).toBeInTheDocument();
+  expect(rowsOf("Things").slice(0, 2)).toEqual([["Key", "Name", "Light"], ["Thing_Wick", "Wick; Tower", 4]]);
+  room.mockRestore();
+  vi.unstubAllGlobals();
+  localStorage.clear();
 });

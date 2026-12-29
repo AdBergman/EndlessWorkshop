@@ -26,13 +26,11 @@ interface ColumnNeeds extends Pick<HeroesAnswer, "attributes"> {
   helps?: YieldKind;
   /** Brings the groups back. Undefined where the rows stand in them. */
   onByFaction?: () => void;
-  /** The column of the keys is there, too. */
-  hasKeys: boolean;
   onOpen: (hero: Ref) => void;
 }
 
 export function heroColumns(needs: ColumnNeeds): Column<KnownHero>[] {
-  const { heroes, attributes, faction, isInItsGroup, foundIn, helps, onByFaction, hasKeys, onOpen } = needs;
+  const { heroes, attributes, faction, isInItsGroup, foundIn, helps, onByFaction, onOpen } = needs;
   const usual = usualAttribute(heroes);
   return [
     {
@@ -69,7 +67,7 @@ export function heroColumns(needs: ColumnNeeds): Column<KnownHero>[] {
     },
     ...attributes.map((attribute) => ({
       ...attributeColumn(attribute, usual),
-      leavesBelow: 865 + (hasKeys ? keysTake : 0),
+      leavesBelow: 865,
     })),
     {
       id: "council",
@@ -94,15 +92,11 @@ export function heroColumns(needs: ColumnNeeds): Column<KnownHero>[] {
       id: "ways",
       title: "How to get",
       wraps: 110,
-      leavesBelow: hasKeys ? 860 : undefined,
       place: "text",
       cell: (hero) => inLines(waysInWords(hero, faction)),
     },
   ];
 }
-
-/** In pixels, from the other columns. */
-export const keysTake = 150;
 
 export function iconOf({ heroClass }: KnownHero) {
   const src = heroClassIcon(heroClass);

@@ -32,6 +32,8 @@ export interface Column<Row> {
   wraps?: number;
   /** It is left out where the table is narrower than this, but not on a phone where it has a place. It still sorts. */
   leavesBelow?: number;
+  /** The id of the column that says it too where it is left out: under its own words. */
+  foldsInto?: string;
   /**
    * Where it stands on a phone. There a row is no line of columns but a small block: the first column and those at the
    * "top", under them the "values" side by side, under them the "text", whose title is only heard. Without a place it is left out.
@@ -77,6 +79,8 @@ interface DataTableProps<Row> {
   rowKey: (row: Row) => string;
   /** The page has the switch for them: TakeAlong. Not for rows that are nothing of the game, such as the empires of a match. */
   hasKeys?: true;
+  /** So wide the table has to be for a column of keys. Else each stands under its name. */
+  roomForKeys?: number;
   rowClass?: (row: Row) => string | undefined;
   sorting?: Sorting;
   /** Told what the address says of the new sorting. */
@@ -94,6 +98,7 @@ interface DataTableProps<Row> {
 
 export function DataTable<Row>(props: DataTableProps<Row>) {
   const { label, rows, groups, rowKey, hasKeys, rowClass, sorting, onSort, hideTitles, openKey, opened, pickedKeys = [], empty } = props;
+  const { roomForKeys = 1080 } = props;
   const box = useRef<HTMLDivElement>(null);
   const width = useWidth(box);
   const isTooWide = useIsTooWide(box);
@@ -102,8 +107,11 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const isBlocks = useMedia(phone) && props.columns.some(({ place }) => place);
   const [showsKeys] = useShowsKeys();
   const [first, ...others] = props.columns;
-  const all = showsKeys && hasKeys ? [first, keyColumn(rowKey), ...others] : props.columns;
-  const columns = all.filter(({ leavesBelow = 0, place }) => width === undefined || width >= leavesBelow || (isBlocks && place));
+  // A phone leaves the keys to the opened rows.
+  const keys = showsKeys && hasKeys && (width === undefined || width > 640) ? [keyColumn(rowKey, first.id, roomForKeys)] : [];
+  const stands = ({ leavesBelow = 0, place }: Column<Row>) => width === undefined || width >= leavesBelow || (isBlocks && place !== undefined);
+  const columns = [first, ...keys, ...others].filter(stands);
+  const folded = [...others, ...keys].filter((column) => !stands(column));
 
   const rowOf = (row: Row) => {
     const key = rowKey(row);
@@ -131,6 +139,14 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 data-title={column.title}
               >
                 {unknown ? <span className="muted">{unknown}</span> : column.cell(row)}
+                {folded.map(
+                  ({ id, foldsInto, cell }) =>
+                    foldsInto === column.id && (
+                      <div key={id} data-folded={id}>
+                        {cell(row)}
+                      </div>
+                    ),
+                )}
               </Cell>
             ))}
           </RowIsOpen>
@@ -154,7 +170,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     <div
       ref={box}
       className={`${styles.box} ${isBlocks ? styles.blocks : styles.table} ${isTooWide ? styles.tooWide : ""}`}
-      data-keys={all !== props.columns || undefined}
+      data-keys={columns.some(({ id }) => id === keyId) || undefined}
       onKeyDown={walkNames}
       onClickCapture={({ target }) => hold(target as Element)}
     >
@@ -209,12 +225,15 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   );
 }
 
+const keyId = "key";
+
 /** For who makes mods. A press copies the key. */
-const keyColumn = <Row,>(rowKey: (row: Row) => string): Column<Row> => ({
-  id: "key",
+const keyColumn = <Row,>(rowKey: (row: Row) => string, name: string, roomForKeys: number): Column<Row> => ({
+  id: keyId,
   title: "Key",
   wraps: 120,
-  leavesBelow: 641,
+  leavesBelow: roomForKeys,
+  foldsInto: name,
   cell: (row) => (
     <CopyButton className={styles.key} text={() => rowKey(row)}>
       <Key of={rowKey(row)} />
