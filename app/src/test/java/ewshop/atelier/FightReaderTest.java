@@ -123,6 +123,14 @@ class FightReaderTest {
         onlyThisIsNotKnown(rule);
     }
 
+    /** The page has the text of the class and the number of the rule beside each other. */
+    @Test
+    void aClassWhoseTextSaysSomethingElseIsReported() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, 'Loses 25%', 'Loses 35%')");
+
+        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("Class_Torch", "beside an enemy");
+    }
+
     private void onlyThisIsNotKnown(String rule) {
         GameData game = GameFile.read(file);
 

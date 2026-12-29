@@ -109,12 +109,13 @@ function Units() {
       style={{ "--steps": shown && lines ? stepInLine(shown) : 0, "--tone": factionColor(shown?.faction) } as CSSProperties}
     >
       {shown && lines && <Strokes strokes={strokesUnder(shown, lines)} />}
-      {shown && (
+      {shown && answer && (
         <UnitDetails
           unit={shown}
           units={units}
           raw={data.units.find(({ ref }) => ref.key === shown.ref.key)!}
           {...known}
+          fight={answer.fight}
           era={era}
           outsideFilters={!rows.includes(shown)}
           comparing={<ToCompare unit={shown} picked={picked} onPick={pick} onClose={opened.close} />}

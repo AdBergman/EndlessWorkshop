@@ -7,7 +7,7 @@ INSERT INTO hero_thing VALUES
     ('ElderDefinition/Elder_Marsh.json',                  'hero',            'Mother Midge',    NULL, NULL, NULL),
     ('HeroClassDefinition/HeroClass_Lamp.json',           'other',           'Lamplighter',     'Stands in front, so that others see.', NULL, NULL),
     ('HeroClassDefinition/HeroClass_Net.json',            'other',           'Fisher',          NULL, NULL, NULL),
-    ('UnitClass_BaseClass_Hero/Class_Torch_Hero.json',    'other',           'Torchbearer',     NULL, NULL, NULL),
+    ('UnitClass_BaseClass_Hero/Class_Torch_Hero.json',    'other',           'Torchbearer',     NULL, NULL, 'UIMapper/Class_Torch_Hero.json'),
     ('HeroTrait_Definition/HeroTrait_Drowsy.json',      'trait',           'Drowsy',        NULL, NULL, NULL),
     ('HeroTrait_Definition/HeroTrait_Warm_Home.json',   'trait',           'Warm Home',     NULL, NULL, NULL),
     ('CouncilorEffectDefinitions/Council_Oil.json',       'councilorEffect', 'Oil for All',     NULL, NULL, NULL),
@@ -46,6 +46,9 @@ INSERT INTO derived_fields (path, field, value)
 -- Two tooltips that do not say what happens. In the first the game shows {0}, and the lines behind it say the parts of that amount as if
 -- they were for the hero. In the second the amounts are wrong; the skill behind it says that they are of Shield.
 INSERT INTO derived_fields (path, field, value) VALUES
+    ('UIMapper/Class_Torch_Hero.json', 'tooltipLines', '[
+        {"kind": "mapperLine", "key": "%UnitAbility_TriggerPassive_AttackAfterMove", "state": "rendered", "text": "When attacking after moving at least 4 Tiles:"},
+        {"kind": "mapperLine", "key": "%UnitAbility_Status_Itself", "state": "rendered", "text": "[DoubleArrow] Applies Long Stride to itself"}]'),
     ('UIMapper/Ability_Swing.json', 'tooltipLines', '[
         {"kind": "mapperLine", "key": "%11", "state": "rendered", "text": "When swinging:"},
         {"kind": "mapperLine", "key": "%12", "state": "unrendered", "text": "[DoubleArrow] Gives {0} [Flame] Flames to everybody near"},
