@@ -30,7 +30,7 @@ public class WebConfig {
             public void addCorsMappings(@NonNull CorsRegistry registry) {
                 var registration = registry.addMapping("/api/**")
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                        .allowedHeaders("Content-Type", "X-Admin-Token");
+                        .allowedHeaders("Content-Type");
 
                 if (apiAllowedOrigins.contains("*")) {
                     registration.allowedOriginPatterns("*");

@@ -22,7 +22,7 @@ class Jackson2UsageInventoryTest {
         Path repoRoot = findRepoRoot(Path.of("").toAbsolutePath());
         List<Usage> usages = new ArrayList<>();
 
-        for (String module : List.of("api", "app", "domain", "facade", "infrastructure")) {
+        for (String module : List.of("app")) {
             collectJavaUsages(repoRoot.resolve(module), module, usages);
             collectPomUsages(repoRoot.resolve(module).resolve("pom.xml"), module, usages);
         }

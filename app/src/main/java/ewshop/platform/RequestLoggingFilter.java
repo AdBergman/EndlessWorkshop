@@ -14,7 +14,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/** A line in the log for each request. All other lines of the same request have its number too. A request that the admin token stops has none. */
+/** A line in the log for each request. All other lines of the same request have its number too. */
 @Component
 @Order(10)
 class RequestLoggingFilter extends OncePerRequestFilter {
