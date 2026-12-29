@@ -91,6 +91,13 @@ td.gives {
   }
 }
 
+/* "+20 per Population District" in one line. */
+@container list (min-width: 1081px) {
+  tr > .price.growing {
+    min-width: 200px;
+  }
+}
+
 @container list (max-width: 1080px) {
   .name {
     width: 25%;

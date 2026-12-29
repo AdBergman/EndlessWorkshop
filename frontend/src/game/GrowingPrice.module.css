@@ -4,8 +4,9 @@
   line-height: 16px;
 }
 
+/* A line breaks between two of them first. */
 .parts > span {
-  white-space: nowrap;
+  display: inline-block;
 }
 
 /* One currency under the other. */
