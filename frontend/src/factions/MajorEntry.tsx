@@ -7,6 +7,7 @@ import { GameText } from "@/game/GameText";
 import { useMyGame } from "@/game/myGame";
 import type { Ref } from "@/game/types";
 import { Icon } from "@/parts/Icon";
+import { comparing } from "./compare/address";
 import { FactionEntry } from "./FactionEntry";
 import { linksOf } from "./linksOf";
 import { partsOf } from "./partsOf";
@@ -56,9 +57,10 @@ export function MajorEntry({ line, factions, path }: MajorEntryProps) {
   );
 }
 
-function Compare({ faction: { key } }: { faction: Ref }) {
+/** Starts a comparison with it. The other one is chosen there. */
+function Compare({ faction }: { faction: Ref }) {
   const { go } = useAddress();
-  return <button onClick={() => go({ compare: key })}>Compare with another faction</button>;
+  return <button onClick={() => go(comparing([faction]))}>Compare with another faction</button>;
 }
 
 /** Sets the faction of My game, and leaves the Era alone. A second press does not take it back, it shows where that is done. */

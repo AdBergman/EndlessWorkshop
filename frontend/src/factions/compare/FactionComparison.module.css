@@ -1,42 +1,34 @@
-/* A page of its own over the list, not a box: as the comparison of units. */
-.dialog {
+.content {
   --label: 160px;
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  padding: 0;
-  border: 0;
-  background: var(--ground);
-  color: inherit;
 }
 
-/* The names stay over their columns, and the way out in view. */
-.head {
-  position: sticky;
-  z-index: 2;
-  top: 0;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 14px var(--pad) 8px;
-  border-bottom: 1px solid var(--rule);
-  background: var(--ground);
+.content > h3 {
+  font-size: var(--part-size);
 }
 
-.names {
+/* Over their columns, in the same order. */
+.chosen {
   display: flex;
   gap: 8px;
 }
 
-.close {
-  margin-left: auto;
+.choosing {
+  margin-top: 12px;
+  list-style: none;
 }
 
-.content {
-  max-width: 1440px;
-  margin-inline: auto;
-  padding: 24px var(--pad) 48px;
+.choosing li {
+  display: grid;
+  grid-template-columns: 230px 260px minmax(0, 75ch);
+  align-items: baseline;
+  gap: 4px 24px;
+  padding-block: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.choosing button {
+  justify-self: start;
+  font: 700 var(--name-size)/1.35 var(--serif);
 }
 
 .table {
@@ -96,6 +88,11 @@
   font: 700 var(--title-size)/1.12 var(--serif);
 }
 
+/* Three names have no room for that size. */
+.table thead:has(th:nth-of-type(3)) h3 {
+  font-size: var(--part-size);
+}
+
 .who h3 a {
   color: inherit;
   text-decoration: none;
@@ -124,34 +121,25 @@
   font-size: var(--part-size);
 }
 
-.only {
-  display: grid;
-  gap: 4px;
-  max-width: 75ch;
-  margin-top: 16px;
-  list-style: none;
+.whose {
+  display: none;
 }
 
 /* One below the other, each under its name. */
 @media (max-width: 850px) {
-  .head {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .names {
-    order: 2;
-    width: 100%;
+  /* Three long names go by in their own place. */
+  .chosen {
+    max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
   }
 
-  .names button {
+  .chosen button {
     flex: none;
   }
 
-  .content {
-    padding-top: 0;
+  .choosing li {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .table,
@@ -180,7 +168,7 @@
   }
 
   .table > tbody > tr {
-    margin-top: 16px;
+    margin-top: 20px;
     padding-top: 12px;
     border-top: 1px solid var(--rule);
   }
@@ -198,15 +186,11 @@
     margin-top: 10px;
   }
 
-  .table > tbody > tr > td[data-of]::before {
-    content: attr(data-of);
+  .whose {
     display: block;
+    margin-bottom: 4px;
     color: var(--head);
     font: 700 var(--name-size)/1.35 var(--serif);
-  }
-
-  .both {
-    display: none;
   }
 
   .table > tbody > .shared:not(:first-child) {

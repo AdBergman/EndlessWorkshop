@@ -1,5 +1,6 @@
-import { lazy, Suspense } from "react";
+import { lazy } from "react";
 import { useAddress } from "@/app/useAddress";
+import { Answer } from "@/game/Answer";
 
 /** Loaded when somebody opens it: no list and no page of a faction needs it before. */
 const FactionComparison = lazy(async () => ({ default: (await import("./FactionComparison")).FactionComparison }));
@@ -9,9 +10,9 @@ export function OpenComparison() {
   const { params } = useAddress();
   return (
     params.has("compare") && (
-      <Suspense>
+      <Answer of="comparison">
         <FactionComparison />
-      </Suspense>
+      </Answer>
     )
   );
 }

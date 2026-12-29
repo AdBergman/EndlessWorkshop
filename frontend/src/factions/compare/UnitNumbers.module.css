@@ -29,7 +29,7 @@
 @container (max-width: 500px) {
   .units tr {
     display: grid;
-    grid-template-columns: 1fr 1.3fr repeat(5, 1fr) 1.5fr;
+    grid-template-columns: 1fr 1.6fr 0.9fr 1.1fr 0.7fr 0.7fr 0.9fr 1.9fr;
   }
 
   .units :is(th, td) {

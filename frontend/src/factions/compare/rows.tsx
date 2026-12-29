@@ -7,14 +7,14 @@ import { Names } from "@/game/Names";
 import { NotKnown } from "@/game/NotKnown";
 import { eatsInWords } from "@/game/populationWords";
 import { ThingLink } from "@/game/ThingLink";
-import type { Ref } from "@/game/types";
+import type { EffectLine, Ref } from "@/game/types";
 import type { UnitsAnswer } from "@/game/unitTypes";
 import { Waiting } from "@/game/Waiting";
 import { numberInWords } from "@/game/words";
 import { NamesToo } from "../NamesToo";
 import { AllEffects, WhatItDoes } from "../Traits";
 import { whyNever } from "../treaties/treatyList";
-import { isTechnologyFromTheStart, oncePerName } from "../words";
+import { isTechnologyFromTheStart, lineInWords, oncePerName } from "../words";
 import { UnitNumbers } from "./UnitNumbers";
 import styles from "./FactionComparison.module.css";
 
@@ -55,24 +55,23 @@ export function groupsFor(factions: MajorFactionAnswer[], { units, treaties }: A
     const cells = lists.map((list) => list.filter((thing) => !isShared(thing)));
     return [{ title, note, cells: cells.map((some) => some.length > 0 && show(some)), shared: shared.length > 0 && show(shared) }];
   }
-  const names = (some: Ref[]) => <Names things={some} />;
   const eras = [...new Set(factions.flatMap(({ technologies }) => technologies.map(eraOf)))].sort((a, b) => a - b);
   const buildingsOf = (kind: Ref["kind"]) => (faction: MajorFactionAnswer) => faction.buildings.filter(({ ref }) => ref.kind === kind);
 
   return [
     {
       rows: [
-        ...row("Affinity", (faction) => [faction], ({ affinity }) => affinity, ([one]) => (
+        ...row("Affinity", (faction) => [faction], ({ affinity, affinityEffects }) => said(affinity, affinityEffects), ([one]) => (
           <>
             <strong>{one.affinity}</strong>
             <AllEffects effects={one.affinityEffects} />
           </>
         )),
-        ...row("Traits", ({ traits }) => traits.filter((trait) => !isTechnologyFromTheStart(trait)), refKey, (some) => <Traits traits={some} />),
+        ...row("Traits", ({ traits }) => traits.filter((trait) => !isTechnologyFromTheStart(trait)), ({ ref, effects }) => said(ref.name, effects), (some) => <Traits traits={some} />),
         ...row("Powers", powersOf, ({ key }) => key, (some) => some.map(({ key, content }) => <div key={key}>{content}</div>)),
         ...row("Prices", ({ prices }) => prices, ({ text }) => text, (some) => some.map(({ text }) => <p key={text}>{text}</p>), "Only they pay them"),
-        ...row("Population", ({ populations }) => populations, refKey, (some) => <Peoples peoples={some} />),
-        ...row("Start with", startOf, ({ thing, amount }) => `${amount} ${thing.key}`, (some) => <Start things={some} />),
+        ...row("Population", ({ populations }) => populations, ({ ref, effects }) => said(ref.name, effects), (some) => <Peoples peoples={some} />),
+        ...row("Start with", startOf, ({ thing, amount }) => `${amount} ${thing.name}`, (some) => <Start things={some} />),
         {
           title: "Units",
           note: "Without veterancy. Grey: as one step before. ?: not known.",
@@ -80,14 +79,14 @@ export function groupsFor(factions: MajorFactionAnswer[], { units, treaties }: A
             units ? <UnitNumbers units={units.units.filter(({ faction }) => faction?.key === ref.key)} /> : <Waiting path="/units" of="units" />,
           ),
         },
-        ...row("Cannot have", ({ cannotHave: { technologies, buildings } }) => [...buildings, ...technologies], keyOfRef, names, "What most others have"),
+        ...row("Cannot have", closedTo, ({ name }) => name, (some) => <Closed things={some} />, "What most others have"),
         ...(treaties ? treatyRow(factions, treaties) : []),
       ],
     },
     {
       title: "Technologies only they have",
       rows: eras.flatMap((era) =>
-        row(era === noEra ? "No fixed Era" : `Era ${era}`, ({ technologies }) => technologies.filter((one) => eraOf(one) === era), refKey, (some) => (
+        row(era === noEra ? "No fixed Era" : `Era ${era}`, ({ technologies }) => technologies.filter((one) => eraOf(one) === era), saysTechnology, (some) => (
           <Technologies technologies={some} />
         )),
       ),
@@ -95,15 +94,18 @@ export function groupsFor(factions: MajorFactionAnswer[], { units, treaties }: A
     {
       title: "Buildings only they have",
       rows: [
-        ...row("Districts", buildingsOf("district"), refKey, (some) => <Buildings buildings={some} />),
-        ...row("Improvements", buildingsOf("improvement"), refKey, (some) => <Buildings buildings={some} />),
+        ...row("Districts", buildingsOf("district"), saysBuilding, (some) => <Buildings buildings={some} />),
+        ...row("Improvements", buildingsOf("improvement"), saysBuilding, (some) => <Buildings buildings={some} />),
       ],
     },
   ].filter(({ rows }) => rows.length > 0);
 }
 
-const keyOfRef = ({ key }: Ref) => key;
-const refKey = ({ ref }: { ref: Ref }) => ref.key;
+/* A version of a faction has things of the same name with keys of their own. They are the same when they say the same. */
+const said = (name: string, effects: EffectLine[], others: { name: string }[] = []) =>
+  [name, ...effects.map(lineInWords), ...others.map((one) => one.name)].join("\n");
+const saysTechnology = ({ ref, effects, opens }: TechnologyRow) => said(ref.name, effects, opens);
+const saysBuilding = ({ ref, era, effects }: BuildingRow) => said(`${ref.name} ${era}`, effects);
 const noEra = Infinity;
 const eraOf = ({ era = noEra }: TechnologyRow) => era;
 
@@ -136,6 +138,27 @@ function powersOf({ gauges, actions, stances, ownSeats }: MajorFactionAnswer): {
     ...(stances.length > 0 ? [named("Stances", stances.map(({ name }) => name).join(", "))] : []),
     ...ownSeats.map(({ name }) => named("Council seat", name)),
   ];
+}
+
+/** What only other peoples open is a long list, so it is only counted. */
+const closedTo = ({ cannotHave: { technologies, buildings, openedByPeoples } }: MajorFactionAnswer): (Ref | { name: string })[] => [
+  ...buildings,
+  ...technologies,
+  ...(openedByPeoples.length > 0 ? [{ name: `Buildings that other peoples open, ${openedByPeoples.length} in number` }] : []),
+];
+
+function Closed({ things }: { things: ReturnType<typeof closedTo> }) {
+  const refs = things.filter((thing) => "key" in thing);
+  return (
+    <>
+      <Names things={refs} />
+      {things
+        .filter((thing) => !("key" in thing))
+        .map(({ name }) => (
+          <div key={name}>{name}</div>
+        ))}
+    </>
+  );
 }
 
 interface AtTheStart {
