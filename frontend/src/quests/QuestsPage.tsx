@@ -14,7 +14,6 @@ import { eventsAddress, storyAddress } from "./addresses";
 import { AllEvents } from "./AllEvents";
 import { AllQuests } from "./AllQuests";
 import { ChooseEra } from "./ChooseEra";
-import { Hits } from "./Hits";
 import { count, titleOf } from "./groups";
 import { useIsBeside } from "./listState";
 import { ListButton, WithQuestList } from "./QuestList";
@@ -26,6 +25,8 @@ import styles from "./QuestsPage.module.css";
 
 // One event. Whoever opens it comes from the table of all events, and there it is loaded already.
 const loadEventPage = () => import("./EventPage");
+// Only for a search, and it comes while the server is looking.
+const loadHits = () => import("./Hits");
 
 /** One quest or event, the story of a faction, all events, or all quests. */
 export default function QuestsPage() {
@@ -72,6 +73,7 @@ function useBothTabs(isEvents: boolean) {
   // The words that all hits are shown for: with other words these are again the best of them.
   const { params: kept, adjust } = useStep();
   const { path, found } = useQuestSearch(q ?? "", faction ?? mine?.key, !!q && kept.get("all") === q);
+  const Hits = useLater(loadHits, !!q)?.Hits;
   const whose = faction ? { key: faction } : undefined;
   const clear = () => navigate(addressWith({ q: null }, ""), { replace: true });
   const tabs = {
@@ -82,7 +84,7 @@ function useBothTabs(isEvents: boolean) {
     ],
   };
   const results = found ? (
-    <Hits answer={found} isEvents={isEvents} showAll={() => adjust({ all: q })} onClear={clear} />
+    Hits ? <Hits answer={found} isEvents={isEvents} showAll={() => adjust({ all: q })} onClear={clear} /> : <Loading of="search" />
   ) : (
     path && (
       <Answer key={path} of="search">
