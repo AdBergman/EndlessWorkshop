@@ -12,7 +12,7 @@ import org.springframework.test.context.ContextConfiguration;
 /** The normal test: a request into the whole application with real SQLite files. All such tests share one start. */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@SpringBootTest(classes = ewshop.app.Application.class)
+@SpringBootTest(classes = ewshop.Application.class)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @ContextConfiguration(initializers = TestGameFile.class)
