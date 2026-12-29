@@ -16,6 +16,12 @@ export const limits = [
   { id: "upkeep", title: "Upkeep ≤", label: "Upkeep at most", passes: (limit: number, { upkeep }: Unit) => (upkeep ?? Infinity) <= limit },
 ];
 
+/** Every faction with a unit: the major ones first, then by name. */
+export function factionsOf(units: PathUnit[]): Ref[] {
+  const all = new Map(units.flatMap(({ faction }) => (faction ? [[faction.key, faction]] : [])));
+  return [...all.values()].sort((a, b) => a.kind.localeCompare(b.kind, "en") || a.name.localeCompare(b.name, "en"));
+}
+
 /** Values of the faction filter that are not one faction: units that belong to none, and those of all of one kind. */
 export const noFaction = "none";
 export const allMajor = "major";
@@ -27,7 +33,7 @@ export const noFilters: AddressChanges = Object.fromEntries(
 );
 
 /** Everything that the address says about a comparison, empty. */
-export const noComparison: AddressChanges = { compare: null, at: null };
+export const noComparison: AddressChanges = { compare: null, at: null, levels: null };
 
 export interface Known {
   classes: UnitClass[];

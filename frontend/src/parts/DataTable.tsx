@@ -6,6 +6,7 @@ import { Key } from "./Key";
 import { RowIsOpen } from "./RowButton";
 import { nextSort } from "./sorted";
 import { StandsAlone } from "./standsAlone";
+import { TitleIsUnseen } from "./titleIsUnseen";
 import { useHeldRow } from "./useHeldRow";
 import { useListPlace } from "./useListPlace";
 import { phone, useMedia } from "./useMedia";
@@ -32,7 +33,7 @@ export interface Column<Row> {
   wraps?: number;
   /** It is left out where the table is narrower than this, but not on a phone where it has a place. It still sorts. */
   leavesBelow?: number;
-  /** The id of the column that says it too where it is left out: under its own words. */
+  /** The id of the column that says it too where it is left out: under its own words. What its title says goes into WithoutTitle. */
   foldsInto?: string;
   /**
    * Where it stands on a phone. There a row is no line of columns but a small block: the first column and those at the
@@ -138,12 +139,18 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 style={styleOf(column)}
                 data-title={column.title}
               >
-                {unknown ? <span className="muted">{unknown}</span> : column.cell(row)}
+                {unknown ? (
+                  <span className="muted">{unknown}</span>
+                ) : isBlocks && column.place === "text" ? (
+                  <TitleIsUnseen value>{column.cell(row)}</TitleIsUnseen>
+                ) : (
+                  column.cell(row)
+                )}
                 {folded.map(
                   ({ id, foldsInto, cell }) =>
                     foldsInto === column.id && (
                       <div key={id} data-folded={id}>
-                        {cell(row)}
+                        <TitleIsUnseen value>{cell(row)}</TitleIsUnseen>
                       </div>
                     ),
                 )}

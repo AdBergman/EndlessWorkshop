@@ -1,10 +1,11 @@
 import type { Player } from "@/game/buildings/forPlayer";
-import { linesOf, neighbourLinesOf } from "@/game/buildings/linesOf";
+import { linesOf, neighbourLinesOf, rowLine } from "@/game/buildings/linesOf";
 import type { Building, Resource } from "@/game/cityTypes";
 import { Costs } from "@/game/Costs";
 import { GrowingPrice } from "@/game/GrowingPrice";
 import { nameOfYield } from "@/game/helpsWith";
 import type { Named } from "@/game/named";
+import { NoFixedEra } from "@/game/NoFixedEra";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import { firstPrice, firstPriceInWords } from "@/game/price";
 import type { Cost, MajorFaction, YieldKind } from "@/game/types";
@@ -12,7 +13,7 @@ import type { Column, Sorting } from "@/parts/DataTable";
 import { RowName } from "@/parts/RowName";
 import { sortingFrom } from "@/parts/sorted";
 import { BuildingName } from "./BuildingName";
-import { eraOf, type Entry, type Filters } from "./cityList";
+import { eraOf, traitsFor, type Entry, type Filters } from "./cityList";
 import { ComesWith } from "./ComesWith";
 import { builderOf } from "./districtRules";
 import { iconOfResource } from "./look";
@@ -139,8 +140,14 @@ function columnsOf({ factions, player, helps, plan, onOpen }: ColumnNeeds) {
     sortValue: ({ entry }) => entry && eraOf(entry, faction),
     cell: ({ entry }) => {
       const first = entry && eraOf(entry, faction);
-      if (!first) return entry && <span className={`muted ${styles.onlyWide}`}>None</span>;
-      return first;
+      if (first) return first;
+      return (
+        entry && (
+          <span className={styles.onlyWide}>
+            <NoFixedEra />
+          </span>
+        )
+      );
     },
   };
   const limit: Column<Row> = {
@@ -170,7 +177,21 @@ export function districtColumns({ helps, player, ...needs }: ColumnNeeds): Colum
       wraps: 155,
       place: "text",
       className: styles.itself,
-      cell: ({ entry }) => entry && <RowLines lines={linesOf(entry.building, player, helps)} isAsked={isAsked} nothing="Nothing by itself" />,
+      cell: ({ entry }) => {
+        const lines = entry ? linesOf(entry.building, player, helps) : [];
+        const changed = (entry?.district && traitsFor(entry.district, player.faction)?.lines) ?? [];
+        return (
+          <>
+            {(lines.length > 0 || changed.length === 0) && <RowLines lines={lines} isAsked={isAsked} nothing="Nothing by itself" />}
+            {changed.length > 0 && (
+              <>
+                <div className="muted">With the {player.faction?.name}:</div>
+                <RowLines lines={changed.map((line) => rowLine(line, helps))} isAsked={isAsked} nothing="" />
+              </>
+            )}
+          </>
+        );
+      },
     },
     {
       id: "neighbours",

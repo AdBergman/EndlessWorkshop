@@ -57,7 +57,8 @@ export const cities: CitiesAnswer = {
           ]
         }
       ],
-      "levels": [ ]
+      "levels": [ ],
+      "traits": [ ]
     },
     {
       "building": {
@@ -191,6 +192,56 @@ export const cities: CitiesAnswer = {
               }
             ],
             "districts": [ ]
+          },
+          {
+            "text": [
+              {
+                "text": "Flame Honey slots on ",
+                "icon": "Flame"
+              },
+              {
+                "text": "Wicks",
+                "link": {
+                  "kind": "term",
+                  "key": "BattleWick",
+                  "name": "Wick"
+                }
+              },
+              {
+                "text": ", more with each "
+              },
+              {
+                "text": "District Level",
+                "link": {
+                  "kind": "term",
+                  "key": "GameDistrictLevel",
+                  "name": "Level"
+                }
+              },
+              {
+                "text": "; how many is not known"
+              }
+            ],
+            "districts": [ ],
+            "notFor": [
+              {
+                "kind": "majorFaction",
+                "key": "Faction_Lantern",
+                "name": "Lantern Guild"
+              }
+            ],
+            "atHigherLevels": [
+              {
+                "text": "More "
+              },
+              {
+                "text": " Honey slots",
+                "icon": "Flame"
+              },
+              {
+                "text": ", how many is not known"
+              }
+            ]
           }
         ],
         "givesUnits": [ ],
@@ -429,6 +480,49 @@ export const cities: CitiesAnswer = {
           ]
         }
       ],
+      "traits": [
+        {
+          "faction": {
+            "kind": "majorFaction",
+            "key": "Faction_Lantern",
+            "name": "Lantern Guild"
+          },
+          "lines": [
+            {
+              "text": [
+                {
+                  "text": "Posts hold no Night Honey."
+                }
+              ]
+            },
+            {
+              "text": [
+                {
+                  "text": "+3 Wicks per "
+                },
+                {
+                  "text": "Level",
+                  "link": {
+                    "kind": "term",
+                    "key": "GameDistrictLevel",
+                    "name": "Level"
+                  }
+                }
+              ]
+            }
+          ],
+          "general": [
+            {
+              "text": [
+                {
+                  "text": "+2 Moths on Districts of level 2 or higher"
+                }
+              ],
+              "notInTooltip": true
+            }
+          ]
+        }
+      ],
       "inFiles": "values"
     },
     {
@@ -542,7 +636,26 @@ export const cities: CitiesAnswer = {
         }
       ],
       "placement": [ ],
-      "levels": [ ]
+      "levels": [ ],
+      "traits": [
+        {
+          "faction": {
+            "kind": "majorFaction",
+            "key": "Faction_Reed",
+            "name": "Reed Folk"
+          },
+          "lines": [
+            {
+              "text": [
+                {
+                  "text": "+1 Whisper per Moth"
+                }
+              ]
+            }
+          ],
+          "general": [ ]
+        }
+      ]
     }
   ],
   "improvements": [

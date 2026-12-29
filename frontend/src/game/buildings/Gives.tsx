@@ -3,7 +3,7 @@ import { EffectLines } from "@/game/GameText";
 import { yieldsIn } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import { UnitsOnce } from "@/game/UnitsOnce";
-import { isOfUse, type Player } from "./forPlayer";
+import { isOfUse, isTakenAway, type Player } from "./forPlayer";
 import styles from "./lines.module.css";
 
 interface GivesProps {
@@ -13,9 +13,10 @@ interface GivesProps {
   nothing?: string;
 }
 
-/** All of its lines. Those that are lost on the faction are named as such. */
+/** All of its lines but those that a trait of the faction takes away. Those that are lost on the faction are named as such. */
 export function Gives({ building, player, nothing = "Nothing" }: GivesProps) {
-  const { effects, givesUnits } = building;
+  const { givesUnits } = building;
+  const effects = building.effects.filter((line) => !isTakenAway(line, player.faction));
   const isUseful = (line: (typeof effects)[number]) => isOfUse(player, line.districts, yieldsIn(line));
   const useless = effects.filter((line) => !isUseful(line));
   return (
