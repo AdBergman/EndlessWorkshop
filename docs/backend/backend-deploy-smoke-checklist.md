@@ -13,7 +13,7 @@ What `release/server.sh` checks by itself, and what a person still looks at. Kee
 
 Docker starts the site that visitors saw last with all checks passed.
 
-1. Which command was at work? `ssh ew-shop readlink ewshop-release/last.log` ends with its name. Look before you run another one.
+1. Which command was at work? On the server, `readlink ewshop-release/last.log` ends with its name. Look before you run another one.
 2. `release/on-server.sh switch`, without `IMAGE`, finishes the way back of whichever command it was. "That was all: a new release would need IMAGE" is
    the good end.
 3. Then run the command from step 1 again, if you still want it.
@@ -35,7 +35,7 @@ site needs Neon.
 
 ## The commands
 
-Each is `release/on-server.sh <command>`, run on a computer whose `ssh ew-shop` reaches the server.
+Each is `release/on-server.sh <command>`, run on a computer that reaches the server with ssh. The script says under which name.
 
 | Command | What it does | Run a second time |
 | --- | --- | --- |

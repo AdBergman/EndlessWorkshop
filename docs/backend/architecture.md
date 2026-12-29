@@ -1,6 +1,7 @@
-# Architecture of the rebuild
+# Architecture
 
-Decided 2026-12-27. All code follows this page, backend and frontend.
+How the backend is built, and the answers that it gives to the pages. All code follows this page. The browser's half is in
+[the architecture of the frontend](../frontend/architecture.md), the way we write Java in [java-code-style.md](java-code-style.md).
 
 ## The idea
 
@@ -37,7 +38,8 @@ What matters is that the export's names stay inside `gamefile`: when Atelier ren
 ## Rules
 
 1. No interface with one implementation, no layer that only passes on, no mapper class that only copies. A record may have a static `of`.
-2. A controller asks the domain or the application and answers with a record. A separate answer record exists only where its shape differs.
+2. A controller asks the domain or the application and answers with a record. Today a separate answer record exists only where its shape
+   differs. Decided for after release 2.0: the answers get records of their own, and the domain is no longer sent as it is.
 3. SQL is a text block with named columns and parameters, in `gamefile` only. No query in a loop.
 4. A game rule is written once, in the domain, and tested without a database. Similar shapes may repeat.
 5. **"Not known" and "none" are two different things,** and neither is ever 0. See "The answers" below.
@@ -49,7 +51,7 @@ What matters is that the export's names stay inside `gamefile`: when Atelier ren
    `leaveOutIfBad`. `/api/game/info` tells how much is left out, and a release looks at it. Only a missing file or table stops
    the start.
 8. Records, constructor injection, methods under 30 lines. Names before comments; a comment says why. No JPA. Of Lombok only
-   `@Builder`, on records with many parts, so that a reader names every part it fills.
+   `@Builder`, on records with many parts, so that a reader names every part it fills, and `@With`.
 9. Do not catch what you cannot repair. One handler turns errors into `ProblemDetail`; an unexpected error is a 500
    without details.
 10. Replaced code is deleted in the same commit.
@@ -151,7 +153,8 @@ A proxy in front, such as Cloudflare, must keep the query string in its key.
 
 **Contract test.** For each answer, a backend test writes the answer for the invented game file to
 `frontend/src/game/answers/*.ts` as a typed constant. TypeScript then fails when the types and the answer differ, and the
-frontend tests use the same files.
+frontend tests use the same files. After a change that is meant, run the backend tests once with `-Danswers.update=true` and commit
+what they write. Never edit or merge these files by hand.
 
 ## Tests
 
@@ -160,30 +163,8 @@ frontend tests use the same files.
 - A test stands in the module of its code. One of `application` that reads a game file stands in `gamefile`, for `core` has none.
 - The invented file, `TestGameFile`, is test code of `gamefile`; `api` and `app` get it as a test-jar. A test of an answer is an `@ApiTest`
   and starts only `api`. One that needs the whole site is a `@SiteTest` in `app`.
-- A local check runs all readers against the real export. It never runs on the public build server.
-
-## The new frontend
-
-No stores, no facades and no `features/` folder.
-
-| Folder in `frontend/src` | What is in it |
-| --- | --- |
-| `app` | The frame around every page, the menu, which page has which address (`pages.tsx`, `sections.ts`), where a thing opens (`addresses.ts`) |
-| `game` | The answers of the server: asking for them (`load.ts`), their types, and how a text, a price, a faction, a link or an opened row looks everywhere. What several pages show of units, technologies or the search has a folder in it |
-| `parts` | What is not about the game, and imports nothing of `game`: table, filter bar, tabs, chart, hint |
-| one folder per page (`units`, ...) | That page only. No page imports from another page: `src/tests/folders.test.ts` |
-
-- A page reads its answer with `use(load<UnitsAnswer>("/units"))`. What a reader has chosen is in the address, so that every view can be shared.
-- A page searches in its own answer with `search` from `game/sentences.ts`: in names, and in what the game says in one sentence.
-  Only the search in the header asks the server.
-- What a reader keeps in this browser goes through `useKept` in `parts`. When the browser does not take it, the frame says so on every page.
-- Types that one page needs are in their own file in `game`; `types.ts` has what several pages share.
-- `game/answers/*.ts` is written by the backend's tests with `-Danswers.update=true`. Never edit or merge it by hand.
-- What a second page needs is moved to `game` or `parts` in the first commit of that page. It is moved as it is, not made more general.
-
-**A new page is reachable only when all of these know it:** `SitePages` (or a reload gives 404), `<name>.html` and its line in
-`vite.config.ts`, `pages.tsx`, `sections.ts`, `addresses.ts`, `routeSeo.ts` and
-[public-route-contract.md](../frontend/public-route-contract.md). Its old addresses lead to it.
+- The tests called `Real...Test` run all readers against the real export. They are skipped where `local-data/game-data.sqlite` is missing,
+  as on the public build server.
 
 ## The one file
 

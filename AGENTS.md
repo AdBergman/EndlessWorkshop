@@ -2,21 +2,21 @@
 
 Rules for every coding agent and client; `CLAUDE.md` only imports this file.
 
-## The site is being rebuilt on `main`
+## The site was rebuilt on `main`
 
-Since 2026-12-27 the site moves from Postgres and JSON imports to one SQLite file, Atelier's game data export. It only reads
+Since 2026-12-27 the site has moved from Postgres and JSON imports to one SQLite file, Atelier's game data export. It only reads
 it, and it saves nothing of its visitors.
 
-- **Read [docs/backend/rebuild-architecture.md](docs/backend/rebuild-architecture.md) first** for backend work. New code
+- **Read [docs/backend/architecture.md](docs/backend/architecture.md) first** for backend work. New code
   follows it.
 - **The look** is described in [DESIGN.md](DESIGN.md), and nowhere else. Read it before any change to what a visitor sees. The Codex Lab
-  prototype and the older UI documents are history.
-- **Order:** database, backend, serving the frontend, then improving the look.
+  prototype is history.
+- **Order:** database, backend, serving the frontend, then improving the look. The first three are done.
 - **Never invent a game fact.** A missing value is shown as missing, never as 0. A wrong or missing value is fixed in
   Atelier, not worked around here.
 - **Old code goes in the same commit as its last user.**
-- **Must keep working:** public addresses and search engine pages. Saved plans are gone since version 2.0; their links open the
-  technologies.
+- **Must keep working:** public addresses, the old ones too, and what search engines read: titles, descriptions and the sitemap.
+  Saved plans are gone since version 2.0; their links open the technologies.
 
 The plan and the work list are kept outside this repository, because the game data is private.
 
@@ -40,7 +40,7 @@ The owner asked for this on 2026-12-27; it replaces the earlier branch-and-PR ru
 
 - Backend: `./mvnw -B test`.
 - Frontend, from `frontend/`: `npm test -- --run`, `npx tsc --noEmit --project tsconfig.json`, `npm run build`.
-  `npm run lint` is advisory.
+  The warnings of `npm run lint` are advisory; its errors stop CI.
 - A changed answer of the backend: check the frontend types and the code that reads it.
 
 Report what was run and what failed. No coverage target: a few tests that would catch a real mistake.
@@ -52,7 +52,7 @@ is still that one: it runs from the branch `live`, with its own rules in its own
 
 ## Other documents
 
-- `docs/active/README.md`: which document for which task.
+- [README.md](README.md#where-the-documents-are): which document for which task.
 - `docs/dependency-and-ci-maintenance.md`: dependencies, CI and GitHub access.
 - `docs/documentation-guidelines.md`: how documents are kept.
 - The owner's rules across repositories are in Atelier's

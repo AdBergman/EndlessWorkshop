@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
-/* Keeps the borders of the table in docs/backend/rebuild-architecture.md. */
+/* Keeps the borders of the table in docs/frontend/architecture.md. */
 
 const SRC = resolve(__dirname, "..");
 /** The frame knows every page, and `components` has only what each of them says to a search engine. */

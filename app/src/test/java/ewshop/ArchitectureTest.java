@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
-/** Keeps the borders of docs/backend/rebuild-architecture.md that the compiler does not: those inside a module, and what comes along with another. */
+/** Keeps the borders of docs/backend/architecture.md that the compiler does not: those inside a module, and what comes along with another. */
 class ArchitectureTest {
     private static final Path ROOT = Path.of("..");
     private static final Pattern OURS = Pattern.compile("\\bewshop\\.([a-z]\\w*)\\.");
