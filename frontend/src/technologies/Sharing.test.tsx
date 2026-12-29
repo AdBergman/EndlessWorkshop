@@ -225,7 +225,7 @@ describe("a shared plan", () => {
 
   it("begins in the middle of a game when its link says so, and is kept like that", async () => {
     const router = await openAt("/tech?share=old&known=2");
-    expect(screen.getByText("With 2 technologies known")).toBeInTheDocument();
+    expect(screen.getByText("Already researched: 2")).toBeInTheDocument();
     expect(rows()[0]).toMatch(/^Era 2 1 technology for 44 Science/);
     await click("Keep it");
     expect(router.state.location.search).toBe(`?view=plan&faction=${lantern.key}`);
@@ -234,7 +234,7 @@ describe("a shared plan", () => {
     expect(await lastCopied()).toMatch(/share=5a1f0c1e-0000-4000-8000-000000000001&known=2$/);
 
     await act(async () => router.navigate("/tech?share=old"));
-    expect(screen.queryByText(/known$/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Already researched/)).not.toBeInTheDocument();
     await click("Keep it");
     // The same order from the beginning is another plan.
     expect(plans().map(({ name }) => name)).toEqual(["Bright 2", "Bright", "Mine"]);

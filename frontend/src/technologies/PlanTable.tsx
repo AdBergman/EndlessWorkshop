@@ -21,6 +21,7 @@ import { EraExtras } from "./EraHeading";
 import { placeInPlan } from "./eraPlace";
 import { Needs } from "./Needs";
 import { NumberField } from "./NumberField";
+import { PlanBeginning } from "./PlanBeginning";
 import { PlanEraHeading } from "./PlanEraHeading";
 import styles from "./PlanTable.module.css";
 import { Starting } from "./Starting";
@@ -201,6 +202,7 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
     const brings = plan.eras.find((start) => start.era === era)?.brings.filter((one) => isFor(one, plan.faction)) ?? [];
     const more = (
       <>
+        {isFirst && <PlanBeginning plan={plan} onChange={open?.beginWith} />}
         {isFirst && starting.length > 0 && !beginsLater(plan) && <Starting technologies={starting} onOpen={onOpen} />}
         <EraExtras era={era} brings={brings}>
           {isFirst && canChange && (

@@ -235,13 +235,15 @@ describe("the plan", () => {
     ]);
     expect(rowOf("Ground Lens")).not.toHaveTextContent("opens at");
 
-    const known = screen.getByRole("spinbutton", { name: "Technologies known when the plan begins" });
+    const known = screen.getByRole("spinbutton", { name: "Already researched" });
     expect(known).toHaveValue(2);
     await click(known);
     await press("1{Enter}");
     expect(said()).toContain("Already researched: 1. Plan: 44 Science");
     expect(kept()[0]).toMatchObject({ known: 1 });
     expect(rowOf("Ground Lens")).toHaveTextContent("Era 2 opens at 2, here you have 1");
+    // It stands with another Era now, and the keyboard with it.
+    expect(screen.getByRole("spinbutton", { name: "Already researched" })).toHaveFocus();
     // Leaving takes it too, and nothing known is what every plan had before.
     await press("{Backspace}0");
     await click(title());

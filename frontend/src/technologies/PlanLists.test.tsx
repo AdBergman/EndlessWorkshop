@@ -191,7 +191,7 @@ describe("Save as CSV", () => {
 
   it("says how many are known before each one when the plan begins in the middle of a game", async () => {
     await openAt(`${plan}`);
-    const known = screen.getByRole("spinbutton", { name: "Technologies known when the plan begins" });
+    const known = screen.getByRole("spinbutton", { name: "Already researched" });
     await click(known);
     await act(async () => userEvent.keyboard("2{Enter}"));
     const { lines } = await download();
