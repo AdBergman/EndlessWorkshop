@@ -23,7 +23,7 @@ export function HowItEnded({ report: { wonBy, waysToWin, topScore }, names }: { 
             "Victory",
             <>
               {wonBy ? <Way word={wonBy} winning={answer} /> : <NotKnown />}{" "}
-              <small>{wonBy === "VictoryPath" ? "The report does not say which path or who won." : "The report does not say who won."}</small>
+              <span className="muted">The report does not say {wonBy === "VictoryPath" && "which path or "}who won.</span>
             </>,
           ],
           ["Top score", best && <EmpireLabel empire={best} />],

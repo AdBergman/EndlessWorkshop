@@ -62,9 +62,11 @@ describe("the list of the minor factions", () => {
     await press(page().getByRole("link", { name: "Minor" }));
     expect(rows()).toEqual([
       ["Minor faction", "Protectorate", "Per Population", "With 2 of its Population in your empire", "Units"],
-      ["Gentle 1 Opens the door."],
+      ["Gentle 1"],
+      ["Opens the door."],
       ["Marsh Choir", "+4 Songs", "+2 Songs", "+1 Lamp Cap", ""],
-      ["Grumpy 1 Does not."],
+      ["Grumpy 1"],
+      ["Does not."],
       ["Bog Drummers", "+2 Noise", "−1 Copper on Reed Torch+2 Naps on LoafersFood upkeep: Not known", "With 6+1 Lamp Cap", "DrummerDrums"],
     ]);
     expect(page().getByText(/Each Population/).parentElement).toHaveTextContent(

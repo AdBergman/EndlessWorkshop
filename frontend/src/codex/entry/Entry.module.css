@@ -27,14 +27,14 @@
 
 /* What the game says is the first thing to read, so it is larger than what follows. */
 .says {
-  max-width: 680px;
+  max-width: var(--reading);
   margin-top: 26px;
   color: var(--head);
   font-size: var(--name-size);
 }
 
 .saysMore {
-  max-width: 680px;
+  max-width: var(--reading);
 }
 
 .says > * + *,
@@ -72,7 +72,7 @@
 }
 
 .lore {
-  max-width: 680px;
+  max-width: var(--reading);
   margin-top: 28px;
   color: var(--muted);
   font: italic var(--name-size)/1.5 var(--serif);

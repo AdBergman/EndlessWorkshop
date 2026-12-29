@@ -34,7 +34,8 @@
   }
 
   .hero > div {
-    min-width: 184px;
+    min-width: 200px;
+    max-width: 200px;
   }
 
   /* The keys take the room for it. */

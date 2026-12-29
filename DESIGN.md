@@ -108,7 +108,9 @@ stronger than that of a button (`--field-line`, 3:1), so that one sees where to 
 
 Georgia for titles and names, the system face for everything that is read or compared, Audiowide for the wordmark only. **Five sizes and no
 others:** 40, 24, 18, 16 and 14 px. The title of a page is 24, so that it fits on one line with its controls; 40 is for the name of the one
-thing that a page is about, such as a faction or an entry of the Codex, and for the two names in Compare. Text and table cells are 16; 14 is for column heads, notes and the game's keys, which are set in monospace. Lines of text are at most 75 characters long.
+thing that a page is about, such as a faction or an entry of the Codex, and for the two names in Compare. Text and table cells are 16;
+14 is for column heads, notes and the game's keys, which are set in monospace. Lines of text are at most 75 characters long:
+a paragraph (`p`) is so by itself, anything else asks for `--reading`. A whole sentence is never 14.
 One calm column is for long texts, such as dialogue, lore and explanations. An entry of the Codex has two columns in a wide window, as an
 opened row has them: at the left what the thing says and does, at the right what else has to do with it, its key and its data.
 Text that is spoken in a quest stands upright, not in italics.
@@ -166,6 +168,7 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
   before it, no larger than it is. **An icon is never enlarged**: it stands beside the name already. The row says nothing again that stands
   in the one above it, the name least of all; the left may then hold only the game's own words about it. It is as low as what it says: where
   the left has room, the values of the game's files unfold there as a small table, not in the narrow place at the right.
+  In a wide window the text in the middle begins at the same line on every page that has a picture or facts at the left.
 - **Round pictures of technologies** (`game/technologies/pictures.ts`): 36 px before the name, reaching into the air of the row so that none
   is higher for them, 84 px in the opened row. Without one the small sign of its field stands there.
 - **How it works:** what is the same for all rows stands closed under the table and costs no line above it. The opened row leads there,
@@ -182,7 +185,10 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
   gives, or only in the opened row. No row is taller than its effects because of another column.
 - **What kind of effect it is** stands in front of it in the same line: "Economic: +15 Industry on Capital", "Haven: +2 Science per Hero Level".
   A line that only names a kind makes every row higher. Several short facts of one kind share a line: "Mercenary, Hero Draft".
-- **Numbers on a phone** have their name beside them where nobody knows them by their size: "Might 4" (`isNamed`).
+- **Rows on a phone** that stand in lines have everything under the name, not under its icon, with a line height of 1.5. A name cell with
+  an icon says so with `data-hangs`.
+- **Numbers on a phone** have their name beside them where nobody knows them by their size: "Might 4" (`isNamed`). The head of the table
+  then does not say them again, so the filters offer the order.
 - **Price:** the column is "Price" on every page, at the right: number and sign, not bold, all currencies in the one column, "from 24" where it
   rises. The sign says its name to the mouse, the keyboard and a screen reader, on a phone beside it; the opened row says it in words (`ShortPrice`).
 - **Lists of one thing** (what a plan gives) are the small buttons of the subpages with the number in brackets: "Improvements (2)".

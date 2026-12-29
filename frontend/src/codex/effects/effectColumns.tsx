@@ -4,6 +4,7 @@ import { RowName } from "@/parts/RowName";
 import { thingIcon } from "../thingIcon";
 import { WhatItDoes } from "./WhatItDoes";
 import { underName, whoInWords } from "./effectList";
+import styles from "./EffectsPage.module.css";
 
 export const effectColumns = (onOpen: (row: EffectRow) => void): Column<EffectRow>[] => [
   {
@@ -15,7 +16,7 @@ export const effectColumns = (onOpen: (row: EffectRow) => void): Column<EffectRo
       return <RowName name={row.ref.name} icon={src ? { src } : undefined} note={underName(row)} onOpen={() => onOpen(row)} />;
     },
   },
-  { id: "does", title: "Effect", place: "text", wraps: 300, cell: (row) => <WhatItDoes row={row} /> },
+  { id: "does", title: "Effect", className: styles.does, place: "text", wraps: 300, cell: (row) => <WhatItDoes row={row} /> },
   {
     id: "who",
     title: "Source",

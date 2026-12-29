@@ -53,7 +53,9 @@ export function Districts(props: DistrictsProps) {
       whole={<TakeAlong name="districts" table="Districts" rows={() => takenRows([...others, ...savers], "District", player)} />}
     >
       {saysNeighbours && (
-        <p className={styles.adjacency}>The District in the row gets the yield. First: only one such neighbor counts. Each: all count.</p>
+        <div className={`${styles.key} ${styles.apart} ${styles.beside}`}>
+          <p>The District in the row gets the yield.</p> <p>First: only one such neighbor counts. Each: all count.</p>
+        </div>
       )}
       <DataTable
         label="Districts"

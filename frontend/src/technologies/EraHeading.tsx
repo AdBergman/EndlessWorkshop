@@ -41,7 +41,7 @@ export function EraHeading({ era, amount, start, nextPrice, missing, planned = 0
         ]),
     planned > 0 && `${planned} in the plan`,
     short && `${missing ? "plan: " : ""}${short} more needed`,
-    saysPrices && !onPhone && "Each technology you research makes the next one dearer.",
+    saysPrices && !onPhone && <span className={styles.sentence}>Each technology you research makes the next one dearer.</span>,
   ];
   return (
     <GroupHeading

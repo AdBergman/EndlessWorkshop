@@ -148,7 +148,7 @@ export function Objectives({ lines, index, isAnswer, isShort }: ObjectivesProps)
 }
 
 /** Which one the game can mark. */
-const Territory = ({ task }: { task?: QuestTask }) => task?.territory && <small className={styles.territory}>{task.territory}</small>;
+const Territory = ({ task }: { task?: QuestTask }) => task?.territory && <span className={`muted ${styles.territory}`}>{task.territory}</span>;
 
 interface BringsProps {
   line: Pick<Line, "gives" | "hidden" | "ends">;

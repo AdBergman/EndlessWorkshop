@@ -17,9 +17,9 @@ interface RowNameProps {
   link?: Pick<LinkProps, "to" | "state">;
 }
 
-/** The first cell of a row that is several lines high: the icon, the name that opens the details, and a note. */
+/** The first cell of a row that is several lines high: the icon, the name that opens the details, and a note. data-hangs: DataTable.module.css. */
 export const RowName = ({ name, icon, isPlain, note, onOpen, link }: RowNameProps) => (
-  <div className={isPlain ? undefined : styles.its}>
+  <div className={isPlain ? undefined : styles.its} data-hangs={!isPlain || undefined}>
     {icon && <Icon {...icon} className={styles.icon} />}
     <div className={isPlain ? styles.plain : styles.name}>
       {link ? (

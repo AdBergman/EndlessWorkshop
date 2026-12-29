@@ -49,7 +49,7 @@
   /* As wide as a small picture, so that a row of them stands in the columns of the words. */
   --picture: 200px;
   display: grid;
-  grid-template: "pictures name words download" / var(--picture) var(--picture) minmax(0, 75ch) 1fr;
+  grid-template: "pictures name words download" / var(--picture) var(--picture) minmax(0, var(--reading)) 1fr;
   gap: 12px 24px;
   padding: 16px 0;
 }
@@ -70,10 +70,6 @@
 
 .mod > .words {
   grid-area: words;
-}
-
-.words {
-  max-width: 75ch;
 }
 
 .words > * + * {
@@ -249,5 +245,12 @@
 
   .steps {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* "SyntheticHarmony" has just room beside its picture. */
+@media (max-width: 359px) {
+  .mod {
+    --picture: 96px;
   }
 }

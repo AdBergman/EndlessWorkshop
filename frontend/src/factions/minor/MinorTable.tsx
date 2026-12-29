@@ -31,7 +31,8 @@ export function MinorTable({ answer, found, openKey, onOpen, opened, empty }: Mi
   const [{ faction }] = useMyGame();
   const groups = (answer?.tempers ?? []).map(({ ref: { key, name }, says }) => {
     const rows = found.filter(({ temper }) => temper.key === key);
-    return { id: key, rows, heading: <GroupHeading title={name} amount={rows.length} note={<GameText text={says[0]} />} /> };
+    const heading = <GroupHeading title={name} amount={rows.length} />;
+    return { id: key, rows, heading, under: <p><GameText text={says[0]} /></p> };
   });
   return (
     <DataTable

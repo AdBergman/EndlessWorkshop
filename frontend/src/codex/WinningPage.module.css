@@ -48,7 +48,7 @@
 }
 
 .notes {
-  max-width: 680px;
+  max-width: var(--reading);
   margin-top: 14px;
 }
 
