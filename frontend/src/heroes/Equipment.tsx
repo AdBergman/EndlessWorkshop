@@ -16,7 +16,6 @@ import { TakeAlong } from "@/parts/TakeAlong";
 import { useLater } from "@/parts/useLater";
 import { phone, useMedia } from "@/parts/useMedia";
 import { useOpened } from "@/parts/useOpened";
-import { useShowsKeys } from "@/parts/useShowsKeys";
 import { HowEquipmentWorks } from "./HowEquipmentWorks";
 import { itemColumns } from "./itemColumns";
 import { ItemFilters } from "./ItemFilters";
@@ -46,7 +45,6 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
   const { params, adjust } = useAddress();
   const answer = useAnswer<EquipmentAnswer>("/equipment");
   const onPhone = useMedia(phone);
-  const [hasKeys] = useShowsKeys();
   const { loot, rules, items: raw } = answer ?? nothingYet;
   const { items, faction, result } = itemsFor(answer ?? nothingYet, heroesAnswer, params);
   const findWith = (wanted: URLSearchParams) => findItems(items, wanted, { faction, attributes, loot }).found;
@@ -77,7 +75,6 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
     saidOf: (item) => (sorting || ofOthers.includes(item) ? undefined : shared.get(item.type)),
     foundIn: result.foundIn,
     onPhone,
-    hasKeys,
     onByType: sorting && (() => adjust({ sort: null })),
     onOpen: ({ key }) => opened.open(key),
   });
