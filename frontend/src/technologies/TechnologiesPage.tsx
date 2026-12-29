@@ -9,13 +9,14 @@ import { yieldsToChoose } from "@/game/helpsWith";
 import { useAnswer, useExtra, useExtraOrFailure } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
-import { DoneLine } from "@/game/plan/DoneLine";
+import { PlanStatus } from "@/game/plan/PlanStatus";
 import { usePlans } from "@/game/plan/usePlans";
 import type { TechnologiesAnswer } from "@/game/technologyTypes";
 import type { InfoAnswer, YieldKind } from "@/game/types";
 import { TitleLine } from "@/parts/TitleLine";
 import { useLater } from "@/parts/useLater";
 import { useOpened } from "@/parts/useOpened";
+import { PlanMessage } from "./PlanMessage";
 import { Research } from "./Research";
 import { factionsOf, inPageOrder, needs, type Filters } from "./technologyList";
 import styles from "./TechnologiesPage.module.css";
@@ -90,18 +91,23 @@ function Technologies() {
       ...(isShared ? [{ name: link ? "Shared plan" : "Your game", address: addressWith({}), current: true }] : []),
     ],
   };
-  const notice = answer && (
-    <Answer
-      of="buildings"
-      failed={(tryAgain) => (
-        <p role="alert" className={styles.failed}>
-          What the buildings do could not be loaded. {helps && "Only the technologies' own lines are searched. "}
-          <button onClick={tryAgain}>Try again</button>
-        </p>
+  const notice = (
+    <>
+      <PlanMessage plans={plans} />
+      {answer && (
+        <Answer
+          of="buildings"
+          failed={(tryAgain) => (
+            <p role="alert" className={styles.failed}>
+              What the buildings do could not be loaded. {helps && "Only the technologies' own lines are searched. "}
+              <button onClick={tryAgain}>Try again</button>
+            </p>
+          )}
+        >
+          <Buildings />
+        </Answer>
       )}
-    >
-      <Buildings />
-    </Answer>
+    </>
   );
   const details = { opened, technologies, cities, factions, faction, plan };
   const shared = { answer: known, cities, factions, plans, tabs, notice };
@@ -166,7 +172,7 @@ function Technologies() {
           notice={notice}
         />
       )}
-      <DoneLine isInTitle plans={plans} />
+      <PlanStatus plans={plans} />
     </>
   );
 }

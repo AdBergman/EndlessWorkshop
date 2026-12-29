@@ -1,0 +1,36 @@
+/* It takes no room, and goes with the head of the table when that stays at the upper edge. */
+.place {
+  position: sticky;
+  z-index: 4;
+  top: 0;
+  height: 0;
+}
+
+.message {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(100%, 640px);
+  min-height: 36px;
+  padding: 3px 4px 3px 14px;
+  border: 1px solid var(--button-line-strong);
+  border-radius: 5px;
+  background: var(--raised);
+  font-size: var(--note-size);
+  line-height: 1.35;
+}
+
+.message button {
+  flex: none;
+  min-height: 28px;
+}
+
+@media (max-width: 850px) {
+  .message button {
+    min-height: 44px;
+  }
+}

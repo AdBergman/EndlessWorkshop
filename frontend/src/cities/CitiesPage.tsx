@@ -10,7 +10,7 @@ import { nameOfYield } from "@/game/helpsWith";
 import { useAnswer, useExtra, useExtraOrFailure } from "@/game/load";
 import type { Named } from "@/game/named";
 import { NothingFound, type ListTab } from "@/game/NothingFound";
-import { DoneLine } from "@/game/plan/DoneLine";
+import { PlanStatus } from "@/game/plan/PlanStatus";
 import { planOf, readPlans } from "@/game/plan/keptPlans";
 import { usePlans } from "@/game/plan/usePlans";
 import type { SearchResult } from "@/game/sentences";
@@ -205,7 +205,7 @@ function Cities() {
           <Loading of="cities" />
         </>
       )}
-      <DoneLine plans={plans} />
+      <PlanStatus plans={plans} />
     </>
   );
 }

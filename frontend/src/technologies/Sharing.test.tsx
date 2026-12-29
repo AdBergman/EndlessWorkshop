@@ -207,7 +207,7 @@ describe("a shared plan", () => {
     expect(screen.getByRole("button", { name: "My plans" })).toHaveFocus();
     expect(plans().map(({ name }) => name)).toEqual(["Bright", "Mine"]);
     expect(plans()[1]).toEqual(mine);
-    await click("Undo");
+    await act(async () => userEvent.keyboard("{Control>}z{/Control}"));
     expect(plans()).toEqual([mine]);
 
     await act(async () => router.navigate("/tech?share=old"));
