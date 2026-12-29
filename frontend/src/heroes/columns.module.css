@@ -44,6 +44,13 @@
   }
 }
 
+/* Few names of items take two lines. */
+@container list (min-width: 1340px) {
+  tr > .item.item {
+    min-width: 260px;
+  }
+}
+
 /* "Determ.", "Intuit.": the room between them goes to the Council. */
 @container list (min-width: 861px) and (max-width: 1500px) {
   tr > .attribute {

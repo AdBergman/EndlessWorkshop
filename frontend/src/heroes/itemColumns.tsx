@@ -54,6 +54,7 @@ export function itemColumns(needs: ColumnNeeds): Column<KnownItem>[] {
     {
       id: "name",
       title: "Item",
+      className: columnStyles.item,
       wraps: 140,
       beside: onByType && (
         <button className={`link ${columnStyles.byGroup}`} onClick={onByType}>

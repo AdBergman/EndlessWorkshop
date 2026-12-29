@@ -632,3 +632,55 @@
 .blocks tr:has(> .value.shared) > .value.shared::before {
   content: ", ";
 }
+
+/* ---- a quiet sign at the end of every row that opens, where its details have their cross. For the eye alone: a reader hears it of the name ---- */
+
+.table > table > tbody > tr:not(.open):has(button[data-opens]) > :last-child::after,
+.blocks > table > tbody > tr:not(.open):has(button[data-opens])::after {
+  content: "";
+  flex: none;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  opacity: 0.7;
+  rotate: 45deg;
+}
+
+.table > table > tbody > tr > :last-child::after {
+  position: absolute;
+  top: calc(50% - 6px);
+  right: 12px;
+}
+
+/* Beside the first of several lines. */
+.table:has(.text) > table > tbody > tr > :last-child::after {
+  top: calc(var(--row-air, 10px) + 0.5lh - 6px);
+}
+
+@media (min-width: 1241px) {
+  .table:has(button[data-opens]) > table > * > tr:not(.group, .details) > :last-child {
+    padding-right: 28px;
+  }
+
+  .table > table > tbody > tr:has(button[data-opens]) > :last-child {
+    position: relative;
+  }
+}
+
+/* A narrower window has no room for it in a row, but in the air beside it. */
+@media (max-width: 1240px) {
+  .table > table > tbody > tr:has(button[data-opens]) {
+    position: relative;
+  }
+
+  .table > table > tbody > tr > :last-child::after {
+    right: -12px;
+  }
+}
+
+/* At the end of its first line, which has no less room by it. */
+.blocks > table > tbody > tr::after {
+  margin: -6px -12px -4px 4px;
+}
