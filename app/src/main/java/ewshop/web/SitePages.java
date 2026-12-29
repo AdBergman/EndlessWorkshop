@@ -2,6 +2,7 @@ package ewshop.web;
 
 import ewshop.application.codex.Codex;
 import ewshop.application.heading.Heading;
+import ewshop.application.old.OldBuildings;
 import ewshop.domain.GameData;
 import ewshop.domain.Piece;
 import ewshop.domain.Ref;
@@ -42,9 +43,11 @@ class SitePages {
 
     private final Map<String, Heading> factions = new HashMap<>();
     private final Codex codex;
+    private final OldBuildings oldBuildings;
 
     SitePages(GameData game, Codex codex) {
         this.codex = codex;
+        this.oldBuildings = OldBuildings.of(game);
         game.majorFactions().forEach(faction -> addFaction(faction.ref(), "Faction, playstyle and traits", faction.summary()));
         game.minorFactions().forEach(faction -> addFaction(faction.ref(), "Minor faction", faction.introduction()));
     }
@@ -72,10 +75,14 @@ class SitePages {
                 .orElseGet(() -> PageHead.nothingHere("No such faction", "factions", request));
     }
 
-    /** Links to the old Codex have no view: {@link OldCodexLinks}. */
+    /**
+     * For an old key of a District the page leads to what took its place, so that is no wrong address. Links to the old Codex have no view:
+     * {@link OldCodexLinks}.
+     */
     @GetMapping(path = {"/codex", "/codex/"}, params = {"view=entry", "entry", "entry!="})
     ModelAndView entry(@RequestParam String entry, HttpServletRequest request) {
-        return codex.find(entry).map(EntryHeading::of).map(heading -> PageHead.of(heading, Addresses.address(Addresses.ENTRY, entry)).in("codex", request))
+        return codex.find(entry).or(() -> oldBuildings.find(entry).map(Ref::key).flatMap(codex::find))
+                .map(found -> PageHead.of(EntryHeading.of(found), Addresses.address(Addresses.ENTRY, found.ref().key())).in("codex", request))
                 .orElseGet(() -> PageHead.nothingHere("No such entry", "codex", request));
     }
 }

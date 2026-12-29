@@ -103,6 +103,12 @@ class SitePagesTest {
         assertThat(head.listed()).isTrue();
     }
 
+    /** The page leads there in the browser. */
+    @Test
+    void anOldKeyOfADistrictHasTheHeadOfWhatTookItsPlace() {
+        assertThat(at("/codex?view=entry&entry=District_OldPost").address()).contains("/codex?view=entry&entry=District_Post");
+    }
+
     @ParameterizedTest
     @CsvSource({"/factions?view=minor,/factions.html", "/factions?view=treaties,/factions.html", "/factions?view=custom,/factions.html",
             "/quests?view=events,/quests.html", "/codex?view=words,/codex.html", "/codex?view=effects,/codex.html", "/codex?view=winning,/codex.html"})
