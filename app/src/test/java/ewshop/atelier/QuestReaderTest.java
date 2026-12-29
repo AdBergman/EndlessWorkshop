@@ -175,6 +175,18 @@ class QuestReaderTest {
                 .filter(one -> one.things().getFirst().name().equals("Sulking"))).isNotEmpty().allMatch(one -> one.gain().isEmpty());
     }
 
+    /** "+1 Soup, Copper Dust" is the third line, and nothing of it is left out. */
+    @Test
+    void linesThatArePrintedAsOneAreCutTogether() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = replace(replace(value, '+1 Yawns', '+1 [FoodColored] Soup'), '+1 Moss', "
+                + "'+1 [DustColored] Dust') WHERE field = 'tooltipLines' AND key = 'Status_Wide_Awake'");
+
+        assertThat(outcomes(GameFile.read(file), "Story_Reed_2_Loud")).filteredOn(Outcome::mixed).singleElement().satisfies(status -> {
+            assertThat(status.does()).extracting(EffectLine::words).containsExactly("+4 Songs", "-2 Naps", "+1 Soup", "+1 Copper Dust", "-1 Beds");
+            assertThat(status.moreLines()).isZero();
+        });
+    }
+
     @Test
     void theWayOutSaysNothingWhereOnlyTheGameKnowsWhatDecides() {
         change("Story_Reed_3_Shut", "the Marsh Choir is awake", "the Marsh Choir was marked earlier with a mark the game does not name");

@@ -583,6 +583,9 @@ export const questStory: QuestStoryAnswer = {
                         ],
                         "names": [ ],
                         "oneOf": true,
+                        "wornOnlyBy": {
+                          "Equipment_Rod": "Fisher"
+                        },
                         "gain": true,
                         "does": [ ],
                         "opens": [ ]

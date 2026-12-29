@@ -206,6 +206,8 @@ export interface Outcome {
   more?: number;
   /** The factions for which it changes nothing, good or bad: Food for the Last Lords, or a Technology that is closed to them. */
   noUseFor?: Ref[];
+  /** The one class of Heroes that can wear an item, by the key of the item. Absent for what every Hero can wear. */
+  wornOnlyBy?: Record<string, string>;
   /**
    * Whom or what it reaches, in words. Absent: the whole empire. An army only appears there: `army` is the player's own also when this is
    * "the empire the quest picks".

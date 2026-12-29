@@ -49,6 +49,7 @@ function step(key: string, number: number, opening: TalkPage[], answers: QuestAn
 let known: QuestAnswer[];
 const failing = new Set<string>();
 
+beforeAll(() => import("./Book"));
 beforeEach(() => {
   forgetAll();
   localStorage.clear();

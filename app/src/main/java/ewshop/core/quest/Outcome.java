@@ -5,6 +5,7 @@ import ewshop.core.EffectLine;
 import ewshop.core.Piece;
 import ewshop.core.Ref;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import lombok.Builder;
 
@@ -17,6 +18,7 @@ import lombok.Builder;
  * @param level    of a Hero who joins, or of those who come with an army
  * @param more     units of the army that the game picks itself
  * @param noUseFor the factions for which it changes nothing, good or bad: Food for who never eats, a Technology that is closed to them
+ * @param wornOnlyBy the one class of Heroes that can wear an item, by the key of the item; empty when every Hero can
  * @param where    whom or what it reaches, in words; empty for the whole empire. An army only appears there: the sort says whose it is
  * @param turns    until it ends
  * @param forGood  it never ends
@@ -32,8 +34,8 @@ import lombok.Builder;
  */
 @Builder(toBuilder = true)
 public record Outcome(Sort sort, List<Ref> things, List<String> names, boolean oneOf, Optional<Amount> amount, Optional<Amount> level,
-                      int more, Optional<List<Ref>> noUseFor, Optional<String> where, Optional<Integer> turns, boolean forGood,
-                      Optional<Boolean> gain, boolean mixed,
+                      int more, Optional<List<Ref>> noUseFor, Optional<Map<String, String>> wornOnlyBy, Optional<String> where,
+                      Optional<Integer> turns, boolean forGood, Optional<Boolean> gain, boolean mixed,
                       List<EffectLine> does, int moreLines, Optional<List<Piece>> text, List<Ref> opens, Optional<Ref> counts,
                       Optional<OnlyIf> onlyIf, boolean atStart) {
 

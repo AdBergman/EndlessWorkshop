@@ -91,7 +91,7 @@ public final class GameFile {
         Winning winning = new WinningReader(export, catalogue, factions, texts, effects)
                 .read(things, cities, rules, winningOver, factionReader.changesOf(Way.BRIBE), difficulties);
         bad.reportWhatNoneHas("quest or event", Stream.concat(flows.all().map(QuestFlows.Quest::flow), events.values().stream()));
-        var outcomes = new OutcomeReader(export, catalogue, names, effects, traits, factions, events, things);
+        var outcomes = new OutcomeReader(export, catalogue, names, effects, traits, factions, events, things, equipment.onlyClasses());
         var earlier = new EarlierSteps(flows);
         var tasks = new TaskReader(export, catalogue, texts, spoken, outcomes, earlier);
         var talks = new TalkReader(catalogue, spoken);
