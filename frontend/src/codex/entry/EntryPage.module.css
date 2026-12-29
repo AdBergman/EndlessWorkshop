@@ -12,18 +12,19 @@
   padding-top: 26px;
 }
 
-.key {
-  margin-top: 40px;
-  padding-top: 4px;
-  border-top: 1px solid var(--rule);
-}
-
 .failed {
   margin-top: 20px;
 }
 
 .unknown p {
   margin-top: 12px;
+}
+
+/* Room for the two columns of an entry. */
+@media (min-width: 1200px) {
+  .page article {
+    max-width: none;
+  }
 }
 
 @media (max-width: 1100px) {
