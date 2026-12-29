@@ -633,6 +633,30 @@ describe("the units page", () => {
     expect(part("Against the computer")).toContain("On Dozing your Units are the stronger ones.");
   });
 
+  it("says against whom no class has a bonus, and does not offer that as a filter", async () => {
+    withFilters();
+    const moth = ref("unitClass", "Moth");
+    const { fight, units } = answer;
+    const classBonuses = [{ percent: 9, by: [moth], against: [units[0].unitClass] }];
+    const gearBonuses = [
+      { percent: 30, item: ref("equipment", "Net"), heroClass: "Archer", against: [moth, ref("unitClass", "Great Moth")] },
+      { percent: 20, item: ref("equipment", "Nan's Candle"), against: [moth] },
+    ];
+    const moths = ["Moth", "Great Moth"].map((name) => ({ ...units[0], ref: ref("unit", name), unitClass: ref("unitClass", name) }));
+    answers.mockImplementation(() => Response.json({ ...answer, units: [...units, ...moths], fight: { ...fight, classBonuses, gearBonuses } }));
+    await openAt("/units");
+    const choices = screen.getByRole("group", { name: "Good against" });
+    expect(choices).toHaveTextContent("No class has a bonus against Great Moth or Moth.");
+    expect(within(choices).getAllByRole("button").map(wordsOf)).toEqual(["Torchbearer 1", "Heroes 0"]);
+
+    await click(button("How a fight works"));
+    expect(screen.getAllByText(/^No class has a bonus against Moth/)).toHaveLength(1);
+    expect(wordsOf(screen.getByText(/^No class has a bonus against Moth\. Keep/))).toBe(
+      "No class has a bonus against Moth. Keep Torchbearer away from it: Moth does 9% more Damage to Torchbearer." +
+        " An Archer Hero with the Net does 30% more Damage to Moth. A Hero with Nan's Candle does 20% more Damage to Moth.",
+    );
+  });
+
   it("opens the text about a fight for whoever is sent there, and leads from it to who is good against a class", async () => {
     const scrolled: Element[] = [];
     Element.prototype.scrollIntoView = function () {
@@ -655,6 +679,7 @@ describe("the units page", () => {
       charge: null,
       slippingAway: [],
       classBonuses: [],
+      gearBonuses: [],
       higherDamage: null,
       securedDefense: null,
       forestDefense: null,

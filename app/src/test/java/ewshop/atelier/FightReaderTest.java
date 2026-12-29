@@ -70,6 +70,17 @@ class FightReaderTest {
                 bonus -> assertThat(bonus.against()).as("Heroes are no class").isEmpty());
     }
 
+    /** The Rod is the one item with such an ability. Against Heroes it says nothing here, as they are no class. */
+    @Test
+    void anItemHasABonusAgainstAClass() {
+        assertThat(GameFile.read(file).units().fight().gearBonuses()).singleElement().satisfies(bonus -> {
+            assertThat(bonus.percent()).isEqualTo(9);
+            assertThat(bonus.item().name()).isEqualTo("Fishing Rod");
+            assertThat(bonus.heroClass()).contains("Fisher");
+            assertThat(bonus.against()).extracting(Ref::name).containsExactly("Torchbearer");
+        });
+    }
+
     /** The file also says where an ability comes from, and that is another class. */
     @Test
     void aClassHasWhatItsUnitsHave() {

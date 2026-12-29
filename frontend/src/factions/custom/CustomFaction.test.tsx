@@ -493,7 +493,7 @@ describe("a faction of one's own", () => {
     await openAt(`${listed}&open=Faction_Reed`);
     // No sentence of the game says it in short.
     expect(cellsOf("Reed Folk")[1]).toContain("The Reed Folk cannot shout.");
-    expect(section("Effect")).toBe("The Reed Folk cannot shout.+2 Songs at DuskNot shown in the game:+1 Damp if it rains");
+    expect(section("Effect")).toBe("The Reed Folk cannot shout.+2 Songs at DuskAlso, though the game does not tell you:+1 Damp if it rains");
     expect(section("Not available")).toBe("Buildings 1: Lamp Post");
     expect(section("Unlocks")).toBe("–");
     expect(details().getByRole("link", { name: "The page of the Reed Folk" })).toHaveAttribute("href", "/factions/Faction_Reed");

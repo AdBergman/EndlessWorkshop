@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useAddress } from "@/app/useAddress";
-import { heroes } from "@/game/against";
+import { heroes, nobodysTarget } from "@/game/against";
 import { erasToChoose, readEra } from "@/game/eras";
 import { Emblem } from "@/game/Emblem";
 import { heroIcon, unitClassIcon } from "@/game/icons";
@@ -10,6 +10,7 @@ import type { SearchResult } from "@/game/sentences";
 import type { Ref } from "@/game/types";
 import type { PathUnit } from "@/game/units/paths";
 import { stepInWords } from "@/game/unitWords";
+import { anyOf } from "@/game/words";
 import { Filtered, type Filter, type FilterOption } from "@/parts/Filtered";
 import { Icon } from "@/parts/Icon";
 import { SearchBox, TypedInput } from "@/parts/Toolbar";
@@ -43,11 +44,16 @@ export function UnitFilters({ units, known, result, whole, children }: UnitFilte
     return { name, title, options, count, ...more };
   };
   const classes = optionsOf(units.map(({ unitClass: { key, name } }) => ({ value: key, name, icon: <Icon src={unitClassIcon(key) ?? ""} /> })));
-  const foes = [...classes, { value: heroes, name: "Heroes", icon: <Icon src={heroIcon} /> }];
+  const spared = nobodysTarget(units.map(({ unitClass }) => unitClass), known.classBonuses);
+  const isSpared = (key: string) => key !== value("against") && spared.some((one) => one.key === key);
+  const foes = [...classes.filter((one) => !isSpared(one.value)), { value: heroes, name: "Heroes", icon: <Icon src={heroIcon} /> }];
+  const sparedNames = [...new Set(spared.map(({ name }) => name))].sort();
   const filters = [
     filter("class", "Class", classes),
     filter("era", "Era", eraOptions, { note: "What can be had by then" }),
-    filter("against", "Good against", foes.map((foe) => ({ ...foe, words: `Good against ${foe.name}` })), { note: "Does more Damage by its class" }),
+    filter("against", "Good against", foes.map((foe) => ({ ...foe, words: `Good against ${foe.name}` })), {
+      note: spared.length > 0 ? `No class has a bonus against ${anyOf(sparedNames)}.` : "Does more Damage by its class",
+    }),
     filter("faction", "Faction", factionOptions(units), { isInTitle: true }),
     filter("tier", "Step", optionsOf(units.map(({ tier }) => ({ value: `${tier}`, name: stepInWords(tier) })))),
   ];

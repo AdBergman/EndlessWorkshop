@@ -51,17 +51,18 @@
   display: block;
 }
 
-.also {
-  max-width: 62ch;
-  margin-top: 3px;
-  color: var(--ink);
-  text-wrap: pretty;
-}
-
-/* A number and its icon stay together. */
 /* What is to be read under a table. */
 .under {
   padding: 10px 10px 0;
+}
+
+.under p {
+  max-width: 100ch;
+  text-wrap: pretty;
+}
+
+.under p + p {
+  margin-top: 4px;
 }
 
 .folds {

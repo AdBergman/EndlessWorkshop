@@ -44,9 +44,18 @@
   background: linear-gradient(90deg, #e67328, #e65c1f, #eb8c4d);
   background-clip: text;
   color: transparent;
-  font: 400 var(--part-size)/1.25 Audiowide, var(--sans);
+  font: 400 var(--part-size)/1 Audiowide, var(--sans);
   letter-spacing: 0.045em;
   white-space: nowrap;
+}
+
+/* For a first visit: what this is, and for which game. The two lines stay lower than the bar, or every table begins lower. */
+.site-brand small {
+  display: block;
+  margin-top: 1px;
+  color: var(--muted);
+  font: 400 var(--note-size)/1.1 var(--sans);
+  letter-spacing: 0;
 }
 
 .site-sections {
@@ -238,6 +247,10 @@
     line-height: 1.06;
     letter-spacing: 0.02em;
     white-space: normal;
+  }
+
+  .site-brand small {
+    display: none;
   }
 }
 

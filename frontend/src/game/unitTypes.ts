@@ -29,6 +29,8 @@ export interface Fight {
   slippingAway: Ref[];
   /** More Damage for a hit on another class. A class that is made of two has the bonuses of both. */
   classBonuses: ClassBonus[];
+  /** The same from what a Hero wears. */
+  gearBonuses: GearBonus[];
   /** Damage for whoever stands higher than its target. */
   higherDamage: number | null;
   /** On a District, a resource deposit or a village. */
@@ -64,6 +66,14 @@ export interface ClassBonus {
   percent: number;
   by: Ref[];
   /** The classes that it counts for. None: it counts for Heroes. */
+  against: Ref[];
+}
+
+export interface GearBonus {
+  percent: number;
+  item: Ref;
+  /** Who alone can wear it. */
+  heroClass?: string;
   against: Ref[];
 }
 

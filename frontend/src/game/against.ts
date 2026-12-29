@@ -28,6 +28,10 @@ export const lossBesideEnemy = (unitClass: Ref, { besideEnemy }: Pick<Fight, "be
 export const isGoodAgainst = (unitClass: Ref, foe: string, bonuses: ClassBonus[]) =>
   goodAgainst(unitClass, bonuses).some(({ classes }) => (foe === heroes ? classes.length === 0 : classes.some(({ key }) => key === foe)));
 
+/** The classes that no class has a bonus against. None as long as nobody knows the bonuses. */
+export const nobodysTarget = (classes: Ref[], bonuses: ClassBonus[]) =>
+  bonuses.length === 0 ? [] : classes.filter((one) => weakAgainst(one, bonuses).length === 0);
+
 /** The text of a class names only some of the classes that it is good against. All of them stand under "Good against". */
 export function withoutBonuses(effects: EffectLine[]): EffectLine[] {
   const says = (index: number, words: RegExp) => words.test(textInWords(effects[index]?.text ?? []));

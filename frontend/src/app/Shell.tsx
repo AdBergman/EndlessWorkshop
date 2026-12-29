@@ -35,7 +35,7 @@ export function Shell() {
       <Outlet context={hasMoved} />
       <footer className={`page ${styles.footer}`}>
         <Link to="/info">Info</Link>
-        <small>Endless Workshop is a fan project and is not affiliated with Amplitude Games.</small>
+        <small>Endless Workshop is a fan project for Endless Legend 2 and is not affiliated with Amplitude Games.</small>
         {info && <small>Data of game version {info.gameVersion}</small>}
       </footer>
     </>
@@ -94,7 +94,10 @@ export function Header() {
       </button>
       <Link to="/" className="site-brand" aria-label="Endless Workshop">
         <img src="/graphics/cog.svg" alt="" width="28" height="28" />
-        <span>Endless Workshop</span>
+        <span>
+          Endless Workshop
+          <small>Fan reference for Endless Legend 2</small>
+        </span>
       </Link>
       <button ref={menu.button} className="site-menu" aria-expanded={menu.isOpen} aria-controls="main-navigation" onClick={menu.toggle}>
         Menu

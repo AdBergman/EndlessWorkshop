@@ -638,6 +638,24 @@ export const units: UnitsAnswer = {
         "against": [ ]
       }
     ],
+    "gearBonuses": [
+      {
+        "percent": 9,
+        "item": {
+          "kind": "equipment",
+          "key": "Equipment_Rod",
+          "name": "Fishing Rod"
+        },
+        "heroClass": "Fisher",
+        "against": [
+          {
+            "kind": "unitClass",
+            "key": "Class_Torch",
+            "name": "Torchbearer"
+          }
+        ]
+      }
+    ],
     "higherDamage": 12,
     "securedDefense": 8,
     "forestDefense": 3,

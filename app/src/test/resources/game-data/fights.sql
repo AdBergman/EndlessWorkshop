@@ -63,6 +63,16 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"kind": "propertyEffect", "key": "DamageBonusModifier", "state": "rendered", "text": "-20% [Flame] Flames"},
         {"kind": "propertyEffect", "key": "NumberOfNegativeStatus", "state": "hidden", "text": "+1"},
         {"kind": "propertyEffect", "key": "Focus", "state": "rendered", "text": "+30% Critical"}]');
+-- Whoever wears the Rod hits a Torchbearer harder. For the game that is the adversary here, not the target.
+INSERT INTO derived_fields (path, field, value) VALUES
+    ('BattleAbilityDefinition_Hero_Equipment/Rod_Against_Torch.json', 'battleEffects', '{"groups": [
+        {"event": {"names": ["PreAttack"], "plain": "before the hit"}, "mainTarget": {"code": 1}, "onlyIf": {"conditions": [
+            {"type": "BattleCondition_HasDescriptor", "plain": "the adversary is a Torchbearer", "not": false, "target": {"code": 4}}]},
+         "effects": [{"kind": "addModifier", "receivers": {"code": 1}}]}]}');
+INSERT INTO derived_links (path, field, place, to_path) VALUES
+    ('UnitAbility/Ability_Upkeep.json', 'abilityEffects', '$.parts[1].key', 'BattleAbilityDefinition_Hero_Equipment/Rod_Against_Torch.json'),
+    ('BattleAbilityDefinition_Hero_Equipment/Rod_Against_Torch.json', 'battleEffects', '$.groups[0].onlyIf.conditions[0].descriptor', 'UnitAbility_Class_Descriptor/Tag_Torch.json'),
+    ('BattleAbilityDefinition_Hero_Equipment/Rod_Against_Torch.json', 'battleEffects', '$.groups[0].effects[0].records[0].key', 'BattleAbility_Class_Descriptor/Torch_Against_Torch.json');
 -- Nobody hits it when it walks away.
 INSERT INTO records (path, json) VALUES ('UnitAbility/Ability_Glow.json', '{"TagAsAbility": 8}');
 INSERT INTO derived_links (path, field, place, to_path)

@@ -76,10 +76,10 @@ public final class GameFile {
         var actives = new ActiveReader(export);
         var abilities = new AbilityReader(export, catalogue, actives);
         List<Difficulty> difficulties = new DifficultyReader(export, texts).read();
-        Fight fight = new FightReader(export, catalogue, texts).read(difficulties);
+        Equipment equipment = new EquipmentReader(export, catalogue, texts, sources, abilities).read(things);
+        Fight fight = new FightReader(export, catalogue, texts).read(difficulties, equipment);
         Units units = new UnitReader(export, catalogue, texts, factions, sources, costs, abilities).read(things, fight);
         var index = new DistrictIndex(export, catalogue, texts, levels);
-        Equipment equipment = new EquipmentReader(export, catalogue, texts, sources, abilities).read(things);
         List<EraStart> eras = new EraReader(export, catalogue, factions).read(things);
         Technologies technologies = new TechnologyReader(export, catalogue, texts, factions, sources, eras).read(things);
         HeroRules rules = new HeroRuleReader(export, catalogue, texts).read(technologies);
