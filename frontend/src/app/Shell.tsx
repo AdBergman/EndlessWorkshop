@@ -110,6 +110,7 @@ export function Header() {
           <Link
             key={section.name}
             to={openingOf(section, game)}
+            data-words={section.name}
             aria-current={section === current ? "page" : undefined}
             {...prepareOnApproach(section)}
           >

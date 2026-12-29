@@ -77,6 +77,7 @@ export function CustomIndex({ tabs }: ViewProps) {
           <SearchBox
             label="Search parts by name or effect"
             example="Name or effect: Dust"
+            short="Search"
             value={question}
             onChange={(q) => filterBy({ q })}
           />
@@ -85,6 +86,7 @@ export function CustomIndex({ tabs }: ViewProps) {
           {
             name: "group",
             title: "Kind",
+            all: "All kinds",
             options: groups.map(({ id, title }) => ({ value: id, name: title })),
             count: (group) => leftIn(group).length,
           },

@@ -13,26 +13,32 @@ interface TitleLineProps {
   title: string;
   /** It says how much was found: thenToCount. */
   isCount?: true;
-  /** The longest it gets while somebody types into a box beside it. That box stays where it is then. */
-  widest?: string;
-  /** The parts of the page, as small buttons beside the title. */
+  /** The button of what can stand at the left. Null: it stands over that already, beside this line. */
+  side?: ReactNode;
+  /** The parts of the page, as small buttons. */
   tabs?: TabsProps;
+  /** A box to type into. It stands before the title, whose number changes with every letter. */
+  box?: ReactNode;
   /** What is on, and what belongs to everything below. */
   children?: ReactNode;
 }
 
-/** The only line between the bar and what a page is about. */
-export function TitleLine({ title, isCount, widest, tabs, children }: TitleLineProps) {
+/** The only line between the bar and what a page is about: what opens the left side, the ways to the other parts, and what this one has. */
+export function TitleLine({ title, isCount, side, tabs, box, children }: TitleLineProps) {
   const isNarrow = useMedia(isTooNarrow);
   const isUnder = isNarrow && !!tabs?.isUnderOnPhone;
   const buttons = tabs && <Tabs {...tabs} />;
-  const classes = [styles.line, tabs && styles.withTabs, tabs?.isMenuOnPhone && styles.withMenu, isUnder && styles.tabsUnder];
+  // Without a button its place stays empty, so that the parts of a page stand still from one to the next.
+  const hasPlace = side !== null && (side !== undefined || (tabs !== undefined && !tabs.isAtEdge));
+  const classes = [styles.line, isUnder && styles.tabsUnder, side === undefined && !tabs && styles.titleFirst];
   return (
     <div className={classes.filter(Boolean).join(" ")}>
-      <h1 data-widest={widest} {...(isCount && { ...countPlace, "aria-live": "polite", ref: keepsFocus(countPlace.id) })}>
+      {hasPlace && <div className={styles.side}>{side}</div>}
+      {!isUnder && buttons}
+      {box}
+      <h1 {...(isCount && { ...countPlace, "aria-live": "polite", ref: keepsFocus(countPlace.id) })}>
         {title}
       </h1>
-      {!isUnder && buttons}
       {children}
       {isUnder && buttons}
     </div>

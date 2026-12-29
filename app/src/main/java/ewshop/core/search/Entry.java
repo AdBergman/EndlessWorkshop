@@ -16,6 +16,7 @@ import ewshop.core.Technology;
 import ewshop.core.Thing;
 import ewshop.core.Things;
 import ewshop.core.Unit;
+import ewshop.core.codex.AsTheGameHasIt;
 import ewshop.core.quest.Event.Choice;
 import ewshop.core.quest.Place;
 import ewshop.core.quest.Quests;
@@ -79,7 +80,8 @@ record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, 
         }
     }
 
-    static List<Entry> of(List<Thing> things, List<Unit> units, List<Technology> technologies, Quests quests) {
+    /** @param inTheGame a thing is also found by the name that the game's texts have for it */
+    static List<Entry> of(List<Thing> things, List<Unit> units, List<Technology> technologies, Quests quests, Map<Ref, AsTheGameHasIt> inTheGame) {
         Map<String, String> classes = units.stream().collect(toMap(unit -> unit.ref().key(), unit -> unit.unitClass().name()));
         Map<String, String> facts = Stream.concat(units.stream().map(unit -> Map.entry(unit.ref().key(), factsOf(unit))),
                 technologies.stream().map(technology -> Map.entry(technology.ref().key(), factsOf(technology))))
@@ -91,8 +93,9 @@ record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, 
                 .collect(groupingBy(Function.identity(), counting()));
         return things.stream().map(thing -> of(thing, Optional.ofNullable(places.get(thing.ref().key())),
                 classes.getOrDefault(thing.ref().key(), ""), Optional.ofNullable(facts.get(thing.ref().key())),
-                Stream.concat(Stream.ofNullable(buttons.get(thing.ref().key())),
-                        texts(thing).filter(text -> thingsWith.get(withoutNumbers(text)) < THINGS_WITH_A_VALUE)))).toList();
+                Stream.of(Stream.ofNullable(buttons.get(thing.ref().key())),
+                        texts(thing).filter(text -> thingsWith.get(withoutNumbers(text)) < THINGS_WITH_A_VALUE),
+                        Stream.ofNullable(inTheGame.get(thing.ref())).flatMap(one -> one.alsoCalled().stream())).flatMap(texts -> texts))).toList();
     }
 
     /** "Hunt Down / Ensnare", by the key of the quest or event that asks. */

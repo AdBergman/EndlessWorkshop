@@ -159,13 +159,12 @@ describe("the list of improvements", () => {
       "Soup Kitchen",
       "−1 Supper eaten; +2 Songs; Reed Folk: +15% Soup in this City, +2 Copper on Reed Torch, +1 Night Honey on Empire," +
         " −15% Copper cost on Lamp Posts Districts instead of −1 Supper eaten, +2 Songs",
-      "80",
-      "",
+      "80 Labour",
       "Rope",
       "1",
       "One per City",
     ]);
-    expect(row("Long Perch")).toEqual(["Long Perch; Not for the Reed Folk", "2 Drifters, once", "65", "", "Night Owls Population", "not fixed", "One per empire"]);
+    expect(row("Long Perch")).toEqual(["Long Perch; Not for the Reed Folk", "2 Drifters, once", "65 Labour", "Night Owls Population", "not fixed", "One per empire"]);
   });
 
   it("says which answer in a quest unlocks a building", async () => {
@@ -188,7 +187,7 @@ describe("the list of improvements", () => {
     expect(button("Remove the filter Reed Folk")).toBeInTheDocument();
     expect(cell("Soup Kitchen", "Improvement")).toBe("Soup Kitchen; Only Reed Folk");
     expect(cell("Soup Kitchen", "Effect")).toMatch(/^\+15% Soup in this City; /);
-    expect(cell("Soup Kitchen", "Industry")).toBe("–");
+    expect(cell("Soup Kitchen", "Price")).toBe("–");
     expect(cell("Soup Kitchen", "Unlocked by")).toBe("From the start");
     expect(screen.getByText("1 more need a foreign Population.")).toBeInTheDocument();
   });
@@ -227,9 +226,9 @@ describe("the list of improvements", () => {
   it("is sorted by a press on a title, and the address keeps it", async () => {
     answer = more({ ...shrine, costs: [{ ...shrine.costs[0], amount: 20 }] });
     const router = await openAt("/cities");
-    await click(button("Industry"));
+    await click(button("Price"));
     expect(names()).toEqual(["Moth Shrine", "Long Perch", "Soup Kitchen"]);
-    expect(router.state.location.search).toBe("?sort=industry");
+    expect(router.state.location.search).toBe("?sort=price");
   });
 
   it("looks for words also outside the faction, and says so", async () => {
@@ -321,7 +320,7 @@ describe("what gives a yield", () => {
 
 describe("the list of Districts", () => {
   it("is one press away, and keeps the faction, the Era and what is asked for", async () => {
-    const router = await openAt(`/cities?faction=${owl.key}&era=1&helps=dust&open=Improvement_Soup&sort=industry`);
+    const router = await openAt(`/cities?faction=${owl.key}&era=1&helps=dust&open=Improvement_Soup&sort=price`);
     await click(tabs().getByRole("link", { name: "Districts" }));
     expect(Object.fromEntries(new URLSearchParams(router.state.location.search))).toEqual({
       faction: owl.key,
@@ -340,7 +339,7 @@ describe("the list of Districts", () => {
       "+4 Copper per Level; +10 Night Honey stock capacity on Empire; −10% Labour cost on Soup Kitchen; " +
         "Flame Honey slots on Wicks, more with each District Level; how many is not known",
       "Each Bog +1 Food; First Lamp Post −2 Food",
-      "from 40 Labour; Copper, by a rule; +10 per Lamp Post, +3 per District",
+      "from 40 Labour, Copper by a rule; +10 per Lamp Post, +3 per District",
       "Rope; Ground Lens",
       "1",
     ]);
@@ -502,7 +501,7 @@ describe("the list of resources", () => {
     expect(title()).toBe("All 2 resources");
     expect(names()).toEqual(["Luxury 1 Resource Boosters", "Night Honey", "Strategic 1 Unit and building costs", "Lamp Oil"]);
     expect(row("Lamp Oil")).toEqual(["Lamp Oil", "1 unit, 1 Extractor", "", "Not known"]);
-    expect(row("Night Honey")).toEqual(["Night Honey", "−1 Supper eaten; +2 Songs", "25 Labour and 2 Lamp Oil", "50 Dust"]);
+    expect(row("Night Honey")).toEqual(["Night Honey", "−1 Supper eaten; +2 Songs", "25 Labour, 2 Lamp Oil", "50 Dust"]);
     await click(button("How resources work"));
     expect(
       screen.getByText(
@@ -516,7 +515,9 @@ describe("the list of resources", () => {
     others["/api/game/units"] = unitsAnswer;
     await openAt(`/cities?view=resources&faction=${owl.key}`);
     expect(cell("Lamp Oil", "Use")).toBe("1 Extractor");
-    await click(button(`Remove the filter ${owl.name}`));
+    // It takes no row away.
+    expect(button("Filters")).toBeInTheDocument();
+    await click(button(`Remove the filter for the ${owl.name}`));
     expect(cell("Lamp Oil", "Use")).toBe("1 unit, 1 Extractor");
 
     cleanup();
@@ -555,9 +556,9 @@ describe("the details of a resource", () => {
     // What it gives stands in the row above, and here only what is so for every booster.
     expect(cell("Night Honey", "Use")).toContain("+2 Songs");
     expect(section("Resource Booster")).not.toContain("+2 Songs");
-    // So does the price of the Extractor, and the heading of the group says what kind of resource it is.
-    expect(cell("Night Honey", "Extractor")).toBe("25 Labour and 2 Lamp Oil");
-    expect(section("Source")).toContain("Honey Press+1 Night Honey per Level");
+    // The sign of its price has its name here. The heading of the group says what kind of resource it is.
+    expect(cell("Night Honey", "Extractor price")).toBe("25 Labour, 2 Lamp Oil");
+    expect(section("Source")).toContain("Honey Press, 25 Labour and 2 Lamp Oil+1 Night Honey per Level");
     expect(hasFact("Type")).toBe(false);
     expect(fact("Price")).toBe("50 Dust at 0 in stock30 Dust at 20 in stock22 Dust at 60 in stock");
     expect(fact("Marketplace")).toBe("Falls as the stock grows, but not below 22 Dust. Each one bought in the last 7 turns adds 2 Dust.");
@@ -804,8 +805,8 @@ describe("the details", () => {
 
     await click(button("Moth Shrine"));
     expect(router.state.location.search).toBe("?open=Improvement_Moth+Shrine");
-    // The row says them.
-    expect(["Unlocked by", "Faction", "Price", "Limit"].filter(hasFact)).toEqual([]);
+    // The row says them. Of its price it has only the sign, whose name a finger cannot ask for.
+    expect(["Unlocked by", "Faction", "Price", "Limit"].filter(hasFact)).toEqual(["Price"]);
 
     await click(button("Close details"));
     expect(screen.queryByRole("region", { name: /details$/ })).not.toBeInTheDocument();
@@ -872,7 +873,7 @@ describe("the details", () => {
   });
 
   it("show what is known of a thing that no list has", async () => {
-    others["/api/game/things/Resource_Ash/preview"] = {
+    others["/api/game/things/Resource_Ash"] = {
       ref: { kind: "resource", key: "Resource_Ash", name: "Ash" },
       text: [{ text: "Nobody trades it." }],
       effects: [],
@@ -883,7 +884,7 @@ describe("the details", () => {
 
   it("open the first level for a link to a higher one, and keep the rest of the address", async () => {
     const soup = { kind: "improvement", key: "Improvement_Soup", name: "Soup Kitchen" };
-    others["/api/game/things/Improvement_BigSoup/preview"] = { ref: soup, page: soup, effects: [] };
+    others["/api/game/things/Improvement_BigSoup"] = { ref: soup, page: soup, effects: [] };
     const router = await openAt("/cities?faction=Faction_Reed&open=Improvement_BigSoup");
     expect(router.state.location.search).toBe("?faction=Faction_Reed&open=Improvement_Soup");
     expect(details().getByRole("heading", { level: 2, name: "Soup Kitchen" })).toBeInTheDocument();
@@ -895,10 +896,10 @@ describe("the details", () => {
   });
 
   it("do not call a thing gone when its answer did not come", async () => {
-    others["/api/game/things/Improvement_Bakery/preview"] = 503;
+    others["/api/game/things/Improvement_Bakery"] = 503;
     await openAt("/cities?open=Improvement_Bakery");
     expect(details().getByRole("alert")).toHaveTextContent("The entry could not be loaded. Try again");
-    delete others["/api/game/things/Improvement_Bakery/preview"];
+    delete others["/api/game/things/Improvement_Bakery"];
     await click(details().getByRole("button", { name: "Try again" }));
     expect(details().getByText(/^Entry not found/)).toBeInTheDocument();
   });
@@ -1061,12 +1062,12 @@ describe("Approval, a page to read", () => {
     expect(router.state.location.search).toContain("era=1");
     const names = () => rowsIn("Gains").map(([name]) => name);
     expect(names()).toEqual(["By Era 1 3", "Cheap Bench", "Reed SongTechnology", "ReedsTrait", "From Era 2 on 2", "Bath House", "Ground LensTechnology"]);
-    await click(table("Gains").getByRole("button", { name: /Industry/ }));
+    await click(table("Gains").getByRole("button", { name: /^Price/ }));
     expect(names()).toEqual([
       ...["By Era 1 1", "Cheap Bench", "By Era 1, other costs 2", "Reed SongTechnology", "ReedsTrait"],
       ...["From Era 2 on 1", "Bath House", "From Era 2 on, other costs 1", "Ground LensTechnology"],
     ]);
-    expect(rowIn("Gains", "Ground Lens")).toEqual(["Ground LensTechnology", "+20 Approval on Attic", "", "from 1,200 Science", "", "2", ""]);
+    expect(rowIn("Gains", "Ground Lens")).toEqual(["Ground LensTechnology", "+20 Approval on Attic", "from 1,200 Science", "", "2", ""]);
   });
 
   it("gives a trait that is about a District the row and the price of the District", async () => {
@@ -1087,8 +1088,8 @@ describe("Approval, a page to read", () => {
     const unknown = { ...fromTrait("Faction_Owl", "Owl Court", "Lost Books", "+6 Approval on Hall"), first: { stages: [] } };
     others["/api/game/approval"] = { ...all, fromFactions: [{ ...about, first: { stages: [hut, hall], opener, era: 2 } }, unknown] } satisfies Approval;
     await openAt(`${at}&faction=Faction_Owl`);
-    expect(rowIn("Gains", "Old Books")).toEqual(["Old BooksTrait", "+5 Approval on Hall", "", "Hut from 50 CopperHall 5 Wax in 2 turns", "Rope", "2", ""]);
-    expect(rowIn("Gains", "Lost Books")).toEqual(["Lost BooksTrait", "+6 Approval on Hall", "", "Not known", "Not known", "", ""]);
+    expect(rowIn("Gains", "Old Books")).toEqual(["Old BooksTrait", "+5 Approval on Hall", "Hut from 50 CopperHall 5 Wax in 2 turns", "Rope", "2", ""]);
+    expect(rowIn("Gains", "Lost Books")).toEqual(["Lost BooksTrait", "+6 Approval on Hall", "Not known", "Not known", "", ""]);
     expect(screen.queryByText("From the start")).not.toBeInTheDocument();
   });
 
@@ -1115,7 +1116,6 @@ describe("Approval, a page to read", () => {
     expect(rowIn("Gains", "Great Nap")).toEqual([
       expect.stringMatching(/^Great NapAction/),
       "+5 ApprovalLoud Stance: +1 Approval per Moth, 1 turnCalm or Loud Stance, later: +9 Approval",
-      "",
       "from 100 ScienceLoud 200",
       "Quest Dusk",
       "",
@@ -1138,7 +1138,7 @@ describe("Approval, a page to read", () => {
     answer = { ...answer, resources: [{ ...honey, booster: [raises("+15 Approval on City")] }] };
     await openAt(at);
     const row = rowIn("Gains", honey.ref.name)!;
-    expect(row.slice(4)).toEqual([honey.extractor!.ref.name, "not fixed", `${answer.resourceRules.booster!.turns} turns`]);
+    expect(row.slice(3)).toEqual([honey.extractor!.ref.name, "not fixed", `${answer.resourceRules.booster!.turns} turns`]);
   });
 
   it("folds all that costs Approval, with how many there are", async () => {

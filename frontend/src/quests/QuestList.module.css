@@ -1,41 +1,19 @@
 .board {
-  display: flex;
-  align-items: flex-start;
-  gap: 52px;
-  padding-inline: var(--pad);
-}
-
-/* Under the title line of the page. */
-* + .board > .list {
-  padding-top: 6px;
+  --side: 292px;
+  --beside: 52px;
 }
 
 /* The page beside the list has the padding of both already. */
 .rest {
   --pad: 0px;
-
-  flex: 1;
-  min-width: 0;
 }
 
-/* Whoever opened it sees that it is open. Orange is for the quest. */
-.toggle[aria-expanded="true"] {
-  border-color: var(--button-line-strong);
-  background: var(--well);
-  color: var(--ink);
-}
-
-/* As the filters of a table: it stays in view, and scrolls by itself. */
-.list {
+/* On a page to read, which needs no whole window. It stays in view. */
+.closed {
   position: sticky;
   top: 0;
-  flex: 0 0 292px;
-  max-height: 100dvh;
-  padding: 16px 6px 32px 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-color: var(--rule) transparent;
-  scrollbar-width: thin;
+  flex: 0 0 calc(var(--side-room) - var(--beside));
+  padding-top: var(--line-top);
 }
 
 /* The box around them would cut the mark of the keyboard. */
@@ -134,16 +112,7 @@
 
 @media (max-width: 1240px) {
   .board {
-    gap: 32px;
-  }
-
-  .list {
-    flex-basis: 260px;
-  }
-}
-
-@media (max-width: 1000px) {
-  .toggle {
-    min-height: 41px;
+    --side: 260px;
+    --beside: 32px;
   }
 }

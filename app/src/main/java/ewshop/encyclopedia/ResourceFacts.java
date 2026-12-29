@@ -1,5 +1,7 @@
 package ewshop.encyclopedia;
 
+import ewshop.core.KindNames;
+import ewshop.core.InWords;
 import static java.util.stream.Collectors.counting;
 import static java.util.stream.Collectors.groupingBy;
 
@@ -46,7 +48,7 @@ record ResourceFacts(Names names, GameWords words) {
                 + (kind.getValue() == 1 ? KindNames.of(kind.getKey()).one() : KindNames.of(kind.getKey()).all())).toList();
         return Stream.of(Optional.of(group(resource.group()) + " resource."),
                 Optional.of("As a Resource Booster: " + GameWords.sentences(resource.booster())).filter(_ -> !resource.booster().isEmpty()),
-                Optional.of("Pays for " + EntryWords.inOneSentence(paid, "and") + ".").filter(_ -> !paid.isEmpty()),
+                Optional.of("Pays for " + InWords.inOneSentence(paid, "and") + ".").filter(_ -> !paid.isEmpty()),
                 price.map(first -> "Its extractor costs " + first + ".")).flatMap(Optional::stream).toList();
     }
 

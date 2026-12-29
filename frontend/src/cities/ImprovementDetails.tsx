@@ -79,7 +79,8 @@ export function ImprovementDetails(props: ImprovementDetailsProps) {
         )}
         <Facts
           facts={[
-            ["Price", !(rowSays.has("industry") && rowSays.has("resources")) && (costs.length > 0 ? <Costs costs={costs} /> : "None")],
+            // The row has only the signs.
+            ["Price", costs.length > 0 ? <Costs costs={costs} /> : "None"],
             ...(isUnlockInRow ? [] : [needsOf({ building: improvement, faction: player.faction, plan })]),
             ...(isAlone ? [eraFactOf({ building: improvement }, player.faction)] : []),
             ...(isForWhomInRow(improvement, versions, player.faction, rowSays) ? [] : [forWhomOf(improvement, factions)]),

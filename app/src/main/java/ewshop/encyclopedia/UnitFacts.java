@@ -1,5 +1,6 @@
 package ewshop.encyclopedia;
 
+import ewshop.core.InWords;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
@@ -77,7 +78,7 @@ class UnitFacts {
         List<String> own = abilities.namesOfItsOwn(unit.abilities());
         return Stream.of(Optional.of(unit.unitClass().name() + " Unit" + owner + era + ": " + fight + "Range " + unit.range() + "."),
                 Optional.of(String.join(", ", own) + ".").filter(_ -> !own.isEmpty()),
-                Optional.of("Evolves into " + EntryWords.inOneSentence(after.stream().map(Ref::name).toList(), "and") + ".").filter(_ -> !after.isEmpty()),
+                Optional.of("Evolves into " + InWords.inOneSentence(after.stream().map(Ref::name).toList(), "and") + ".").filter(_ -> !after.isEmpty()),
                 unit.evolvesFrom().filter(_ -> after.isEmpty()).map(before -> "Evolves from " + before.name() + "."))
                 .flatMap(Optional::stream).toList();
     }

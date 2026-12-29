@@ -1,6 +1,7 @@
 import { EffectLines } from "@/game/GameText";
 import { ThingLink } from "@/game/ThingLink";
-import type { Kind, Preview } from "@/game/types";
+import type { ThingAnswer } from "@/game/codexTypes";
+import type { Kind } from "@/game/types";
 
 /** Why no list has it. A list has what a player can get by the game's data, and what the heroes in it can learn. */
 const reasons: Partial<Record<Kind, string>> = {
@@ -11,7 +12,7 @@ const reasons: Partial<Record<Kind, string>> = {
 };
 
 /** What a link can still say about a hero, an item or a skill that no list has. */
-export function NotListed({ ref: { kind }, faction, effects, never }: Preview) {
+export function NotListed({ ref: { kind }, faction, effects = [], never }: ThingAnswer) {
   return (
     <>
       {faction && (

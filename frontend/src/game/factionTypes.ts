@@ -467,6 +467,8 @@ export interface TreatiesAnswer {
 export interface Treaty extends ThingWithFiles {
   ref: Ref;
   text?: Text;
+  /** A sentence with the name that some of the game's texts have for it. */
+  alsoCalled?: string;
   /** The other empire has to agree. Otherwise it is a declaration. */
   signedByBoth: boolean;
   /** Turns until it ends by itself. Absent: it does not, or `turnsNotKnown`. */

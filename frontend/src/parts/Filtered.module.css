@@ -20,12 +20,12 @@
   color: var(--orange-soft);
 }
 
-/* It stays on from page to page, so it is quieter than the title. */
-.on .faction {
+/* A faction stays on from page to page, and what somebody types grows with every letter: they are quieter than the title. */
+.on .quiet {
   font: 400 var(--text-size)/1.25 var(--sans);
 }
 
-.on .faction > i {
+.on .quiet > i {
   width: 20px;
   height: 20px;
 }
@@ -43,12 +43,6 @@
   align-self: center;
 }
 
-.amount {
-  margin-left: 4px;
-  color: var(--orange);
-  font-weight: 600;
-}
-
 /* Up to the right end. */
 .whole {
   display: flex;
@@ -58,16 +52,19 @@
   margin-left: auto;
 }
 
-.board {
-  display: flex;
-  align-items: flex-start;
-  gap: 28px;
-  padding-inline: var(--pad);
+/* Two fields leave room for the title. */
+.whole:has(> .field) > label {
+  flex: 0 0 157px;
 }
 
-.list {
-  flex: 1;
-  min-width: 0;
+.field select {
+  width: 107px;
+  text-overflow: ellipsis;
+}
+
+/* With the contents of a section the box and the title stand over the list, also while nothing is beside it: the box never moves. */
+.withContents {
+  --side-room: calc(var(--side) + var(--beside));
 }
 
 .filters {
@@ -75,23 +72,31 @@
   gap: 18px;
 }
 
-.side,
-.board > .filters {
-  position: sticky;
-  top: 0;
-  flex: 0 0 240px;
-  max-height: 100dvh;
-  padding: 8px 4px 24px 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-color: var(--rule) transparent;
-  scrollbar-width: thin;
+/* Before the contents of a section. */
+.fold {
+  margin: 0 0 10px 10px;
 }
 
-.side > .filters {
-  margin-bottom: 22px;
+.fold > .filters {
+  margin: 14px 0 22px -10px;
   padding-bottom: 22px;
   border-bottom: 1px solid var(--rule);
+}
+
+.fold > [hidden] {
+  display: none;
+}
+
+.answers {
+  composes: choice from "./NumberChoice.module.css";
+}
+
+.answers > span {
+  color: var(--muted);
+}
+
+.answers > button {
+  padding-inline: 8px;
 }
 
 /* The box around it would cut the mark of the keyboard. */
@@ -139,6 +144,11 @@
   margin: 0;
 }
 
+/* Not every faction has an emblem in the game. Their names stand under each other all the same. */
+.filters ul:has(i) li button > span:first-child {
+  margin-left: 30px;
+}
+
 .filters li small {
   margin-left: auto;
   font-variant-numeric: tabular-nums;
@@ -171,8 +181,9 @@
 }
 
 /* In a small window, from its left edge. */
-.board > .over {
+dialog.over {
   position: fixed;
+  gap: 18px;
   align-content: start;
   width: min(320px, 88vw);
   max-width: none;
@@ -184,6 +195,10 @@
   border: 0;
   background: var(--raised);
   color: inherit;
+}
+
+.over[open] {
+  display: grid;
 }
 
 .over::backdrop {
@@ -211,11 +226,6 @@
   font-size: var(--part-size);
 }
 
-.filters > .show {
-  justify-self: stretch;
-  margin-left: 0;
-}
-
 @media (max-width: 1240px) {
   .whole {
     column-gap: 20px;
@@ -225,10 +235,5 @@
 @media (max-width: 1000px) {
   .whole {
     margin-left: 0;
-  }
-
-  .on + button,
-  h1 ~ button {
-    min-height: 41px;
   }
 }

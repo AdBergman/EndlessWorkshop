@@ -323,6 +323,18 @@ describe("an entry of the Codex", () => {
     expect(screen.queryByText("Values in the game's files")).not.toBeInTheDocument();
   });
 
+  it("tells what the game's texts say otherwise", async () => {
+    has({
+      ...thingTerm,
+      alsoCalled: "The game also calls it: Pennies.",
+      outOfDate: { heading: "The game's glossary, out of date", text: [{ text: "Only for owls." }] },
+    });
+    await openAt(entryOf(thingTerm.ref));
+    expect(await screen.findByText("The game also calls it: Pennies.")).toBeInTheDocument();
+    const old = screen.getByRole("heading", { name: "The game's glossary, out of date" });
+    expect(old.closest("section")).toHaveTextContent("Only for owls.");
+  });
+
   it("says that a key is not in the game, and that an answer did not come", async () => {
     await openAt(entryOf({ key: "Nobody" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("This is not in the game any more, or has another name.");

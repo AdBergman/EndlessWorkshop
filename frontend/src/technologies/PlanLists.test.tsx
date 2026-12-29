@@ -101,7 +101,7 @@ async function download() {
 describe("What a plan gives", () => {
   it("counts each thing once, and nothing that the faction has from the start or cannot have", async () => {
     const router = await openAt(plan);
-    expect(tabs().map(wordsOf)).toEqual(["5 technologies", "1 improvement", "1 District", "1 unit"]);
+    expect(tabs().map(wordsOf)).toEqual(["Technologies (5)", "Improvements (1)", "Districts (1)", "Units (1)"]);
     await click(tabs()[2]);
     expect(router.state.location.search).toContain("list=districts");
     // The first technology that opens it stands there.

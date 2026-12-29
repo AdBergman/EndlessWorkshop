@@ -26,6 +26,7 @@
   --influence: #b974fd;
   --approval: #f0529d;
   --fortification: #dc5361;
+  --corpses: #e17272;
   /* Only for the icon of an item: its rarity, with the word beside it. Close to those in the game. */
   --legendary: #edbe4f;
   --rare: #5fa8f5;
@@ -53,6 +54,10 @@
   --note-size: 14px;
   /* In a very wide window a page stays 1680 px wide, in the middle. */
   --pad: max(clamp(16px, 2.2vw, 32px), 50vw - 808px);
+  /* At the left of a title line: the button for the filters or the contents, up to where the next thing begins. */
+  --side-room: 152px;
+  /* Over that line, and over what stands beside it. */
+  --line-top: 14px;
   /* The bar scrolls away with the page, so nothing has to keep clear of it. */
   --header-height: 53px;
 }
@@ -88,6 +93,19 @@ main.page {
 }
 
 /* Larger is only the name of the one thing that a page is about, where it has the room. */
+@media (max-width: 1240px) {
+  :root {
+    --side-room: 140px;
+  }
+}
+
+/* The buttons are higher here, and the tables begin where they did. */
+@media (min-width: 641px) and (max-width: 1100px) {
+  :root {
+    --line-top: 8px;
+  }
+}
+
 @media (min-width: 851px) {
   :where(.page) h1:where(#title) {
     font-size: var(--title-size);

@@ -83,7 +83,6 @@ export default function EffectsPage() {
       <PlaceName value={placeName}>
         <CodexFrame
           title={answer ? countOf(result.found.length, all, title.toLowerCase()) : title}
-          widest={`${all} of ${all} ${title.toLowerCase()}`}
           nav={{ here: kind && title }}
           box={
             <SearchBox

@@ -20,19 +20,19 @@ interface TakeAlongProps {
   withoutKeys?: true;
 }
 
-/** For who makes mods or a spreadsheet: the keys, and the table as it stands now. Its words are shorter where the line has little room. */
+/** For who makes mods or a spreadsheet: the keys, and the table as it stands now. What the short words leave out is still heard. */
 export function TakeAlong({ name, table, withoutKeys, saving, ...props }: TakeAlongProps) {
   const [shows, toggle] = useShowsKeys();
   const { rows = () => (withoutKeys ? rowsOf(table).map(([, ...cells]) => cells) : rowsOf(table)) } = props;
   return (
-    <div className={`${styles.take} ${withoutKeys ? styles.withoutKeys : ""}`}>
+    <div className={styles.take}>
       {!withoutKeys && (
         <Switch isOn={shows} onToggle={toggle}>
           Show keys
         </Switch>
       )}
       <CopyButton text={() => withTabs(rows())}>
-        Copy <span className={styles.more}>the table</span>
+        Copy <span className="heard">the table</span>
       </CopyButton>
       {saving ?? <SaveButton onSave={() => saveAs(name!, toCsv(rows()))} />}
     </div>
@@ -41,7 +41,7 @@ export function TakeAlong({ name, table, withoutKeys, saving, ...props }: TakeAl
 
 export const SaveButton = ({ onSave }: { onSave: () => void }) => (
   <button className="link" onClick={onSave}>
-    <span className={styles.more}>Save as</span> CSV
+    <span className="heard">Save as</span> CSV
   </button>
 );
 

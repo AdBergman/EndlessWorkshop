@@ -1,5 +1,7 @@
 package ewshop.encyclopedia;
 
+import ewshop.core.KindNames;
+import ewshop.core.InWords;
 import static java.util.function.Predicate.not;
 import static java.util.stream.Collectors.joining;
 
@@ -97,7 +99,7 @@ record SearchResult(String title, String description) {
     }
 
     private static String kindOf(Status status) {
-        return EntryWords.kindOf(status).replace("status", "Status");
+        return KindNames.of(status).replace("status", "Status");
     }
 
     static String others(Entry entry) {
@@ -118,7 +120,7 @@ record SearchResult(String title, String description) {
 
     /** "Brought by one, two and 6 more." */
     static String others(String how, List<Ref> things) {
-        return how + " " + EntryWords.aFew(things.stream().map(Ref::name).distinct().toList()) + ".";
+        return how + " " + InWords.aFew(things.stream().map(Ref::name).distinct().toList()) + ".";
     }
 
     /** A heading that both begin with, "When using this Active Skill:", stands there once. */

@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { units } from "@/game/answers/units";
 import { forgetAll } from "@/game/load";
-import type { Preview } from "@/game/types";
+import type { ThingAnswer } from "@/game/codexTypes";
 import HeroesPage from "./HeroesPage";
 import { invented } from "./invented";
 import { inventedItems } from "./inventedItems";
@@ -13,18 +13,18 @@ import { inventedItems } from "./inventedItems";
 beforeAll(() => Promise.all([import("./HeroDetails"), import("./ItemDetails")]));
 
 /** What the server says of a thing by its key, or how it fails. It knows no other keys. */
-let previews: Record<string, Preview | number>;
+let entries: Record<string, ThingAnswer | number>;
 beforeEach(() => {
   forgetAll();
   localStorage.clear();
   // As for a reader who has left them open.
   localStorage.setItem("filtersOpen", "true");
-  previews = {};
+  entries = {};
   vi.stubGlobal("fetch", async (path: string) => {
-    const key = /^\/api\/game\/things\/(.+)\/preview$/.exec(path)?.[1];
+    const key = /^\/api\/game\/things\/([^/]+)$/.exec(path)?.[1];
     if (!key) return Response.json({ "/api/game/equipment": inventedItems, "/api/game/units": units }[path] ?? invented);
-    const preview = previews[key] ?? 404;
-    return typeof preview === "number" ? new Response("", { status: preview }) : Response.json(preview);
+    const entry = entries[key] ?? 404;
+    return typeof entry === "number" ? new Response("", { status: entry }) : Response.json(entry);
   });
 });
 
@@ -53,7 +53,9 @@ const box = () => screen.getByRole("searchbox");
 const wordsOf = (element: Element) => element.textContent?.replace(/\s+/g, " ").trim();
 const linesOf = (table: string) => within(screen.getByRole("table", { name: table })).getAllByRole("row").slice(1);
 /** Every line of the table: the heading of a group, or only the name of a hero. */
-const shown = () => linesOf("Heroes").map((row) => wordsOf(row.querySelector("[data-opens]") ?? row));
+const shown = () => linesOf("Heroes").map((row) => wordsOf(row.querySelector("[data-opens]") ?? row)?.replace(aboutBold, ""));
+/** Stands in the first line, whatever that is. */
+const aboutBold = "Attributes: 4 is usual, bold more, grey less";
 const rowOf = (name: string) => {
   const row = button(name).closest("tr")!;
   return { name: wordsOf(within(row).getByRole("rowheader")), cells: within(row).getAllByRole("cell").map(wordsOf) };
@@ -82,7 +84,10 @@ describe("the heroes", () => {
       "Rush",
     ]);
     expect(screen.getByText("9 heroes")).toBeInTheDocument();
-    expect(button("Remove the filter Lantern Guild")).toBeInTheDocument();
+    expect(wordsOf(linesOf("Heroes")[0])).toBe(`Lantern Guild 4${aboutBold}`);
+    expect(button("Remove the filter Lantern Guild first")).toBeInTheDocument();
+    // It takes nobody away.
+    expect(button("Filters")).toBeInTheDocument();
   });
 
   it("stand under their own factions when none is chosen", async () => {
@@ -402,14 +407,14 @@ describe("an old address", () => {
   });
 
   it("does not call a hero gone when the answer did not come", async () => {
-    previews.Hero_Gone = 503;
+    entries.Hero_Gone = 503;
     await openAt("/heroes?open=Hero_Gone");
     expect(details().getByRole("alert")).toHaveTextContent("The entry could not be loaded. Try again");
   });
 
   it("says why a hero of the game is in no list", async () => {
     const ref = { kind: "hero", key: "Hero_Elder", name: "Elder Lamp" } as const;
-    previews.Hero_Elder = { ref, page: ref, faction: { kind: "minorFaction", key: "Mosslings", name: "Mosslings" }, text: [{ text: "Older than oil." }], effects: [] };
+    entries.Hero_Elder = { ref, page: ref, faction: { kind: "minorFaction", key: "Mosslings", name: "Mosslings" }, lore: [{ text: "Older than oil." }] };
     await openAt("/heroes?open=Hero_Elder");
     expect(details().getByRole("heading", { level: 2, name: "Elder Lamp" })).toBeInTheDocument();
     expect(details().getByRole("link", { name: "Mosslings" })).toBeInTheDocument();
@@ -419,7 +424,7 @@ describe("an old address", () => {
 
   it.each(["/heroes?open=Skill_Lost", "/heroes?view=skills&open=Skill_Lost"])("says that no listed hero learns a skill: %s", async (address) => {
     const ref = { kind: "heroSkill", key: "Skill_Lost", name: "Lost Art" } as const;
-    previews.Skill_Lost = { ref, page: ref, effects: [] };
+    entries.Skill_Lost = { ref, page: ref };
     const router = await openAt(address);
     expect(router.state.location.search).toBe("?open=Skill_Lost");
     expect(details().getByRole("heading", { level: 2, name: "Lost Art" })).toBeInTheDocument();
@@ -428,7 +433,7 @@ describe("an old address", () => {
 
   it.each(["/heroes?open=Equipment_Snuffer", "/heroes?view=skills&open=Equipment_Snuffer"])("opens an item in its list: %s", async (address) => {
     const ref = { kind: "equipment", key: "Equipment_Snuffer", name: "Silver Snuffer" } as const;
-    previews.Equipment_Snuffer = { ref, page: ref, effects: [] };
+    entries.Equipment_Snuffer = { ref, page: ref };
     const router = await openAt(address);
     expect(new URLSearchParams(router.state.location.search).get("view")).toBe("equipment");
     expect(button("Silver Snuffer")).toHaveAttribute("aria-expanded", "true");

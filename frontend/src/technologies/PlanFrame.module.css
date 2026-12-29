@@ -19,15 +19,16 @@
   padding: 0 10px 2px;
 }
 
-.line nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
+/* At the right end, where they stand still from list to list. */
+.lists {
+  margin-left: auto;
 }
 
-/* At the right end, where they stand still from list to list. */
-.line .lists {
-  margin-left: auto;
+/* As low as the line allows: the table begins on the first screen. */
+@media (min-width: 1101px) {
+  .lists nav a {
+    min-height: 28px;
+  }
 }
 
 .total {
@@ -35,13 +36,12 @@
   font-weight: 600;
 }
 
-.line nav a[aria-current] {
-  color: var(--orange);
-}
-
 /* One line only, with room for all six Eras. */
 .line .eras {
+  display: flex;
   flex: 1 1 130px;
+  flex-wrap: wrap;
+  gap: 4px 24px;
   height: 1.5em;
   overflow: hidden;
 }
@@ -65,13 +65,7 @@
     padding-inline: 0;
   }
 
-  /* What follows the last link stands beside it. */
-  .line nav {
-    display: contents;
-  }
-
-  /* High enough for a finger. */
-  .line :is(a, button) {
-    padding-block: 9px;
+  .lists {
+    margin-left: 0;
   }
 }

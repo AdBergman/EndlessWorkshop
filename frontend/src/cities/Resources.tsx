@@ -2,19 +2,18 @@ import { useAddress } from "@/app/useAddress";
 import type { Player } from "@/game/buildings/forPlayer";
 import { linesOf } from "@/game/buildings/linesOf";
 import type { Building, Resource } from "@/game/cityTypes";
-import { Costs } from "@/game/Costs";
-import { nameOfYield, pictureOf } from "@/game/helpsWith";
-import { textIcon } from "@/game/icons";
 import { useExtra } from "@/game/load";
 import type { Named } from "@/game/named";
 import type { SearchResult } from "@/game/sentences";
+import { dust } from "@/game/price";
+import { ShortPrice } from "@/game/ShortPrice";
 import { TakeAlong } from "@/game/TakeAlong";
 import type { YieldKind } from "@/game/types";
 import type { Unit, UnitsAnswer } from "@/game/unitTypes";
+import { aboutWord } from "@/game/Word";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { Explained, Part } from "@/parts/HowItWorks";
-import { Icon } from "@/parts/Icon";
 import { RowName } from "@/parts/RowName";
 import { sorted, sortingFrom } from "@/parts/sorted";
 import { phone, useMedia } from "@/parts/useMedia";
@@ -113,7 +112,6 @@ interface ColumnNeeds {
 
 function resourceColumns({ player, helps, buildings, units, onOpen }: ColumnNeeds): Column<Resource>[] {
   const { faction } = player;
-  const dust = textIcon(pictureOf("dust"));
   return [
     {
       id: "name",
@@ -147,32 +145,23 @@ function resourceColumns({ player, helps, buildings, units, onOpen }: ColumnNeed
     },
     {
       id: "extractor",
-      title: "Extractor",
-      wraps: 150,
+      title: "Extractor price",
+      hint: aboutWord("GameExtractorBase"),
+      numeric: true,
       place: "text",
-      className: styles.extractor,
-      cell: ({ extractor }) =>
-        extractor && <Costs costs={extractor.costs} />,
+      className: `${styles.price} ${styles.inIndustry}`,
+      cell: ({ extractor }) => extractor && <ShortPrice costs={extractor.costs} className={styles.aligned} />,
     },
     {
       id: "market",
-      title: "Base price",
+      title: "Price",
       numeric: true,
       lowestFirst: true,
       place: "value",
-      className: styles.market,
+      className: styles.price,
       sortValue: ({ marketPrice }) => marketPrice?.first,
       cell: ({ marketPrice }) =>
-        marketPrice ? (
-          <>
-            {marketPrice.first.toLocaleString("en")}
-            {"\u00a0"}
-            {dust && <Icon {...dust} />}
-            <span className="heard">{nameOfYield("dust")}</span>
-          </>
-        ) : (
-          <span className="muted">Not known</span>
-        ),
+        marketPrice ? <ShortPrice costs={[{ currency: dust, amount: marketPrice.first }]} /> : <span className="muted">Not known</span>,
     },
   ];
 }

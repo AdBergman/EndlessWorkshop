@@ -7,7 +7,7 @@
   position: relative;
 }
 
-.short + .short {
+.short + .short:not(.named) {
   margin-left: 10px;
 }
 
@@ -17,7 +17,7 @@
   vertical-align: -0.25em;
 }
 
-/* Its fine lines need the room. */
+/* A resource has fine lines that need the room. */
 .drawing {
   width: 22px;
   height: 22px;
@@ -25,6 +25,10 @@
 
 .short .icon {
   margin-right: 0;
+}
+
+.short .icon + .name {
+  margin-left: 4px;
 }
 
 .doubtful {

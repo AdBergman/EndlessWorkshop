@@ -30,7 +30,7 @@ afterEach(() => {
 
 /** The list comes when its tab is opened. */
 async function arrived() {
-  await screen.findByRole("button", { name: /^Filters/ });
+  await screen.findByRole("table");
   await act(async () => undefined);
 }
 
@@ -65,36 +65,40 @@ const fact = (name: string) => wordsOf(details().getByText(name, { selector: "dt
 const listed = "/factions?view=treaties";
 
 describe("the list of the treaties", () => {
+  it("says by which other name the game calls a treaty", async () => {
+    answer.treaties[0].alsoCalled = "The game also calls it: Old Handshake.";
+    await openAt("/factions?view=treaties");
+    await open(answer.treaties[0].ref.name);
+    expect(details().getByText("The game also calls it: Old Handshake.")).toBeInTheDocument();
+  });
+
   it("says what each one does, needs and costs, by when one can use it and who decides", async () => {
     const paidIn = answer.treaties[0].toPropose.paidIn.name;
     await openAt("/factions");
     await press(page().getByRole("link", { name: "Treaties" }));
     await arrived();
     expect(rows()).toEqual([
-      ["Treaty", "Effect", "Requires", "Propose", "Revoke"],
+      ["Treaty", "Effect", "Requires", "Price"],
       ["Treaties 1 in peace, both sides sign, all free to propose"],
       [
         "Lamp Loan12 turns, Also in a truce",
         "You lend a lamp. You hope.+2 Vision on the lamp",
         "One of you is not the Owl CourtGround Lens (proposer)" +
           "Instead of all that: the trait Sweet Talk of the Lantern Guild and the Reed Folk, from Twin Mirror in Era 3 or the quest A Lost Slipper",
-        "Free",
-        `3 ${paidIn}`,
+        `Propose FreeRevoke 3 ${paidIn}`,
       ],
       ["Declarations 2 in peace, one side alone"],
       [
         "Cold PorridgeNo set end",
         "Served without a word.",
         "–",
-        `7 ${paidIn}`,
-        "Cannot be revoked",
+        `Propose 7 ${paidIn}Cannot be revoked`,
       ],
       [
         "Polite NodDuration: Not known, Also in a war or a truce",
         "Nobody has to stop walking.",
         "–",
-        "Free",
-        "Free",
+        "Propose FreeRevoke Free",
       ],
       ["War 1 only during a war, none can be revoked, each gives a truce of 4 turns"],
       [
@@ -102,8 +106,7 @@ describe("the list of the treaties", () => {
         "Everybody stops to listen.+1.5 Dust for you and −3 Influence for the other empire per Coral that the non-Aspect empire exploits" +
           "+50% for the one who has the trait Sweet Talk",
         "Your public opinion about the other empire is −30 or higherYour war score is higher than theirs. By how much is not known",
-        `40 ${paidIn}`,
-        "Cannot be revoked",
+        `Propose 40 ${paidIn}Cannot be revoked`,
       ],
     ]);
     expect(page().getByText("4 treaties")).toBeInTheDocument();
@@ -203,15 +206,14 @@ describe("the list of the treaties", () => {
   it("says when there is nothing", async () => {
     const router = await openAt(`${listed}&q=soup spoon`);
     expect(page().getByText('No treaty matches "soup spoon".')).toBeInTheDocument();
-    await press(page().getByRole("button", { name: "Remove the filter “soup spoon”" }));
+    await act(async () => userEvent.clear(page().getByRole("searchbox")));
     expect(names()).toHaveLength(4);
     expect(router.state.location.search).toBe("?view=treaties");
   });
 
   it("can be only those for a war", async () => {
     await openAt(listed);
-    await press(page().getByRole("button", { name: "Filters" }));
-    await press(page().getByRole("button", { name: "War 1" }));
+    await press(page().getByRole("button", { name: "War" }));
     expect(names()).toEqual(["Loud Bell"]);
     expect(page().getByRole("heading", { level: 1, name: "1 of 4 treaties" })).toBeInTheDocument();
   });

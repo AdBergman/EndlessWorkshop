@@ -137,14 +137,10 @@ function Buildings({ list, plan, cities, factions, ...rest }: OpenedTableProps) 
       cell: whenKnown((building, { district }) => <BuildingLines building={building} district={district} player={player} />),
     },
     { id: "limit", title: "Limit", wraps: 90, place: "value", cell: whenKnown(limitInWords) },
-    { id: "price", title: "Price", wraps: 110, place: "value", cell: whenKnown(pricesOf) },
+    { id: "price", title: "Price", numeric: true, wraps: 110, place: "value", cell: whenKnown(({ costs }) => <GrowingPrice costs={costs} />) },
   ];
   return <Table list={list} rows={rows} columns={columns} {...rest} />;
 }
-
-/** One a line. */
-const pricesOf = ({ costs }: Building) =>
-  costs.length > 1 ? costs.map((cost) => <div key={cost.currency.key}><GrowingPrice costs={[cost]} /></div>) : <GrowingPrice costs={costs} />;
 
 type UnitsProps = Omit<OpenedTableProps, "list" | "cities" | "factions">;
 

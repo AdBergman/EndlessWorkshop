@@ -3,8 +3,8 @@ import type { Ref } from "./types";
 /** Icons of the game by the name the answers use. A new page adds the ones it meets. */
 const textIcons: Record<string, { file: string; color?: string; isColoured?: true }> = {
   AttackRange: { file: "unit-abilities/UI_UnitAbility_Ranged_3" },
-  Cadavers: { file: "constructibles/UI_SpecialResources_Cadavers", isColoured: true },
-  CadaversColored: { file: "constructibles/UI_SpecialResources_Cadavers", isColoured: true },
+  Cadavers: { file: "constructibles/UI_SpecialResources_Cadavers", color: "var(--corpses)" },
+  CadaversColored: { file: "constructibles/UI_SpecialResources_Cadavers", color: "var(--corpses)" },
   Coral: { file: "resources/UI_SpecialResources_Coral", isColoured: true },
   CultureColored: { file: "resources/UI_Common_Resource_Influence", color: "var(--influence)" },
   Curiosity: { file: "quests/UI_QuestCategory_Curiosity" },
@@ -93,9 +93,6 @@ const thingIcons: Record<string, string> = {
   GameIndustry: "IndustryColored",
   GameInfluence: "CultureColored",
   GameScience: "ScienceColored",
-  Resource_Luxury02: "Luxury02",
-  Resource_Luxury03: "Luxury03",
-  Resource_Luxury11: "Luxury11",
   Resource_Specific_Corpse: "CadaversColored",
   Resource_Strategic01: "Strategic01Colored",
   Resource_Strategic02: "Strategic02Colored",
@@ -124,4 +121,4 @@ export function heroClassIcon(className: string): string | undefined {
 }
 
 /** The name of its icon, for a text. */
-export const iconOfThing = ({ key }: Ref): string | undefined => thingIcons[key];
+export const iconOfThing = ({ key }: Ref): string | undefined => thingIcons[key] ?? /^Resource_(Luxury\d\d)$/.exec(key)?.[1];

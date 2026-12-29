@@ -1,12 +1,12 @@
 package ewshop.encyclopedia;
 
+import ewshop.core.InWords;
 import static java.util.stream.Collectors.joining;
 
 import ewshop.core.Equipment;
 import ewshop.core.Heroes.Attribute;
 import ewshop.core.Item;
 import ewshop.core.Item.Rarity;
-import ewshop.core.Item.Type;
 import ewshop.core.LootPlace;
 import ewshop.core.LootPlace.Where;
 import ewshop.core.Ref;
@@ -59,7 +59,7 @@ class ItemFacts {
         var facts = new ArrayList<Fact>();
         bonuses(item).forEach(facts::add);
         item.range().ifPresent(range -> facts.add(new Fact("Range", String.valueOf(range))));
-        facts.addAll(List.of(new Fact("Type", type(item.type())), new Fact("Rarity", rarity(item.rarity())),
+        facts.addAll(List.of(new Fact("Type", item.type().inWords()), new Fact("Rarity", rarity(item.rarity())),
                 new Fact("For", item.heroClass().map(one -> one + "s only").orElse("Every class"))));
         item.sale().ifPresent(sale -> facts.add(new Fact("Sells for", sale.dust() == null ? "Not known" : Prices.number(sale.dust()) + " Dust")));
         return facts;
@@ -82,7 +82,7 @@ class ItemFacts {
     private List<Html> found(Item item) {
         List<LootPlace> places = item.loot().stream().map(loot::get).toList();
         List<Integer> dangers = at(Where.FORTRESS, places).flatMap(place -> place.dangerLevel().stream()).distinct().sorted().toList();
-        String danger = dangers.isEmpty() ? "" : ", danger level " + EntryWords.inOneSentence(dangers.stream().map(String::valueOf).toList(), "or");
+        String danger = dangers.isEmpty() ? "" : ", danger level " + InWords.inOneSentence(dangers.stream().map(String::valueOf).toList(), "or");
         List<Ref> enemies = at(Where.BATTLE, places).flatMap(place -> place.against().stream()).distinct().sorted(Ref.BY_NAME).toList();
         String withoutAPage = named(Where.BATTLE, places);
         return List.of(Parts.pair("Curiosity", Html.text(named(Where.CURIOSITY, places))),
@@ -105,25 +105,12 @@ class ItemFacts {
         List<String> adds = Stream.concat(bonuses(item).map(bonus -> bonus.value() + " " + bonus.name()),
                 item.range().stream().map(range -> "Range " + range)).toList();
         List<String> own = abilities.namesOfItsOwn(item.abilities());
-        String head = rarity(item.rarity()) + " " + type(item.type()).toLowerCase(Locale.ROOT)
+        String head = rarity(item.rarity()) + " " + item.type().inWords().toLowerCase(Locale.ROOT)
                 + " for " + item.heroClass().map(one -> one + "s").orElse("Heroes");
         return Stream.of(Optional.of(head + (adds.isEmpty() ? "" : ": " + String.join(", ", adds)) + "."),
                 Optional.of((own.size() == 1 ? "Ability: " : "Abilities: ") + String.join(", ", own) + ".").filter(_ -> !own.isEmpty()),
                 item.sale().flatMap(sale -> Optional.ofNullable(sale.dust())).map(dust -> "Sells for " + Prices.number(dust) + " Dust."))
                 .flatMap(Optional::stream).toList();
-    }
-
-    private static String type(Type type) {
-        return switch (type) {
-            case ACCESSORY -> "Accessory";
-            case ARMOR -> "Armor";
-            case BOW -> "Bow";
-            case CONSUMABLE -> "Consumable";
-            case EXOTIC -> "Exotic weapon";
-            case ONE_HANDED -> "One-handed weapon";
-            case PET -> "Pet";
-            case TWO_HANDED -> "Two-handed weapon";
-        };
     }
 
     private static String rarity(Rarity rarity) {

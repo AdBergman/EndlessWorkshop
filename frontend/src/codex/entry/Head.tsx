@@ -9,7 +9,7 @@ import styles from "./Head.module.css";
 
 /** Its picture, its name, and what it is. All but the name and the kind can come later. */
 export function Head({ thing }: { thing: ThingAnswer }) {
-  const { ref, faction, councilor } = thing;
+  const { ref, faction, councilor, alsoCalled } = thing;
   const icon = thingIcon(ref.key);
   return (
     <header className={styles.head}>
@@ -19,6 +19,7 @@ export function Head({ thing }: { thing: ThingAnswer }) {
           {ref.name}
         </h1>
         <p className="muted">{kindLine(thing)}</p>
+        {alsoCalled && <p className="muted">{alsoCalled}</p>}
         {councilor && <p className="muted">{councilor}</p>}
         {faction && (
           <p>

@@ -168,7 +168,7 @@ describe("adding to the plan", () => {
 
   it("does not offer what the faction begins with, or cannot have", async () => {
     await openAt(`/tech?faction=${reed.key}&q=rope, mirror`);
-    expect(rowOf("Rope")).toHaveTextContent("Start");
+    expect(rowOf("Rope")).toHaveTextContent("Known");
     expect(screen.queryByRole("button", { name: /to the plan$/ })).not.toBeInTheDocument();
   });
 
@@ -195,14 +195,14 @@ describe("the plan", () => {
       "Ground Lens",
       expect.stringMatching(/^Era 3 begins after 70 Science/),
     ]);
-    expect(within(rowOf("Ground Lens")).getAllByRole("cell").slice(0, 2).map(wordsOf)).toEqual(["44", "70"]);
-    expect(screen.getByRole("link", { name: "3 technologies" })).toHaveAttribute("aria-current", "page");
+    expect(within(rowOf("Ground Lens")).getAllByRole("cell").slice(0, 2).map(wordsOf)).toEqual(["44 Science", "70"]);
+    expect(screen.getByRole("link", { name: "Technologies (3)" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByText("70 Science")).toBeInTheDocument();
   });
 
   it("says what the faction starts with", async () => {
     await openAt(`/tech?faction=${reed.key}&view=plan`);
-    expect(screen.getByText(/^Start:/)).toHaveTextContent("Start: Rope");
+    expect(screen.getByText(/^Known:/)).toHaveTextContent("Known: Rope");
     expect(screen.getByText(/^Nothing planned yet/)).toBeInTheDocument();
     // A table without rows would only say zero.
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
@@ -241,7 +241,7 @@ describe("the plan", () => {
     await press("1{Enter}");
     expect(said()).toContain("Already researched: 1. Plan: at least 44 Science");
     expect(kept()[0]).toMatchObject({ known: 1 });
-    expect(rowOf("Ground Lens")).toHaveTextContent("Era 2 unlocks at 2, here you have 1");
+    expect(rowOf("Ground Lens")).toHaveTextContent("Era 2 unlocks at 2 technologies, here you have 1");
     // It stands with another Era now, and the keyboard with it.
     expect(screen.getByRole("spinbutton", { name: "Already researched" })).toHaveFocus();
     // Leaving takes it too, and nothing known is what every plan had before.
@@ -355,8 +355,10 @@ describe("the plan", () => {
     keep(lantern, "Twin Mirror");
     await openAt(plan);
     expect(rowOf("Twin Mirror")).toHaveTextContent("Requires Rope first");
-    expect(rowOf("Twin Mirror")).toHaveTextContent("Era 3 unlocks at 3, here you have 0");
-    expect(screen.getByText("at least 57 Science, 3 more technologies needed for Era 3")).toBeInTheDocument();
+    // Said once, where it can be put right.
+    expect(rowOf("Twin Mirror")).toHaveTextContent("Era 3 unlocks at 3 technologies, here you have 0Add 3 technologies before it");
+    expect(screen.getByText("at least 57 Science")).toBeInTheDocument();
+    expect(screen.queryByText(/more technolog|unlocks after \d/)).not.toBeInTheDocument();
     await click(button("Add it before"));
     expect(within(rowOf("Twin Mirror")).getByRole("button", { name: "Twin Mirror" })).toHaveFocus();
     expect(keptNames()).toEqual(["Rope", "Twin Mirror"]);
@@ -366,6 +368,26 @@ describe("the plan", () => {
     expect(rowOf("Twin Mirror")).not.toHaveTextContent("Requires");
     // Rope opens the one, and Twin Mirror is the other.
     expect(screen.getByText("Soup Kitchen and Twin Mirror make research cheaper. Not included here.")).toBeInTheDocument();
+  });
+
+  it("says once what an Era needs, and moves what comes too early to where it is open", async () => {
+    keep(lantern, "Rope", "Ground Lens", "Candle", "Soap", "Twine");
+    await openAt(plan);
+    expect(rowOf("Ground Lens")).toHaveTextContent("Era 2 unlocks at 2 technologies, here you have 1");
+    await click(button("Move it to place 3"));
+    expect(keptNames().slice(0, 3)).toEqual(["Rope", "Candle", "Ground Lens"]);
+    expect(button("Ground Lens")).toHaveFocus();
+  });
+
+  it("does not bring a row along that is open in the list of all and not in the plan", async () => {
+    keep(lantern, "Rope", "Soap");
+    const router = await openAt(`${research}&open=${technologyOf("Twin Mirror").key}`);
+    await click(screen.getByRole("link", { name: "Plan (2)" }));
+    expect(router.state.location.search).not.toContain("open=");
+    cleanup();
+    await openAt(`${research}&open=${technologyOf("Soap").key}`);
+    await click(screen.getByRole("link", { name: "Plan (2)" }));
+    expect(screen.getByRole("region", { name: "Technology details" })).toBeInTheDocument();
   });
 
   it("counts one of two that exclude each other", async () => {
@@ -574,11 +596,12 @@ describe("how many technologies I have", () => {
     await press("2");
     expect(era(1)).toHaveTextContent("next price 17 Science");
     expect(wordsOf(rowOf("Soap"))).toContain("17 Science");
+    expect(wordsOf(rowOf("Soap"))).not.toContain("from 17");
     expect(era(2)).toHaveTextContent("next price 44 Science");
     expect(era(3)).toHaveTextContent("unlocks after 3 technologies 1 more needed");
     expect(JSON.parse(localStorage.getItem("myGame")!)).toEqual({ technologies: 2 });
     await act(async () => userEvent.clear(amount()));
-    expect(era(1)).toHaveTextContent("from 13 Science");
+    expect(wordsOf(rowOf("Soap"))).toContain("from 13 Science");
   });
 
   it.each(["-3", "0", "1.5", "4000", '"11"', "{}"])("does not believe %s", async (number) => {

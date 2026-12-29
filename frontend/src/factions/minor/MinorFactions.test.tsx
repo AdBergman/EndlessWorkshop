@@ -59,7 +59,7 @@ describe("the list of the minor factions", () => {
   it("says what each one gives, those that attack nobody first", async () => {
     Object.assign(list.minor[1], { units: [ref("unit", "Drummer"), ref("unit", "Mighty Drummer")], unitClasses: [ref("unitClass", "Drums")] });
     await openAt("/factions");
-    await press(page().getByRole("link", { name: "Minor factions" }));
+    await press(page().getByRole("link", { name: "Minor" }));
     expect(rows()).toEqual([
       ["Minor faction", "Protectorate", "Per Population", "With 2 in the empire", "Units"],
       ["Gentle 1 Opens the door."],
@@ -89,10 +89,12 @@ describe("the list of the minor factions", () => {
 
   it("can be only those that meet strangers in one way", async () => {
     await openAt(listed);
-    await press(page().getByRole("button", { name: "Filters" }));
-    await press(page().getByRole("button", { name: "Grumpy 1" }));
+    const grumpy = page().getByRole("button", { name: "Grumpy" });
+    await press(grumpy);
     expect(names()).toEqual(["Bog Drummers"]);
     expect(page().getByRole("heading", { level: 1, name: "1 of 2 minor factions" })).toBeInTheDocument();
+    await press(grumpy);
+    expect(names()).toHaveLength(2);
   });
 
   it("finds what the table says, and says when there is nothing", async () => {
@@ -100,7 +102,6 @@ describe("the list of the minor factions", () => {
     expect(names()).toEqual(["Marsh Choir"]);
     expect(page().getByText("1 of 2 minor factions")).toBeInTheDocument();
 
-    await press(page().getByRole("button", { name: "Filters 1" }));
     const box = page().getByRole("searchbox", { name: "Search minor factions by name or effect" });
     await act(async () => userEvent.clear(box));
     await act(async () => userEvent.type(box, "grumpy naps"));
@@ -108,10 +109,9 @@ describe("the list of the minor factions", () => {
 
     await act(async () => userEvent.type(box, "x"));
     expect(page().getByText('No minor faction matches "grumpy napsx".')).toBeInTheDocument();
-    await press(page().getByRole("button", { name: "Take all filters off" }));
+    await act(async () => userEvent.clear(box));
     expect(names()).toHaveLength(2);
     expect(router.state.location.search).toBe("?view=minor");
-    expect(page().getByText("2 minor factions")).toHaveFocus();
   });
 
   it.each([

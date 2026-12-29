@@ -7,8 +7,6 @@ import styles from "./Tabs.module.css";
 
 export interface Tab {
   name: string;
-  /** What a phone says instead, where not all of them have room in one line. */
-  short?: string;
   address: string;
   current: boolean;
   /** How much a search finds there. Undefined while nobody searches. */
@@ -20,6 +18,8 @@ export interface TabsProps {
   tabs: Tab[];
   /** For more of them than one line of a phone has room for: there they are one button, with the name of the open one. */
   isMenuOnPhone?: true;
+  /** No page of the section has a button at its left: the window has room for what it is filtered by in the title line. */
+  isAtEdge?: boolean;
   /** On a phone they have a line of their own, and what belongs to the page stands beside its title. */
   isUnderOnPhone?: true;
 }
@@ -29,7 +29,7 @@ export function Tabs({ label, tabs, isMenuOnPhone }: TabsProps) {
   const isMenu = isPhone && isMenuOnPhone;
   const links = tabs.map((tab) => (
     <Link key={tab.name} ref={isMenu ? undefined : keepsFocus(`${label}: ${tab.name}`)} to={tab.address} aria-current={tab.current ? "page" : undefined}>
-      <Name>{(isPhone && !isMenu && tab.short) || tab.name}</Name>
+      <Name>{tab.name}</Name>
       {tab.found !== undefined && (
         <>
           {" "}

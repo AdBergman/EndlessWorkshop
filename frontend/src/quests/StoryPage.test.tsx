@@ -462,7 +462,7 @@ describe("the way around the map", () => {
     onPhone();
     const router = await openAt(map);
     expect(screen.queryByRole("group", { name: "The story of the Reed Folk" })).not.toBeInTheDocument();
-    const button = page().getByRole("button", { name: "Quest list" });
+    const button = page().getByRole("button", { name: "Contents" });
     await press(button);
     await press(chapters().getByRole("link", { name: "2 Bang the Drum" }));
 
@@ -535,17 +535,17 @@ describe("the way around the map", () => {
 });
 
 describe("the list beside the page", () => {
-  const list = () => screen.queryByRole("complementary", { name: "Quest list" });
+  const list = () => screen.queryByRole("complementary", { name: "Contents" });
 
   it("is gone when it is closed, also on the next page", async () => {
     await openAt(map);
-    await press(page().getByRole("button", { name: "Quest list" }));
+    await press(page().getByRole("button", { name: "Contents" }));
     expect(list()).not.toBeInTheDocument();
 
     await press(lineOf("Chapter 1, step 2"));
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Lights Out");
     expect(list()).not.toBeInTheDocument();
-    await press(page().getByRole("button", { name: "Quest list" }));
+    await press(page().getByRole("button", { name: "Contents" }));
     expect(list()).toBeInTheDocument();
   });
 

@@ -1,5 +1,7 @@
 package ewshop.encyclopedia;
 
+import ewshop.core.KindNames;
+import ewshop.core.InWords;
 import static java.util.function.Predicate.not;
 import static java.util.stream.Collectors.joining;
 
@@ -32,41 +34,14 @@ import java.util.stream.Stream;
  * reaches is tested on both sides with the cases of {@code sameWords.json} beside it.
  */
 final class EntryWords {
-    private static final int FEW = 3;
-
     private EntryWords() {}
 
     /** The line above the name: "Negative status · on a Unit, in battle". */
     static String kindLine(Entry entry) {
-        return Stream.of(Optional.of(kindOf(entry)), entry.status().flatMap(EntryWords::onWhat), entry.status().flatMap(Status::turns).map(EntryWords::turns),
+        return Stream.of(Optional.of(KindNames.of(entry)), entry.status().flatMap(EntryWords::onWhat), entry.status().flatMap(Status::turns).map(InWords::turns),
                         entry.points().map(points -> withMinus(points + " points")), entry.era().map(era -> "Era " + era),
                         Optional.of("not in the standard game").filter(_ -> entry.notInTheStandardGame()))
                 .flatMap(Optional::stream).collect(joining(" · "));
-    }
-
-    /** An ability without a use of its own always works. The game calls that a Passive Skill. */
-    private static String kindOf(Entry entry) {
-        if (entry.status().isPresent()) {
-            return kindOf(entry.status().get());
-        }
-        if (entry.active().isPresent()) {
-            return "Active Skill";
-        }
-        if (entry.ruleOfBattle()) {
-            return "Rule of battle";
-        }
-        return switch (entry.ref().kind()) {
-            case ABILITY -> "Passive Skill";
-            case TERM -> "Word of the game";
-            default -> KindNames.of(entry.ref().kind()).one();
-        };
-    }
-
-    static String kindOf(Status status) {
-        if (status.on() == On.PUBLIC_OPINION) {
-            return "Reason of public opinion";
-        }
-        return status.good() ? "Status" : "Negative status";
     }
 
     /** Of two that are called the same, the link says what it is: "Status on a Unit, in battle". */
@@ -126,7 +101,7 @@ final class EntryWords {
         String others = isBad ? "friendly Units" : "enemy Units";
         // Behind "the target", "beside it" would be beside the target.
         String besideIt = reaches.contains(Reach.TARGET) ? " beside the attacker" : " beside it";
-        return inOneSentence(reaches.stream().map(reach -> switch (reach) {
+        return InWords.inOneSentence(reaches.stream().map(reach -> switch (reach) {
             case ITSELF -> "itself";
             case ALLIES -> "all friendly Units";
             case ENEMIES -> "all enemy Units";
@@ -191,7 +166,7 @@ final class EntryWords {
         return withCommas(cause.answer().map(answer -> "“" + answer + "”"), cause.stance().map(stance -> "in the stance " + stance),
                 cause.when().map(when -> when == When.SIGNED ? "when signed" : "when cancelled"),
                 cause.who().map(who -> String.join(", ", who.stream().map(Owner::name).toList())),
-                cause.turns().filter(turns -> !status.flatMap(Status::turns).equals(Optional.of(turns))).map(EntryWords::turns),
+                cause.turns().filter(turns -> !status.flatMap(Status::turns).equals(Optional.of(turns))).map(InWords::turns),
                 Optional.of("until removed").filter(_ -> cause.forGood() && status.filter(not(Status::forGood)).isPresent()),
                 Optional.of("not always").filter(_ -> cause.notAlways()));
     }
@@ -259,24 +234,9 @@ final class EntryWords {
         return origin == Origin.NOTHING ? "Nothing in the game's files gives it." : "Owners: Not known.";
     }
 
-    static String turns(int turns) {
-        return turns + (turns == 1 ? " turn" : " turns");
-    }
-
-    /** "one, two and 6 more". */
-    static String aFew(List<String> names) {
-        return names.size() <= FEW ? inOneSentence(names, "and") : names.get(0) + ", " + names.get(1) + " and " + (names.size() - 2) + " more";
-    }
-
     /** "only for the Last Lords" becomes "Only for the Last Lords." */
     static String sentence(String words) {
         return words.isEmpty() ? words : words.substring(0, 1).toUpperCase(Locale.ROOT) + words.substring(1) + ".";
-    }
-
-    /** "one, two and three". */
-    static String inOneSentence(List<String> words, String and) {
-        return words.size() < 2 ? String.join("", words)
-                : String.join(", ", words.subList(0, words.size() - 1)) + " " + and + " " + words.getLast();
     }
 
     @SafeVarargs

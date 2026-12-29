@@ -45,7 +45,8 @@ final class RichText {
         if (written == null || HOLE.matcher(written).find() || isDraft(written)) {
             return Optional.empty();
         }
-        String text = WRONG_ARTICLE.matcher(written).replaceAll("$1n ");
+        // The name first: the article has to fit it.
+        String text = WRONG_ARTICLE.matcher(ByHand.withTitles(written, linkable)).replaceAll("$1n ");
         var pieces = new PieceWriter();
         Matcher mark = MARK.matcher(text);
         int position = 0;

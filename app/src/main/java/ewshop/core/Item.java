@@ -22,14 +22,24 @@ public record Item(Ref ref, Type type, Optional<String> heroClass, Rarity rarity
                    Optional<List<Piece>> text) {
 
     public enum Type {
-        ACCESSORY,
-        ARMOR,
-        BOW,
-        CONSUMABLE,
-        EXOTIC,
-        ONE_HANDED,
-        PET,
-        TWO_HANDED;
+        ACCESSORY("Accessory"),
+        ARMOR("Armor"),
+        BOW("Bow"),
+        CONSUMABLE("Consumable"),
+        EXOTIC("Exotic weapon"),
+        ONE_HANDED("One-handed weapon"),
+        PET("Pet"),
+        TWO_HANDED("Two-handed weapon");
+
+        private final String words;
+
+        Type(String words) {
+            this.words = words;
+        }
+
+        public String inWords() {
+            return words;
+        }
 
         @Override
         public String toString() {

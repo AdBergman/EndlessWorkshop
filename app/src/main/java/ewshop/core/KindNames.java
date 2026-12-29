@@ -1,11 +1,13 @@
-package ewshop.encyclopedia;
+package ewshop.core;
 
-import ewshop.core.Kind;
+import ewshop.core.codex.Entry;
+import ewshop.core.codex.Status;
+import ewshop.core.codex.Status.On;
 
 /** What a player calls a thing of a kind. The game has other words for some. The same as in {@code frontend/src/game/kinds.ts}. */
-record KindNames(String one, String all) {
+public record KindNames(String one, String all) {
 
-    static KindNames of(Kind kind) {
+    public static KindNames of(Kind kind) {
         return switch (kind) {
             case ABILITY -> new KindNames("Ability", "Abilities");
             case ACTION -> withS("Action");
@@ -52,11 +54,36 @@ record KindNames(String one, String all) {
     }
 
     /** "A Hero's skill", "An Ability". */
-    static String aThingOf(Kind kind) {
+    public static String aThingOf(Kind kind) {
         if (kind == Kind.EQUIPMENT) {
             return "A piece of equipment";
         }
         String one = of(kind).one;
         return ("AEIO".indexOf(one.charAt(0)) >= 0 ? "An " : "A ") + one;
+    }
+
+    /** For one thing its entry says more: an ability without a use of its own always works, and the game calls that a Passive Skill. */
+    public static String of(Entry entry) {
+        if (entry.status().isPresent()) {
+            return of(entry.status().get());
+        }
+        if (entry.active().isPresent()) {
+            return "Active Skill";
+        }
+        if (entry.ruleOfBattle()) {
+            return "Rule of battle";
+        }
+        return switch (entry.ref().kind()) {
+            case ABILITY -> "Passive Skill";
+            case TERM -> "Word of the game";
+            default -> of(entry.ref().kind()).one;
+        };
+    }
+
+    public static String of(Status status) {
+        if (status.on() == On.PUBLIC_OPINION) {
+            return "Reason of public opinion";
+        }
+        return status.good() ? "Status" : "Negative status";
     }
 }

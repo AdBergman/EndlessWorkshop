@@ -1,10 +1,12 @@
+import { Fragment } from "react";
 import styles from "./GrowingPrice.module.css";
 import { firstPriceInWords } from "./price";
+import { ShortPrice } from "./ShortPrice";
 import type { Cost } from "./types";
 
 interface GrowingPriceProps {
   costs: Cost[];
-  /** "30 Corpses, +30 per Feedhole" in one line, where there is no room for two. */
+  /** "30 Corpses, +30 per Feedhole" in one line of words, where it is no column of a table. */
   inOneLine?: true;
 }
 
@@ -16,10 +18,23 @@ export function GrowingPrice({ costs, inOneLine }: GrowingPriceProps) {
     // With two prices each part says which of them it raises.
     grows!.by.map(({ amount, per }) => `+${amount}${growing.length > 1 ? ` ${currency.name}` : ""} per ${per}`),
   );
+  if (inOneLine) return [...costs.map(firstPriceInWords), ...parts].join(", ");
   return (
     <>
-      {inOneLine ? costs.map(firstPriceInWords).join(", ") : costs.map((cost) => <div key={cost.currency.key}>{firstPriceInWords(cost)}</div>)}
-      {parts.length > 0 && (inOneLine ? `, ${parts.join(", ")}` : <small className={styles.parts}>{parts.join(", ")}</small>)}
+      <ShortPrice costs={costs} className={styles.lines} />
+      {parts.length > 0 && (
+        <small className={styles.parts}>
+          {parts.map((part, index) => (
+            <Fragment key={part}>
+              {index > 0 && " "}
+              <span>
+                {part}
+                {index < parts.length - 1 && ","}
+              </span>
+            </Fragment>
+          ))}
+        </small>
+      )}
     </>
   );
 }

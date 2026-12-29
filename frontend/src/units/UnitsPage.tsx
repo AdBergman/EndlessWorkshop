@@ -22,7 +22,7 @@ import { sorted, sortingFrom } from "@/parts/sorted";
 import { thenToCount } from "@/parts/thenToCount";
 import { useKept } from "@/parts/useKept";
 import { useOpened } from "@/parts/useOpened";
-import { rowClass, unitColumns } from "./columns";
+import { aboutGrey, rowClass, unitColumns } from "./columns";
 import { HowAFightWorks } from "./HowAFightWorks";
 import { LevelChoice } from "./LevelChoice";
 import { mostCompared, Picked, PickedAloud, ToCompare } from "./Picking";
@@ -167,7 +167,7 @@ function Units() {
         </div>
         {rows.length > 0 && (
           <Notes>
-            {lines && <p>A grey number is the same as one step before.</p>}
+            {lines && <p>{aboutGrey}</p>}
             {rows.some(({ combat, upkeep }) => !combat || upkeep === null) && <p>{unknown} is not known: the game's files do not say it.</p>}
             {level > 0 && <p>{gainedInWords(level, gained)}</p>}
             {veterancy && level > 0 && <p>{experienceInWords(veterancy.slice(0, level))}</p>}

@@ -110,8 +110,11 @@ final class EntryWriter {
         List<Relation> toIt = hasAPage ? List.of() : about.getOrDefault(ref, List.of());
         List<Relation> fromIt = hasAPage ? List.of() : from.getOrDefault(ref, List.of());
         Optional<Status> status = Optional.ofNullable(facts.statuses().get(ref));
+        Optional<AsTheGameHasIt> inTheGame = Optional.ofNullable(facts.inTheGame().get(ref));
         return Entry.builder().ref(ref).faction(thing.faction())
                 .text(textOf(thing))
+                .alsoCalled(inTheGame.flatMap(AsTheGameHasIt::alsoCalled))
+                .outOfDate(inTheGame.flatMap(AsTheGameHasIt::glossary))
                 .onlyADraft(isOnlyADraft(thing))
                 .effects(some(withLinksToStatuses(thing)))
                 .never(thing.neverHappens())

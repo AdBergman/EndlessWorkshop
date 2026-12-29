@@ -3,6 +3,7 @@ package ewshop.platform;
 import ewshop.atelier.GameFile;
 import ewshop.core.GameData;
 import ewshop.core.codex.Codex;
+import ewshop.core.hint.Hints;
 import ewshop.core.search.Search;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -24,6 +25,11 @@ class GameDataConfiguration {
     @Bean
     Codex codex(GameData game) {
         return Codex.of(game);
+    }
+
+    @Bean
+    Hints hints(GameData game, Codex codex) {
+        return Hints.of(game, codex);
     }
 
     @Bean

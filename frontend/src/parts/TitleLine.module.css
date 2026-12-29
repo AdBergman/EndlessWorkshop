@@ -1,78 +1,73 @@
 .line {
+  --gap: 14px;
+
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 14px;
-  padding: 14px var(--pad) 6px;
+  gap: 6px var(--gap);
+  margin-left: var(--line-start, 0);
+  padding: var(--line-top) var(--line-pad, var(--pad)) 6px;
 }
 
-/* As wide as the longest title beside tabs, so a tab stands at the same place on every page that it leads to. */
-.withTabs h1,
-.line h1[data-widest] {
-  min-width: 11.15em;
+.side {
+  flex: 0 0 calc(var(--side-room) - var(--gap));
 }
 
-.line h1[data-widest]::after {
-  content: attr(data-widest);
-  display: block;
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
+/* What this part has is apart from the ways to the others. */
+.line > nav + h1 {
+  margin-left: 10px;
 }
 
-/* The box stands under it: it needs the lines of the longest title, not its width. */
-@media (max-width: 850px) {
-  .line h1[data-widest] {
-    display: flow-root;
-    width: 100%;
+/* The box is where it is with the button before it. */
+.titleFirst h1 {
+  order: -1;
+  min-width: calc(var(--side-room) - var(--gap));
+}
+
+@media (max-width: 1240px) {
+  .line {
+    --gap: 10px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .line {
+    padding-bottom: 4px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .side {
+    flex: none;
+  }
+
+  .side:empty {
+    display: none;
+  }
+
+  .titleFirst h1 {
     min-width: 0;
-  }
-
-  .line h1[data-widest]::before {
-    content: attr(data-widest);
-    float: left;
-    width: 100%;
-    margin-right: -100%;
-    visibility: hidden;
-  }
-
-  .line h1[data-widest]::after {
-    content: none;
   }
 }
 
 @media (max-width: 640px) {
   .line {
-    gap: 10px 14px;
-    padding-top: 16px;
+    --gap: 14px;
+
+    padding-block: 16px 6px;
   }
 
-  /* The tabs stand under it. */
-  .withTabs h1 {
-    min-width: 0;
+  .line > nav + h1 {
+    margin-left: 0;
   }
 
-  /* A line ends before their menu, so that it stands at one place in all parts of a page. Beside the title is only what comes before it. */
-  .withMenu {
-    /* The end of that line counts as a line of its own. */
-    row-gap: 5px;
+  /* A long one takes two lines beside the button, not two under it. */
+  .side + h1 {
+    flex: 1 1 200px;
   }
 
-  .withMenu h1,
-  .withMenu h1 ~ ul {
-    order: -1;
-  }
-
-  .withMenu::before {
-    content: "";
-    flex-basis: 100%;
-  }
-
-  /* Or they stand under the title and what is beside it. */
-  .tabsUnder {
-    row-gap: 8px;
-  }
-
+  /* The parts stand under the title and what is beside it. */
   .tabsUnder h1 {
     flex: 1 1 60%;
   }

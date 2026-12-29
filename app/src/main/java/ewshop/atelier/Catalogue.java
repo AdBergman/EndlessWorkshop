@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.IntStream;
+import lombok.With;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -93,11 +94,28 @@ final class Catalogue {
             FROM texts title WHERE title.text_key = '%CityWindow_Fortification_TooltipTitle' AND title.ordinal = 0 AND title.unfinished = 0
             """;
 
+    /** What people work as. The game explains it only in the window of a City, and calls the last one a category and no work. */
+    private static final String VOCATIONS = """
+            SELECT 'texts/' || title.text_key AS path, 'texts' AS category, substr(title.text_key, 2, length(title.text_key) - 6) AS key,
+                   'term' AS kind, title.text AS title, explanation.text AS description, NULL AS lore, 1 AS listed
+            FROM texts title
+            JOIN texts explanation ON explanation.text_key = substr(title.text_key, 1, length(title.text_key) - 5) || 'Description'
+                AND explanation.ordinal = 0 AND explanation.unfinished = 0
+            WHERE title.text_key IN ('%PopulationCategory_01Title', '%PopulationCategory_02Title', '%PopulationCategory_03Title',
+                '%PopulationCategory_HomelessTitle') AND title.ordinal = 0 AND title.unfinished = 0
+            """;
+
     /** The export calls it "other", because no City builds it. It has three records of it, and this is the one that an army builds. */
     private static final String HAVEN = "District_HeroDen";
 
-    /** Something with a page. Its texts are still the game's own, with their markup. */
-    record Entry(String path, Ref ref, boolean listed, @Nullable String description, @Nullable String lore) {}
+    /**
+     * Something with a page. Its texts are still the game's own, with their markup.
+     *
+     * @param outOfDate   what the game says there and is not true any more. The description has other words then: {@link ByHand}
+     * @param linesRepeat its lines only say again what the description says
+     */
+    record Entry(String path, Ref ref, @With boolean listed, @Nullable String description, @Nullable String lore, Optional<String> outOfDate,
+                 boolean linesRepeat) {}
 
     private record Named(String path, String category, String key, String kind, String title, @Nullable String description,
                          @Nullable String lore, boolean listed) {}
@@ -110,12 +128,12 @@ final class Catalogue {
     Catalogue(Export export, RichText names) {
         export.needs("visibility", "displayText", "recordKind", "questFlow", "narrativeEvent", "eraEffect", "abilityParts", "sources",
                 "battleEffects", "councilorSources", "questStartReasons", "skillUse");
-        for (String sql : List.of(NAMED, TERMS, FORTIFICATION)) {
+        for (String sql : List.of(NAMED, TERMS, FORTIFICATION, VOCATIONS)) {
             export.sql(sql).query(Named.class).stream().forEach(named -> kindOf(named).ifPresent(kind ->
                     names.plain(named.title).ifPresent(name -> add(named, new Ref(kind, named.key, name), export.bad()))));
         }
         export.sql(PARTS).query(Part.class).stream().filter(this::isPartOfAnAbility)
-                .forEach(part -> byPath.computeIfPresent(part.part, (_, entry) -> notListed(entry)));
+                .forEach(part -> byPath.computeIfPresent(part.part, (_, entry) -> entry.withListed(false)));
     }
 
     /** The address of a page is its key, so there is one page for each. */
@@ -124,11 +142,9 @@ final class Catalogue {
             bad.report(named.path + " has the key of another page, " + byKey.get(ref.key()));
             return;
         }
-        byPath.put(named.path, new Entry(named.path, ref, named.listed, named.description, named.lore));
-    }
-
-    private static Entry notListed(Entry entry) {
-        return new Entry(entry.path, entry.ref, false, entry.description, entry.lore);
+        ByHand.Said said = ByHand.sorted(ref.key(), named.description, named.lore);
+        byPath.put(named.path, new Entry(named.path, ref, named.listed, said.rule().orElse(null), said.tale().orElse(null), said.outOfDate(),
+                ByHand.beginsWithATale(ref.key(), named.description)));
     }
 
     Collection<Entry> all() {

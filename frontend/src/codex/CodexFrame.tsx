@@ -4,7 +4,7 @@ import { intoNames } from "@/parts/walkNames";
 import { CodexNav, type CodexNavProps } from "./CodexNav";
 import styles from "./CodexFrame.module.css";
 
-interface CodexFrameProps extends Omit<ComponentProps<typeof Filtered>, "nav" | "inLine" | "tabs" | "search"> {
+interface CodexFrameProps extends Omit<ComponentProps<typeof Filtered>, "nav" | "box" | "inLine" | "tabs" | "search"> {
   /** Not on the front, which is the way about itself. */
   nav?: CodexNavProps;
   /** A SearchBox. It stays in view: searching is what most come for. A page to read has none. */
@@ -14,11 +14,7 @@ interface CodexFrameProps extends Omit<ComponentProps<typeof Filtered>, "nav" | 
 /** Around every list of the Codex: the title with the count, the search, and at the left the way to the other lists. */
 export const CodexFrame = ({ nav, box, children, ...rest }: CodexFrameProps) => (
   <div onKeyDown={intoNames}>
-    <Filtered
-      {...rest}
-      nav={nav && { name: "Categories", content: <CodexNav {...nav} /> }}
-      inLine={box && <div className={styles.search}>{box}</div>}
-    >
+    <Filtered {...rest} nav={nav && <CodexNav {...nav} />} box={box && <div className={styles.search}>{box}</div>}>
       {children}
     </Filtered>
   </div>

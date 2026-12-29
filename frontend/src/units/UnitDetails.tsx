@@ -6,7 +6,6 @@ import { goodAgainst, lossBesideEnemy, weakAgainst, withoutBonuses } from "@/gam
 import { Classes, OneClass } from "@/game/Classes";
 import { Costs } from "@/game/Costs";
 import { EffectLines, GameText } from "@/game/GameText";
-import { FirstWays } from "@/game/HowToGetIt";
 import { textIcon, unitClassIcon } from "@/game/icons";
 import { useMyGame } from "@/game/myGame";
 import { NotKnown } from "@/game/NotKnown";
@@ -16,11 +15,13 @@ import type { Ability, Active, Ref } from "@/game/types";
 import { figures } from "@/game/units/figures";
 import { eraOf, isRecruited, priceAt, priceEra, recruitingByEra, wholePrice, type PathUnit } from "@/game/units/paths";
 import type { Fight, Unit, UnitClass } from "@/game/unitTypes";
+import { article } from "@/game/words";
 import { WithStatusWords } from "@/game/WithStatusWords";
 import { Icon } from "@/parts/Icon";
 import { abilitiesOf, relatedTo } from "./unitList";
 import { withGained, type Gained } from "./veterancy";
 import { UnitPicture } from "./UnitPicture";
+import { Condition, WaysToGetIt } from "./WaysToGetIt";
 import styles from "./UnitDetails.module.css";
 
 interface UnitDetailsProps {
@@ -156,7 +157,9 @@ function UnitFacts({ unit, units, fight, era: wantedEra, onOpen, sharing, saysCl
           "Price",
           <>
             <Price unit={unit} />
-            {before && !isRecruited(unit) && <div>as an upgrade of the {name(before)}</div>}
+            {before && !isRecruited(unit) && <div>
+                to upgrade {article(before.ref.name)} {name(before)}
+              </div>}
           </>,
         ],
         [
@@ -170,7 +173,12 @@ function UnitFacts({ unit, units, fight, era: wantedEra, onOpen, sharing, saysCl
             </>
           ),
         ],
-        ["Needs", unit.sources.some(({ way }) => way !== "evolution") && <FirstWays thing={unit} sharing={sharing} />],
+        [
+          "How you get it",
+          unit.sources.some(({ way }) => way !== "evolution") && (
+            <WaysToGetIt unit={unit} before={before && name(before)} sharing={sharing} />
+          ),
+        ],
         [
           "Becomes",
           after.length > 0 && (
@@ -179,6 +187,7 @@ function UnitFacts({ unit, units, fight, era: wantedEra, onOpen, sharing, saysCl
                 <li key={form.ref.key}>
                   {name(form)} for <Costs costs={priceAt(form, priceEra(form, wantedEra))} />
                   {(eraOf(form) ?? 0) > 0 && <>, from Era&nbsp;{form.era}</>}
+                  <Condition of={form} />
                 </li>
               ))}
             </ul>

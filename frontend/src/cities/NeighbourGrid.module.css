@@ -74,10 +74,3 @@ thead .neighbor {
   width: 100%;
   min-height: 41px;
 }
-
-@media (max-width: 640px) {
-  .one {
-    order: -1;
-    margin-block: -6px;
-  }
-}

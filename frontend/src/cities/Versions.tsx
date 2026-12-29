@@ -1,6 +1,6 @@
 import type { Building } from "@/game/cityTypes";
 import { useFactions, whoHas } from "@/game/forWhom";
-import { GameText } from "@/game/GameText";
+import { GameLine } from "@/game/GameText";
 import type { Text } from "@/game/types";
 
 /** What a faction has in the place of a building everybody else has: "Last Lords: +4 Dust instead of +4 Food". */
@@ -34,6 +34,6 @@ const Lines = ({ lines }: { lines: Text[] }) =>
   lines.map((line, index) => (
     <span key={index}>
       {index > 0 && ", "}
-      <GameText text={line} />
+      <GameLine text={line} />
     </span>
   ));

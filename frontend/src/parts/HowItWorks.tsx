@@ -36,15 +36,30 @@ export function Fold({ title, startsOpen = false, children }: FoldProps) {
   const id = useId();
   return (
     <>
-      <button className={styles.how} aria-expanded={isOpen} aria-controls={id} onClick={() => setOpen(!isOpen)}>
+      <FoldButton opens={id} isOpen={isOpen} onPress={() => setOpen(!isOpen)}>
         {title}
-      </button>
+      </FoldButton>
       <div id={id} className={styles.parts} hidden={!isOpen}>
         {children}
       </div>
     </>
   );
 }
+
+interface FoldButtonProps {
+  /** The id of what it opens. */
+  opens: string;
+  isOpen: boolean;
+  onPress: () => void;
+  children: ReactNode;
+}
+
+/** Words with the small triangle before them. */
+export const FoldButton = ({ opens, isOpen, onPress, children }: FoldButtonProps) => (
+  <button className={styles.how} aria-expanded={isOpen} aria-controls={opens} onClick={onPress}>
+    {children}
+  </button>
+);
 
 interface ExplainedProps {
   /** Its name in the address: `?explain=fight` leads to it, from an opened row or from the search. */

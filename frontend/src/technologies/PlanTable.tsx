@@ -5,8 +5,8 @@ import { isFor } from "@/game/isFor";
 import { useExtra } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
-import { beginsLater, erasOf, nextEra, opensEras, type Step, type WorkedOut } from "@/game/plan/plan";
-import { warningInWords } from "@/game/plan/planWords";
+import { beginsLater, erasOf, isFirstToWait, nextEra, opensEras, placeInTime, type Step, type WorkedOut } from "@/game/plan/plan";
+import { technologies, warningInWords } from "@/game/plan/planWords";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { TechnologyDetailsProps } from "@/game/technologies/TechnologyDetails";
 import { TechnologyName } from "@/game/technologies/TechnologyName";
@@ -20,6 +20,7 @@ import { givesColumn, unlocksColumn } from "./columns";
 import { EmptyPlan } from "./EmptyPlan";
 import { EraExtras } from "./EraHeading";
 import { placeInPlan } from "./eraPlace";
+import { InScience } from "./InScience";
 import { Needs } from "./Needs";
 import { NumberField } from "./NumberField";
 import { PlanBeginning } from "./PlanBeginning";
@@ -77,7 +78,16 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
   /** What stands in the way of a step. What it needs and has before it stands in the opened row only. */
   const inTheWay = (step: Step) => (
     <>
-      <Warnings step={step} faction={plan.faction} open={open} />
+      <Warnings
+        step={step}
+        plan={plan}
+        open={open}
+        onMoveTo={(place) => moveTo(step, steps.findIndex((other) => other.place === place), `name-${step.planned.key}`)}
+        onAddBefore={() => {
+          closePopup();
+          setAddBefore(step.planned);
+        }}
+      />
       {step.perhapsKnown.map((other) => (
         <div key={other.key} className="muted">
           Requires{" "}
@@ -151,11 +161,11 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
   };
   const price: Column<Step> = {
     id: "price",
-    title: "Science",
+    title: "Price",
     hint: "Base price at this place, at Normal speed",
     numeric: true,
     place: "top",
-    cell: (step) => (step.price === undefined ? <span className="muted">{priceUnknown(step)}</span> : amount(step.price)),
+    cell: (step) => (step.price === undefined ? <span className="muted">{priceUnknown(step)}</span> : <InScience amount={step.price} />),
   };
   const sum: Column<Step> = {
     id: "sum",
@@ -222,7 +232,7 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
       id: placeInPlan(era),
       rows,
       heading: (
-        <PlanEraHeading era={era} after={opensEras(plan).find((one) => one.era === era)?.science} steps={rows}>
+        <PlanEraHeading era={era} after={opensEras(plan).find((one) => one.era === era)?.science} steps={rows} isWhole={eras.length === 1}>
           {!onPhone && more}
         </PlanEraHeading>
       ),
@@ -231,7 +241,8 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
     };
   });
   const next = nextEra(plan.has, plan.eras);
-  if (next) {
+  // What waits for that Era or a later one says already what it needs.
+  if (next && !steps.some(({ warnings }) => warnings.some((warning) => warning.kind === "early" && warning.era >= next.era))) {
     groups.push({
       id: placeInPlan(next.era),
       rows: [],
@@ -281,24 +292,41 @@ export function PlanTable({ name, plan, factions, open, openKey, opened, onOpen,
 const amount = (science: number) => science.toLocaleString("en");
 const priceUnknown = (step: Step) => (step.place ? "not known" : "not counted");
 
+interface WarningsProps {
+  step: Step;
+  plan: WorkedOut;
+  open?: OpenPlan;
+  onMoveTo: (place: number) => void;
+  onAddBefore: () => void;
+}
+
 /** They never stop anything, but most can be put right with one press. */
-function Warnings({ step, faction, open }: { step: Step; faction: Named; open?: OpenPlan }) {
+function Warnings({ step, plan, open, onMoveTo, onAddBefore }: WarningsProps) {
   const { planned, warnings } = step;
   // The button goes away with its warning.
   const putRight = (action: () => void) => () => act(action, `name-${planned.key}`);
-  return warnings.map((warning) => (
-    <div key={warning.kind === "needs" ? warning.other.key : warning.kind} className={styles.warning}>
-      {warningInWords(warning, step, faction.name)}
-      {open && warning.kind === "needs" && (
-        <button className="link" onClick={putRight(() => open.put(warning.other, planned.key))}>
-          {warning.isLater ? "Move it before" : "Add it before"}
-        </button>
-      )}
-      {open && warning.kind === "exclusive" && (
-        <button className="link" onClick={putRight(() => open.remove(warning.other))}>
-          Remove {warning.other.name}
-        </button>
-      )}
-    </div>
-  ));
+  return warnings.map((warning) => {
+    if (warning.kind === "early" && !isFirstToWait(warning, step, plan.steps)) return <div key="early">Too early as well</div>;
+    const inTime = warning.kind === "early" && placeInTime(warning, plan);
+    return (
+      <div key={warning.kind === "needs" ? warning.other.key : warning.kind} className={styles.warning}>
+        {warningInWords(warning, step, plan.faction.name)}
+        {open && warning.kind === "early" && (
+          <button className="link" onClick={() => (inTime ? onMoveTo(inTime) : onAddBefore())}>
+            {inTime ? `Move it to place ${inTime}` : `Add ${technologies(warning.opensAt - warning.has)} before it`}
+          </button>
+        )}
+        {open && warning.kind === "needs" && (
+          <button className="link" onClick={putRight(() => open.put(warning.other, planned.key))}>
+            {warning.isLater ? "Move it before" : "Add it before"}
+          </button>
+        )}
+        {open && warning.kind === "exclusive" && (
+          <button className="link" onClick={putRight(() => open.remove(warning.other))}>
+            Remove {warning.other.name}
+          </button>
+        )}
+      </div>
+    );
+  });
 }

@@ -154,12 +154,23 @@ describe("the units page", () => {
     expect(count()).toHaveFocus();
     expect(shownUnits()).toHaveLength(3);
 
-    await click(button("Filters"));
+    await click(button("Filters 1"));
     expect(filters().getByRole("button", { name: /^Lantern Guild/ })).toHaveAttribute("aria-pressed", "true");
+    expect(button("Filters 1")).toHaveFocus();
     cleanup();
     // The next visit finds them open.
     await openAt("/units");
     expect(filters().getByRole("group", { name: "Class" })).toBeInTheDocument();
+  });
+
+  it("closes its filters with Escape, and before them nothing else", async () => {
+    withFilters();
+    await openAt("/units?open=Unit_Heron");
+    act(() => filters().getAllByRole("button", { pressed: false })[0].focus());
+    await press("{Escape}");
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(button("Filters")).toHaveFocus();
+    expect(screen.getByRole("region", { name: "Unit details" })).toBeInTheDocument();
   });
 
   it("says how many units each choice would leave, and offers none that leaves nothing", async () => {
@@ -256,11 +267,18 @@ describe("the units page", () => {
     expect(table().getByRole("columnheader", { name: "Price" })).toBeInTheDocument();
   });
 
+  it("names the signs of a price to the keyboard, and says of which unit it is an upgrade", async () => {
+    await openAt("/units?era=3");
+    const price = button("Beacon").closest("tr")!.querySelector<HTMLElement>("td [tabindex='0']")!;
+    await act(async () => price.focus());
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("350 Copper and 5 Lamp Oil to upgrade a Spark");
+  });
+
   it("shows the prices of the chosen Era, and of a path all steps together", async () => {
     const router = await openAt("/units?era=3&open=Unit_Beacon");
     expect(rowOf("Spark")).toContain("170 Labour");
-    expect(rowOf("Beacon")).toContain("350 Copper5 Lamp Oil");
-    expect(fact("Price")).toBe("350 Copper and 5 Lamp Oilas an upgrade of the Spark");
+    expect(rowOf("Beacon")).toContain("350 Copper, 5 Lamp Oil");
+    expect(fact("Price")).toBe("350 Copper and 5 Lamp Oilto upgrade a Spark");
     expect(fact("All steps")).toBe("170 Labour, 350 Copper and 5 Lamp Oilfrom the Spark on, recruited in Era 3");
     await act(async () => router.navigate("/units?open=Unit_Spark"));
     expect(within(details().getByRole("table", { name: "Price by Era" })).getAllByRole("row").map(wordsOf)).toEqual([
@@ -328,7 +346,7 @@ describe("the units page", () => {
 
     await click(details().getByRole("button", { name: "Beacon" }));
     expect(router.state.location.search).toBe("?open=Unit_Beacon");
-    expect(fact("Needs")).toMatch(/^Technology: Ground Lens/);
+    expect(fact("How you get it")).toMatch(/^Upgrade the Spark from Era \d \(technology Ground Lens\)/);
     await act(async () => router.navigate(-1));
     expect(name("Spark")).toHaveAttribute("aria-expanded", "true");
   });
@@ -510,7 +528,29 @@ describe("the units page", () => {
   it("names the usual way to get a unit first", async () => {
     await openAt("/units?open=Unit_Drifter");
     // It also comes with a quest, but every player can win over the minor faction.
-    expect(fact("Needs")).toMatch(/^Minor faction/);
+    expect(fact("How you get it")).toMatch(
+      /^From the minor faction Marsh Choir\s*or from a trait\s*or one joins you: quest Afraid of the Dark, only for the Reed Folk/,
+    );
+  });
+
+  it("puts an or between the ways to a unit, and folds the many", async () => {
+    const quests = ["Lost", "Found", "Hidden"].map((name) => ({
+      way: "quest" as const,
+      from: ref("quest", name),
+      sometimes: false,
+      onlyFor: [],
+    }));
+    const units = [{ ...answer.units[0], ref: ref("unit", "Lamp"), sources: [...answer.units[2].sources, ...quests] }];
+    answers.mockImplementation(() => Response.json({ ...answer, units }));
+    await openAt("/units?open=Lamp");
+    const ways = details().getByText("How you get it").parentElement!;
+    expect(within(ways).getAllByRole("listitem", { hidden: true }).map(wordsOf)).toEqual([
+      expect.stringMatching(/^Recruit it from Era 3 \(Era effect The Herons Return/),
+      "or one joins you: quest Lost ",
+      "or one joins you: quest Found ",
+      "or one joins you: quest Hidden ",
+    ]);
+    expect(within(ways).getByText("or 1 more way")).toBeInTheDocument();
   });
 
   it("says what is not known, and never 0", async () => {
@@ -692,12 +732,12 @@ describe("the units page", () => {
     // Without an Era in the address it is the first in which both can be had.
     expect(numberOf("Prices in Era", 3)).toHaveAttribute("aria-pressed", "true");
     // 150 Labour are neither more nor less than 350 Copper.
-    expect(prices("Price")).toEqual(["150 Labour", "350 Copper5 Lamp Oil"]);
-    expect(prices("All steps")).toEqual(["150 Labour better ", "170 Labour350 Copper5 Lamp Oil"]);
+    expect(prices("Price")).toEqual(["150 Labour", "350 Copper, 5 Lamp Oil"]);
+    expect(prices("All steps")).toEqual(["150 Labour better ", "170 Labour, 350 Copper, 5 Lamp Oil"]);
 
     await click(numberOf("Prices in Era", 1));
     expect(router.state.location.search).toBe("?compare=Unit_Heron%2CUnit_Beacon&at=1");
-    expect(prices("Price")).toEqual(["150 Labourfrom Era 3", "350 Copper5 Lamp Oilfrom Era 3"]);
+    expect(prices("Price")).toEqual(["150 Labourfrom Era 3", "350 Copper, 5 Lamp Oilfrom Era 3"]);
 
     await click(compared().getByRole("button", { name: "Close" }));
     expect(router.state.location.search).toBe("");
@@ -797,7 +837,7 @@ describe("the units page", () => {
   });
 
   it("says that the unit of a link is gone, and the keys lead from there to the table", async () => {
-    answers.mockImplementation((path) => (path.endsWith("/preview") ? new Response("", { status: 404 }) : Response.json(answer)));
+    answers.mockImplementation((path) => (path.startsWith("/api/game/things/") ? new Response("", { status: 404 }) : Response.json(answer)));
     await openAt("/units?open=Unit_Candle");
     expect(details().getByText("Entry not found. Check the address, or search.")).toBeInTheDocument();
     await press("{Escape}");

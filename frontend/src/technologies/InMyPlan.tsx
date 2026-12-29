@@ -4,7 +4,7 @@ import styles from "./InMyPlan.module.css";
 
 /** Puts a technology into the plan and takes it out again. In the plan it shows the place. */
 export function InMyPlan({ technology: { ref }, plan }: { technology: Technology; plan: OpenPlan }) {
-  if (plan.isStarting(ref)) return <span className="muted">Start</span>;
+  if (plan.isStarting(ref)) return <span className="muted">Known</span>;
   const step = plan.stepOf(ref);
   if (!step) {
     return (

@@ -16,6 +16,7 @@ import ewshop.core.Thing;
 import ewshop.core.Things;
 import ewshop.core.Unit;
 import ewshop.core.Unlock;
+import ewshop.core.codex.AsTheGameHasIt;
 import ewshop.core.codex.Facts;
 import ewshop.core.codex.Status;
 import ewshop.core.quest.Answer;
@@ -53,6 +54,7 @@ class SearchTest {
     private final Map<Ref, List<Ref>> broughtBy = new HashMap<>();
     private final Map<Ref, Integer> points = new HashMap<>();
     private final Map<Ref, Ref> sameAction = new HashMap<>();
+    private final Map<Ref, AsTheGameHasIt> inTheGame = new HashMap<>();
 
     @Test
     void aNameComesBeforeATextAndTheStartOfANameBeforeItsMiddle() {
@@ -63,6 +65,16 @@ class SearchTest {
         add(Kind.ABILITY, "Wick");
 
         assertThat(namesFor("wick")).containsExactly("Wick", "Wickman", "Old Wick", "Candlewick", "Glass Shade");
+    }
+
+    /** Whoever has read the old name in the game looks for that one. */
+    @Test
+    void theNameThatTheGameAlsoHasForAThingFindsIt() {
+        add(Kind.FACTION_ACTION, "Long Nap", "Everybody sleeps.");
+        inTheGame.put(things.getFirst().ref(), new AsTheGameHasIt(Optional.of("Forced Rest"), Optional.empty()));
+
+        assertThat(found("forced rest")).containsExactly("Long Nap: The game also calls it: Forced Rest.");
+        assertThat(found("long nap")).containsExactly("Long Nap: Everybody sleeps.");
     }
 
     @ParameterizedTest
@@ -488,7 +500,7 @@ class SearchTest {
         var cities = new Cities(districts, List.of(), List.of(), List.of(), improvements, List.of(), null);
         return new Search(Things.of(things), units, technologies, cities, new Quests(quests, List.of(), List.of()),
                 new Facts(statuses, List.of(), Set.of(), Set.of(), Map.of(), Map.of(), points, Map.of(), Map.of(), Map.of(), Set.of(), sameAction,
-                        Map.of(), Map.of(), List.of(), Map.of(), Set.of()),
+                        Map.of(), Map.of(), List.of(), Map.of(), Set.of(), inTheGame),
                 status -> broughtBy.getOrDefault(status, List.of()));
     }
 

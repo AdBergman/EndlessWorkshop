@@ -1,5 +1,6 @@
 package ewshop.encyclopedia;
 
+import ewshop.core.InWords;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toList;
@@ -175,7 +176,7 @@ record SiteTexts(GameData game, Codex codex, Addresses addresses, Names names, G
     Html events() {
         return Html.all(head(Html.link(Section.QUESTS.address, "Quests"), "Events"), Parts.part("From A to Z", game.quests().events().size(),
                 Parts.rows(game.quests().events().stream().map(event -> Parts.row(link(event.ref()), "", Html.text(
-                        EntryWords.inOneSentence(event.answers().stream().map(Choice::word).toList(), "or")))).toList())));
+                        InWords.inOneSentence(event.answers().stream().map(Choice::word).toList(), "or")))).toList())));
     }
 
     Html wordsOfTheGame() {

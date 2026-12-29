@@ -140,13 +140,16 @@ export interface MajorFaction extends Ref {
   noUseFor: YieldKind[];
 }
 
-/** GET /api/game/things/{key}/preview: a tooltip. */
+/** GET /api/game/things/{key}/preview: a tooltip. What kind of thing it is, what it does and where it comes from. Never its tale. */
 export interface Preview {
   ref: Ref;
+  /** "Technology, Era 1". */
+  is: string;
   /** What opens in its place: for a higher level of a District, and for the key of an old link. Absent: it opens itself. */
   page?: Ref;
   /** Its own, or the only one that can have it. Absent: it belongs to nobody, or to several. */
   faction?: Ref;
+  /** What the game says about it. Absent: nothing, or only a tale. */
   text?: Text;
   /** At most six. */
   effects: EffectLine[];
@@ -155,6 +158,8 @@ export interface Preview {
    * never happens". Absent: there are none.
    */
   never?: EffectLine[];
+  /** A sentence: "Needs 5 Ametrine Population." Absent: nothing gives it, or a page that names it says so already. */
+  from?: string;
 }
 
 /**
