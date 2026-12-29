@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { contentsAddress } from "@/app/addresses";
 import type { CodexAnswer } from "@/game/codexTypes";
 import { useExtra } from "@/game/load";
-import { ThingLink } from "@/game/ThingLink";
 import type { ListKind } from "@/game/types";
 import { Icon } from "@/parts/Icon";
 import { contents } from "./contents";
@@ -13,7 +12,7 @@ const examples = ["Slowed II", "Guard", "stunning", "Approval"];
 
 /** Everything that the site knows, by what a player would look for. The rows are there at once, and their numbers come a moment later. */
 export function Front() {
-  const { kinds = [], startWith = [] } = useExtra<CodexAnswer>("/codex") ?? {};
+  const { kinds = [] } = useExtra<CodexAnswer>("/codex") ?? {};
   const counts = new Map(kinds.map(({ kind, count }) => [kind, count]));
   const countOf = (of: ListKind[] = []) => of.reduce((sum, kind) => sum + (counts.get(kind) ?? 0), 0) || undefined;
   return (
@@ -50,18 +49,6 @@ export function Front() {
           </section>
         ))}
       </div>
-      {startWith.length > 0 && (
-        <section aria-label="Words to start with" className={styles.words}>
-          <h2>Words to start with</h2>
-          <ul>
-            {startWith.map((word) => (
-              <li key={word.key}>
-                <ThingLink thing={word} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </div>
   );
 }

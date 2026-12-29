@@ -57,7 +57,6 @@ describe("the front of the Codex", () => {
     expect(await realm.findByRole("link", { name: "Technologies 5" })).toHaveAttribute("href", "/tech");
     // One action for all and four of single factions.
     expect(realm.getByRole("link", { name: /^Actions .* 5$/ })).toHaveAttribute("href", "/codex?kind=action");
-    expect(screen.getByRole("link", { name: "Copper" })).toHaveAttribute("href", "/codex?view=entry&entry=GameDust");
     expect(screen.queryByRole("navigation", { name: "Kinds" })).not.toBeInTheDocument();
   });
 

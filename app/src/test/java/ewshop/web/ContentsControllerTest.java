@@ -132,12 +132,6 @@ class ContentsControllerTest {
         return JsonPath.read(json("/effects"), "$.effects[?(@.ref.key=='" + key + "')]." + part);
     }
 
-    /** The texts name Dust more often than anything else that has a word. */
-    @Test
-    void theWordsToStartWithAreThoseThatTheTextsExplainMostOften() throws IOException {
-        assertThat(JsonPath.<List<String>>read(json("/codex"), "$.startWith[*].key")).first().isEqualTo("GameDust");
-    }
-
     @Test
     void theWordsStandByNameWithTheirWholeTexts() throws IOException {
         List<String> names = JsonPath.read(json("/words"), "$.words[*].ref.name");
