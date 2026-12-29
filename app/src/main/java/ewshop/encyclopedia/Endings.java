@@ -34,7 +34,7 @@ final class Endings {
                 : Optional.of("It stays until something takes it away.").filter(_ -> status.forGood()));
         boolean isKnown = usual.isPresent() || !ends.isEmpty() || status.turns().isPresent()
                 || broughtBy.stream().anyMatch(cause -> cause.forGood() || cause.turns().isPresent());
-        return isKnown ? usual.stream().toList() : List.of("How long it stays: Not known.");
+        return isKnown ? usual.stream().toList() : List.of("Duration: Not known.");
     }
 
     /**

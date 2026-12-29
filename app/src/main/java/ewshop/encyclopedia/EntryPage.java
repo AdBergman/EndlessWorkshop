@@ -20,7 +20,6 @@ import ewshop.core.codex.Status;
 import ewshop.encyclopedia.EntryWords.Sentence;
 import ewshop.encyclopedia.Names.Named;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -141,12 +140,12 @@ class EntryPage {
         if (others.isEmpty() && withoutAPage.isEmpty() && entry.points().isEmpty() && !entry.ruleOfBattle() && origin.isEmpty()) {
             return Html.NOTHING;
         }
-        String alone = entry.faction().isEmpty() && others.isEmpty() ? "A" : "Also a";
+        String alone = entry.faction().isEmpty() && others.isEmpty() ? "In" : "Also in";
         int named = others.size() + entry.council().map(people -> people.heroes().size()).orElse(0);
-        return part("Who has it", named,
+        return part("Owners", named,
                 others.isEmpty() ? Html.NOTHING : names.byKind(Named.having(others), entry.ref().name(), Names.MOST),
                 Html.all(withoutAPage),
-                entry.points().map(points -> Html.tag("p", Html.text(alone + " faction of your own can have it, for "
+                entry.points().map(points -> Html.tag("p", Html.text(alone + " a custom faction, for "
                         + EntryWords.withMinus(String.valueOf(points)) + " points."))).orElse(Html.NOTHING),
                 entry.ruleOfBattle() ? Html.tag("p", Html.text("It is a rule of battle: the game applies it to every Unit.")) : Html.NOTHING,
                 origin.map(why -> Html.tag("p", Html.text(why))).orElse(Html.NOTHING));
@@ -178,12 +177,12 @@ class EntryPage {
     }
 
     private Html whatSpreadsIt(Entry entry) {
-        return entry.spreadBy().map(causes -> part("What spreads it", causes.size(),
+        return entry.spreadBy().map(causes -> part("Spread by", causes.size(),
                 Html.styled("p", "muted", Html.text("Only from a Unit that has it already.")), causes(causes, entry.status(), "on"))).orElse(Html.NOTHING);
     }
 
     private Html whatTakesItAway(Entry entry) {
-        return entry.takenAwayBy().map(causes -> part("What takes it away", causes.size(),
+        return entry.takenAwayBy().map(causes -> part("Removed by", causes.size(),
                 causes(causes, entry.status(), "from"))).orElse(Html.NOTHING);
     }
 
@@ -232,7 +231,7 @@ class EntryPage {
     private Html whatItSpreads(List<Brought> spread) {
         Brought first = spread.getFirst();
         String whom = EntryWords.whomItReaches(first.reaches().orElse(List.of()), EntryWords.isBad(statusOf(first)));
-        return part("What it spreads", spread.size(), Html.styled("p", "muted", Html.text("To " + whom + ", if the target has it already.")),
+        return part("Spreads", spread.size(), Html.styled("p", "muted", Html.text("To " + whom + ", if the target has it already.")),
                 Html.tag("div", names.inOneLine(spread.stream().map(Brought::ref).toList())));
     }
 
@@ -248,26 +247,26 @@ class EntryPage {
     }
 
     private Html whatNeedsIt(Entry entry) {
-        return entry.neededBy().map(needing -> part("Only with this " + KindNames.of(entry.ref().kind()).one().toLowerCase(Locale.ROOT), needing.size(),
+        return entry.neededBy().map(needing -> part("Required by", needing.size(),
                 names.byKind(Named.all(needing)))).orElse(Html.NOTHING);
     }
 
     private Html whatCannotBeWithIt(Entry entry) {
-        return entry.notWith().map(closed -> part("Not with this " + KindNames.of(entry.ref().kind()).one().toLowerCase(Locale.ROOT), closed.size(),
+        return entry.notWith().map(closed -> part("Exclusive with", closed.size(),
                 names.byKind(Named.all(closed)))).orElse(Html.NOTHING);
     }
 
     private Html whatDependsOnIt(Entry entry) {
-        return entry.askedForBy().map(asking -> part("What depends on it", asking.stream().mapToInt(one -> one.by().size()).sum(),
+        return entry.askedForBy().map(asking -> part("Interactions", asking.stream().mapToInt(one -> one.by().size()).sum(),
                 Html.all(asking.stream().map(one -> Html.all(Html.styled("p", "muted", Html.text(EntryWords.how(one) + ":")),
                         causes(one.by(), Optional.empty(), "on"))).toList()))).orElse(Html.NOTHING);
     }
 
     private Html togetherWithOthers(Entry entry) {
-        Html without = entry.status().flatMap(Status::noEffectWhile).map(others -> together("No effect while the Unit has", others)).orElse(Html.NOTHING);
-        Html takes = entry.takesTheEffectOf().map(others -> together("Takes away the effect of", others)).orElse(Html.NOTHING);
+        Html without = entry.status().flatMap(Status::noEffectWhile).map(others -> together("Overridden by", others)).orElse(Html.NOTHING);
+        Html takes = entry.takesTheEffectOf().map(others -> together("Overrides", others)).orElse(Html.NOTHING);
         Html both = Html.all(without, takes);
-        return both.isEmpty() ? Html.NOTHING : part("Together with others", 0, Html.styled("dl", "kinds wide", both));
+        return both.isEmpty() ? Html.NOTHING : part("Conflicts", 0, Html.styled("dl", "kinds wide", both));
     }
 
     private Html together(String how, List<Ref> others) {
@@ -275,7 +274,7 @@ class EntryPage {
     }
 
     private Html namedIn(Entry entry) {
-        return entry.namedIn().map(texts -> part("Named in the text of", texts.size(),
+        return entry.namedIn().map(texts -> part("Mentioned in", texts.size(),
                 names.byKind(Named.all(texts), "", MOST_THAT_NAME_IT))).orElse(Html.NOTHING);
     }
 
@@ -286,7 +285,7 @@ class EntryPage {
                 entry.brings().stream().flatMap(List::stream).map(Brought::ref)).flatMap(refs -> refs).collect(toSet());
         List<Html> others = entry.sameName().orElse(List.of()).stream().filter(other -> !said.contains(other.ref()) && !Namesakes.addsNothing(other, entry))
                 .map(this::sameName).toList();
-        return others.isEmpty() ? Html.NOTHING : part("The same name", others.size(), rows(others));
+        return others.isEmpty() ? Html.NOTHING : part("Same name", others.size(), rows(others));
     }
 
     private Html sameName(Same other) {
@@ -300,7 +299,7 @@ class EntryPage {
 
     private Html whatIsDifferent(Same other) {
         return Html.all(other.saysNothingElse() ? Html.styled("p", "muted", Html.text("The game says the same about it.")) : words.nothingAbout(other.ref()),
-                other.whoHas().map(who -> names("Who has it", who)).orElse(Html.NOTHING),
+                other.whoHas().map(who -> names("Owners", who)).orElse(Html.NOTHING),
                 other.broughtBy().map(causes -> names(EntryWords.whatBringsIt(other.ref().kind()), causes)).orElse(Html.NOTHING),
                 other.origin().map(why -> Html.tag("p", Html.text(EntryWords.whyNobodyHasIt(why)))).orElse(Html.NOTHING));
     }

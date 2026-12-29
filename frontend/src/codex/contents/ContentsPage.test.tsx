@@ -56,7 +56,7 @@ describe("the front of the Codex", () => {
     const realm = within(screen.getByRole("region", { name: "Realm" }));
     expect(await realm.findByRole("link", { name: "Technologies 5" })).toHaveAttribute("href", "/tech");
     // One action for all and four of single factions.
-    expect(realm.getByRole("link", { name: /^Actions .* 5$/ })).toHaveAttribute("href", "/codex?kind=action");
+    expect(realm.getByRole("link", { name: /^Actions 5$/ })).toHaveAttribute("href", "/codex?kind=action");
     expect(screen.queryByRole("navigation", { name: "Kinds" })).not.toBeInTheDocument();
   });
 
@@ -85,7 +85,7 @@ describe("the search of the Codex", () => {
     const address = await openAt("/codex");
     await userEvent.keyboard("/light");
     expect(document.querySelector("dialog")).not.toBeInTheDocument();
-    expect(await screen.findByText(`${search.all} found`)).toBeInTheDocument();
+    expect(await screen.findByText(`${search.all} results`)).toBeInTheDocument();
     expect(address()).toBe("/codex?q=light");
     expect(box()).toHaveFocus();
     await userEvent.keyboard("{ArrowDown}{ArrowDown}");
@@ -113,11 +113,11 @@ describe("the search of the Codex", () => {
 
   it("counts the pages of the site too, but not among the things of a kind", async () => {
     await openAt("/codex?q=win+by+influence");
-    expect(await screen.findByText(`${search.all + 1} found`)).toBeInTheDocument();
+    expect(await screen.findByText(`${search.all + 1} results`)).toBeInTheDocument();
     expect(hits()).toHaveLength(search.all + 1);
     expect(hits()[0]).toBe("Winning");
     await userEvent.click(kindsAtTheSide().getByRole("link", { name: "Quests 3" }));
-    expect(await screen.findByText(`${search.all} found`)).toBeInTheDocument();
+    expect(await screen.findByText(`${search.all} results`)).toBeInTheDocument();
     expect(hits()).not.toContain("Winning");
     expect(kindsAtTheSide().getByRole("link", { name: `Everything ${search.all + 1}` })).toBeInTheDocument();
   });
@@ -131,7 +131,7 @@ describe("the search of the Codex", () => {
   it("says when nothing has these words, and when it could not be loaded", async () => {
     find = (question) => ({ q: question.get("q") ?? "", all: 0, kinds: [], hits: [] });
     await openAt("/codex?q=xyz");
-    expect(await screen.findByText("Nothing in the game is called “xyz”, and nothing says it. Try a shorter word.")).toBeInTheDocument();
+    expect(await screen.findByText("Nothing found for “xyz”. Try a shorter word.")).toBeInTheDocument();
     find = () => undefined;
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     await userEvent.type(box(), "z");
@@ -160,7 +160,7 @@ describe("the list of a kind", () => {
   it("says of each what it does, costs and comes from, and opens the rest under its row", async () => {
     const address = await openAt("/codex?kind=trait");
     await waitFor(() => expect(hits()).toEqual(names));
-    expect(screen.getByRole("status")).toHaveTextContent(`${names.length}`);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(`${names.length} traits`);
     expect(screen.getByRole("row", { name: /^Anything Goes/ })).toHaveTextContent("Only for factions that players make.");
     expect(screen.getByRole("row", { name: /^Bird Crew/ })).toHaveTextContent("Reed Folk");
 
@@ -183,7 +183,7 @@ describe("the list of a kind", () => {
     await userEvent.type(box(), "xy");
     await waitFor(() => expect(hits()).toEqual(wanted));
     expect(asked.at(-1)?.get("kind")).toBe("trait");
-    expect(screen.getByRole("status")).toHaveTextContent(`2 of ${names.length}`);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(`2 of ${names.length} traits`);
 
     await userEvent.click(screen.getByRole("button", { name: "Filters" }));
     await userEvent.click(screen.getByRole("button", { name: /^Reed Folk/ }));

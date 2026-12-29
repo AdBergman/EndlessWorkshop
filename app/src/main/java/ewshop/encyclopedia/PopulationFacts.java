@@ -34,7 +34,7 @@ class PopulationFacts {
         List<Html> steps = people.collection().stream().map(this::step).toList();
         return Facts.builder().numbers(numbers).below(below.isEmpty() ? Html.NOTHING : Html.styled("p", "muted", Html.text(below)))
                 .parts(List.of(
-                        Parts.part("What enough of them bring", 0, steps.isEmpty() ? Html.NOTHING : Html.styled("p", "muted", Html.text(COUNTED)),
+                        Parts.part("Bonuses", 0, steps.isEmpty() ? Html.NOTHING : Html.styled("p", "muted", Html.text(COUNTED)),
                                 Parts.pairs(steps)),
                         Parts.part("Made by", people.madeBy().size(), people.madeBy().isEmpty() ? Html.NOTHING : names.byKind(Named.all(people.madeBy())))))
                 .description(description(people)).build();

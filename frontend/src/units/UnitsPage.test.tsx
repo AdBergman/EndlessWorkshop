@@ -543,9 +543,9 @@ describe("the units page", () => {
     await openAt("/units?compare=Unit_Spark,Unit_Beacon");
     const part = (title: string) => wordsOf(compared().getByRole("heading", { name: title }).closest("section")!);
     // The class says what its abilities only repeat.
-    expect(part("What they can do")).toContain("Both: Torchbearer");
+    expect(part("Abilities")).toContain("Both: Torchbearer");
     expect(part("Only the Spark")).toBe("Only the SparkKindle+1 Range on everybodySudden Flash");
-    expect(part("Only the Beacon")).toBe("Only the BeaconNothing");
+    expect(part("Only the Beacon")).toBe("Only the BeaconNone");
   });
 
   it("says under the table how a fight works, with the numbers of the game", async () => {
@@ -630,7 +630,7 @@ describe("the units page", () => {
     await openAt("/units?compare=Unit_Spark,Unit_Beacon");
     await click(compared().getByRole("button", { name: "How a fight works" }));
     expect(compared().getByRole("heading", { name: "Striking back" })).toBeInTheDocument();
-    expect(compared().getByText(/^This does not say who wins/)).toBeInTheDocument();
+    expect(compared().getByText("Class, terrain and retaliation are not included.")).toBeInTheDocument();
   });
 
   it("says behind the name of a status what it does, once in a panel and for each unit that is compared, but not in a row", async () => {
@@ -658,7 +658,7 @@ describe("the units page", () => {
 
   it("does not say that only one unit has what two of three have", async () => {
     await openAt("/units?compare=Unit_Spark,Unit_Beacon,Unit_Heron");
-    expect(compared().getByRole("heading", { name: "What they can do" })).toBeInTheDocument();
+    expect(compared().getByRole("heading", { name: "Abilities" })).toBeInTheDocument();
     expect(compared().queryByRole("heading", { name: /^Only/ })).not.toBeInTheDocument();
   });
 

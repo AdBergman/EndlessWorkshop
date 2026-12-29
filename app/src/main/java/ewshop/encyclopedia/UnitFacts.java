@@ -42,7 +42,7 @@ class UnitFacts {
                         : Html.styled("p", "muted", Html.text("Health, Damage, Defense, Critical and Movement: Not known.")))
                 .sayAll(true)
                 .parts(List.of(Parts.part("Evolution", 0, evolution), abilities.part("Abilities", unit.abilities(), "Unit"),
-                        ways.part("How to get it", unit.sources(), unit.faction().stream().toList())))
+                        ways.part("Source", unit.sources(), unit.faction().stream().toList())))
                 .description(description(unit, after)).build();
     }
 

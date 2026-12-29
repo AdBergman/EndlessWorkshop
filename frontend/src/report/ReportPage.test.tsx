@@ -39,7 +39,7 @@ describe("the file of a player", () => {
     await userEvent.click(empire.getByRole("button", { name: "Show turn 2" }));
     await userEvent.click(empire.getByRole("button", { name: "I played this one" }));
     await userEvent.click(screen.getByRole("button", { name: "Territories" }));
-    await restOn(within(screen.getByRole("table", { name: "The turn on which each Era began" })).getAllByRole("link", { name: /Lantern Guild/ })[0]);
+    await restOn(within(screen.getByRole("table", { name: "Start of each Era, by turn" })).getAllByRole("link", { name: /Lantern Guild/ })[0]);
     await userEvent.selectOptions(screen.getByLabelText("Lines of"), "Approval");
     fireEvent.change(screen.getAllByRole("slider", { name: "Turn" }).at(-1)!, { target: { value: 4 } });
     await userEvent.click(screen.getAllByRole("checkbox", { name: /^Lantern Guild 1/ }).at(-1)!);
@@ -49,7 +49,7 @@ describe("the file of a player", () => {
     await userEvent.selectOptions(screen.getByLabelText("You played"), "2");
     await restOn(await screen.findByRole("link", { name: "Most Applause" }));
     await goTo("Technologies");
-    await userEvent.type(await screen.findByLabelText(/^Names/), "Knotlore");
+    await userEvent.type(await screen.findByLabelText(/^Search by name/), "Knotlore");
     await whose("All empires");
     await whose("Reed Folk (you)");
     await userEvent.click(screen.getByRole("button", { name: "Open as a plan" }));
@@ -85,16 +85,16 @@ describe("the file of a player", () => {
   it("has the example in its place until there is one", async () => {
     openPage();
     // Before the example is there, too.
-    expect(screen.getByRole("heading", { name: "Summary of an example" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Example game" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Choose a file" })).toBeInTheDocument();
-    expect(screen.getByText(/^The file stays on your computer./)).toBeInTheDocument();
+    expect(screen.getByText(/The file never leaves your computer\.$/)).toBeInTheDocument();
     const field = document.querySelector("input[type=file]");
     expect(rowsOf(await overview())).toHaveLength(4);
     // Nobody has opened it.
     expect(document.body).toHaveFocus();
     // A reader can be looking for a file while it comes.
     expect(document.querySelector("input[type=file]")).toBe(field);
-    await userEvent.click(screen.getByRole("button", { name: "How to get a file" }));
+    await userEvent.click(screen.getByRole("button", { name: "Get a report file" }));
     expect(screen.getByRole("link", { name: "End Game Report" })).toHaveAttribute("href", "/mods");
     await goTo("Cities");
     expect(await screen.findByRole("heading", { name: "Example: 2 Cities" })).toBeInTheDocument();
@@ -119,7 +119,7 @@ describe("the file of a player", () => {
     server.example = async () => Response.json({ ...inventedReport, gameId: "Second", allStats: { ...allStats, maxTurn: 4 } });
     await userEvent.click(screen.getByRole("button", { name: "Load the example" }));
     expect(await screen.findByText(/^4 turns, Murderous/)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Summary of an example" })).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "Example game" })).toHaveFocus();
   });
 
   it("is chosen with the keyboard alone, also where the example does not come", async () => {
@@ -274,7 +274,7 @@ describe("the overview", () => {
     await choose(theFile({ allStats: { ...allStats, empires } }));
     await userEvent.click(within(await overview()).getByRole("button", { name: "Reed Folk 1" }));
     const details = within(screen.getByRole("region", { name: "Empire details" }));
-    const steps = within(details.getByRole("heading", { name: "Largest steps of the score" }).closest("section")!);
+    const steps = within(details.getByRole("heading", { name: "Score jumps" }).closest("section")!);
     expect(steps.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
       "Turn 5: +1,600Technologies +1",
       "Turn 4: −1,560Cities −1, Territories −2, Population −7, Units −3, Technologies +1",
@@ -292,7 +292,7 @@ describe("the overview", () => {
   it("says when each Era began, and how the game ended", async () => {
     openPage();
     await choose(theFile());
-    const eras = await screen.findByRole("table", { name: "The turn on which each Era began" });
+    const eras = await screen.findByRole("table", { name: "Start of each Era, by turn" });
     expect(rowsOf(eras)).toEqual([
       ["Reed Folk 2", "2", "4"],
       ["Lantern Guild (you)", "3", "5"],
@@ -300,9 +300,9 @@ describe("the overview", () => {
       ["Reed Folk 1", "–never", "–never"],
     ]);
     expect(await ending()).toEqual([
-      "Won by: Victory Path The report does not say which path, nor who won.",
+      "Won by: Victory Path The report does not say which path or who won.",
       "Top score: Reed Folk 2",
-      "Ways to win: Grottoes EmptiedMost Applause",
+      "Victory conditions: Grottoes EmptiedMost Applause",
     ]);
     expect(screen.getByRole("link", { name: "Most Applause" })).toHaveAttribute("href", `/codex?view=winning#condition-${scoreVictory.key}`);
   });
@@ -314,8 +314,8 @@ describe("the overview", () => {
     await choose(theFile({ allStats: { ...allStats, victory: null, empires: [hollow, ...others] } }));
     const [, mine] = rowsOf(await overview());
     expect(mine).toEqual(["Lantern Guild (you)", "1,500", ...Array(12).fill("Not known")]);
-    expect(rowsOf(screen.getByRole("table", { name: "The turn on which each Era began" }))[1]).toEqual(["Lantern Guild (you)", "Not known", "Not known"]);
-    expect(await ending()).toEqual(["Won by: Not known The report does not say who won.", "Top score: Reed Folk 2", "Ways to win: Not known"]);
+    expect(rowsOf(screen.getByRole("table", { name: "Start of each Era, by turn" }))[1]).toEqual(["Lantern Guild (you)", "Not known", "Not known"]);
+    expect(await ending()).toEqual(["Won by: Not known The report does not say who won.", "Top score: Reed Folk 2", "Victory conditions: Not known"]);
   });
 
   it("lets a guest say whom they played, and that stays on every tab", async () => {
@@ -356,9 +356,9 @@ describe("the overview", () => {
   });
 });
 
-/** The facts under "How it ended", with their names. */
+/** The facts under "Result", with their names. */
 async function ending(): Promise<string[]> {
-  const section = (await screen.findByRole("heading", { name: "How it ended" })).parentElement!;
+  const section = (await screen.findByRole("heading", { name: "Result" })).parentElement!;
   return within(section).getAllByRole("definition").map((fact) => `${fact.previousElementSibling!.textContent}: ${fact.textContent}`);
 }
 

@@ -46,7 +46,7 @@ class BuildingFacts {
         List<Html> rules = district.placement().stream().filter(Rule::byGame).flatMap(rule -> Optional.ofNullable(rule.text()).stream())
                 .map(text -> Html.tag("p", words.text(text))).toList();
         Html levels = Parts.pairs(district.levels().stream().map(level -> Parts.pair("Level " + level.number(), level(level, district.building()))).toList());
-        return of(district.building(), entry, List.of(Parts.part("Its levels", 0, levels), Parts.part("Where it can stand", 0, Html.all(rules))),
+        return of(district.building(), entry, List.of(Parts.part("Levels", 0, levels), Parts.part("Placement", 0, Html.all(rules))),
                 district.builtBy());
     }
 
@@ -67,7 +67,7 @@ class BuildingFacts {
         List<String> below = Stream.concat(whom.map(EntryWords::sentence).stream(),
                 eras.stream().skip(1).map(other -> "Era " + other.era + " for " + ForWhom.names(other.factions) + ".")).toList();
         var parts = new ArrayList<>(ofADistrict);
-        parts.add(Parts.part("What comes with it", 0, Html.all(building.givesUnits().stream()
+        parts.add(Parts.part("Units", 0, Html.all(building.givesUnits().stream()
                 .map(army -> Html.tag("p", Html.text(army.amount() + " × "), names.inOneLine(List.of(army.unit())))).toList())));
         parts.add(Parts.part("Other versions", 0, Parts.pairs(insteadOf(building))));
         parts.add(building.sources().isEmpty() ? Parts.part("Unlocked by", 0, builtBy.map(who -> Html.tag("p", Html.text(who))).orElse(Html.NOTHING))

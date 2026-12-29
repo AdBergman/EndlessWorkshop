@@ -26,7 +26,7 @@ export function CityDetails({ city, empire, factions }: CityDetailsProps) {
   const built = builds !== null && buildings && buildingCalled(builds, buildings, factions.find(({ key }) => key === empire.faction?.key));
   return (
     <>
-      <OpenedSection title="Grows and builds">
+      <OpenedSection title="Growth and production">
         <Facts
           facts={[
             ["Population", growthInWords(city) ?? <NotKnown />],
@@ -34,11 +34,11 @@ export function CityDetails({ city, empire, factions }: CityDetailsProps) {
             ["Food gain", percentInWords(foodGain) ?? <NotKnown />],
             // The row has it as a whole number.
             ["Industry", industry !== null && !Number.isInteger(industry) && numberInWords(industry)],
-            ["Builds", builds === null ? <NotKnown /> : built ? <ThingLink thing={built}>{builds}</ThingLink> : builds],
+            ["Production", builds === null ? <NotKnown /> : built ? <ThingLink thing={built}>{builds}</ThingLink> : builds],
           ]}
         />
       </OpenedSection>
-      <OpenedSection title="Holds">
+      <OpenedSection title="Size and defense">
         <Facts
           facts={[
             // They have no column there.
@@ -47,7 +47,7 @@ export function CityDetails({ city, empire, factions }: CityDetailsProps) {
             ["Fortification", onPhone && amountOf(fortification)],
             ["Fortified", fortificationLevel === null ? <NotKnown /> : `level ${fortificationLevel}`],
             ["Militia", amountOf(militia)],
-            ["To the Capital", !isCapital && amountOf(fromCapital)],
+            ["Distance to Capital", !isCapital && amountOf(fromCapital)],
           ]}
         />
       </OpenedSection>

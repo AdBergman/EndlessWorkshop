@@ -104,7 +104,7 @@ record SearchResult(String title, String description) {
         List<Ref> bringing = calledOtherwise(entry, entry.broughtBy().stream().flatMap(List::stream).map(Cause::by));
         List<Ref> having = calledOtherwise(entry, entry.whoHas().stream().flatMap(List::stream).map(Owner::ref));
         return !bringing.isEmpty() ? " " + others(EntryWords.broughtBy(entry.ref().kind()), bringing)
-                : having.isEmpty() ? withoutAPage(entry) : " " + others("Who has it:", having);
+                : having.isEmpty() ? withoutAPage(entry) : " " + others("Owners:", having);
     }
 
     private static String withoutAPage(Entry entry) {

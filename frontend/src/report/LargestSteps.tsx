@@ -18,7 +18,7 @@ export function LargestSteps({ empire, onTurn }: { empire: Empire } & OnTurn) {
   const steps = largestSteps(empire);
   if (steps.length === 0) return null;
   return (
-    <OpenedSection title="Largest steps of the score">
+    <OpenedSection title="Score jumps">
       <OpenedList>
         {steps.map(({ turn, by, score }) => {
           const others = besides.flatMap((what) => (by[what] === undefined ? [] : `${titles[what]} ${signed(by[what])}`));

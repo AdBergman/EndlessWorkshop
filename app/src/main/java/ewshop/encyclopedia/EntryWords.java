@@ -206,19 +206,19 @@ final class EntryWords {
 
     static String whatBringsIt(Kind kind) {
         return switch (kind) {
-            case ACTION, CONSTRUCTION_ACTION, FACTION_ACTION -> "What opens it";
-            case NOTABLE -> "What brings this Notable";
-            case TRAIT -> "What gives it";
-            default -> "What brings it";
+            case ACTION, CONSTRUCTION_ACTION, FACTION_ACTION -> "Unlocked by";
+            default -> "Source";
         };
     }
 
     static String whatItBrings(Kind kind, List<Brought> brings) {
         return switch (kind) {
-            case NOTABLE -> "In your Council";
-            case POPULATION, ERA_EFFECT -> "What it opens";
-            default -> brings.stream().anyMatch(brought -> brought.ref().kind() != Kind.STATUS) ? "What it brings"
-                    : brings.size() == 1 ? "The status it brings" : "The statuses it brings";
+            case NOTABLE -> "In the Council";
+            case POPULATION, ERA_EFFECT -> "Unlocks";
+            case RESOURCE_DEPOSIT -> "Resource";
+            case UNIT_CLASS -> "Abilities";
+            default -> brings.stream().anyMatch(brought -> brought.ref().kind() != Kind.STATUS) ? "Effect"
+                    : brings.size() == 1 ? "Status" : "Statuses";
         };
     }
 
@@ -256,7 +256,7 @@ final class EntryWords {
 
     /** The same in short, for one of several. */
     static String whyNobodyHasIt(Origin origin) {
-        return origin == Origin.NOTHING ? "Nothing in the game's files gives it." : "Who has it: Not known.";
+        return origin == Origin.NOTHING ? "Nothing in the game's files gives it." : "Owners: Not known.";
     }
 
     static String turns(int turns) {

@@ -10,7 +10,7 @@ export function kindLine({ ref, status, active, ruleOfBattle, points, era, notIn
   return [
     [kind, status && onWhat(status)].filter(Boolean).join(" "),
     status?.turns !== undefined && `for ${inTurns(status.turns)}`,
-    points !== undefined && `${points} points in a faction of your own`.replace("-", "−"),
+    points !== undefined && `${points} points in a custom faction`.replace("-", "−"),
     era !== undefined && `from Era ${era} on`,
     notInTheStandardGame && "not in the standard game",
   ]
@@ -100,21 +100,18 @@ export function onlyWhen({ answer, stance, when, turns, forGood, notAlways, who 
     .join(", ");
 }
 
-const bringing: Partial<Record<ListKind, string>> = {
-  action: "What opens it",
-  constructionAction: "What opens it",
-  factionAction: "What opens it",
-  notable: "What brings this Notable",
-  trait: "What gives it",
-};
-export const whatBringsIt = (kind: ListKind) => bringing[kind] ?? "What brings it";
+/** The heading over what brings it. */
+export const whatBringsIt = (kind: ListKind) =>
+  kind === "action" || kind === "constructionAction" || kind === "factionAction" ? "Unlocked by" : "Source";
 
+/** The heading over what it brings. */
 export function whatItBrings(kind: ListKind, brings: Brought[]): string {
-  if (kind === "notable") return "In your Council";
-  if (kind === "population" || kind === "eraEffect") return "What it opens";
-  if (kind === "resourceDeposit") return "What you get from it";
-  if (brings.every(({ ref }) => ref.kind === "status")) return brings.length === 1 ? "The status it brings" : "The statuses it brings";
-  return "What it brings";
+  if (kind === "notable") return "In the Council";
+  if (kind === "population" || kind === "eraEffect") return "Unlocks";
+  if (kind === "resourceDeposit") return "Resource";
+  if (kind === "unitClass") return "Abilities";
+  if (brings.every(({ ref }) => ref.kind === "status")) return brings.length === 1 ? "Status" : "Statuses";
+  return "Effect";
 }
 
 /** Why nothing stands there that `gives` it, or `has` it. */
@@ -124,7 +121,7 @@ export const originInWords = (origin: NonNullable<ThingAnswer["origin"]>, how: "
     : "Not known. Something in the game's files names it, and they do not say how a player comes by it.";
 
 /** The same in one line, of something that only stands beside the thing of the page. */
-export const nobodyIsKnown = "Who has it: Not known.";
+export const nobodyIsKnown = "Owners: Not known.";
 
 const inWords = (text: Text) => text.map((piece) => piece.text ?? "").join("").replace(/\s+/g, " ").trim();
 

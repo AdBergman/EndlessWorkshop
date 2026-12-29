@@ -9,20 +9,20 @@ const nothing = (words: string) => <span className="muted">{words}</span>;
 
 const limit = (more?: number) => {
   if (more === undefined) return nothing("No limit");
-  return more === 0 ? "No more than you" : `${more} more than you`;
+  return more === 0 ? "No more than the player" : `${more} more than the player`;
 };
 
 const firstRows: Row<Difficulty>[] = [
-  { name: "In the game's words", cell: ({ text }) => text && <small><GameText text={text} /></small> },
-  { name: "Peace with you", cell: ({ peace }) => (!peace ? nothing("None") : peace.untilTurn ? `Until turn ${peace.untilTurn}` : "The whole game") },
+  { name: "Description", cell: ({ text }) => text && <small><GameText text={text} /></small> },
+  { name: "Peace with the player", cell: ({ peace }) => (!peace ? nothing("None") : peace.untilTurn ? `Until turn ${peace.untilTurn}` : "The whole game") },
   {
-    name: "May plan a war",
+    name: "War planning",
     cell: ({ warFromTurn }) => (warFromTurn === undefined ? "Never" : warFromTurn > 0 ? `From turn ${warFromTurn}` : "From the start"),
   },
   { name: "Technologies", cell: ({ technologies }) => limit(technologies) },
   { name: "Territories", cell: ({ territories }) => limit(territories) },
-  { name: "Armies it aims for", cell: ({ armies }) => (armies === 1 ? "As usual" : percent(Math.round(100 * (armies - 1)))) },
-  { name: "Sees armies out of sight", cell: ({ seesAll }) => (seesAll ? "Yes" : nothing("No")) },
+  { name: "Army target", cell: ({ armies }) => (armies === 1 ? nothing("–") : percent(Math.round(100 * (armies - 1)))) },
+  { name: "Vision of all armies", cell: ({ seesAll }) => (seesAll ? "Yes" : nothing("No")) },
 ];
 
 const yields = {
@@ -35,12 +35,12 @@ const yields = {
 
 const lastRows: Row<Difficulty>[] = [
   {
-    name: <>Pays less Industry <small>for Units, Districts and most Improvements</small></>,
+    name: <>Industry prices <small>for Units, Districts and most Improvements</small></>,
     cell: ({ lessIndustry }) => less(lessIndustry),
   },
-  { name: <>Pays less Influence <small>for Foundations</small></>, cell: ({ lessInfluence }) => less(lessInfluence) },
+  { name: <>Influence prices <small>for Foundations</small></>, cell: ({ lessInfluence }) => less(lessInfluence) },
   {
-    name: "Upkeep of its Units",
+    name: "Upkeep of Units",
     cell: ({ lessUpkeep }) => (
       <>
         {less(lessUpkeep?.percent)}
@@ -48,29 +48,29 @@ const lastRows: Row<Difficulty>[] = [
       </>
     ),
   },
-  { name: "Its Units", cell: ({ theirUnits }) => (theirUnits ? <Bonus {...theirUnits} /> : nothing("As usual")) },
-  { name: "Your Units", cell: ({ yourUnits }) => (yourUnits ? <Bonus {...yourUnits} /> : nothing("As usual")) },
+  { name: "AI Units", cell: ({ theirUnits }) => (theirUnits ? <Bonus {...theirUnits} /> : nothing("–")) },
+  { name: "Player Units", cell: ({ yourUnits }) => (yourUnits ? <Bonus {...yourUnits} /> : nothing("–")) },
 ];
 
-const less = (part?: number) => (part ? percent(-part) : nothing("As usual"));
+const less = (part?: number) => (part ? percent(-part) : nothing("–"));
 
 export function Difficulties({ difficulties }: { difficulties: Difficulty[] }) {
   const growing = difficulties.flatMap(({ cities }) => Object.values(cities)).find(({ upToTerritories }) => upToTerritories);
   const eras = growing?.eras.map(({ era }) => era).join(" / ");
   const inCities = Object.entries(yields).map(([key, name]): Row<Difficulty> => ({
-    name: <>{name} of its Cities {eras && <small>in Era {eras}</small>}</>,
+    name: <>{name} in Cities {eras && <small>in Era {eras}</small>}</>,
     cell: ({ cities }) => <InEachEra more={cities[key as keyof typeof yields]} />,
   }));
   return (
     <section>
-      <Heading id="difficulty">Difficulty: what the computer players may do</Heading>
+      <Heading id="difficulty">Difficulty</Heading>
+      <p className={styles.under}>Bonuses and limits of the computer players.</p>
       <SideBySide label="Difficulties" place="difficulty" columns={difficulties} rows={[...firstRows, ...inCities, ...lastRows]} isWide />
       <div className={styles.notes}>
         <p>The turns of peace are for Normal speed and stretch with it. The turns of war do not.</p>
         {growing && (
           <p>
-            What its Cities make holds as long as it has no more than {growing.upToTerritories} Territories. With{" "}
-            {2 * growing.upToTerritories!} it gets half of the bonus.
+            The bonuses of the Cities are full up to {growing.upToTerritories} Territories. With {2 * growing.upToTerritories!} they are half.
           </p>
         )}
       </div>
@@ -80,7 +80,7 @@ export function Difficulties({ difficulties }: { difficulties: Difficulty[] }) {
 
 /** "+15 / +34 / +114%", or one number when it is the same in every Era. */
 function InEachEra({ more }: { more?: More }) {
-  if (!more) return nothing("As usual");
+  if (!more) return nothing("–");
   return [...new Set(more.eras.map((era) => percent(era.percent)))].join(" / ").replaceAll("% /", " /");
 }
 

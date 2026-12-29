@@ -62,13 +62,13 @@ export default function WinningPage() {
 /** Three rows of the contents lead to this page. */
 function listAt(place: string): string {
   if (place.startsWith("#deed")) return "Deeds";
-  return place.startsWith("#difficulty") || place.startsWith("#speed") ? "Difficulty and speed" : "Ways to win";
+  return place.startsWith("#difficulty") || place.startsWith("#speed") ? "Difficulty and speed" : "Victory paths";
 }
 
 function Chapters({ winning: { paths, otherWays, deeds, difficulties, speeds }, isBeside }: { winning: WinningAnswer; isBeside: boolean }) {
   const all = [
-    { id: "paths", title: `${capital(inWords(paths.length))} paths` },
-    { id: "other-ways", title: `${capital(inWords(otherWays.length))} other ways` },
+    { id: "paths", title: `${capital(inWords(paths.length))} victory paths` },
+    { id: "other-ways", title: `${capital(inWords(otherWays.length))} other victories` },
     { id: "deeds", title: "Deeds", count: deeds.length },
     { id: "difficulty", title: "Difficulty", count: difficulties.length },
     { id: "speed", title: "Game speed", count: speeds.length },

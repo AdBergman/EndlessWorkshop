@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Part } from "@/parts/HowItWorks";
 import styles from "./ReportPage.module.css";
 
-export const howToGetOne = "How to get a file";
+export const howToGetOne = "Get a report file";
 
 export const HowToGetOne = () => (
   <>
@@ -23,4 +23,4 @@ export const HowToGetOne = () => (
   </>
 );
 
-export const itStays = "The file stays on your computer. Your browser reads it; it is not sent to us or to anybody else.";
+export const itStays = "The file never leaves your computer.";

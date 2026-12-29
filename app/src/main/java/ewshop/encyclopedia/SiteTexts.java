@@ -62,7 +62,7 @@ record SiteTexts(GameData game, Codex codex, Addresses addresses, Names names, G
 
     Html of(MajorFaction faction) {
         return Html.all(head(Html.link(Section.FACTIONS.address, "Faction"), faction.ref().name()), says(faction.summary()),
-                Parts.part("Its own", 0, Parts.pairs(Parts.pair("Traits", names.inOneLine(faction.traits().stream().map(Trait::ref).toList())),
+                Parts.part("Unique", 0, Parts.pairs(Parts.pair("Traits", names.inOneLine(faction.traits().stream().map(Trait::ref).toList())),
                         Parts.pair("Units", names.inOneLine(units(faction.units()))), Parts.pair("Heroes", names.inOneLine(heroes(faction.heroes()))),
                         Parts.pair("Technologies", names.inOneLine(faction.technologies().stream().map(TechnologyRow::ref).toList())),
                         Parts.pair("Buildings", names.inOneLine(buildings(faction.buildings()))),
@@ -72,7 +72,7 @@ record SiteTexts(GameData game, Codex codex, Addresses addresses, Names names, G
     Html of(MinorFaction faction) {
         List<Ref> traits = faction.alliance().stream().flatMap(alliance -> alliance.traits().stream()).toList();
         return Html.all(head(Html.link(Listing.MINOR_FACTIONS.address(), "Minor faction"), faction.ref().name()), says(faction.introduction()),
-                Parts.part("What it brings", 0, Parts.pairs(Parts.pair("Traits", names.inOneLine(traits)),
+                Parts.part("Unique", 0, Parts.pairs(Parts.pair("Traits", names.inOneLine(traits)),
                         Parts.pair("Units", names.inOneLine(units(faction.units()))), Parts.pair("Heroes", names.inOneLine(heroes(faction.heroes()))),
                         Parts.pair("Buildings", names.inOneLine(buildings(faction.buildings()))),
                         Parts.pair("Population", names.inOneLine(faction.populations().stream().map(Population::ref).toList())),
@@ -123,7 +123,7 @@ record SiteTexts(GameData game, Codex codex, Addresses addresses, Names names, G
         List<Html> named = new ArrayList<>(List.of(names.inOneLine(outcomes.stream().flatMap(outcome -> outcome.things().stream()).distinct().toList())));
         outcomes.stream().filter(outcome -> outcome.things().isEmpty()).flatMap(outcome -> outcome.names().stream()).distinct().map(Html::text).forEach(named::add);
         if (outcomes.stream().anyMatch(outcome -> outcome.things().isEmpty() && outcome.names().isEmpty())) {
-            named.add(Html.text(named.stream().allMatch(Html::isEmpty) ? "What it is stands on the page" : "more"));
+            named.add(Html.text(named.stream().allMatch(Html::isEmpty) ? "See the page" : "more"));
         }
         return Html.inOneSentence(named.stream().filter(one -> !one.isEmpty()).toList());
     }
@@ -210,8 +210,8 @@ record SiteTexts(GameData game, Codex codex, Addresses addresses, Names names, G
         Html others = Parts.rows(game.winning().otherWays().stream().map(way -> Parts.row(Html.text(way.name()), "", way.text().map(words::text).orElse(Html.NOTHING)))
                 .toList());
         return Html.all(head(Html.link(Section.CODEX.address, "Codex"), "Winning"), Html.all(game.winning().paths().stream().map(path -> pathOf(path, goals)).toList()),
-                Parts.part("Other ways", 0, others, anyAsksForInfluence() ? Html.NOTHING
-                        : Html.tag("p", Html.text("There is no victory by Influence: none of these ways to win asks for it."))), Parts.part("Deeds", game.winning().deeds().size(), Parts.rows(game.winning().deeds().stream()
+                Parts.part("Other victories", 0, others, anyAsksForInfluence() ? Html.NOTHING
+                        : Html.tag("p", Html.text("There is no victory by Influence."))), Parts.part("Deeds", game.winning().deeds().size(), Parts.rows(game.winning().deeds().stream()
                         .map(deed -> Parts.row(Html.text(deed.ref().name()), "", deed.text() == null ? Html.NOTHING : words.text(deed.text()))).toList())));
     }
 

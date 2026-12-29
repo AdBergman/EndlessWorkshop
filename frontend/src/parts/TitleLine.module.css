@@ -7,8 +7,28 @@
 }
 
 /* As wide as the longest title beside tabs, so a tab stands at the same place on every page that it leads to. */
-.withTabs h1 {
+.withTabs h1,
+.line h1[data-widest] {
   min-width: 11.15em;
+}
+
+.line h1[data-widest]::after {
+  content: attr(data-widest);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+/* The box stands under it. */
+@media (max-width: 850px) {
+  .line h1[data-widest] {
+    min-width: 0;
+  }
+
+  .line h1[data-widest]::after {
+    content: none;
+  }
 }
 
 @media (max-width: 640px) {

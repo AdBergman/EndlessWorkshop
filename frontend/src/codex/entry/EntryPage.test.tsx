@@ -73,7 +73,7 @@ describe("an entry of the Codex", () => {
     has({ ...flash, whoHas: [skill("Skill_1", "Lanterns"), skill("Skill_2", "Moths")] });
     await openAt(entryOf(flash.ref));
     expect(await screen.findByText("A Hero's skill")).toBeInTheDocument();
-    expect(under(/^Who has it/)).toHaveTextContent("A Hero's skill (2) of Lanterns and Moths");
+    expect(under(/^Owners/)).toHaveTextContent("A Hero's skill (2) of Lanterns and Moths");
   });
 
   it("does not say that a skill is only of one faction where a class has it too", async () => {
@@ -82,7 +82,7 @@ describe("an entry of the Codex", () => {
     has({ ...flash, whoHas: [{ ...skill, key: "Skill_1" }, { ...skill, key: "Skill_2", faction: lanterns }] });
     await openAt(entryOf(flash.ref));
     expect(await screen.findByText("A Hero's skill")).toBeInTheDocument();
-    expect(under(/^Who has it/)).toHaveTextContent("A Hero's skill (2) of Lanterns and others");
+    expect(under(/^Owners/)).toHaveTextContent("A Hero's skill (2) of Lanterns and others");
   });
 
   it("says of a population what it needs, and what enough of it brings", async () => {
@@ -90,10 +90,10 @@ describe("an entry of the Codex", () => {
     await openAt(entryOf(thingPopulation.ref));
 
     expect(screen.getByText(/^Eats 8 Soup each turn\. Base food cost: 80 Soup\. Not every faction feeds them: with the Lantern Guild/)).toBeInTheDocument();
-    const steps = within(under(/What enough of them bring/)).getAllByRole("listitem");
+    const steps = within(under(/Bonuses/)).getAllByRole("listitem");
     expect(steps[0]).toHaveTextContent("With 2+1 Lamp Cap");
-    expect(under(/What enough of them bring/)).toHaveTextContent("With 6the Lantern Guild: 5Opens Long Perch");
-    expect(screen.queryByRole("heading", { name: /What it opens/ })).not.toBeInTheDocument();
+    expect(under(/Bonuses/)).toHaveTextContent("With 6the Lantern Guild: 5Opens Long Perch");
+    expect(screen.queryByRole("heading", { name: /Unlocks/ })).not.toBeInTheDocument();
   });
 
   it("says of a status what it does, how it ends, and what brings it to whom", async () => {
@@ -104,10 +104,10 @@ describe("an entry of the Codex", () => {
       "It ends with the Battle Round. Shaded makes immune.",
     );
     await waitFor(() => expect(document.title).toBe("Dazzled · Status | Endless Legend 2"));
-    expect(under(/^What brings it/)).toHaveTextContent("Sudden Flashwhen attacking: on the target; when defending: on enemy Units beside it, for the Battle RoundUnitsSpark");
-    expect(under(/^What spreads it/)).toHaveTextContent("Only from a Unit that has it already.");
-    expect(under(/^What takes it away/)).toHaveTextContent("Hand Mirrorfrom itself and friendly Units beside it");
-    expect(under(/^Together with others/)).toHaveTextContent("No effect while the Unit hasDazzled, badly");
+    expect(under(/^Source/)).toHaveTextContent("Sudden Flashwhen attacking: on the target; when defending: on enemy Units beside it, for the Battle RoundUnitsSpark");
+    expect(under(/^Spread by/)).toHaveTextContent("Only from a Unit that has it already.");
+    expect(under(/^Removed by/)).toHaveTextContent("Hand Mirrorfrom itself and friendly Units beside it");
+    expect(under(/^Conflicts/)).toHaveTextContent("Overridden byDazzled, badly");
   });
 
   it("names what brings a status for longer than the rest, and says why nobody has that", async () => {
@@ -125,11 +125,11 @@ describe("an entry of the Codex", () => {
     });
     await openAt(entryOf(thingStatus.ref));
     expect(await screen.findByText(/It ends with the Battle Round/)).toHaveTextContent("(Slap: with the Battle)");
-    const rows = within(under(/^What brings it/)).getAllByRole("listitem");
+    const rows = within(under(/^Source/)).getAllByRole("listitem");
     expect(rows.map((row) => row.textContent)).toEqual([
       expect.stringMatching(/^Sudden Flash/),
-      "Slapon the target, until the Battle endsWho has it: Not known.",
-      "Bitefor the Battle RoundWho has it: Not known.",
+      "Slapon the target, until the Battle endsOwners: Not known.",
+      "Bitefor the Battle RoundOwners: Not known.",
       "Darkfor the Battle RoundA rule of battle: every Unit has it.",
     ]);
   });
@@ -148,11 +148,11 @@ describe("an entry of the Codex", () => {
       ],
     });
     await openAt(entryOf(flash.ref));
-    await screen.findByRole("heading", { name: /^The same name/ });
-    expect(under(/^The same name/)).toHaveTextContent(
+    await screen.findByRole("heading", { name: /^Same name/ });
+    expect(under(/^Same name/)).toHaveTextContent(
       "AbilityNobody blinks." +
-        "AbilityThe game says the same about it.Who has it: Ember" +
-        "Status on a Unit, in battleThe game says nothing about it.Who has it: Not known." +
+        "AbilityThe game says the same about it.Owners: Ember" +
+        "Status on a Unit, in battleThe game says nothing about it.Owners: Not known." +
         "AbilityNot known: the game's own text is a draft.",
     );
   });
@@ -162,7 +162,7 @@ describe("an entry of the Codex", () => {
     await openAt(entryOf(thingStatus.ref));
     expect(await screen.findByText("Status on an Empire, for 3 turns")).toBeInTheDocument();
     expect(screen.getByText("The game says nothing about it.")).toBeInTheDocument();
-    expect(under(/^What brings it/)).toHaveTextContent("Not known. Nothing in the game's files gives it");
+    expect(under(/^Source/)).toHaveTextContent("Not known. Nothing in the game's files gives it");
   });
 
   it("does not say that the game is silent where it has a draft", async () => {
@@ -176,7 +176,7 @@ describe("an entry of the Codex", () => {
     const units = Array.from({ length: 10 }, (_, index): Ref => ({ kind: "unit", key: `Unit_${index}`, name: `Moth ${index % 9}` }));
     has({ ...flash, whoHas: units });
     await openAt(entryOf(flash.ref));
-    const who = await screen.findByRole("heading", { name: "Who has it 10" });
+    const who = await screen.findByRole("heading", { name: "Owners 10" });
     expect(who.parentElement).toHaveTextContent("Moth 0 (2), Moth 1, Moth 2, Moth 3, Moth 4, Moth 5 and 3 more");
     await userEvent.click(screen.getByRole("button", { name: "3 more" }));
     expect(who.parentElement).toHaveTextContent("Moth 7, Moth 8 and fewer");
@@ -195,8 +195,8 @@ describe("an entry of the Codex", () => {
     });
     await openAt(entryOf(thingStatus.ref));
     await screen.findByRole("heading", { level: 1 });
-    expect(under(/^What brings it/)).toHaveTextContent(`${thingTrait.ref.name} (Reed Folk)`);
-    expect(under(/^What brings it/)).toHaveTextContent("Night Watch (until something takes it away)");
+    expect(under(/^Source/)).toHaveTextContent(`${thingTrait.ref.name} (Reed Folk)`);
+    expect(under(/^Source/)).toHaveTextContent("Night Watch (until something takes it away)");
   });
 
   it("says who has an effect in the Council without a page of their own", async () => {
@@ -204,7 +204,7 @@ describe("an entry of the Codex", () => {
     await openAt(entryOf(thingCouncil.ref));
 
     expect(screen.getByText(thingCouncil.councilor!)).toBeInTheDocument();
-    const who = under(/^Who has it 5$/);
+    const who = under(/^Owners 5$/);
     expect(who).toHaveTextContent("A random Notable of the Owl Court can have it from Era 1 on, but only in an empire with their affinity.");
     expect(who).toHaveTextContent("A random Notable can have it from Era 3 on.");
     expect(who).toHaveTextContent("The Slipperer has it, a Hero from the quest Afraid of the Dark (answer “Light a candle”).");
@@ -216,7 +216,7 @@ describe("an entry of the Codex", () => {
     has({ ref: thingCouncil.ref, council: { random: [{ era: 2, notOf: owls }], heroes: [] } });
     await openAt(entryOf(thingCouncil.ref));
 
-    expect(under(/^Who has it$/)).toHaveTextContent(
+    expect(under(/^Owners$/)).toHaveTextContent(
       "A random Notable can have it from Era 2 on, but not one of the Owl Court in an empire with their affinity.",
     );
   });
@@ -226,8 +226,8 @@ describe("an entry of the Codex", () => {
     has({ ...thingTrait, broughtBy: [{ by: quest, answer: "Sleep" }, { by: quest, answer: "Wake" }] });
     await openAt(entryOf(thingTrait.ref));
     await screen.findByRole("heading", { level: 1 });
-    expect(under(/^What gives it/)).toHaveTextContent("QuestsNight Watch (“Sleep” or “Wake”)In quotes: the answer that brings it.");
-    expect(under(/^Only with this trait/)).toHaveTextContent("TreatiesLamp Loan");
+    expect(under(/^Source/)).toHaveTextContent("QuestsNight Watch (“Sleep” or “Wake”)In quotes: the answer that brings it.");
+    expect(under(/^Required by/)).toHaveTextContent("TreatiesLamp Loan");
   });
 
   it("leads from one entry to the next and back by name, also after a walk through the list", async () => {
@@ -251,14 +251,14 @@ describe("an entry of the Codex", () => {
     answers.set("/api/game/things/Term_Old", { ref: { ...thingTerm.ref, key: "Term_Old" }, page: thingTerm.ref } satisfies ThingAnswer);
     const address = await openAt(entryOf({ key: "Term_Old" }));
     await waitFor(() => expect(address()).toBe(entryOf(thingTerm.ref)));
-    expect(under(/^Named in the text of/)).toHaveTextContent("UnitsBeaconTreatiesLamp Loan");
+    expect(under(/^Mentioned in/)).toHaveTextContent("UnitsBeaconTreatiesLamp Loan");
   });
 
   it("says what depends on it, by the condition", async () => {
     has(thingAskedFor);
     await openAt(entryOf(thingAskedFor.ref));
     await screen.findByRole("heading", { level: 1 });
-    expect(under(/^What depends on it/)).toHaveTextContent("If the target has the status Dazzled, badlyUnkind Word");
+    expect(under(/^Interactions/)).toHaveTextContent("If the target has the status Dazzled, badlyUnkind Word");
   });
 
   it("has at the right of a wide window what else has to do with it, which stands before its tale in a small one", async () => {
@@ -267,22 +267,22 @@ describe("an entry of the Codex", () => {
       forgetAll();
       await openAt(entryOf(thingAskedFor.ref));
       const words = (await screen.findByRole("article")).textContent;
-      return ["What depends on it", "Together with others", "Nobody lit it twice.", thingAskedFor.ref.key].toSorted((one, other) => words.indexOf(one) - words.indexOf(other));
+      return ["Interactions", "Conflicts", "Nobody lit it twice.", thingAskedFor.ref.key].toSorted((one, other) => words.indexOf(one) - words.indexOf(other));
     };
-    expect(await order()).toEqual(["What depends on it", "Together with others", "Nobody lit it twice.", thingAskedFor.ref.key]);
+    expect(await order()).toEqual(["Interactions", "Conflicts", "Nobody lit it twice.", thingAskedFor.ref.key]);
     cleanup();
 
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("min-width"), addEventListener: vi.fn(), removeEventListener: vi.fn() }));
-    expect(await order()).toEqual(["Nobody lit it twice.", "What depends on it", "Together with others", thingAskedFor.ref.key]);
+    expect(await order()).toEqual(["Nobody lit it twice.", "Interactions", "Conflicts", thingAskedFor.ref.key]);
   });
 
   it("says of a trait which quests ask for it, and what it keeps away", async () => {
     const quest: Ref = { kind: "quest", key: "Quest_Nap", name: "A Short Nap" };
     has({ ...thingTrait, askedForBy: [{ by: [{ by: quest }] }, { by: [{ by: thingTerm.ref }] }] });
     await openAt(entryOf(thingTrait.ref));
-    expect(await screen.findByRole("heading", { name: /^What depends on it/ })).toHaveTextContent("2");
-    expect(under(/^What depends on it/)).toHaveTextContent("A quest asks for itQuestsA Short NapAn effect is about itWordsCopper");
-    expect(under(/^Not with this trait/)).toHaveTextContent("TreatiesPolite Nod");
+    expect(await screen.findByRole("heading", { name: /^Interactions/ })).toHaveTextContent("2");
+    expect(under(/^Interactions/)).toHaveTextContent("A quest asks for itQuestsA Short NapAn effect is about itWordsCopper");
+    expect(under(/^Exclusive with/)).toHaveTextContent("TreatiesPolite Nod");
   });
 
   it("has the numbers of the game's files for who opens them", async () => {
@@ -301,7 +301,7 @@ describe("an entry of the Codex", () => {
       "Light subtract 0.5 × min((OwlCount - 1), LampCount)",
       "Naps at least LampCount",
     ]);
-    expect(fold).toHaveTextContent("What depends on itIf the target has the status Dazzled, badlyAbilitiesUnkind Word");
+    expect(fold).toHaveTextContent("InteractionsIf the target has the status Dazzled, badlyAbilitiesUnkind Word");
   });
 
   it("does not offer them where there is nothing", async () => {

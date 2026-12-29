@@ -13,6 +13,7 @@ import { signed } from "@/game/words";
 import { Fold } from "@/parts/HowItWorks";
 import { Icon } from "@/parts/Icon";
 import { NumberChoice } from "@/parts/NumberChoice";
+import { useMedia } from "@/parts/useMedia";
 import { WholeWindow } from "@/parts/WholeWindow";
 import { AbilitySigns } from "./AbilitySigns";
 import { figures, isBetter, type Figure } from "./figures";
@@ -69,18 +70,32 @@ function Compared({ compared, units, veterancy, ...known }: UnitComparisonProps 
   // Never the Era of the reader's own game: a link shows the same to everyone.
   const era = readEra(params.get("at")) ?? firstEraOf(...compared);
   const isPair = compared.length === 2;
+  // There the numbers come first, and under them what changes them.
+  const isSmall = useMedia("(max-width: 850px)");
   const Numbers = isPair ? Pair : Several;
   const levels = [...new Set(compared.map(({ level }) => level))].filter((level) => level > 0).sort();
   const change = (unit: AtLevel, changes: Partial<AtLevel>) =>
     adjust(inAddress(compared.map((one) => (one === unit ? { ...one, ...changes } : one))));
-  const sideOf = (unit: AtLevel) => (
-    <Side
+  const choicesOf = (unit: AtLevel) => (
+    <Choices
       unit={unit}
       forms={units.filter((form) => form.line === unit.line && (form.ref.key === unit.ref.key || !compared.some((one) => one.ref.key === form.ref.key)))}
       onForm={({ ref }) => change(unit, { ref })}
-      onFirst={isPair ? undefined : () => adjust(inAddress([unit, ...compared.filter((other) => other !== unit)]))}
-      choice={<LevelChoice levels={veterancy.map(({ level }) => level)} chosen={unit.level} onChoose={(level) => change(unit, { level })} />}
-    />
+    >
+      <LevelChoice levels={veterancy.map(({ level }) => level)} chosen={unit.level} onChoose={(level) => change(unit, { level })} />
+    </Choices>
+  );
+  const sideOf = (unit: AtLevel) => (
+    <div role="group" aria-label={unit.ref.name} className={styles.side}>
+      <Who unit={unit} onFirst={isPair ? undefined : () => adjust(inAddress([unit, ...compared.filter((other) => other !== unit)]))} />
+      {!isSmall && choicesOf(unit)}
+    </div>
+  );
+  const under = (unit: AtLevel) => (
+    <div role="group" aria-label={`${unit.ref.name}: veterancy and forms`} className={styles.side}>
+      <strong>{unit.ref.name}</strong>
+      {choicesOf(unit)}
+    </div>
   );
   return (
     <WholeWindow
@@ -94,6 +109,7 @@ function Compared({ compared, units, veterancy, ...known }: UnitComparisonProps 
         compared={compared}
         shown={[...figures, ...priceFigures(compared, era)]}
         sideOf={sideOf}
+        under={isSmall ? under : undefined}
         percent={known.criticalDamagePercent}
       >
         <NumberChoice
@@ -102,11 +118,11 @@ function Compared({ compared, units, veterancy, ...known }: UnitComparisonProps 
           chosen={era}
           onChoose={(one) => adjust({ at: `${one}` })}
         />
-        {!isPair && <p>The differences are from the {compared[0].ref.name}. Press another name to measure from that one.</p>}
+        {!isPair && <p>Differences from the {compared[0].ref.name}. Press another name to compare with that one.</p>}
         {levels.map((level) => (
           <p key={level}>{gainedInWords(level, gainedAt(level, veterancy))}</p>
         ))}
-        <p>This does not say who wins: class, ground and striking back are not counted.</p>
+        <p>Class, terrain and retaliation are not included.</p>
       </Numbers>
       <Fold title="How a fight works">
         <HowAFightWorks {...known} units={units} />
@@ -116,22 +132,17 @@ function Compared({ compared, units, veterancy, ...known }: UnitComparisonProps 
   );
 }
 
-interface SideProps {
+interface WhoProps {
   unit: PathUnit;
-  /** Those of its upgrade line that can stand here, with itself. */
-  forms: PathUnit[];
-  onForm: (form: PathUnit) => void;
   /** Makes it the one that the others are measured from. */
   onFirst?: () => void;
-  /** Its level of veterancy. */
-  choice: ReactNode;
 }
 
 /** How a unit looks, and who it is. */
-function Side({ unit, forms, onForm, onFirst, choice }: SideProps) {
+function Who({ unit, onFirst }: WhoProps) {
   const { ref, unitClass, faction } = unit;
   return (
-    <div role="group" aria-label={ref.name} className={styles.side}>
+    <>
       <UnitPicture unit={unit} />
       <h3>{onFirst ? <button onClick={onFirst}>{ref.name}</button> : ref.name}</h3>
       <p>
@@ -145,10 +156,27 @@ function Side({ unit, forms, onForm, onFirst, choice }: SideProps) {
       )}
       <p>{stepAndEra(unit)}</p>
       {/* The form before the first of its line is another kind of unit. */}
-      {ref.key === unit.line.ref.key && unit.evolvesFrom && <p>Comes from the {unit.evolvesFrom.name}</p>}
-      <div className={styles.level}>{choice}</div>
+      {ref.key === unit.line.ref.key && unit.evolvesFrom && <p>Evolves from the {unit.evolvesFrom.name}</p>}
+    </>
+  );
+}
+
+interface ChoicesProps {
+  unit: PathUnit;
+  /** Those of its upgrade line that can stand here, with itself. */
+  forms: PathUnit[];
+  onForm: (form: PathUnit) => void;
+  /** Its level of veterancy. */
+  children: ReactNode;
+}
+
+/** What can be changed about a unit, and changes its numbers. */
+function Choices({ unit: { ref, line }, forms, onForm, children }: ChoicesProps) {
+  return (
+    <>
+      <div className={styles.level}>{children}</div>
       {forms.length > 1 && (
-        <ul aria-label={`Forms of the ${unit.line.ref.name}`} className={styles.forms}>
+        <ul aria-label={`Forms of the ${line.ref.name}`} className={styles.forms}>
           {forms.map((form) => (
             <li key={form.ref.key}>
               <button aria-pressed={form.ref.key === ref.key} onClick={() => onForm(form)}>
@@ -158,7 +186,7 @@ function Side({ unit, forms, onForm, onFirst, choice }: SideProps) {
           ))}
         </ul>
       )}
-    </div>
+    </>
   );
 }
 
@@ -167,6 +195,8 @@ interface NumbersProps {
   /** The numbers, a line each. */
   shown: Figure<PathUnit>[];
   sideOf: (unit: AtLevel) => ReactNode;
+  /** In a small window: what stands under the numbers of a unit. */
+  under?: (unit: AtLevel) => ReactNode;
   /** Of a critical hit, in percent of the highest Damage. */
   percent: number | null;
   /** What to know about the numbers, a paragraph each. */
@@ -174,12 +204,12 @@ interface NumbersProps {
 }
 
 /** Two units, and between them their numbers. */
-function Pair({ compared: [one, other], shown, sideOf, percent, children }: NumbersProps) {
+function Pair({ compared: [one, other], shown, sideOf, under, percent, children }: NumbersProps) {
   return (
     <div className={styles.duel}>
       {sideOf(one)}
       <div className={styles.middle}>
-        <table aria-label="Their numbers">
+        <table aria-label="Numbers">
           <thead className="heard">
             <tr>
               <th scope="col">{one.ref.name}</th>
@@ -197,19 +227,26 @@ function Pair({ compared: [one, other], shown, sideOf, percent, children }: Numb
             ))}
           </tbody>
         </table>
-        <div className={styles.notes}>{children}</div>
+        {!under && <div className={styles.notes}>{children}</div>}
       </div>
       {sideOf(other)}
+      {under && (
+        <>
+          {under(one)}
+          {under(other)}
+          <div className={styles.notes}>{children}</div>
+        </>
+      )}
     </div>
   );
 }
 
 /** Three or four, measured from the first. */
-function Several({ compared, shown, sideOf, percent, children }: NumbersProps) {
+function Several({ compared, shown, sideOf, under, percent, children }: NumbersProps) {
   return (
     <>
       <div className={styles.several}>
-        <table aria-label="Their numbers">
+        <table aria-label="Numbers">
           <thead>
             <tr>
               <td />
@@ -238,6 +275,16 @@ function Several({ compared, shown, sideOf, percent, children }: NumbersProps) {
               </tr>
             ))}
           </tbody>
+          {under && (
+            <tfoot>
+              <tr>
+                <td />
+                {compared.map((unit, place) => (
+                  <td key={place}>{under(unit)}</td>
+                ))}
+              </tr>
+            </tfoot>
+          )}
         </table>
       </div>
       <div className={styles.notes}>{children}</div>
@@ -291,7 +338,7 @@ function WhatTheyDo({ compared, classes, abilities }: Pick<UnitComparisonProps, 
   return (
     <section>
       <div className={styles.title}>
-        <h3>What they can do</h3>
+        <h3>Abilities</h3>
         {shared.length > 0 && (
           <div className={styles.shared}>
             {compared.length === 2 ? "Both" : "All"}: <AbilitySigns abilities={shared} />
@@ -305,7 +352,7 @@ function WhatTheyDo({ compared, classes, abilities }: Pick<UnitComparisonProps, 
             <section key={unit.ref.key}>
               {/* Of three units, two can have the same. */}
               <h4>{compared.length === 2 ? `Only the ${unit.ref.name}` : unit.ref.name}</h4>
-              {own.length === 0 && <p className="muted">{compared.length === 2 ? "Nothing" : "Nothing that the others cannot"}</p>}
+              {own.length === 0 && <p className="muted">None</p>}
               <WithStatusWords lines={own.flatMap(({ effects }) => effects)}>
                 <ul className={details.abilities}>
                   {own.map(({ ref, effects, never }) => {

@@ -51,7 +51,7 @@ class ItemFacts {
         from.addAll(ways.pairs(item.sources().stream().filter(source -> !isSaidByItsGear(source, item.sources())).toList(), List.of()));
         return Facts.builder().numbers(numbers(item)).below(rules.isEmpty() ? Html.NOTHING : Html.styled("p", "muted", Html.text(rules)))
                 .sayAll(true).onlyATale(true)
-                .parts(List.of(abilities.part("What it does", item.abilities(), "Hero"), Parts.part("Where it can come from", 0, Parts.pairs(from))))
+                .parts(List.of(abilities.part("Abilities", item.abilities(), "Hero"), Parts.part("Source", 0, Parts.pairs(from))))
                 .description(description(item)).build();
     }
 

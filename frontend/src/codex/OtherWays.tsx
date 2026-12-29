@@ -13,7 +13,7 @@ export function OtherWays({ winning: { paths, otherWays, sharedVictory, speeds }
   const normal = speeds.find(({ prices }) => prices === 1);
   return (
     <section>
-      <Heading id="other-ways">{capital(inWords(otherWays.length))} other ways</Heading>
+      <Heading id="other-ways">{capital(inWords(otherWays.length))} other victories</Heading>
       <div className={styles.cards}>
         {otherWays.map(({ key, name, text, atTheLastTurn }) => (
           <article key={key} className={styles.card}>
@@ -32,7 +32,7 @@ export function OtherWays({ winning: { paths, otherWays, sharedVictory, speeds }
                   ))}
                 </p>
                 <small>
-                  How the score is counted: <NotKnown />
+                  Formula of the score: <NotKnown />
                 </small>
               </>
             )}
@@ -40,10 +40,10 @@ export function OtherWays({ winning: { paths, otherWays, sharedVictory, speeds }
         ))}
       </div>
       <div className={styles.below}>
-        {!asksForInfluence && <p>There is no victory by Influence: none of these ways to win asks for it.</p>}
+        {!asksForInfluence && <p>There is no victory by Influence.</p>}
         {sharedVictory && (
           <p>
-            With a <ThingLink thing={sharedVictory} /> Treaty your partners win too, but not in these {inWords(otherWays.length)} ways.
+            With a <ThingLink thing={sharedVictory} /> Treaty your partners win too, except with these {inWords(otherWays.length)} victories.
           </p>
         )}
         {normal && (

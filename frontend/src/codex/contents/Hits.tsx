@@ -49,10 +49,10 @@ export function Hits({ hits: { answer, found, path, hasFailed, isOld }, question
       ),
       wraps: 200,
     },
-    { id: "kind", title: "What it is", place: "text", wraps: 180, cell: (row) => <WhatItIs found={row} /> },
+    { id: "kind", title: "Kind", place: "text", wraps: 180, cell: (row) => <WhatItIs found={row} /> },
     {
       id: "line",
-      title: "What it says",
+      title: "Text",
       place: "text",
       wraps: 260,
       cell: ({ line, from }) => (
@@ -73,8 +73,8 @@ export function Hits({ hits: { answer, found, path, hasFailed, isOld }, question
 
 const nothingFound = (q: string, list?: string) =>
   list
-    ? `Nothing in ${list} is called “${q}”, and nothing says it.`
-    : `Nothing in the game is called “${q}”, and nothing says it. Try a shorter word.`;
+    ? `Nothing found for “${q}” in ${list}.`
+    : `Nothing found for “${q}”. Try a shorter word.`;
 
 const WhatItIs = ({ found: { kind, faction, place, points } }: { found: Found }) => (
   <>
@@ -86,7 +86,7 @@ const WhatItIs = ({ found: { kind, faction, place, points } }: { found: Found })
       </div>
     )}
     {place && <div className="muted">{nameOfPlace(place)}</div>}
-    {points !== undefined && <div className="muted">{`${points}`.replace("-", "−")} points in a faction of your own</div>}
+    {points !== undefined && <div className="muted">{`${points}`.replace("-", "−")} points in a custom faction</div>}
   </>
 );
 
@@ -115,7 +115,7 @@ function Rest({ answer: { all, hits }, pages, onAll }: RestProps) {
   if (hits.length < most) return <button onClick={onAll}>Show {Math.min(all, most) - hits.length} more</button>;
   return (
     <p className="muted">
-      These are the best {most + pages} of {all + pages}. With a kind or another word there are fewer.
+      The best {most + pages} of {all + pages}. A kind or another word narrows it down.
     </p>
   );
 }

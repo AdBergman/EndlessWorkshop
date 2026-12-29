@@ -9,6 +9,8 @@ import ewshop.core.PageHead;
 import ewshop.core.Ref;
 import ewshop.core.quest.Quest;
 import ewshop.core.search.Search;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -42,7 +44,7 @@ class MissingPages {
             case HIDDEN -> page("Page gone", heading, SearchResult.version(game) + ", hides it, and we know no way to get it.", others);
             case IN_A_QUEST -> page("Page gone", heading, thisOne + " belongs to a quest"
                     + goal.flatMap(this::factionOf).map(faction -> " of the " + faction.name()).orElse("") + ".", button(goal, "Open the quest \"%s\""), others);
-            case IN_FORTRESSES -> page("Page gone", heading, thisOne + " is an enemy in Fortresses.", button(goal, "What a %s is"), others);
+            case IN_FORTRESSES -> page("Page gone", heading, thisOne + " is an enemy in Fortresses.", button(goal, "Open \"%s\""), others);
             case STILL_IN_THE_GAME -> page("Page gone", heading, "The name is still in " + SearchResult.version(game) + ".", others);
         };
     }
@@ -56,10 +58,14 @@ class MissingPages {
         return goal.map(thing -> Html.button(addresses.of(thing), words.formatted(thing.name()))).orElse(Html.NOTHING);
     }
 
-    /** @param name what the address seems to be about. It stands in the search only if that finds something */
+    /** @param name what the address seems to be about. A button searches for it, if that finds something */
     PageHead neverThere(Optional<String> name) {
-        String known = name.filter(words -> search.find(words, Set.of(), 0, 1).all() > 0).orElse("");
-        return page("Page not found", "There is no page here", "The address may have a slip in it.", Html.search(known), toAll(Section.CODEX));
+        Html known = name.filter(words -> search.find(words, Set.of(), 0, 1).all() > 0).map(MissingPages::searchFor).orElse(Html.NOTHING);
+        return page("Page not found", "Page not found", "Check the address, or search.", known, toAll(Section.CODEX));
+    }
+
+    private static Html searchFor(String words) {
+        return Html.button(Section.CODEX.address + "?q=" + URLEncoder.encode(words, StandardCharsets.UTF_8), "Search for \"" + words + "\"");
     }
 
     private static Html toAll(Section section) {

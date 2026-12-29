@@ -56,7 +56,7 @@ class HeroFacts {
                         Parts.part("Traits", own.size(), Parts.rows(own.stream()
                                 .map(trait -> Parts.row(link(trait.ref()), "", words.whatItDoes(trait.ref(), trait.effects(), List.of()))).toList())),
                         abilities.part("Abilities", hero.abilities(), "Hero"),
-                        Parts.part("How to get this Hero", 0, Parts.pairs(waysTo(hero)))))
+                        Parts.part("Source", 0, Parts.pairs(waysTo(hero)))))
                 .description(description(hero, councilor, own)).build();
     }
 
@@ -125,7 +125,7 @@ class HeroFacts {
         List<Ref> learners = heroes.heroes().stream().filter(hero -> trees.stream().map(SkillTree::ref).anyMatch(hero.trees()::contains)).map(Hero::ref)
                 .toList();
         return Facts.builder().below(Html.styled("p", "muted", Html.text(line)))
-                .parts(List.of(Parts.part("Which Heroes can learn it", learners.size(), Html.tag("p", names.inOneLine(learners))))).build();
+                .parts(List.of(Parts.part("Heroes", learners.size(), Html.tag("p", names.inOneLine(learners))))).build();
     }
 
     /** The trees for one class of one faction all have the same name. */

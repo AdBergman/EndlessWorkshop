@@ -21,21 +21,21 @@ export function Paths({ winning }: { winning: WinningAnswer }) {
   return (
     <section>
       <Heading id="paths">
-        {capital(inWords(paths.length))} paths{reckoning && `, from ${reckoning.event.replace(/^The /, "the ")} on`}
+        {capital(inWords(paths.length))} victory paths
       </Heading>
       <dl className={styles.facts}>
-        <dt>When</dt>
+        <dt>Start</dt>
         <dd>{reckoning ? <Reckoning {...winning} reckoning={reckoning} /> : <NotKnown />}</dd>
-        <dt>To win</dt>
+        <dt>Victory</dt>
         <dd>
-          Do what the path asks for, and hold it for {turnsToHold ? `${turnsToHold} turns` : <NotKnown />} at Normal speed.{" "}
+          Reach the goals of the path and hold them for {turnsToHold ? `${turnsToHold} turns` : <NotKnown />} at Normal speed.{" "}
           <PlaceLink id="speed">Other speeds</PlaceLink>
           <br />
-          The game's texts disagree whether a path wants all of it or only one thing. The window where you choose says all, so plan for both.
+          The game's texts disagree whether a path needs all its goals or only one. The window where you choose says all, so plan for all.
         </dd>
-        <dt>Another path</dt>
+        <dt>Change of path</dt>
         <dd>
-          You can change your path later, after a wait (how long: <NotKnown />). What it gives lasts only while you follow it.
+          Possible later, after a wait (length: <NotKnown />). The effects of a path last only while you follow it.
         </dd>
         {reckoning && (
           <>
@@ -60,7 +60,7 @@ function Reckoning({ reckoning: { event, tidefall }, maps }: { reckoning: NonNul
   const turns = turnsOfTidefall(maps, tidefall);
   return (
     <>
-      The event {event} asks you to choose. It comes after the {ordinal(tidefall)} Tidefall:{" "}
+      {event}: the event where you choose a path. It comes after the {ordinal(tidefall)} Tidefall:{" "}
       {turns ? `turn ${turnsInWords(turns)} at Normal speed, sometimes later` : <NotKnown />}.
     </>
   );
@@ -85,11 +85,11 @@ function Path({ path: { ref, text, conditions, gives, fromQuests }, map }: { pat
           <GameText text={text} />
         </p>
       )}
-      <p className="kicker">The path asks for:</p>
+      <p className="kicker">Goals</p>
       {conditions.map((condition) => (
         <Condition key={condition.ref.key} condition={condition} map={map} />
       ))}
-      <p className="kicker">The path gives</p>
+      <p className="kicker">Effect</p>
       {gives.map(({ ref, effects, opens }) => (
         <div key={ref.key} className={styles.gives}>
           <ThingLink thing={ref} />
@@ -122,9 +122,9 @@ function FromQuests({ traits }: { traits: QuestTrait[] }) {
 
 const and = new Intl.ListFormat("en-GB");
 
-/** "the Order of Zelevas and factions of your own". Empty: whoever plays. */
+/** "the Order of Zelevas and custom factions". Empty: whoever plays. */
 const factionsOf = ({ factions, customFaction }: QuestTrait) =>
-  factions ? and.format([...factions.map(({ name }) => `the ${name}`), ...(customFaction ? ["factions of your own"] : [])]) : "";
+  factions ? and.format([...factions.map(({ name }) => `the ${name}`), ...(customFaction ? ["custom factions"] : [])]) : "";
 
 const kinds: Partial<Record<Ref["kind"], string>> = { district: "District", unit: "Unit" };
 
