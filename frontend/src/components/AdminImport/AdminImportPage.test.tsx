@@ -3,7 +3,6 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { HelmetProvider } from "react-helmet-async";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { apiClient } from "@/api/apiClient";
 import AdminImportPage from "./AdminImportPage";
@@ -213,13 +212,11 @@ function dropFilesByTitle(title: RegExp, files: File[]) {
 
 function renderAdminImportPage(initialEntry = "/admin/import?admin=1") {
     return render(
-        <HelmetProvider>
-            <MemoryRouter initialEntries={[initialEntry]}>
-                <Routes>
-                    <Route path="/admin/import" element={<AdminImportPage />} />
-                </Routes>
-            </MemoryRouter>
-        </HelmetProvider>
+        <MemoryRouter initialEntries={[initialEntry]}>
+            <Routes>
+                <Route path="/admin/import" element={<AdminImportPage />} />
+            </Routes>
+        </MemoryRouter>
     );
 }
 
