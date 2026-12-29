@@ -21,7 +21,9 @@ export function Levels({ district, faction }: { district: District; faction?: Ma
         <Change line={{ of, amount: amount * number, text: [] }} />
       </div>
     ));
-  const more = district.building.effects.filter((line) => !isTakenAway(line, faction)).flatMap(({ atHigherLevels }) => (atHigherLevels ? [atHigherLevels] : []));
+  const more = district.building.effects
+    .filter((line) => !isTakenAway(line, faction))
+    .flatMap(({ atHigherLevels }) => (atHigherLevels ? [atHigherLevels] : []));
   const rows: [string, ReactNode][] = levels.map((level) => [
     `Level ${level.number}`,
     <>

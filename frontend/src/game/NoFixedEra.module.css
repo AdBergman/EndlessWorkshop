@@ -1,0 +1,12 @@
+/* Two short lines, so the column stays as narrow as its numbers allow. */
+.words {
+  display: inline-block;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+@media (min-width: 851px) {
+  .words {
+    width: min-content;
+  }
+}

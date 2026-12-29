@@ -79,7 +79,8 @@ final class DistrictTraits {
     /** What the pages say of each trait, by its path. */
     private final Map<String, Said> said;
 
-    DistrictTraits(Export export, Factions factions, Catalogue catalogue, EffectReader effects, TraitReader traits, DistrictIndex index, Things things) {
+    DistrictTraits(Export export, Factions factions, Catalogue catalogue, EffectReader effects, TraitReader traits, DistrictIndex index,
+                   Things things) {
         this.factions = factions;
         this.catalogue = catalogue;
         this.effects = effects;
@@ -102,13 +103,16 @@ final class DistrictTraits {
     District addTo(String path, District district) {
         Building building = district.building();
         List<Ref> who = building.onlyFor().isEmpty() ? factions.major().stream().map(catalogue::withKey).toList() : building.onlyFor();
-        List<Line> lines = building.effects().stream()
-                .map(line -> line.withNotFor(Optional.of(who.stream().filter(faction -> traitsOf(faction).anyMatch(trait -> takesAway(trait, path, line)))
-                        .toList()).filter(not(List::isEmpty)))).toList();
+        List<Line> lines = building.effects().stream().map(line -> line.withNotFor(notFor(line, path, who))).toList();
         return district.withBuilding(building.toBuilder().effects(lines).build())
                 .withTraits(who.stream().map(faction -> withTraits(faction, path, district))
                         .filter(traits -> !traits.lines().isEmpty() || !traits.general().isEmpty())
                         .sorted(comparing((WithTraits traits) -> traits.lines().isEmpty()).thenComparing(WithTraits::faction, Ref.BY_NAME)).toList());
+    }
+
+    private Optional<List<Ref>> notFor(Line line, String path, List<Ref> factions) {
+        return Optional.of(factions.stream().filter(faction -> traitsOf(faction).anyMatch(trait -> takesAway(trait, path, line))).toList())
+                .filter(not(List::isEmpty));
     }
 
     private Stream<String> traitsOf(Ref faction) {
@@ -126,9 +130,9 @@ final class DistrictTraits {
             own.addAll(underItsName);
             for (Change change : changes.getOrDefault(trait, List.of())) {
                 if (isItsOwn(change.tag, path)) {
-                    own.addAll(linesOf(change).filter(line -> !LineComparison.isSaid(line, underItsName)).map(line -> asTheTraitSaysIt(trait, line)).toList());
+                    linesOf(change).filter(line -> !LineComparison.isSaid(line, underItsName)).map(line -> asTheTraitSaysIt(trait, line)).forEach(own::add);
                 } else if (index.levelsWith(change.tag, path).anyMatch(level -> level == 1 || reaches(faction, level, district))) {
-                    general.addAll(linesOf(change).map(line -> asTheTraitSaysIt(trait, line)).toList());
+                    linesOf(change).map(line -> asTheTraitSaysIt(trait, line)).forEach(general::add);
                 }
             }
         });

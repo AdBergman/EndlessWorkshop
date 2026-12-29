@@ -5,6 +5,7 @@ import { Costs } from "@/game/Costs";
 import { GrowingPrice } from "@/game/GrowingPrice";
 import { nameOfYield } from "@/game/helpsWith";
 import type { Named } from "@/game/named";
+import { NoFixedEra } from "@/game/NoFixedEra";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import { firstPrice, firstPriceInWords } from "@/game/price";
 import type { Cost, MajorFaction, YieldKind } from "@/game/types";
@@ -137,8 +138,14 @@ function columnsOf({ factions, player, helps, plan, onOpen }: ColumnNeeds) {
     sortValue: ({ entry }) => entry && eraOf(entry, faction),
     cell: ({ entry }) => {
       const first = entry && eraOf(entry, faction);
-      if (!first) return entry && <span className={`muted ${styles.onlyWide}`}>None</span>;
-      return first;
+      if (first) return first;
+      return (
+        entry && (
+          <span className={styles.onlyWide}>
+            <NoFixedEra />
+          </span>
+        )
+      );
     },
   };
   const limit: Column<Row> = {

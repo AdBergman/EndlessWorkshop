@@ -110,7 +110,8 @@ final class BuildingReader {
     }
 
     private Line line(EffectLine line) {
-        return new Line(line.text(), line.under(), districts.namedIn(line), line.change(), Optional.empty(), UnknownForEachLevel.atHigherLevels(line));
+        return new Line(line.text(), line.under(), districts.namedIn(line), line.change(), Optional.empty(),
+                UnknownForEachLevel.atHigherLevels(line));
     }
 
     private static Stream<Yield.Kind> savedBy(EffectLine line) {
