@@ -40,9 +40,15 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
     box.current?.focus();
   }, []);
 
+  const leave = () => {
+    dialog.current?.close();
+    // The browser gives the keyboard back to the button of the search, but it goes on at what was found.
+    (document.activeElement as HTMLElement | null)?.blur();
+  };
+
   const open = (one: Found | undefined, q: string) => {
     if (!one) return;
-    dialog.current?.close();
+    leave();
     navigate(one.address, { state: stepTo(one, q) });
   };
 
@@ -57,7 +63,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
     );
 
   /** With Ctrl or Cmd the page opens in another tab, and the list stays for the next one. */
-  const closeUnlessBeside = (event: MouseEvent) => event.ctrlKey || event.metaKey || dialog.current?.close();
+  const closeUnlessBeside = (event: MouseEvent) => event.ctrlKey || event.metaKey || leave();
 
   const choose = (row: number) => {
     const next = (row + rows.length) % rows.length;

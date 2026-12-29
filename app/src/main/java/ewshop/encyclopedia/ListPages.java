@@ -64,7 +64,7 @@ class ListPages {
         List<Thing> things = thingsIn(listing);
         Map<String, List<Thing>> byLetter = things.stream().collect(groupingBy(ListPages::letterOf, TreeMap::new, toList()));
         String title = listing.title + " from A to Z";
-        Html letters = Html.styled("nav", "letters", byLetter.keySet().stream().map(letter -> Html.link("#" + placeOf(letter), letter)).toArray(Html[]::new));
+        Html letters = Html.navigation("letters", "Letters", byLetter.keySet().stream().map(letter -> Html.link("#" + placeOf(letter), letter)).toArray(Html[]::new));
         Html names = Html.all(byLetter.entrySet().stream().map(letter -> Html.place("section", placeOf(letter.getKey()),
                 Html.tag("h2", Html.text(letter.getKey())), Html.styled("ul", "names", Html.all(letter.getValue().stream().map(this::name).toList())))).toList());
         Html content = Html.all(Html.tag("header", Html.styled("p", "kicker", Html.link(Addresses.ENCYCLOPEDIA, "Encyclopedia")),

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import styles from "./Hint.module.css";
 
@@ -11,6 +11,8 @@ export function Hint({ content, children }: { content: ReactNode; children: Reac
   // Nothing outside an open dialog is seen above it.
   const [layer, setLayer] = useState<Element>(document.body);
   const timer = useRef<number>(undefined);
+  const around = useRef<HTMLSpanElement>(null);
+  const id = useId();
 
   const show = (target: Element) => {
     window.clearTimeout(timer.current);
@@ -27,6 +29,9 @@ export function Hint({ content, children }: { content: ReactNode; children: Reac
   useEffect(() => () => window.clearTimeout(timer.current), []);
   useEffect(() => {
     if (!place) return;
+    // A screen reader says it after the name of what the keyboard is on.
+    const target = around.current?.querySelector("a, button, [tabindex]");
+    target?.setAttribute("aria-describedby", id);
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       // One press closes one thing: a dialog or a panel under it stays.
@@ -37,13 +42,15 @@ export function Hint({ content, children }: { content: ReactNode; children: Reac
     window.addEventListener("scroll", hide, true);
     window.addEventListener("keydown", onKey, true);
     return () => {
+      target?.removeAttribute("aria-describedby");
       window.removeEventListener("scroll", hide, true);
       window.removeEventListener("keydown", onKey, true);
     };
-  }, [place]);
+  }, [place, id]);
 
   return (
     <span
+      ref={around}
       // A finger opens the link at once; there is no resting on it.
       onPointerEnter={(event) => event.pointerType !== "touch" && show(event.currentTarget)}
       onPointerLeave={hide}
@@ -54,7 +61,7 @@ export function Hint({ content, children }: { content: ReactNode; children: Reac
       {children}
       {place &&
         createPortal(
-          <div role="tooltip" className={`page ${styles.hint}`} style={place}>
+          <div id={id} role="tooltip" className={`page ${styles.hint}`} style={place}>
             {content}
           </div>,
           layer,

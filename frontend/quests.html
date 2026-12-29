@@ -23,24 +23,6 @@
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
-    <script>
-        const isPhone = window.innerWidth <= 768;
-        const metaViewport = document.querySelector('meta[name="viewport"]');
-
-        if (metaViewport) {
-            if (isPhone) {
-                metaViewport.setAttribute(
-                    'content',
-                    'width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes'
-                );
-            } else {
-                metaViewport.setAttribute(
-                    'content',
-                    'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'
-                );
-            }
-        }
-    </script>
     <title>Quests, all choices and rewards | Endless Legend 2</title>
     <script type="module" src="./src/index.tsx"></script>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ddf9aa99d6af4a199aceb33b44806912"}'></script>

@@ -160,7 +160,7 @@ function AgainstTheComputer({ computer }: Pick<Fight, "computer">) {
   if (growing.length === 0) return null;
   return (
     <Part title="Against the computer" isFolded={onPhone}>
-      <table>
+      <table aria-label="Against the computer">
         <thead>
           <tr>
             <th scope="col">Difficulty</th>

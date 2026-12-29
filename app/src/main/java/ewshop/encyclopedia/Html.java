@@ -35,6 +35,11 @@ record Html(String code) {
         return new Html("<" + name + " class=\"" + escaped(style) + "\">" + all(inside).code + "</" + name + ">");
     }
 
+    /** @param label what a screen reader calls these links */
+    static Html navigation(String style, String label, Html... inside) {
+        return new Html("<nav class=\"" + escaped(style) + "\" aria-label=\"" + escaped(label) + "\">" + all(inside).code + "</nav>");
+    }
+
     static Html link(String address, String words) {
         return new Html("<a href=\"" + escaped(address) + "\">" + escaped(words) + "</a>");
     }
