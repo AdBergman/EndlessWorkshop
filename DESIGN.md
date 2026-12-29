@@ -115,6 +115,8 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
 - **Message:** a button that was pressed shows what it did, and a second press takes it back. Only what nobody would see otherwise, such as
   a row that is gone, has a small message with Undo at the right end of the table's head. It goes after 8 seconds, but not while the
   pointer or the keyboard is on it. Ctrl+Z works all the same.
+- **Links:** a name that leads somewhere has a quiet line in its own colour, on every page: many of them stand together. Only what does something
+  for the whole page ("Copy the table") has an orange one. No page sets this itself; `theme.css` does.
 - **Title line:** title, count, subpages as the same small buttons, "Filters", then switches for the whole table; quiet text links at
   the right for keys, copy and CSV.
   A title beside subpages has one width everywhere (`TitleLine`), so their buttons stand still from page to page. A faction that cuts the list
