@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
@@ -259,6 +259,21 @@ describe("an entry of the Codex", () => {
     await openAt(entryOf(thingAskedFor.ref));
     await screen.findByRole("heading", { level: 1 });
     expect(under(/^What depends on it/)).toHaveTextContent("If the target has the status Dazzled, badlyUnkind Word");
+  });
+
+  it("has at the right of a wide window what else has to do with it, which stands before its tale in a small one", async () => {
+    has({ ...thingAskedFor, lore: [{ text: "Nobody lit it twice." }] });
+    const order = async () => {
+      forgetAll();
+      await openAt(entryOf(thingAskedFor.ref));
+      const words = (await screen.findByRole("article")).textContent;
+      return ["What depends on it", "Together with others", "Nobody lit it twice.", thingAskedFor.ref.key].toSorted((one, other) => words.indexOf(one) - words.indexOf(other));
+    };
+    expect(await order()).toEqual(["What depends on it", "Together with others", "Nobody lit it twice.", thingAskedFor.ref.key]);
+    cleanup();
+
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("min-width"), addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+    expect(await order()).toEqual(["Nobody lit it twice.", "What depends on it", "Together with others", thingAskedFor.ref.key]);
   });
 
   it("says of a trait which quests ask for it, and what it keeps away", async () => {
