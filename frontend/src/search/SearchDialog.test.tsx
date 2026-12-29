@@ -103,7 +103,7 @@ describe("the search over all sections", () => {
     expect(names()).toEqual(backendAnswer.hits.map((hit) => hit.ref.name));
     const row = (name: string) => screen.getAllByRole("option")[names().indexOf(name)];
     const lighthouse = row("Lighthouse");
-    expect(lighthouse).toHaveTextContent("LighthouseLantern GuildTorchbearer; GlowUnit");
+    expect(lighthouse).toHaveTextContent("LighthouseLantern GuildTorchbearer; GlowUnlocked by Oil Level, step 2Unit");
     expect(lighthouse).toHaveAttribute("href", "/units?open=Unit_Lighthouse");
     expect(row("Ground Lens")).toHaveTextContent("Light ×2 for each LampTechnology");
     expect(row("First Light")).toHaveAttribute("href", "/codex?view=winning#deed-Deed_First");

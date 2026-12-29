@@ -192,8 +192,8 @@ class SearchTest {
     void aHigherLevelLeadsToItsDistrictAndStandsThereOnce() {
         add(Kind.DISTRICT, "Lantern Works");
         Ref works = things.getFirst().ref();
-        districts.add(new District(Building.builder().ref(works).onlyFor(List.of()).build(), Optional.empty(), List.of(), List.of(), List.of(), List.of(
-                new Level(2, "Grand Lantern Works", List.of(), List.of()), new Level(3, null, List.of(), List.of())), List.of()));
+        districts.add(new District(Building.builder().ref(works).onlyFor(List.of()).sources(List.of()).build(), Optional.empty(), List.of(), List.of(), List.of(), List.of(
+                new Level(2, "Grand Lantern Works", List.of(), List.of()), new Level(3, null, List.of(), List.of())), Optional.empty(), List.of()));
 
         assertThat(hits("grand lantern")).extracting(Search.Hit::ref)
                 .containsExactly(new Ref(Kind.DISTRICT, works.key(), "Grand Lantern Works"));
@@ -207,7 +207,8 @@ class SearchTest {
         add(Kind.UNIT, "Spark", LANTERNS);
         add(Kind.UNIT, "Heron", REEDS);
         Ref spark = things.getFirst().ref();
-        units.add(Unit.builder().ref(spark).unitClass(new Ref(Kind.UNIT_CLASS, "Class_Torch", "Torchbearer")).era(Optional.empty()).abilities(List.of()).build());
+        units.add(Unit.builder().ref(spark).unitClass(new Ref(Kind.UNIT_CLASS, "Class_Torch", "Torchbearer")).era(Optional.empty()).abilities(List.of())
+                .sources(List.of()).build());
 
         assertThat(namesFor("lantern torchbearers")).containsExactly("Spark");
         assertThat(namesFor("reed torchbearers")).isEmpty();
@@ -264,7 +265,8 @@ class SearchTest {
         add(Kind.UNIT, "Heron", "It waits in the shallow water.");
         var infantry = new Ref(Kind.UNIT_CLASS, "Class_Infantry", "Heavy Infantry");
         List<Ref> abilities = Stream.of("Infantry", "Long Beak II", "Patience").map(name -> new Ref(Kind.ABILITY, "Ability_" + name, name)).toList();
-        units.add(Unit.builder().ref(things.getFirst().ref()).unitClass(infantry).era(Optional.of(3)).abilities(abilities).build());
+        units.add(Unit.builder().ref(things.getFirst().ref()).unitClass(infantry).era(Optional.of(3)).abilities(abilities)
+                .sources(List.of()).build());
 
         assertThat(found("heron")).containsExactly("Heron: Heavy Infantry; Era 3; Long Beak II, Patience");
         assertThat(found("shallow")).containsExactly("Heron: It waits in the shallow water.");
@@ -295,7 +297,7 @@ class SearchTest {
         add(Kind.IMPROVEMENT, "Lamp Shop");
         technologies.add(technology(0).onlyFor(List.of(LANTERNS, REEDS)).build());
         technologies.add(technology(1).build());
-        improvements.add(Building.builder().ref(things.get(2).ref()).onlyFor(List.of(REEDS)).build());
+        improvements.add(Building.builder().ref(things.get(2).ref()).onlyFor(List.of(REEDS)).sources(List.of()).build());
 
         assertThat(hits("lamp")).extracting(Search.Hit::onlyFor)
                 .containsExactly(Optional.of(List.of(LANTERNS, REEDS)), Optional.empty(), Optional.of(List.of(REEDS)));

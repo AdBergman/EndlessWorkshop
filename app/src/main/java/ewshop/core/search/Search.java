@@ -12,6 +12,7 @@ import ewshop.core.Cities;
 import ewshop.core.GameData;
 import ewshop.core.Kind;
 import ewshop.core.Ref;
+import ewshop.core.Source;
 import ewshop.core.Technology;
 import ewshop.core.Thing;
 import ewshop.core.Things;
@@ -50,10 +51,12 @@ public final class Search {
      * @param on     who can have the status. Two can have the same name, one for an army and one for a unit in a battle
      * @param line   the words that match, or if the name matches, the first thing the game says about it; empty when it says nothing
      * @param from   what brings the status, by kind, the most first; empty when the file does not say
+     * @param sources of a unit or a building: the ways to get it; empty where there is none to tell
      * @param byKey  neither its name nor its words have what was typed, only its key has it
      */
     public record Hit(Ref ref, Optional<Ref> faction, Optional<List<Ref>> onlyFor, Optional<Integer> points, Optional<Place> place,
-                      Optional<Status.On> on, boolean inBattle, Optional<String> line, Optional<List<From>> from, boolean byKey) {}
+                      Optional<Status.On> on, boolean inBattle, Optional<String> line, Optional<List<From>> from,
+                      Optional<List<Source>> sources, boolean byKey) {}
 
     /** @param name only where it is a single one */
     public record From(Kind kind, int count, Optional<String> name) {}
@@ -84,6 +87,7 @@ public final class Search {
     private final Set<String> knownWords;
     private final Keys keys;
     private final Map<String, List<Ref>> onlyFor;
+    private final Map<String, List<Source>> sources;
     private final Map<Ref, Integer> points;
     private final Map<Ref, Ref> sameAction;
     private final Map<Ref, Status> statuses;
@@ -99,6 +103,9 @@ public final class Search {
            Function<Ref, List<Ref>> broughtBy) {
         onlyFor = Stream.concat(technologies.stream().map(one -> Map.entry(one.ref().key(), one.onlyFor())),
                 cities.buildings().stream().map(one -> Map.entry(one.ref().key(), one.onlyFor()))).filter(one -> !one.getValue().isEmpty())
+                .collect(toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+        sources = Stream.concat(units.stream().map(one -> Map.entry(one.ref().key(), one.sources())),
+                cities.buildings().stream().map(one -> Map.entry(one.ref().key(), one.sources()))).filter(one -> !one.getValue().isEmpty())
                 .collect(toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
         points = codex.points();
         sameAction = codex.sameAction();
@@ -209,6 +216,7 @@ public final class Search {
         return new Hit(entry.ref(), entry.faction(), Optional.ofNullable(onlyFor.get(entry.ref().key())),
                 Optional.ofNullable(points.get(entry.ref())), entry.place(), status.map(Status::on), status.filter(Status::inBattle).isPresent(),
                 match.line().map(Entry.Line::text),
-                Optional.ofNullable(causes.get(entry.ref())).filter(from -> !from.isEmpty()), match.fit() == Fit.KEY);
+                Optional.ofNullable(causes.get(entry.ref())).filter(from -> !from.isEmpty()),
+                Optional.ofNullable(sources.get(entry.ref().key())), match.fit() == Fit.KEY);
     }
 }
