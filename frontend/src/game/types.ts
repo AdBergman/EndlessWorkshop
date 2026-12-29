@@ -287,6 +287,8 @@ export interface Source {
   sometimes: boolean;
   /** It gives one of several things, so perhaps another. Say "can give", never "gives". */
   oneOfSeveral?: true;
+  /** So many things there are of which it gives one. Absent: the file does not say it. */
+  oneOf?: number;
   /** Only for these factions of the game. Empty: for all of them. Factions that players make are not counted. */
   onlyFor: Ref[];
 }

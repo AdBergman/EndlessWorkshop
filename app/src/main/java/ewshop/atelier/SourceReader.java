@@ -209,7 +209,7 @@ final class SourceReader {
         Map<String, List<String>> choices = IntStream.range(0, routes.size()).filter(index -> routes.get(index).choice != null).boxed()
                 .collect(groupingBy(index -> places.getOrDefault(list + "[" + index + "].key", ""), mapping(index -> routes.get(index).choice, toList())));
         return IntStream.range(0, routes.size()).filter(index -> routes.get(index).isForAFactionOfTheGame() && !routes.get(index).isLoot())
-                .mapToObj(index -> source(routes.get(index), list + "[" + index + "]", places, choices))
+                .mapToObj(index -> source(path, routes.get(index), list + "[" + index + "]", places, choices))
                 .filter(SourceReader::saysSomething).distinct().toList();
     }
 
@@ -237,15 +237,20 @@ final class SourceReader {
     }
 
     /** @param choices the answers that bring the thing, by the path of their quest */
-    private Source source(Route route, String place, Map<String, String> links, Map<String, List<String>> choices) {
+    private Source source(String thing, Route route, String place, Map<String, String> links, Map<String, List<String>> choices) {
         String named = links.get(place + ".key");
         boolean isSkill = route.kind.equals("ability") && skills.containsKey(named);
         String key = isSkill ? skills.get(named) : named;
         Optional<Ref> from = Stream.of(key, links.get(place + ".pathMapper")).flatMap(path -> catalogue.at(path).stream()).findFirst();
         return new Source(isSkill ? Way.HERO_SKILL : way(route), from, from.isPresent() ? Optional.empty() : Optional.ofNullable(key).map(names::get),
                 Optional.ofNullable(route.opens).map(word -> Json.word(Opens.values(), word)),
-                era(route.era), Optional.ofNullable(route.step), answer(named, route.choice, choices), route.drawn != null, route.oneOf != null && route.oneOf,
+                era(route.era), Optional.ofNullable(route.step), answer(named, route.choice, choices), route.drawn != null,
+                Boolean.TRUE.equals(route.oneOf), Boolean.TRUE.equals(route.oneOf) ? oneOf(named, thing) : Optional.empty(),
                 route.factions == null ? List.of() : factions.onlyFor(route.factions));
+    }
+
+    private Optional<Integer> oneOf(@Nullable String quest, String thing) {
+        return quests.find(quest).flatMap(found -> catalogue.at(thing).flatMap(ref -> found.oneOf(ref.key())));
     }
 
     private static Way way(Route route) {

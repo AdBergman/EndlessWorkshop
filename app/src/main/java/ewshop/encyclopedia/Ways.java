@@ -57,7 +57,7 @@ record Ways(Names names, ForWhom forWhom) {
     private String note(Source source, List<Ref> owners) {
         return Stream.of(source.answer().map(answer -> "if you answer " + answer), source.step().map(step -> "step " + step),
                         source.era().map(era -> "Era " + era), source.opens().filter(opens -> opens == Opens.RESEARCH).map(_ -> "lets you research it"),
-                        Optional.of("one of several").filter(_ -> source.oneOfSeveral()),
+                        Optional.of(source.oneOf().map(many -> "one of " + many).orElse("one of several")).filter(_ -> source.oneOfSeveral()),
                         forWhom.among(owners).words(source.onlyFor()),
                         Optional.of("not in every version of it").filter(_ -> source.sometimes()))
                 .flatMap(Optional::stream).collect(joining(", "));
