@@ -21,7 +21,7 @@ export function showPlace(id: string): boolean {
  * @param row that the address opens in a list, which is a place too
  */
 export function usePlaceOfAddress(isThere: boolean, row?: string | null): void {
-  const { pathname, hash, key, state } = useLocation();
+  const { pathname, search, hash, key, state } = useLocation();
   const { stays = false, staysInList = false } = (state ?? {}) as { stays?: true; staysInList?: boolean };
   // The address that a window was opened with counts as a step back too, and is called "default".
   const isBack = useNavigationType() === "POP";
@@ -30,6 +30,8 @@ export function usePlaceOfAddress(isThere: boolean, row?: string | null): void {
   const shown = useRef("");
 
   const place = row || hash.slice(1);
+  // What is explained at the foot of a page goes there by itself.
+  const isExplained = new URLSearchParams(search).has("explain");
 
   useEffect(() => {
     if (place && !isThere) {
@@ -39,14 +41,14 @@ export function usePlaceOfAddress(isThere: boolean, row?: string | null): void {
     // A change of a filter alone moves nothing.
     if (shown.current === `${pathname}#${place}`) return;
     shown.current = `${pathname}#${place}`;
-    if (stays) return;
+    if (stays || isExplained) return;
     // Going back, the browser finds the old place by itself, unless the page had to be loaded first.
     if (isBack && !waited.current && !isFirst) return;
     if (place && showPlace(place)) return;
     if (isBack) return;
     document.documentElement.scrollTop = 0;
     if (!staysInList) document.getElementById(titleId)?.focus({ preventScroll: true });
-  }, [isThere, pathname, place, stays, staysInList, isBack, isFirst]);
+  }, [isThere, pathname, place, isExplained, stays, staysInList, isBack, isFirst]);
 }
 
 /** The part a reader has reached. */
