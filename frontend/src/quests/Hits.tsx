@@ -58,7 +58,7 @@ function Found({ name, isOfTab, found, hits, showAll, children }: FoundProps) {
   const before = useRef(0);
   const rows = () => section.current?.querySelectorAll<HTMLElement>("[data-opens]") ?? [];
   useEffect(() => {
-    if (before.current > 0) rows()[before.current]?.focus({ preventScroll: true });
+    if (before.current > 0 && document.activeElement === document.body) rows()[before.current]?.focus({ preventScroll: true });
     before.current = 0;
   }, [hits.length]);
   if (found === 0) return null;
