@@ -4,6 +4,7 @@ import { ThingLink } from "@/game/ThingLink";
 import type { ApprovalAction, ApprovalFromTrait, ApprovalPrice } from "@/game/types";
 import { anyOf, turns } from "@/game/words";
 import { RowLines } from "../RowLines";
+import { turnsOfGains } from "./words";
 import styles from "./Approval.module.css";
 
 /** "from 50 Dust". The icon stands for the name, which is only heard. */
@@ -16,10 +17,10 @@ const Price = ({ price: { amount, rises, currency } }: { price: ApprovalPrice })
   </span>
 );
 
-/** What an action gives. "Pious Stance: +5 Approval per Called Population, 5 turns": a line with a stance before it holds only there. */
-export const GainsOfAction = ({ gains }: { gains: ApprovalAction["gains"] }) => (
+/** What an action gives. What stands in the column with the limits is left out. "Pious Stance: +5 Approval per Called Population, 5 turns": a line with a stance before it holds only there. */
+export const GainsOfAction = ({ action }: { action: ApprovalAction }) => (
   <RowLines
-    lines={gains.map(({ stances, later, turns: lasts, line }) => {
+    lines={action.gains.map(({ stances, later, turns: lasts, line }) => {
       const { content, rank } = rowLine(line, "approval");
       const where = stances.length > 0 && `${anyOf(stances)} Stance${later ? ", later" : ""}: `;
       return {
@@ -28,7 +29,7 @@ export const GainsOfAction = ({ gains }: { gains: ApprovalAction["gains"] }) => 
           <>
             {where && <span className="muted">{where}</span>}
             {content}
-            {lasts !== undefined && `, ${turns(lasts)}`}
+            {lasts !== undefined && lasts !== turnsOfGains(action) && `, ${turns(lasts)}`}
           </>
         ),
       };
@@ -48,10 +49,6 @@ export function PriceOfAction({ stances: [first, ...others] }: { stances: Approv
     </>
   );
 }
-
-/** "One City" and "at least 10 turns": it lasts longer at a higher level. */
-export const limitsOfAction = ({ inOneCity, turns: lasts }: ApprovalAction): string[] =>
-  [inOneCity && "One City", lasts !== undefined && `at least ${turns(lasts)}`].filter((limit) => limit !== false);
 
 /** "Observatory from 50 Dust", and "Library 5 Glassteel in 2 turns" that it is made into. */
 export const PricesOfStages = ({ stages }: Pick<NonNullable<ApprovalFromTrait["first"]>, "stages">) =>

@@ -64,13 +64,6 @@
   white-space: nowrap;
 }
 
-/* In a narrow table the column with the limits is gone. */
-@container list (min-width: 861px) {
-  .noLimit {
-    display: none;
-  }
-}
-
 /* What is to be read under a table. */
 .under {
   padding: 10px 10px 0;
