@@ -86,7 +86,7 @@ function InShort({ winning: { paths, otherWays, reckoning, turnsToHold } }: { wi
         it later. Reach {areTwo ? "both" : "all"} goals and hold them for {turnsToHold ? `${turnsToHold} turns` : <NotKnown />} at Normal
         speed. <PlaceLink id="speed">Other speeds</PlaceLink>
       </p>
-      <p className="muted">Two of the game's texts say one goal is enough, four say all. Plan for {areTwo ? "both" : "all"}.</p>
+      <p className="muted">The game's own Victory screen says both: that you need all goals, and that one is enough. Plan for {areTwo ? "both" : "all"}.</p>
     </div>
   );
 }
