@@ -463,6 +463,12 @@
   flex-basis: 100%;
 }
 
+/* It stands alone there, away from its title: "Where it comes from: Not known". */
+.blocks .text.unknown::before {
+  content: attr(data-title) ": ";
+  color: var(--muted);
+}
+
 .blocks .wide {
   display: none;
 }

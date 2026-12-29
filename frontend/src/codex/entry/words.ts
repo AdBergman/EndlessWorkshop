@@ -120,12 +120,11 @@ export function whatItBrings(kind: ListKind, brings: Brought[]): string {
 /** Why nothing stands there that `gives` it, or `has` it. */
 export const originInWords = (origin: NonNullable<ThingAnswer["origin"]>, how: "gives" | "has") =>
   origin === "nothing"
-    ? `Nothing in the game's files ${how} it. Either the game sets it itself, or it is not used.`
+    ? `Not known. Nothing in the game's files ${how} it: either the game sets it itself, or it is not used.`
     : "Not known. Something in the game's files names it, and they do not say how a player comes by it.";
 
 /** The same in one line, of something that only stands beside the thing of the page. */
-export const whyNobodyHasIt = (origin: NonNullable<ThingAnswer["origin"]>) =>
-  origin === "nothing" ? "Nothing in the game's files gives it." : "Who has it: Not known.";
+export const nobodyIsKnown = "Who has it: Not known.";
 
 const inWords = (text: Text) => text.map((piece) => piece.text ?? "").join("").replace(/\s+/g, " ").trim();
 

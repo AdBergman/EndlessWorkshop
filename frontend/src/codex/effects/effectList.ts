@@ -98,13 +98,12 @@ export function howLong({ turns, lasts, endsEarlier }: EffectRow): string | unde
   return endsEarlier ? `at most ${words}` : words;
 }
 
-/** "16 Units", "4 Abilities", the most first. Its entry says why nobody is known. */
+/** "16 Units", "4 Abilities", the most first. Empty: nobody is known, and its entry says why. */
 export function whoInWords({ who = {}, group, setByTheGame }: EffectRow): string[] {
   const counts = Object.entries(who).sort(([, a], [, b]) => b - a);
   const known = counts.map(([kind, count]) => `${count} ${count === 1 ? oneOf(kind as Kind) : allOfKind(kind as Kind)}`);
   if (setByTheGame) return [...known, "The game itself"];
-  if (known.length > 0) return known;
-  return [group === "ruleOfBattle" ? "Every Unit" : "Not known"];
+  return known.length === 0 && group === "ruleOfBattle" ? ["Every Unit"] : known;
 }
 
 /** Whether it is bad, and how long it stays. */

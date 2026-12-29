@@ -43,8 +43,11 @@
   border-radius: 5px;
 }
 
-.groups li i {
+.groups li:has(small) i {
   grid-row: span 2;
+}
+
+.groups li i {
   width: 26px;
   height: 26px;
   color: var(--muted);

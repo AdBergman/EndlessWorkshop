@@ -6,7 +6,7 @@ import type { ListKind, Ref } from "@/game/types";
 import { SaysNothing } from "../SaysNothing";
 import { NamesInLine } from "@/game/NamesByKind";
 import { Part } from "./Part";
-import { whatBringsIt, whyNobodyHasIt } from "./words";
+import { nobodyIsKnown, whatBringsIt } from "./words";
 import styles from "./SameName.module.css";
 
 /** Other things that are called the same, each with what is different about it. */
@@ -46,7 +46,7 @@ function WhatIsDifferent({ ref, says, saysNothingElse, onlyADraft, whoHas, broug
       {saysNothingElse ? <p className="muted">The game says the same about it.</p> : <SaysNothing onlyADraft={onlyADraft} />}
       {whoHas && <Names title="Who has it" things={whoHas} />}
       {broughtBy && <Names title={whatBringsIt(ref.kind)} things={broughtBy} />}
-      {origin && <p>{whyNobodyHasIt(origin)}</p>}
+      {origin && <p>{nobodyIsKnown}</p>}
     </>
   );
 }

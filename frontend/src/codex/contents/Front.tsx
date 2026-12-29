@@ -42,7 +42,7 @@ export function Front() {
                 <li key={row.name}>
                   <Link to={row.address}>
                     <Icon src={row.icon} />
-                    <strong>{row.name}</strong> <small>{row.note}</small> <b>{countOf(row.kinds)}</b>
+                    <strong>{row.name}</strong> {row.note && <small>{row.note}</small>} <b>{countOf(row.kinds)}</b>
                   </Link>
                 </li>
               ))}

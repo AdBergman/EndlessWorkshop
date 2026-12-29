@@ -8,6 +8,8 @@ interface RowNameProps {
   name: string;
   /** Its picture in the game. Undefined where the game has none. */
   icon?: IconProps;
+  /** No row of the table has one, so none keeps a place for it. */
+  isPlain?: boolean;
   /** Under the name, such as who else can have it. Several stand under each other. */
   note?: ReactNode | ReactNode[];
   onOpen?: () => void;
@@ -16,10 +18,10 @@ interface RowNameProps {
 }
 
 /** The first cell of a row that is several lines high: the icon, the name that opens the details, and a note. */
-export const RowName = ({ name, icon, note, onOpen, link }: RowNameProps) => (
-  <div className={styles.its}>
+export const RowName = ({ name, icon, isPlain, note, onOpen, link }: RowNameProps) => (
+  <div className={isPlain ? undefined : styles.its}>
     {icon && <Icon {...icon} className={styles.icon} />}
-    <div className={styles.name}>
+    <div className={isPlain ? styles.plain : styles.name}>
       {link ? (
         <Link data-opens {...link}>
           {name}
