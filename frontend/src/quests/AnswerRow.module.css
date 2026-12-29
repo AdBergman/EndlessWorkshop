@@ -28,7 +28,7 @@
 }
 
 /* What it brings leads somewhere else. */
-.row div a {
+.row div a:not(.link) {
   position: relative;
   z-index: 1;
 }

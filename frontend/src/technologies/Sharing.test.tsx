@@ -195,6 +195,7 @@ describe("a shared plan", () => {
     const router = await openAt("/tech?share=old");
     await click("Keep it");
     expect(router.state.location.search).toBe(`?view=plan&faction=${lantern.key}`);
+    expect(screen.getByRole("button", { name: "My plans" })).toHaveFocus();
     expect(plans().map(({ name }) => name)).toEqual(["Bright", "Mine"]);
     expect(plans()[1]).toEqual(mine);
     await click("Undo");
