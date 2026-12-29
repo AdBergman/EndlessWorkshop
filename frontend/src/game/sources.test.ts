@@ -1,4 +1,4 @@
-import { sourceInWords, sourcesOf } from "./sources";
+import { sourceInWords, sourcesOf, surestInWords } from "./sources";
 import type { Source } from "./types";
 
 const by = (way: Source["way"], more: Partial<Source> = {}): Source => ({ way, sometimes: false, onlyFor: [], ...more });
@@ -21,5 +21,20 @@ describe("the ways to get a thing", () => {
     expect(sourceInWords(by("technology", { from: { kind: "technology", key: "Tech_Lens", name: "Ground Lens" } }))).toBe("Ground Lens");
     expect(sourceInWords(by("quest", { from: { kind: "quest", key: "Quest_A", name: "A Long Way" } }))).toBe("Quest");
     expect(sourceInWords(by("population", { step: 1 }))).toBe("Population");
+  });
+
+  it("says the surest one in a line, and for a faction the one that it can have", () => {
+    const reeds = { kind: "majorFaction", key: "Faction_Reed", name: "Reed Folk" } as const;
+    const lanterns = { ...reeds, key: "Faction_Lantern", name: "Lantern Guild" };
+    const lens = (era: number, onlyFor: Source["onlyFor"]) =>
+      by("technology", { from: { kind: "technology", key: `Tech_Lens_${era}`, name: "Ground Lens" }, era, onlyFor });
+    const sources = [by("quest"), lens(1, [reeds]), lens(2, [lanterns])];
+    expect(surestInWords(sources)).toBe("Unlocked by Ground Lens, Era 1 or 2");
+    expect(surestInWords(sources, lanterns)).toBe("Unlocked by Ground Lens, Era 2");
+    expect(surestInWords(sources, lanterns, false)).toBe("Unlocked by Ground Lens");
+    expect(surestInWords([by("population", { from: { kind: "population", key: "Population_Owls", name: "Night Owls" }, step: 2 })])).toBe(
+      "Population: Night Owls",
+    );
+    expect(surestInWords([])).toBeUndefined();
   });
 });

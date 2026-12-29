@@ -214,6 +214,8 @@ export interface Hit {
   line?: string;
   /** What brings the status, by kind, the most first. A single one has its name. Absent: the file does not say. */
   from?: { kind: Kind; count: number; name?: string }[];
+  /** Of a unit or a building: the ways to get it. Absent: there is none to tell. */
+  sources?: Source[];
   /** Neither its name nor its words have what was typed, only its key has it. */
   byKey?: true;
 }

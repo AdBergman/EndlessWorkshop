@@ -117,7 +117,8 @@ export const equipment: EquipmentAnswer = {
           "oneOfSeveral": true,
           "onlyFor": [ ]
         }
-      ]
+      ],
+      "inFiles": "values"
     }
   ],
   "abilities": [

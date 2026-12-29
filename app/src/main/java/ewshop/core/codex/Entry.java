@@ -113,7 +113,8 @@ public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, 
      *
      * @param on              who can have it, of a status
      * @param inBattle        this status only exists in a battle
-     * @param says            the first line that the thing of the entry does not have, and what stands under it if it is a heading
+     * @param says            the first effect that the thing of the entry does not have, and what stands under it if it is a heading. Without
+     *                        one the paragraphs that the entry does not have
      * @param saysNothingElse the game has words about it, and the thing of the entry has all of them too
      */
     @Builder

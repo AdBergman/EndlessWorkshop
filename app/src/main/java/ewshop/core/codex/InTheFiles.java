@@ -8,7 +8,7 @@ import java.util.Optional;
 /**
  * What somebody who makes mods asks besides: about one thing, and only when he asks.
  *
- * @param values     the numbers that the words for a player say in another way
+ * @param values     what it changes, as the file has it
  * @param askedForBy as in an {@link Entry}. Not here where the entry says it
  */
 public record InTheFiles(Optional<List<FileValue>> values, Optional<List<Asking>> askedForBy) {

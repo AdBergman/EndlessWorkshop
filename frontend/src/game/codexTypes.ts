@@ -180,6 +180,8 @@ export interface FileValue {
   how: "adds" | "subtracts" | "multiplies" | "divides" | "addsAShare" | "sets" | "atLeast" | "atMost";
   /** "0.2", or a sum with the names of the file: "0.02 × VeterancyLevel". */
   value: string;
+  /** The key of another record that has it: what a building adds beside a River is not in the record of the building. */
+  in?: string;
 }
 
 export interface CouncilPeople {
@@ -217,7 +219,10 @@ export interface SameName {
   /** Of a status. There are two called Immobile, one for an army and one in a battle. */
   on?: StatusOn;
   inBattle?: true;
-  /** The first line that this thing does not have too. With a second one the first is a heading, "When using this Active Skill:". */
+  /**
+   * The first effect that this thing does not have too. With a second one the first is a heading, "When using this Active Skill:".
+   * Without such an effect the paragraphs of its text that this thing does not have.
+   */
   says?: EffectLine[];
   /** All that the game says about the other one it also says about this one. */
   saysNothingElse?: true;

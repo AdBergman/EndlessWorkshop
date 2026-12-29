@@ -2,6 +2,12 @@
   margin-bottom: 4px;
 }
 
+/* A sentence about all levels, under them. */
+.ofAll {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
 .lore:not(:first-child) {
   margin-top: 14px;
 }

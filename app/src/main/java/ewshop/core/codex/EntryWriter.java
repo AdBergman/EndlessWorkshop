@@ -26,16 +26,20 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /** Puts together what the Codex says about a thing: what the thing says itself, and what all others have to do with it. */
 final class EntryWriter {
+    private static final Pattern END_OF_SENTENCE = Pattern.compile("(?<=[.!?])\\s+");
+
     /** Of these a player asks where they come from, so the entry also says it when nothing gives them. */
     private static final Set<Kind> COMES_FROM_SOMEWHERE = EnumSet.of(Kind.ABILITY, Kind.COST_MODIFIER, Kind.NOTABLE, Kind.STATUS,
             Kind.TRAIT);
@@ -212,30 +216,51 @@ final class EntryWriter {
     }
 
     private List<Same> sameName(Thing thing) {
-        Set<String> saidHere = linesOf(thing).stream().map(EntryWriter::printed).collect(toSet());
+        Set<String> saidHere = Stream.concat(thing.effects().stream().map(EntryWriter::printed), paragraphsOf(thing).flatMap(EntryWriter::sentences))
+                .collect(toSet());
+        var said = new HashSet<List<Object>>();
+        // Of two others that say the same, the second tells a reader nothing: the file has many actions twice, and once more as a word.
         return byName.getOrDefault(thing.ref().name(), List.of()).stream().filter(other -> !other.ref().equals(thing.ref()))
-                .map(other -> same(other, saidHere)).toList();
+                .map(other -> same(other, saidHere))
+                .filter(one -> one.says().isEmpty() || said.add(List.of(one.says(), one.faction(), one.on(), one.inBattle()))).toList();
     }
 
     private Same same(Thing other, Set<String> saidHere) {
         Ref ref = other.ref();
-        List<EffectLine> lines = linesOf(other);
-        List<EffectLine> says = firstNew(lines, saidHere);
+        List<EffectLine> does = firstNew(other.effects(), saidHere);
+        List<EffectLine> says = does.isEmpty() ? paragraphsOf(other).filter(one -> !sentences(one).allMatch(saidHere::contains)).toList() : does;
         Optional<Status> status = Optional.ofNullable(facts.statuses().get(ref));
         List<Relation> toIt = !says.isEmpty() || WITH_A_PAGE.contains(ref.kind()) ? List.of() : about.getOrDefault(ref, List.of());
         return Same.builder().ref(ref).faction(other.faction())
                 .on(status.map(Status::on)).inBattle(status.filter(Status::inBattle).isPresent())
-                .says(some(says)).saysNothingElse(says.isEmpty() && !lines.isEmpty()).onlyADraft(isOnlyADraft(other))
+                .says(some(says)).saysNothingElse(says.isEmpty() && saysSomething(other)).onlyADraft(isOnlyADraft(other))
                 .whoHas(some(by(toIt, Way.HAS))).broughtBy(some(by(toIt, Way.GIVES)))
                 .origin(says.isEmpty() ? origin(ref, status, toIt) : Optional.empty()).build();
     }
 
     private boolean isOnlyADraft(Thing thing) {
-        return facts.drafts().contains(thing.ref()) && linesOf(thing).isEmpty() && thing.never().isEmpty();
+        return facts.drafts().contains(thing.ref()) && !saysSomething(thing) && thing.never().isEmpty();
     }
 
-    private static List<EffectLine> linesOf(Thing thing) {
-        return Stream.concat(thing.effects().stream(), textOf(thing).stream().map(text -> new EffectLine(text, false, Optional.empty()))).toList();
+    private static boolean saysSomething(Thing thing) {
+        return !thing.effects().isEmpty() || textOf(thing).isPresent();
+    }
+
+    /** A line for each: two texts often have only some of them in common. */
+    private static Stream<EffectLine> paragraphsOf(Thing thing) {
+        var all = new ArrayList<List<Piece>>(List.of(new ArrayList<>()));
+        for (Piece piece : textOf(thing).orElse(List.of())) {
+            String[] parts = piece.text().orElse("").split("\n", -1);
+            all.getLast().add(piece.withText(piece.text().map(_ -> parts[0])));
+            for (String next : List.of(parts).subList(1, parts.length)) {
+                all.add(new ArrayList<>(List.of(new Piece(Optional.of(next), Optional.empty(), piece.link(), piece.bold(), piece.italic()))));
+            }
+        }
+        return all.stream().map(text -> new EffectLine(text, false, Optional.empty())).filter(line -> !printed(line).isBlank());
+    }
+
+    private static Stream<String> sentences(EffectLine paragraph) {
+        return END_OF_SENTENCE.splitAsStream(printed(paragraph).strip());
     }
 
     /** Two skills often begin with the same condition, "When using this Active Skill:", and only then differ. */

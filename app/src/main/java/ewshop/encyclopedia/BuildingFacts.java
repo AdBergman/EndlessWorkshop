@@ -45,7 +45,11 @@ class BuildingFacts {
     Facts of(District district, Entry entry) {
         List<Html> rules = district.placement().stream().filter(Rule::byGame).flatMap(rule -> Optional.ofNullable(rule.text()).stream())
                 .map(text -> Html.tag("p", words.text(text))).toList();
-        Html levels = Parts.pairs(district.levels().stream().map(level -> Parts.pair("Level " + level.number(), level(level, district.building()))).toList());
+        // Where nobody is sure of any level, the sentence at the end says enough.
+        boolean marksDoubt = !district.levels().stream().flatMap(level -> level.needs().stream()).allMatch(Neighbours::notConfirmed);
+        Html levels = Html.all(Parts.pairs(district.levels().stream()
+                        .map(level -> Parts.pair("Level " + level.number(), level(level, district.building(), marksDoubt))).toList()),
+                district.doubt().map(doubt -> Html.tag("p", Html.text(doubt))).orElse(Html.NOTHING));
         return of(district.building(), entry, List.of(Parts.part("Levels", 0, levels), Parts.part("Placement", 0, Html.all(rules))),
                 district.builtBy());
     }
@@ -93,18 +97,18 @@ class BuildingFacts {
     }
 
     /** "4 Districts beside it, not for the Necrophage", and what the level adds. */
-    private Html level(Level level, Building building) {
-        List<Html> needs = level.needs().stream().map(need -> need(need, building)).toList();
+    private Html level(Level level, Building building, boolean marksDoubt) {
+        List<Html> needs = level.needs().stream().map(need -> need(need, building, marksDoubt)).toList();
         Html name = level.name() == null || level.name().equals(building.ref().name()) ? Html.NOTHING : Html.tag("p", Html.text(level.name()));
         List<EffectLine> adds = level.adds();
         return Html.all(name, Html.all(needs), adds.isEmpty() ? Html.NOTHING : words.effects(adds, List.of()));
     }
 
-    private Html need(Neighbours need, Building building) {
+    private Html need(Neighbours need, Building building, boolean marksDoubt) {
         Html what = need.of().map(district -> Html.all(Html.text(need.amount() + " "), Html.link(names.addresses().of(district), district.name())))
                 .orElseGet(() -> Html.text(need.amount() + (need.amount() == 1 ? " District" : " Districts")));
         String whom = forWhom.among(building.onlyFor()).words(need.onlyFor()).map(some -> ", " + some).orElse("");
-        String doubt = need.notConfirmed() ? ". Not certain: the game's data does not say it" : "";
+        String doubt = need.notConfirmed() && marksDoubt ? ": not certain" : "";
         return Html.tag("p", Html.text("with "), what, Html.text(" beside it" + whom + doubt));
     }
 

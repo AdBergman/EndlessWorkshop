@@ -25,7 +25,7 @@ INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('EquipmentDefinition/Equipment_Rod.json', '/serializationData/20/Data', 'UnitAbility/Ability_Reach.json'),
     ('UnitAbility/Ability_Reach.json', '/DescriptorReferences/0/serializableElementName', 'UnitAbility_Descriptor/Effect_Reach.json');
 INSERT INTO records (path, json) VALUES ('UnitAbility_Descriptor/Effect_Reach.json',
-    '{"Effects": [{"PropertyEffects": [{"TargetProperty": "AttackRange", "ConstantStack": [{"RawValue": 3000}]}]}]}');
+    '{"Effects": [{"PropertyEffects": [{"TargetProperty": "AttackRange", "ToTargetOperation": 0, "ConstantStack": [{"RawValue": 3000}]}]}]}');
 INSERT INTO texts (text_key, text) VALUES
     ('%HeroEquipFailureFlagsCannotChangeEquipmentOutsideAlliedTerritory', 'Nobody changes hats on the road.'),
     ('%HeroEquipFailureFlagsCannotChangeEquipmentDuringBattle', 'Nobody changes hats in a battle.'),

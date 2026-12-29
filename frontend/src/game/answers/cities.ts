@@ -480,6 +480,7 @@ export const cities: CitiesAnswer = {
           ]
         }
       ],
+      "doubt": "Not certain: the game's data does not say who can have the level.",
       "traits": [
         {
           "faction": {
@@ -655,7 +656,8 @@ export const cities: CitiesAnswer = {
           ],
           "general": [ ]
         }
-      ]
+      ],
+      "inFiles": "values"
     }
   ],
   "improvements": [

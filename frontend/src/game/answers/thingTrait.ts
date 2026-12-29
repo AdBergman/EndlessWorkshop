@@ -45,5 +45,6 @@ export const thingTrait: ThingAnswer = {
       "key": "Declaration_Compliment",
       "name": "Polite Nod"
     }
-  ]
+  ],
+  "inFiles": "values"
 };

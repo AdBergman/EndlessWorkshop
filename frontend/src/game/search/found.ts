@@ -4,6 +4,7 @@ import { isFor } from "@/game/isFor";
 import { kindIcon } from "@/game/kindIcons";
 import type { Named } from "@/game/named";
 import type { QuestPlace } from "@/game/questTypes";
+import { surestInWords } from "@/game/sources";
 import { fromWhat, kindOf } from "@/game/statusWords";
 import type { Hit, Ref } from "@/game/types";
 
@@ -24,7 +25,7 @@ export interface Found {
   points?: number;
   /** What it says. */
   line?: string;
-  /** What brings a status. */
+  /** What brings a status, or the surest way to get a unit or a building: who types the name of a thing often asks for it. */
   from?: string;
   /** Not its name or its words were found, but the key that the game has for it. */
   byKey?: true;
@@ -64,7 +65,7 @@ export const found = (hit: Hit, mine?: Named): Found => ({
   place: hit.place,
   points: hit.points,
   line: hit.line,
-  from: hit.from && fromWhat(hit.from),
+  from: (hit.from && fromWhat(hit.from)) ?? (hit.sources && surestInWords(hit.sources, mine, hit.ref.kind !== "unit")),
   byKey: hit.byKey,
 });
 

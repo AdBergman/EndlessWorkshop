@@ -91,14 +91,16 @@ class ThingControllerTest {
         AnswerFile.isUpToDate("thingInTheFiles", "InTheFilesAnswer", "codexTypes", files("Status_Night_Shift").getResponse().getContentAsString());
     }
 
-    /** The first number is the same in the words, "+1,200 Yawns", and the game hides the last one. */
+    /** Also what the words say with the same number, "+1,200 Yawns", and what the game hides: a mod changes the one like the other. */
     @Test
-    void theFilesSayWhatTheWordsSayInAnotherWay() {
+    void theFilesSayEverythingThatAThingChanges() {
         assertThat(files("Status_Night_Shift")).hasStatusOk().bodyJson().isStrictlyEqualTo("""
                 {"values": [
+                  {"what": "Yawns", "how": "adds", "value": "1200"},
                   {"what": "Songs", "how": "addsAShare", "value": "-0.2"},
                   {"what": "Light", "how": "subtracts", "value": "0.5 × min((OwlCount - 1), LampCount)"},
-                  {"what": "Naps", "how": "atLeast", "value": "LampCount"}]}""");
+                  {"what": "Naps", "how": "atLeast", "value": "LampCount"},
+                  {"what": "Sleep", "how": "multiplies", "value": "0"}]}""");
         assertThat(files("Status_Dazzled")).hasStatus(404);
     }
 
@@ -110,12 +112,11 @@ class ThingControllerTest {
         assertThat(site.get().uri("/api/game/things/Status_Dazzled")).bodyJson().doesNotHavePath("$.inFiles");
     }
 
-    /** The effect has no line. What the ability does not say of it is not told either. */
+    /** The record of the building has only the name of the other one. */
     @Test
-    void theFilesSayWhatASentenceOfTheThingSays() {
-        assertThat(files("Ability_Bully_Low")).hasStatusOk().bodyJson().extractingPath("$.values").asArray().containsExactly(
-                Map.of("what", "Hurt", "how", "adds", "value", "0.25"), Map.of("what", "Hurt", "how", "adds", "value", "0.03 × Rank"));
-        assertThat(files("Ability_Bully")).hasStatus(404);
+    void whatABuildingAddsBesideSomethingNamesTheRecordThatHasIt() {
+        assertThat(files("District_Post")).bodyJson().extractingPath("$.values").asArray()
+                .contains(Map.of("what", "SoupPerValidTile", "how", "adds", "value", "2", "in", "Synergy_Bog"));
     }
 
     @ParameterizedTest
