@@ -87,32 +87,5 @@ export interface Gift {
   byEra?: { count: "era"; from: number; values: number[]; lastHolds?: true };
 }
 
-/**
- * GET /api/builds/{uuid}: a saved build with what its words mean in today's game. Not under /api/game, and never kept by the
- * browser.
- */
-export interface BuildAnswer {
-  uuid: string;
-  /** Can be empty. */
-  name: string;
-  /** As it was saved: a key, or a word that the site used before. Read faction instead. */
-  selectedFaction: string;
-  /** UTC, without a zone: "2025-11-03T20:15:00". */
-  createdAt: string;
-  /** Absent: the game has no such faction. */
-  faction?: Ref;
-  /** In the order of the build. */
-  technologies: BuildStep[];
-}
-
-export interface BuildStep {
-  /** What was saved: a key, or in builds from before February 2026 a name. */
-  stored: string;
-  /** Absent: the game no longer has it. Or a name was saved that several technologies have today, none of them for this faction. */
-  technology?: Ref;
-  /** What it was called, when the game no longer has it and a key was saved. Without it, stored is all we know. */
-  oldName?: string;
-}
-
 /** GET /api/game/technologies/dropped: the names of technologies by the keys that are gone. The report of an old game has them. */
 export type DroppedTechnologiesAnswer = Record<string, string>;

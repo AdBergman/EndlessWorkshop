@@ -4,8 +4,8 @@ Rules for every coding agent and client; `CLAUDE.md` only imports this file.
 
 ## The site is being rebuilt on `main`
 
-Since 2026-12-27 the site moves, page by page, from Postgres and JSON imports to two SQLite files: Atelier's game data
-export (read-only) and `site.sqlite` (saved builds only).
+Since 2026-12-27 the site moves, page by page, from Postgres and JSON imports to one SQLite file, Atelier's game data
+export. It only reads it, and it saves nothing of its visitors.
 
 - **Read [docs/backend/rebuild-architecture.md](docs/backend/rebuild-architecture.md) first** for backend work. New code
   follows it. Old code keeps its own rules until the page that replaces it is done.
@@ -15,7 +15,8 @@ export (read-only) and `site.sqlite` (saved builds only).
 - **Never invent a game fact.** A missing value is shown as missing, never as 0. A wrong or missing value is fixed in
   Atelier, not worked around here.
 - **Old code goes in the same commit as its last user.**
-- **Must keep working:** saved builds and their share links, public addresses, search engine pages.
+- **Must keep working:** public addresses and search engine pages. Saved plans are gone since version 2.0; their links open the
+  technologies.
 
 The plan and the work list are kept outside this repository, because the game data is private.
 
@@ -46,7 +47,7 @@ Report what was run and what failed. No coverage target: a few tests that would 
 
 ## Old code, until it is replaced
 
-- Do not refactor it in passing. Share links, routes and deep links, start-up order and tooltip timing are fragile there.
+- Do not refactor it in passing. Routes and deep links, start-up order and tooltip timing are fragile there.
 - `docs/backend/backend-architecture-and-testing-guidelines.md`, `docs/backend/java-code-style.md` and
   `docs/frontend/frontend-architecture-guidelines.md` still describe it.
 - Local start-up imports run only in development profiles and must fail in `prod` and `staging`.

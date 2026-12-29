@@ -75,7 +75,7 @@ yarn-error.log*
 /app/generated-seo/codex-missing-references-audit.md
 /app/generated-seo/sitemap.xml
 
-# Databases: the game data is private, and site.sqlite holds visitors' builds
+# Databases: the game data is private
 *.sqlite
 *.sqlite-*
 *.sqlite3

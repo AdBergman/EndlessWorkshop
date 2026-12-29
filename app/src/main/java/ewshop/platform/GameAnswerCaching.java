@@ -12,8 +12,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * Decides for every answer with game data how long a browser may keep it: for a year, if the address names the current version, for
- * then the next version has another address. An error, or an answer to an old address, is never kept. Neither is a saved build: it is the
- * visitor's, and it is answered with today's technologies.
+ * then the next version has another address. An error, or an answer to an old address, is never kept.
  */
 @Component
 class GameAnswerCaching extends OncePerRequestFilter {
@@ -28,17 +27,13 @@ class GameAnswerCaching extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !isGame(request) && !request.getRequestURI().startsWith("/api/builds");
-    }
-
-    private static boolean isGame(HttpServletRequest request) {
-        return request.getRequestURI().startsWith("/api/game/");
+        return !request.getRequestURI().startsWith("/api/game/");
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        boolean mayBeKept = isGame(request) && version.value().equals(request.getParameter("v"));
+        boolean mayBeKept = version.value().equals(request.getParameter("v"));
         response.setHeader("X-Site-Version", version.value());
         response.setHeader(HttpHeaders.CACHE_CONTROL, mayBeKept ? A_YEAR : NOT_AT_ALL);
         chain.doFilter(request, new ErrorsAreNotKept(response));

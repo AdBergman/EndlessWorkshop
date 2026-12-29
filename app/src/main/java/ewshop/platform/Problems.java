@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /** Every error of the new endpoints as a {@link ProblemDetail}. The old endpoints keep their own handlers. */
-@RestControllerAdvice(basePackages = {"ewshop.build", "ewshop.web"})
+@RestControllerAdvice(basePackages = "ewshop.web")
 @Order(Ordered.HIGHEST_PRECEDENCE)
 class Problems extends ResponseEntityExceptionHandler {
     private static final Logger LOG = LoggerFactory.getLogger(Problems.class);

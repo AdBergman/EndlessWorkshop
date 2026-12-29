@@ -10,7 +10,6 @@ plain Java core. Everything else uses that core.
 ```
 game-data.sqlite --> atelier --> core <-- web            JSON for the pages
                                       <-- encyclopedia   HTML for search engines
-site.sqlite <------------------> build -> core           saved builds
 ```
 
 | Package in `app` | What is in it | May use |
@@ -19,8 +18,7 @@ site.sqlite <------------------> build -> core           saved builds
 | `ewshop.atelier` | Reads the export into the core. The only place that knows its tables and fields | `core` |
 | `ewshop.web` | Controllers, and the shapes only a page needs | `core` |
 | `ewshop.encyclopedia` | Pages for search engines, sitemap, old addresses | `core` |
-| `ewshop.build` | Saved builds, with their own SQL | `core` |
-| `ewshop.platform` | Databases, errors, cache headers, start | all |
+| `ewshop.platform` | The one reading of the game file, errors, cache headers, start | all |
 
 A test reads the imports and fails when a border is crossed.
 
@@ -31,7 +29,7 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
 
 1. No interface with one implementation, no layer that only passes on, no mapper class. A record may have a static `of`.
 2. A controller asks the core and answers with a record. A separate answer record exists only where its shape differs.
-3. SQL is a text block with named columns and parameters, in `atelier`, `build` and `platform` only. No query in a loop.
+3. SQL is a text block with named columns and parameters, in `atelier` only. No query in a loop.
 4. A game rule is written once, in the core, and tested without a database. Similar shapes may repeat.
 5. **"Not known" and "none" are two different things,** and neither is ever 0. See "The answers" below.
 6. A key is compared, never read: no meaning is taken from its letters.
@@ -138,9 +136,8 @@ A check walks through everything that was read and reports a null where the reco
 
 **Version.** Every answer under `/api/game` carries `X-Site-Version`, made from the game version, the export's content hash and the time
 of our build. The page has it as `<html data-version>` and adds it to its requests as `?v=`. An answer to the current version may be
-kept for a year; everything else is `no-store`, errors included. A saved build under `/api/builds` is never kept, also not with the current
-version: it is what a visitor saved, answered with today's technologies. An answer of another version than the page is not drawn: the
-page offers to reload. The page itself is `no-cache`: the browser asks every time and gets a 304 while nothing has changed. That
+kept for a year; everything else is `no-store`, errors included. An answer of another version than the page is not drawn: the page offers
+to reload. The page itself is `no-cache`: the browser asks every time and gets a 304 while nothing has changed. That
 question is answered from the content, never from the date of the file, or new game data would leave browsers with an old version.
 A proxy in front, such as Cloudflare, must keep the query string in its key.
 
@@ -177,39 +174,18 @@ New pages are built beside the old ones, without stores, facades or a `features/
 `vite.config.ts`, `pages.tsx`, `sections.ts`, `addresses.ts`, `routeSeo.ts`, `SeoRoutes` and
 [public-route-contract.md](../frontend/public-route-contract.md). Its old addresses lead to it.
 
-## The two files
+## The one file
 
-| | Game data | `site.sqlite` |
-| --- | --- | --- |
-| Property | `ewshop.game-data-file` | `ewshop.site-data-file` |
-| Changed by | Atelier's export only | this site, one writer |
-| Schema | Atelier's | Flyway, `db/site` |
-| Opened | once at the start, read-only, then closed | while the site runs, WAL, one connection |
+The game data, `ewshop.game-data-file`. Only Atelier's export changes it and decides its tables. The site opens it once at the start, only to
+read, and closes it. The site saves nothing of its visitors: what a reader keeps stays in the browser.
 
 Things that bite with SQLite, all tested:
 
 - Give the read-only file as `jdbc:sqlite:file:...`; without `file:` the driver quietly creates an empty one.
 - Never overwrite the game file under a running site. Give a new file a new name and restart.
-- The driver reports no SQL states, so Spring needs our small translator.
 - A query timeout does not stop a query. A forgotten parameter becomes `NULL` without an error.
-- A connection that failed to start a transaction must leave the pool, or later writes are kept without one.
-- Back up with `VACUUM INTO` or `.backup`. A plain copy can miss the newest rows.
-- A migration that rebuilds a table deletes its child rows through `ON DELETE CASCADE`.
-
-**The nightly backup.** `NightlyBackup` copies `site.sqlite` at 03:30 UTC into `backups/` beside it, checks the copy, and only then gives it
-its name: `site-<day>-<number of builds>-builds.sqlite`. The newest 30 stay. An older one goes only when tonight's copy has at least as many
-builds, because the site never deletes one: fewer means a loss. Each night is one line in the log, a warning as long as a copy with more builds
-is there. Nobody is told when a night fails: the error is in the log, and the date of the newest file shows it.
-
-**Moving the visitors' builds.** `ewshop.build.CopyBuilds <from> <to>` copies them between the old site's Postgres (`neon`) and a
-`site.sqlite`, in both directions, or between two files. How to start it is written at the class. It adds only builds whose link the other
-side does not have, never changes or deletes one, then compares every build and fails on a single difference. A build that the other side
-refuses does not hold up the others; a locked or broken place ends the copy at once. It prints numbers and kinds of errors only, because the log
-of a release is public: the links of refused builds are in `<file>.refused`. `CopyBuildsTest` tests the ways from and to Postgres only where
-`TEST_POSTGRES` is set. On GitHub it has a job of its own, which fails when a test is skipped.
 
 ## While old and new live side by side
 
-The old database (H2 locally, Postgres on the live site) stays Spring's default until it is deleted. The SQLite beans are
-marked `defaultCandidate = false`, and the site file has its own transaction manager, `siteTransactions`.
+The old database (H2 locally, Postgres on the live site) stays Spring's default until it is deleted.
 New answers live under `/api/game`.

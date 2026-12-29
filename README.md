@@ -7,11 +7,9 @@ Live at [endlessworkshop.dev](https://endlessworkshop.dev).
 
 ## How it works
 
-One Spring Boot application serves the React pages and their JSON. It uses two SQLite files and no database server:
-
-- **the game data**, an export made by Atelier. It is read once at the start and never changed. It is private and not in
-  this repository;
-- **`site.sqlite`**, the builds that visitors save. The site creates it and changes it with Flyway.
+One Spring Boot application serves the React pages and their JSON. It needs one SQLite file and no database server: the
+game data, an export made by Atelier. It is read once at the start and never changed. It is private and not in this
+repository. The site saves nothing of its visitors.
 
 [docs/backend/rebuild-architecture.md](docs/backend/rebuild-architecture.md) explains the backend, and
 [AGENTS.md](AGENTS.md) how we work. Until the rebuild is finished, the older pages still use the old database code (H2 on a
@@ -32,13 +30,9 @@ You need JDK 25 or newer and Node 24. No Docker and no database server.
    cd frontend && npm ci && npm run dev
    ```
 
-Look into the databases with any SQLite tool, for example `sqlite3 local-data/site.sqlite`. Delete that file to start
-with no builds.
-
 | Setting | Default on a developer's machine |
 | --- | --- |
 | `GAME_DATA_FILE` | `local-data/game-data.sqlite` |
-| `SITE_DATA_FILE` | `local-data/site.sqlite` |
 
 The older pages are filled from `local-imports/` when it exists.
 
@@ -49,7 +43,7 @@ The older pages are filled from `local-imports/` when it exists.
 cd frontend && npm test -- --run && npx tsc --noEmit --project tsconfig.json
 ```
 
-The tests use real SQLite files with invented contents, so they need neither the private file nor containers.
+The tests use a real SQLite file with invented contents, so they need neither the private file nor containers.
 
 ## Release it
 
