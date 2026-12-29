@@ -46,11 +46,15 @@ export function StartAs({ answer, own }: YourFactionProps) {
   );
 }
 
-/** Says beside the sum that the parts cannot stay as they are. What that is stands with them. */
-export function NeedALook({ answer, own, words }: YourFactionProps & { words: string }) {
+/** Says beside the sum why the parts cannot stay as they are, in few words: the line has little room. All of it stands with them. */
+export function ToSortOut({ answer, own }: YourFactionProps) {
   const { params } = useAddress();
-  const isThere = goneFrom(params, own).length + conflictsIn(own).length + oneOfTheseIsMissing(answer, own).length > 0;
-  return <small role="status" className={styles.look}>{isThere && words}</small>;
+  const all = [
+    ...goneFrom(params, own).map(() => "Part of the link is gone"),
+    ...(oneOfTheseIsMissing(answer, own).length > 0 ? ["One trait still to choose"] : []),
+    ...conflictsIn(own).map(() => "One part does not fit"),
+  ];
+  return <small role="status" className={styles.toSortOut}>{all.length > 1 ? `${all.length} things to sort out` : all}</small>;
 }
 
 /** Opens what a player has chosen. */
@@ -179,7 +183,7 @@ export function SumInView({ answer, own }: YourFactionProps) {
         <div className={styles.inView}>
           <div>
             <p>
-              <strong>{usedInWords(costOf(answer, own))}</strong> <NeedALook answer={answer} own={own} words="Some parts need a look" />
+              <strong>{usedInWords(costOf(answer, own))}</strong> <ToSortOut answer={answer} own={own} />
             </p>
             <YourParts answer={answer} own={own} />
           </div>

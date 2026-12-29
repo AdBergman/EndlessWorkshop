@@ -73,6 +73,9 @@ describe("factions side by side", () => {
     await press(screen.getByRole("button", { name: "Compare with another faction" }));
     const opened = await comparison();
     expect(await opened.findByRole("heading", { name: "Compare the Reed Folk with" })).toBeInTheDocument();
+    // Outside of the page nothing has a look.
+    expect(screen.getByRole("dialog").closest("main.page")).toBeInTheDocument();
+    expect(opened.getByRole("heading", { name: "Compare" })).toHaveFocus();
     expect(opened.queryByRole("table")).not.toBeInTheDocument();
 
     await press(opened.getByRole("button", { name: "Lantern Guild" }));

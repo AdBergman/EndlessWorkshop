@@ -16,11 +16,15 @@ interface WholeWindowProps {
   children: ReactNode;
 }
 
-/** A page of its own over the list, not a box. */
+/** A page of its own over the list, not a box. It hangs in the page, like everything that has its look from there. */
 export function WholeWindow({ label, title, head, onClose, className = "", style, children }: WholeWindowProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const top = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
+    if (dialog.current?.open) return;
+    dialog.current?.showModal();
+    // The browser would mark the way out.
+    top.current?.focus();
   }, []);
   function leave() {
     // Opened by its address, it has no button to go back to.
@@ -30,7 +34,9 @@ export function WholeWindow({ label, title, head, onClose, className = "", style
   return (
     <dialog ref={dialog} className={styles.dialog} aria-label={label} onClose={leave}>
       <div className={styles.head}>
-        <h2>{title}</h2>
+        <h2 ref={top} tabIndex={-1}>
+          {title}
+        </h2>
         <button className={styles.close} aria-label="Close" onClick={() => dialog.current?.close()}>
           ✕
         </button>

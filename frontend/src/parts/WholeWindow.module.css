@@ -23,6 +23,10 @@
   background: var(--ground);
 }
 
+.head h2:focus {
+  outline: 0;
+}
+
 .close {
   order: 1;
   margin-left: auto;

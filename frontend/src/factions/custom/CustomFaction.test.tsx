@@ -304,13 +304,14 @@ describe("a faction of one's own", () => {
 
   it("says which Units cannot go with its affinity, until the player takes them out", async () => {
     await openAt(`${listed}&units=Faction_Reed&affinity=Faction_Lantern`);
-    expect(page().getByText("need a look")).toBeInTheDocument();
+    const besideTheSum = () => page().queryByText("One part does not fit");
+    expect(besideTheSum()).toBeInTheDocument();
     await look();
     expect(own().getByText(/^Bird Crew need the affinity of the Reed Folk/)).toBeInTheDocument();
     // Another affinity takes the place of the first.
     await press(box("Reed Folk"));
     expect(ticked()).toEqual(["Reed Folk", "Bird Crew"]);
-    expect(page().queryByText("need a look")).not.toBeInTheDocument();
+    expect(besideTheSum()).not.toBeInTheDocument();
     await look();
     expect(own().queryByText(/^Bird Crew need/)).not.toBeInTheDocument();
     expect(box("Lamp Crew")).toHaveAccessibleDescription("Not with the Reed Folk, your affinity");
@@ -378,7 +379,11 @@ describe("a faction of one's own", () => {
     const moss: TraitForSale = { ...rushes, trait: { ...rushes.trait, ref: { kind: "trait", key: "Trait_Moss", name: "Moss" } }, notWith: [rushes.trait.ref] };
     rushes.notWith = [moss.trait.ref];
     reeds.traits.push(moss);
-    await openAt(`${listed}&affinity=Faction_Reed`);
+    await openAt(`${listed}&affinity=Faction_Reed&units=Faction_Lantern`);
+    expect(page().getByText("2 things to sort out")).toBeInTheDocument();
+    await look();
+    await press(own().getByRole("button", { name: "Take it out" }));
+    expect(page().getByText("One trait still to choose")).toBeInTheDocument();
     await look();
     expect(own().getByText(/^Choose one:/)).toHaveTextContent("Choose one: Rushes, Moss");
     await press(box("Moss"));
@@ -561,7 +566,7 @@ describe("a faction of one's own", () => {
     expect(page().getAllByText(words)).toHaveLength(1);
     act(() => goBy(true));
     expect(page().getAllByText(words)).toHaveLength(2);
-    expect(page().getByText("Some parts need a look")).toBeInTheDocument();
+    expect(page().getAllByText("One part does not fit")).toHaveLength(2);
     await press(page().getAllByRole("button", { name: "Your parts" })[1]);
     await press(own().getByRole("button", { name: "Take it out" }));
     expect(ticked()).toEqual(["Lantern Guild"]);

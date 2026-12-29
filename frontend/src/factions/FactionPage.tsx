@@ -4,7 +4,6 @@ import { Answer } from "@/game/Answer";
 import type { FactionsAnswer } from "@/game/factionTypes";
 import { load } from "@/game/load";
 import { TitleLine } from "@/parts/TitleLine";
-import { OpenComparison } from "./compare/OpenComparison";
 import { MajorEntry } from "./MajorEntry";
 import { MinorEntry } from "./minor/MinorEntry";
 import { tabsAt } from "./views";
@@ -45,14 +44,7 @@ function OneFaction({ factionKey }: { factionKey: string }) {
   const majorLine = major.find(isIt);
   // The page of a version compares it with the original.
   if (majorLine?.variantOf) void load(pathOf(majorLine.variantOf.key));
-  if (majorLine) {
-    return (
-      <>
-        <MajorEntry line={majorLine} path={path} factions={major} />
-        <OpenComparison />
-      </>
-    );
-  }
+  if (majorLine) return <MajorEntry line={majorLine} path={path} factions={major} />;
   const minorLine = minor.find(isIt);
   if (minorLine) return <MinorEntry line={minorLine} path={path} answer={answer} />;
   // The keys of the minor factions begin with another word than those of the major ones.

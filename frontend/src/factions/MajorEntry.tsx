@@ -8,6 +8,7 @@ import { useMyGame } from "@/game/myGame";
 import type { Ref } from "@/game/types";
 import { Icon } from "@/parts/Icon";
 import { comparing } from "./compare/address";
+import { OpenComparison } from "./compare/OpenComparison";
 import { FactionEntry } from "./FactionEntry";
 import { linksOf } from "./linksOf";
 import { partsOf } from "./partsOf";
@@ -53,6 +54,7 @@ export function MajorEntry({ line, factions, path }: MajorEntryProps) {
       partsOf={(faction) => partsOf(faction, factions.length - 1)}
       amountsOf={({ traits }) => traits}
       linksOf={linksOf}
+      over={<OpenComparison />}
     />
   );
 }
