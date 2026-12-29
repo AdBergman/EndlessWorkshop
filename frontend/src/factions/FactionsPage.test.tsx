@@ -12,8 +12,6 @@ import { forgetAll } from "@/game/load";
 import type { EffectLine, Ref, Source } from "@/game/types";
 import type { Combat, Unit } from "@/game/unitTypes";
 
-vi.mock("@/pages/CodexPage", () => ({ default: () => <main>The old Codex</main> }));
-
 /** What the server says about one faction. */
 const answers = vi.fn<(key: string) => Response | Promise<Response>>();
 let reedFolk: MajorFactionAnswer;

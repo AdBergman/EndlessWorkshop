@@ -21,14 +21,8 @@ export const pages = {
   winning: page(() => import("@/codex/WinningPage"), "/winning"),
   quests: page(() => import("@/quests/QuestsPage"), "/quests"),
   summary: page(() => import("@/report/ReportPage"), "/info"),
-  /** The Codex as it was, to be looked at beside the new one: "/codex?old=1". */
-  oldCodex: page(() => old(import("@/pages/CodexPage"))),
   mods: page(() => import("@/mods/ModsPage")),
-  /** Mods as it was: "/mods?old=1". */
-  oldMods: page(() => old(import("@/pages/ModsPage"))),
   info: page(() => import("@/info/InfoPage")),
-  /** Info as it was: "/info?old=1". */
-  oldInfo: page(() => old(import("@/components/InfoPage/InfoPage"))),
 };
 
 /**
@@ -53,15 +47,3 @@ function page(code: () => Promise<Page>, ...answers: string[]): () => Promise<Pa
 /** A promise that does not wait for the end of what is going on, as every other one does. */
 const keptAlready = (page: Page): Promise<Page> =>
   Object.assign(Promise.resolve(page), { then: (onKept?: (page: Page) => unknown) => onKept?.(page) }) as Promise<Page>;
-
-/** Puts a page that is not rebuilt yet into the surroundings it still needs. */
-async function old(code: Promise<Page>): Promise<Page> {
-  const [{ default: Page }, { default: OldPage }] = await Promise.all([code, import("./OldPage")]);
-  return {
-    default: () => (
-      <OldPage>
-        <Page />
-      </OldPage>
-    ),
-  };
-}

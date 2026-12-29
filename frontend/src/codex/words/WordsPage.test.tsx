@@ -5,8 +5,6 @@ import { AppRoutes } from "@/app/App";
 import { words } from "@/game/answers/words";
 import { forgetAll } from "@/game/load";
 
-vi.mock("@/pages/CodexPage", () => ({ default: () => <main>The old Codex</main> }));
-
 let isThere = true;
 
 beforeEach(() => {

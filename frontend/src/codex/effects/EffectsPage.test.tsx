@@ -6,7 +6,6 @@ import { effects } from "@/game/answers/effects";
 import { forgetAll } from "@/game/load";
 import { thingIcon } from "../thingIcon";
 
-vi.mock("@/pages/CodexPage", () => ({ default: () => <main>The old Codex</main> }));
 // Of all invented ones only these have a picture.
 vi.mock("../thingIcon", () => ({ thingIcon: vi.fn() }));
 const withPicture = ["Status_Dazzled", "Status_Shaded"];

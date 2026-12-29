@@ -107,19 +107,6 @@ vi.mock("@/cities/CitiesPage", async () => {
     };
 });
 
-vi.mock("@/pages/CodexPage", async () => {
-    const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
-
-    function MockCodexRoute() {
-        const location = useLocation();
-        return <main data-testid="route-codex">{`${location.pathname}${location.search}`}</main>;
-    }
-
-    return {
-        default: MockCodexRoute,
-    };
-});
-
 vi.mock("@/codex/contents/ContentsPage", async () => {
     const { useLocation } = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
 
@@ -189,7 +176,8 @@ describe("the addresses of the site", () => {
         ["/units?faction=kin&unitKey=Unit_Kin_Root", "route-units"],
         ["/heroes?open=Hero_Ember", "route-heroes"],
         ["/cities?open=District_Works", "route-cities"],
-        ["/codex?old=1", "route-codex"],
+        ["/codex?old=1", "route-contents"],
+        ["/codex?old=1&category=traits", "route-contents", "/codex?kind=trait"],
         // What has a page of its own is no longer in the Codex.
         ["/codex?category=districts&entry=District_Works", "route-cities", "/cities?view=districts&open=District_Works"],
         ["/codex?category=improvements", "route-cities", "/cities"],
@@ -214,8 +202,8 @@ describe("the addresses of the site", () => {
         ["/summary", "route-report"],
         ["/summary?view=cities", "route-report"],
         ["/summary?old=1", "route-report"],
-        ["/mods", "route-mods"],
-        ["/info", "route-info"],
+        ["/mods?old=1", "route-mods"],
+        ["/info?old=1", "route-info"],
         ["/?share=b1", "route-technologies", "/tech?share=b1"],
         ["/units?share=b1", "route-technologies", "/tech?share=b1"],
     ])("opens the right page for %s", async (initialEntry, testId, expectedEntry = initialEntry) => {

@@ -4,10 +4,8 @@ import { join, relative, resolve } from "node:path";
 /* Keeps the borders of the table in docs/backend/rebuild-architecture.md. */
 
 const SRC = resolve(__dirname, "..");
-/** Of the site before the rebuild. They are on their way out and not checked. The new pages share only the Seo of `components`. */
-const OLD = ["api", "components", "data", "features", "hooks", "lib", "pages", "stores", "types", "utils"];
-/** The frame knows every page. */
-const UNCHECKED = [...OLD, "app", "tests"];
+/** The frame knows every page, and `components` has only what each of them says to a search engine. */
+const UNCHECKED = ["app", "components", "tests"];
 const FOR_ALL = ["app", "components"];
 /** Every other folder is a page, a new one too. */
 const MAY_USE: Record<string, string[]> = { parts: FOR_ALL, game: [...FOR_ALL, "parts"] };

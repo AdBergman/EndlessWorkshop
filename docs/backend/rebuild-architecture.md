@@ -153,7 +153,7 @@ frontend tests use the same files.
 
 ## The new frontend
 
-New pages are built beside the old ones, without stores, facades or a `features/` folder.
+No stores, no facades and no `features/` folder.
 
 | Folder in `frontend/src` | What is in it |
 | --- | --- |
