@@ -531,6 +531,7 @@ describe("the units page", () => {
     await click(how);
     const part = (title: string) => wordsOf(screen.getByRole("heading", { name: title }).closest("section")!);
     expect(part("One hit")).toContain("What is left when Defense is as high as the Damage: Not known.");
+    expect(part("One hit")).toContain("How the game rounds them: Not known.");
     expect(part("One hit")).toContain("Percents on Damage are added up: +9% and +12% are +21%.");
     expect(screen.getByText(/^Send/)).toHaveTextContent(
       "Send Torchbearer at Torchbearer Units and stand beside them: +9% Damage for you, −25% for them.",
