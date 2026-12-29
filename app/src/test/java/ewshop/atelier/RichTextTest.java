@@ -49,6 +49,8 @@ class RichTextTest {
             [Flame] in all Districts     | Flame in all Districts
             <a=Lamp>Lamp</a><a=Nothing>Oil</a> Cost | Lamp Oil Cost
             two <a=Lamp>Lamp</a>s, <b>un</b>lit  | two Lamps, unlit
+            under a <b>oil</b> Lamp      | under an oil Lamp
+            A one-time Lamp, a Lamp      | A one-time Lamp, a Lamp
             """)
     void anIconGetsItsWordUnlessTheTextSaysIt(String written, String read) {
         assertThat(texts.plain(written)).contains(read);
