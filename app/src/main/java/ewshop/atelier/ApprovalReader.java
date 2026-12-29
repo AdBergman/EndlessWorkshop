@@ -282,7 +282,7 @@ final class ApprovalReader {
     private CityCap cityCap(List<Deed> deeds, List<MajorFaction> majorFactions) {
         Optional<List<BigDecimal>> rule = numbers.ofRule(EMPIRE, "ApprovalMalusFromOverExpension", Operation.ADDS, TOO_MANY_CITIES);
         Optional<List<BigDecimal>> tooMany = rule
-                .filter(all -> all.get(0).equals(all.get(1)) && all.get(3).intValue() == 1 && all.get(4).signum() == 0);
+                .filter(all -> all.size() == 5 && all.get(0).equals(all.get(1)) && all.get(3).intValue() == 1 && all.get(4).signum() == 0);
         if (rule.isPresent() && tooMany.isEmpty()) {
             export.bad().report("Too many Cities cost Approval in another way than the site knows: " + rule.get());
         }

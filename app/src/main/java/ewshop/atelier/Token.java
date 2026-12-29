@@ -23,7 +23,8 @@ record Token(String token, String print, @Nullable String word, Set<String> form
         export.sql("SELECT token FROM tokens WHERE print = 'unknown'").query(String.class).stream()
                 .forEach(token -> export.bad().report("Atelier does not say yet how to print [" + token + "], so its texts are not shown."));
         return export.sql("SELECT token, print, word, lower(forms) AS forms FROM tokens").query(Row.class).stream()
-                .map(row -> new Token(row.token, row.print, row.word, Set.copyOf(List.of(Json.read(row.forms, String[].class)))))
+                .flatMap(row -> export.bad().leaveOutIfBad("[" + row.token + "]", "forms", () -> new Token(row.token, row.print, row.word,
+                        Set.copyOf(List.of(Json.read(row.forms, String[].class))))).stream())
                 .collect(toMap(Token::token, Function.identity()));
     }
 }
