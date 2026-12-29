@@ -80,6 +80,14 @@ class EventsControllerTest {
         assertThat(this.<String>all(STORM, "$.answers[1]['onlyIf', 'notFor'][*]")).isEmpty();
     }
 
+    /** The storm never comes to the Owl Court, and only the Owl Court could sit it out. */
+    @Test
+    void anAnswerForThoseWhomTheEventNeverComesToIsNobodys() throws IOException {
+        assertThat(this.<String>all(STORM, "$.nobodys[*].word")).containsExactly("Sit in the dark");
+        assertThat(this.<String>all(STORM, "$.nobodys[*].onlyFor[*].name")).containsExactly("Owl Court");
+        assertThat(json("")).doesNotContain("Sit in the dark");
+    }
+
     @Test
     void whatIsSaidStandsOnlyInTheEventItself() throws IOException {
         assertThat(this.<String>all(STORM, "$.answers[*].says")).containsExactly("Under the table, all of you.");

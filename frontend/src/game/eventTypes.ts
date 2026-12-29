@@ -35,6 +35,8 @@ export interface EventAnswer extends Filed {
   /** What is said when the buttons appear. */
   question: TalkPage[];
   answers: EventChoice[];
+  /** Answers that nobody gets: the event never comes to those whom they are for. */
+  nobodys: { word: string; onlyFor: Ref[] }[];
   opening: TalkPage[];
   /** What is said after each answer, in the order of the answers. */
   after: TalkPage[][];

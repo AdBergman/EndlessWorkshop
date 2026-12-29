@@ -58,7 +58,7 @@ class QuestHeadingsTest {
         List<Event.Choice> choices = Stream.of(answers)
                 .map(word -> new Event.Choice(word, Optional.empty(), List.of(), List.of(), List.of(), null, false, false)).toList();
         var event = new Event(new Ref(Kind.NARRATIVE_EVENT, "E", "Storm"), Event.Moment.TURN_BEGINS, List.of(), List.of(), List.of(), Optional.empty(), false,
-                List.of(), choices, List.of(), List.of());
+                List.of(), choices, List.of(), List.of(), List.of());
         return new QuestHeadings(new Quests(List.of(), List.of(), List.of())).of(event).description();
     }
 

@@ -142,6 +142,18 @@ export const event: EventAnswer = {
       "costs": true
     }
   ],
+  "nobodys": [
+    {
+      "word": "Sit in the dark",
+      "onlyFor": [
+        {
+          "kind": "majorFaction",
+          "key": "Faction_Owl",
+          "name": "Owl Court"
+        }
+      ]
+    }
+  ],
   "opening": [
     {
       "by": {

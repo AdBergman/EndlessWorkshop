@@ -315,7 +315,8 @@ INSERT INTO derived_fields (path, field, value) VALUES
         "wait": {"fromStart": 20, "after": [{"category": "Weather", "turns": 6}, {"category": "Visits", "turns": 0}, {"category": "News", "turns": 9}]},
         "trigger": {
             "onlyIf": {"plain": "Only if all of it is so", "conditions": [
-                {"type": "tag", "plain": "your empire does not have the trait Stare", "absent": true, "factions": ["Faction_Owl"]},
+                {"type": "tag", "plain": "your empire does not have the trait Stare", "absent": true, "records": ["Stare"],
+                    "factions": ["Faction_Owl"]},
                 {"type": "self", "plain": "the empire is your empire"},
                 {"type": "mark", "plain": "your empire was marked earlier with a mark the game does not name"}]},
             "picks": {"plain": "Only if you have a councilor with an Oil effect", "conditions": [
@@ -333,7 +334,9 @@ INSERT INTO derived_fields (path, field, value) VALUES
                 {"effect": "SimulationEventEffect_ApplyStatus", "records": [{"field": "StatusDefinition", "key": "Status_Sulk"}],
                     "on": {"plain": "the settlement of the event"}, "turns": 5},
                 {"effect": "SimulationEventEffectNarrativeSpawner_SpawnArmy", "armyOf": "enemy", "amount": {"value": 1},
-                    "records": [{"field": "SpecificUnit", "key": "Unit_Heron"}]}]}],
+                    "records": [{"field": "SpecificUnit", "key": "Unit_Heron"}]}]},
+            {"title": "%Sit", "onlyIf": {"plain": "Only if your empire has the trait Stare", "conditions": [
+                {"type": "tag", "plain": "your empire has the trait Stare", "records": ["Stare"], "factions": ["Faction_Owl"]}]}}],
         "windows": {
             "Storm": [{"key": "%Dusk", "side": "narrator", "kind": "text"}, {"key": "%Rumble", "side": "narrator", "kind": "choice"}],
             "Under": [{"key": "%Hidden", "side": "left", "kind": "text", "speaker": {"dependsOn": "councilor"}}]}}'),

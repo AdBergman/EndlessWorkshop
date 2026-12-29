@@ -1,6 +1,7 @@
 package ewshop.atelier;
 
 import static java.util.Comparator.comparing;
+import static java.util.stream.Collectors.partitioningBy;
 import static java.util.stream.Collectors.toSet;
 
 import ewshop.atelier.Conditions.Condition;
@@ -9,6 +10,7 @@ import ewshop.core.Ref;
 import ewshop.core.quest.Event;
 import ewshop.core.quest.Event.Choice;
 import ewshop.core.quest.Event.Moment;
+import ewshop.core.quest.Event.Nobodys;
 import ewshop.core.quest.Outcome;
 import ewshop.core.quest.Outcomes;
 import ewshop.core.quest.Quest.AfterAnother;
@@ -76,8 +78,10 @@ final class EventReader {
     private Event event(String path, Ref ref, EventFlow flow) {
         Moment moment = Json.word(MOMENTS, flow.trigger().event());
         List<Condition> asked = Stream.of(flow.trigger().onlyIf(), flow.trigger().picks()).flatMap(some -> Conditions.of(some).stream()).toList();
-        List<Integer> possible = IntStream.range(0, flow.answers().size())
-                .filter(index -> !Conditions.isNever(flow.answers().get(index).onlyIf())).boxed().toList();
+        Map<Boolean, List<Integer>> answers = IntStream.range(0, flow.answers().size())
+                .filter(index -> !Conditions.isNever(flow.answers().get(index).onlyIf())).boxed()
+                .collect(partitioningBy(index -> isForSomebody(flow.answers().get(index), asked)));
+        List<Integer> possible = answers.get(true);
         return Event.builder()
                 .ref(ref)
                 .moment(moment)
@@ -88,9 +92,21 @@ final class EventReader {
                 .once(flow.again().equals(ONCE))
                 .question(talks.question(flow.windows(), flow.opening()))
                 .answers(possible.stream().map(index -> choice(path, index, flow.answers().get(index), asked, moment)).toList())
+                .nobodys(answers.get(false).stream().map(index -> flow.answers().get(index))
+                        .map(answer -> new Nobodys(words(answer), onlyFor(Conditions.of(answer.onlyIf())))).toList())
                 .opening(talks.read(flow.windows(), flow.opening()))
                 .after(possible.stream().map(index -> talks.read(flow.windows(), flow.answers().get(index).dialog())).toList())
                 .build();
+    }
+
+    /** An answer can ask for the very trait that keeps the event away. */
+    private static boolean isForSomebody(EventFlow.Choice answer, List<Condition> asked) {
+        return Conditions.of(answer.onlyIf()).stream().noneMatch(one -> asked.stream().anyMatch(other -> !one.records().isEmpty()
+                && one.records().equals(other.records()) && one.type().equals(other.type()) && !one.absent().equals(other.absent())));
+    }
+
+    private String words(EventFlow.Choice answer) {
+        return texts.plain(answer.title()).orElseThrow(() -> new IllegalStateException("has an answer without a word"));
     }
 
     private static Optional<Wait> waitOf(EventFlow.@Nullable Pause pause, List<String> onlyIf) {
@@ -108,8 +124,7 @@ final class EventReader {
         List<Condition> conditions = Conditions.of(answer.onlyIf()).stream().filter(condition -> !known.contains(condition.plain())).toList();
         List<Found> effects = Found.in(path, answer.effects(), "$.answers[" + index + "].effects", links.getOrDefault(path, Map.of()));
         Outcomes gives = outcomes.read(effects, asked).map(outcome -> inFewWords(outcome, moment));
-        return new Choice(texts.plain(answer.title()).orElseThrow(() -> new IllegalStateException("has an answer without a word")),
-                texts.plain(answer.description()), others(conditions).stream().map(EventReader::inFewWords).toList(),
+        return new Choice(words(answer), texts.plain(answer.description()), others(conditions).stream().map(EventReader::inFewWords).toList(),
                 onlyFor(conditions), notFor(conditions), gives,
                 gives.giveSomethingThatStays(), gives.takeSomething());
     }

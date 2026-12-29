@@ -166,6 +166,15 @@ describe("an event", () => {
     expect(within(page().getByRole("navigation", { name: "Other quests" })).getByRole("link", { current: "page" })).toHaveTextContent("The Long Storm");
   });
 
+  it("says of an answer that nobody gets it, and has no column for it", async () => {
+    await openAt("/quests/events/Event_Storm");
+
+    expect(page().getByText(/^Nobody gets/)).toHaveTextContent(
+      "Nobody gets the answer “Sit in the dark”: it is only for the Owl Court, and the event never comes to them.",
+    );
+    expect(page().queryByRole("region", { name: "Sit in the dark" })).not.toBeInTheDocument();
+  });
+
   it("says first of all that the faction one plays never gets it", async () => {
     localStorage.setItem("myGame", JSON.stringify({ faction: owl }));
     await openAt("/quests/events/Event_Storm");
