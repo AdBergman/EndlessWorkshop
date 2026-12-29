@@ -339,7 +339,7 @@ describe("the list of Districts", () => {
       "Lamp Post; One per Territory; Not for the Reed Folk; Era 2 for the Lantern Guild",
       "+4 Copper per Level; +10 Night Honey stock capacity on Empire; −10% Labour cost on Soup Kitchen; " +
         "Flame Honey slots on Wicks, more with each District Level; how many is not known",
-      "Each Bog +1 Food; Beside a Lamp Post −2 Food",
+      "Each Bog +1 Food; First Lamp Post −2 Food",
       "from 40 Labour; Copper, by a rule; +10 per Lamp Post, +3 per District",
       "Rope; Ground Lens",
       "1",
@@ -369,8 +369,8 @@ describe("the list of Districts", () => {
     const more = { ...post.adjacency[1], of: "dust" as const, amount: 5, beside: [{ name: "Town Hall", districts: [] }] };
     answer = { ...backendAnswer, districts: [{ ...post, adjacency: [...post.adjacency, more] }] };
     await openAt("/cities?view=districts");
-    expect(cell("Lamp Post", "Adjacency")).toBe("Each Bog +1 Food; Beside a Lamp Post −2 Food; Town Hall +5 Dust");
-    expect(within(table()).getAllByText(/^Beside a/)).toHaveLength(1);
+    expect(cell("Lamp Post", "Adjacency")).toBe("Each Bog +1 Food; First Lamp Post −2 Food; Town Hall +5 Dust");
+    expect(within(table()).getAllByText("First")).toHaveLength(1);
   });
 
   it("shows a faction its own Era, and its own way to unlock", async () => {
@@ -424,10 +424,10 @@ describe("the details of a District", () => {
   it("says of the neighbours in its row only how they count, and all of it where it has no row", async () => {
     answer = besideAPost;
     const router = await openAt("/cities?open=District_HeroDen");
-    expect(cell("Attic", "Adjacency")).toBe("Beside a Lamp Post +1 Dust");
+    expect(cell("Attic", "Adjacency")).toBe("First Lamp Post +1 Dust");
     expect(section("Adjacency")).toBe("Only the first Lamp Post counts");
     await act(() => router.navigate("/cities?open=District_HeroDen&q=nothing"));
-    expect(section("Adjacency")).toBe("Beside a Lamp Post +1 Dust Only the first counts");
+    expect(section("Adjacency")).toBe("First Lamp Post +1 Dust Only the first counts");
     await click(details().getByRole("button", { name: "Lamp Post" }));
     expect(router.state.location.search).toContain("open=District_Post");
   });
