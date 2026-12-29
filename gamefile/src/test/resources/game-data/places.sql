@@ -7,4 +7,5 @@ INSERT INTO texts (text_key, text) VALUES
 INSERT INTO derived_fields (path, field, value) VALUES
     ('DepositDefinition/Deposit_Honey.json', 'recordKind', '{"kind": "resourceDeposit"}'),
     ('DepositDefinition/Deposit_Honey.json', 'visibility', '{"visibility": "public"}'),
-    ('DepositDefinition/Deposit_Honey.json', 'displayText', '{"title": "%Deposit_Honey"}');
+    ('DepositDefinition/Deposit_Honey.json', 'displayText', '{"title": "%Deposit_Honey"}'),
+    ('DepositDefinition/Deposit_Honey.json', 'tooltipLines', '[{"kind": "mapperLine", "key": "%32", "state": "rendered", "text": "Adds 3 Patience"}]');

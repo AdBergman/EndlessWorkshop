@@ -24,7 +24,7 @@ interface ResourceDetailsProps {
 
 /** What a resource is, under its row: its sources, its use and its price. */
 export function ResourceDetails({ resource, answer, player, outsideFilters, onOpen }: ResourceDetailsProps) {
-  const { ref, group, text, marketPrice, booster, extractor, givenBy, usedBy } = resource;
+  const { ref, group, text, marketPrice, booster, extractor, deposit, givenBy, usedBy } = resource;
   const { improvements, districts, resourceRules } = answer;
   const isAlone = use(StandsAlone);
   const buildings = [...improvements, ...districts.map(({ building }) => building)];
@@ -95,6 +95,7 @@ export function ResourceDetails({ resource, answer, player, outsideFilters, onOp
             ],
             ["Marketplace", marketPrice && marketInWords(marketPrice)],
             ["Trading", marketPrice && tradingInWords(resourceRules)],
+            ["On the map", deposit && <ThingLink thing={deposit} />],
           ]}
         />
         <ForModders thing={resource} valuesAreApart />

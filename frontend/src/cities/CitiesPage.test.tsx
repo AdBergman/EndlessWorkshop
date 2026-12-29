@@ -500,7 +500,7 @@ describe("the list of resources", () => {
     await openAt("/cities");
     await click(tabs().getByRole("link", { name: "Resources" }));
     expect(title()).toBe("All 2 resources");
-    expect(names()).toEqual([luxury, "Night Honey", "Strategic 1 No Booster, but pays for units and buildings", "Lamp Oil"]);
+    expect(names()).toEqual(["Strategic 1 No Booster, but pays for units and buildings", "Lamp Oil", luxury, "Night Honey"]);
     expect(row("Lamp Oil")).toEqual(["Lamp Oil", "1 unit, 1 Extractor", "", "Not known"]);
     expect(row("Night Honey")).toEqual(["Night Honey", "−1 Supper eaten; +2 Songs", "25 Labour, 2 Lamp Oil", "50 Dust"]);
     await click(button("How resources work"));
@@ -510,6 +510,7 @@ describe("the list of resources", () => {
           "The game speed changes the price, not the duration.",
       ),
     ).toBeVisible();
+    expect(screen.getByText("Adds 3 Patience")).toBeVisible();
   });
 
   it("counts for a faction only its own units, and says when it cannot tell whose they are", async () => {
@@ -561,6 +562,7 @@ describe("the details of a resource", () => {
     expect(cell("Night Honey", "Extractor price")).toBe("25 Labour, 2 Lamp Oil");
     expect(section("Source")).toContain("Honey Press, 25 Labour and 2 Lamp Oil+1 Night Honey per Level");
     expect(hasFact("Type")).toBe(false);
+    expect(fact("On the map")).toBe("Honey Hollow");
     expect(fact("Price")).toBe("50 Dust at 0 in stock30 Dust at 20 in stock22 Dust at 60 in stock");
     expect(fact("Marketplace")).toBe("Falls as the stock grows, but not below 22 Dust. Each one bought in the last 7 turns adds 2 Dust.");
 

@@ -2,6 +2,7 @@ import { useAddress } from "@/app/useAddress";
 import type { Player } from "@/game/buildings/forPlayer";
 import { linesOf } from "@/game/buildings/linesOf";
 import type { Building, Resource } from "@/game/cityTypes";
+import { EffectLines } from "@/game/GameText";
 import { useExtra } from "@/game/load";
 import type { Named } from "@/game/named";
 import type { SearchResult } from "@/game/sentences";
@@ -45,13 +46,13 @@ export function Resources(props: ResourcesProps) {
   const asked = sortingFrom(params.get("sort"));
   const sorting = columns.some(({ id, sortValue }) => id === asked?.column && sortValue) ? asked : undefined;
   const groups = [
+    { id: "strategic", title: "Strategic", note: "No Booster, but pays for units and buildings" },
     {
       id: "luxury",
       title: "Luxury",
       // A phone has no titles over the columns.
       note: onPhone ? `${asBooster}. ${boosterPrice ?? ""}` : boosterPrice,
     },
-    { id: "strategic", title: "Strategic", note: "No Booster, but pays for units and buildings" },
   ]
     .map(({ id, title, note }) => {
       const rows = sorted(
@@ -64,6 +65,7 @@ export function Resources(props: ResourcesProps) {
     .filter(({ rows }) => rows.length > 0);
   const boosterRule = answer && boosterInWords(answer.resourceRules);
   const trading = answer && tradingInWords(answer.resourceRules);
+  const onEveryDeposit = answer?.resourceRules.onEveryDeposit ?? [];
   return (
     <CityFilters
       one="resource"
@@ -101,6 +103,12 @@ export function Resources(props: ResourcesProps) {
           {boosterRule && (
             <Part title="Resource Boosters">
               <p>{boosterRule}</p>
+            </Part>
+          )}
+          {onEveryDeposit.length > 0 && (
+            <Part title="Resource Deposits">
+              <p>All of them do the same for a Unit:</p>
+              <EffectLines effects={onEveryDeposit} />
             </Part>
           )}
         </Explained>

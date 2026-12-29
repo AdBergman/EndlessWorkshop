@@ -30,7 +30,7 @@ final class CityReader {
         List<District> allDistricts = districts.read();
         List<Building> improvements = improvements(things);
         return new Cities(allDistricts, districts.notInPrices(), districts.levelWeights(), districts.notForLevels(),
-                improvements, resources.read(things, units, allDistricts, improvements), resources.rules());
+                improvements, resources.read(things, units, allDistricts, improvements), resources.rules(things));
     }
 
     private List<Building> improvements(Things things) {

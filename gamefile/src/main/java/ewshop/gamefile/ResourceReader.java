@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
 /** Reads the resources that the market has, what digs them up and what is paid with them. */
 final class ResourceReader {
     private static final String EXTRACTORS = """
-            SELECT deposit.to_path AS resource, place.from_path AS extractor
+            SELECT deposit.to_path AS resource, place.from_path AS extractor, place.to_path AS place
             FROM edges place
             JOIN edges deposit ON deposit.from_path = place.to_path AND deposit.proof = 'proven' AND deposit.to_path IS NOT NULL
                 AND deposit.json_pointer LIKE '/ResourceDefinitionReference/%'
@@ -54,7 +54,7 @@ final class ResourceReader {
     /** So many of it on the market: none, some and many. */
     private static final List<Integer> STOCKS = List.of(0, 20, 60);
 
-    private record Deposit(String resource, String extractor) {}
+    private record Deposit(String resource, String extractor, String place) {}
 
     /**
      * @param times        what the market's price is taken by, only for buying and selling. The others are only of a booster
@@ -91,6 +91,8 @@ final class ResourceReader {
     private final Map<String, Row> resources;
     private final Map<String, Price> prices;
     private final Map<String, Catalogue.Entry> extractors;
+    /** By resource. */
+    private final Map<String, Ref> deposits;
     private final Map<String, Rule> rules;
 
     ResourceReader(Export export, Catalogue catalogue, CostReader costs) {
@@ -102,16 +104,26 @@ final class ResourceReader {
         prices = export.field("marketPrice", Price.class);
         Map<String, Catalogue.Entry> listed = catalogue.all().stream().filter(Catalogue.Entry::listed)
                 .collect(toMap(Catalogue.Entry::path, entry -> entry));
-        extractors = export.sql(EXTRACTORS).query(Deposit.class).stream().filter(deposit -> listed.containsKey(deposit.extractor))
+        List<Deposit> places = export.sql(EXTRACTORS).query(Deposit.class).list();
+        deposits = places.stream().filter(deposit -> listed.containsKey(deposit.place))
+                .collect(toMap(Deposit::resource, deposit -> listed.get(deposit.place).ref(), (first, _) -> first));
+        extractors = places.stream().filter(deposit -> listed.containsKey(deposit.extractor))
                 .collect(toMap(Deposit::resource, deposit -> listed.get(deposit.extractor), (first, _) -> first));
         rules = export.sql(RULES).query(Rule.class).stream().collect(toMap(Rule::name, rule -> rule, (first, _) -> first));
     }
 
-    ResourceRules rules() {
+    ResourceRules rules(Things things) {
         Optional<Booster> booster = rule("resourceBooster").flatMap(Rule::booster);
         bad.reportIfNone("price of a Resource Booster, with its numbers", booster.stream());
         return new ResourceRules(rule("marketBuying").map(Rule::times).orElse(null), rule("marketSelling").map(Rule::times).orElse(null),
-                booster.orElse(null));
+                booster.orElse(null), onEveryDeposit(things));
+    }
+
+    /** Nothing as soon as one of them differs: then each has to say it itself. */
+    private List<EffectLine> onEveryDeposit(Things things) {
+        List<List<EffectLine>> different = catalogue.listed(Kind.RESOURCE_DEPOSIT).stream()
+                .map(deposit -> things.find(deposit.ref().key()).orElseThrow().effects()).distinct().toList();
+        return different.size() == 1 ? different.getFirst() : List.of();
     }
 
     private Optional<Rule> rule(String name) {
@@ -138,7 +150,7 @@ final class ResourceReader {
         return new Resource(entry.ref(), group(path).orElseThrow(), thing.text(),
                 Optional.ofNullable(prices.get(path)).map(ResourceReader::marketPrice).orElse(null),
                 resources.get(path).allowBooster ? thing.effects() : List.of(),
-                Optional.ofNullable(extractors.get(path)).map(extractor -> extractor(extractor, things)),
+                Optional.ofNullable(extractors.get(path)).map(extractor -> extractor(extractor, things)), Optional.ofNullable(deposits.get(path)),
                 givers(things, entry.ref()),
                 priced.stream().filter(one -> isPaidWith(entry.ref(), one)).map(Priced::ref).toList());
     }
