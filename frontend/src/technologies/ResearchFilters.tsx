@@ -5,19 +5,15 @@ import { erasToChoose } from "@/game/eras";
 import { nameOfYield, pictureOf, yieldsToChoose } from "@/game/helpsWith";
 import { textIcon } from "@/game/icons";
 import { MyGameButton } from "@/game/MyGameButton";
-import { readAmount, useMyGame } from "@/game/myGame";
 import type { Technology } from "@/game/technologyTypes";
 import type { MajorFaction, YieldKind } from "@/game/types";
 import { Filtered, type Filter } from "@/parts/Filtered";
 import { Icon } from "@/parts/Icon";
-import type { Tab } from "@/parts/Tabs";
-import { SearchBox, TypedInput } from "@/parts/Toolbar";
-import styles from "./ResearchFilters.module.css";
+import { SearchBox } from "@/parts/Toolbar";
 import { amountWith, needs, type Filters, type Need } from "./technologyList";
 import type { Question } from "./whatHelps";
 
 interface ResearchFiltersProps {
-  tabs: { label: string; tabs: Tab[] };
   technologies: Technology[];
   factions: MajorFaction[];
   filters: Filters;
@@ -35,7 +31,7 @@ interface ResearchFiltersProps {
 export const noFilters = { q: null, faction: null, own: null, field: null, era: null, helps: null, needs: null };
 
 /** Research with its title and its filters. Every filter stands in the address and nowhere else. */
-export function ResearchFilters({ tabs, technologies, factions, filters, ask, amount, onChange, whole, children }: ResearchFiltersProps) {
+export function ResearchFilters({ technologies, factions, filters, ask, amount, onChange, whole, children }: ResearchFiltersProps) {
   const { q, faction, isOwn, field, era, question } = filters;
   const countWith = (choice: (value: string) => Partial<Filters>) => (value: string) => amountWith(technologies, filters, choice(value));
   const all: Filter[] = [
@@ -89,7 +85,6 @@ export function ResearchFilters({ tabs, technologies, factions, filters, ask, am
   return (
     <Filtered
       title={amount === undefined ? "Technologies" : titleOf(amount, isAll)}
-      tabs={tabs}
       filters={all}
       isWaiting={amount === undefined}
       others={[{ name: "q", words: q && `“${q}”` }]}
@@ -102,7 +97,6 @@ export function ResearchFilters({ tabs, technologies, factions, filters, ask, am
             onChange={(typed) => onChange({ q: typed })}
           />
           <MyGameButton />
-          {faction && <MyAmount />}
         </>
       }
       onChange={(changes) => onChange(changes.faction === null && isOwn ? { ...changes, own: null } : changes)}
@@ -118,23 +112,4 @@ export function ResearchFilters({ tabs, technologies, factions, filters, ask, am
 function titleOf(amount: number, isAll: boolean): string {
   const technologies = `${amount} ${amount === 1 ? "technology" : "technologies"}`;
   return isAll ? `All ${technologies}` : technologies;
-}
-
-/** How many technologies the reader has by now. Kept with My game, and used on this page only. */
-function MyAmount() {
-  const [{ technologies }, change] = useMyGame();
-  return (
-    <div role="group" aria-label="Next price">
-      <h2>Next price</h2>
-      <label className={styles.amount}>
-        Already researched:
-        <TypedInput
-          type="number"
-          min={1}
-          value={technologies?.toString() ?? ""}
-          onChange={(text) => change((before) => ({ ...before, technologies: readAmount(text) }))}
-        />
-      </label>
-    </div>
-  );
 }

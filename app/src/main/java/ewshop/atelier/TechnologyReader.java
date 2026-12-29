@@ -17,7 +17,6 @@ import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -70,15 +69,6 @@ final class TechnologyReader {
             ORDER BY link.id
             """;
 
-    /** Everything that has a change of prices by which research costs less: also buildings, treaties and rewards. */
-    private static final String CHEAPER_RESEARCH = """
-            SELECT DISTINCT link.from_path
-            FROM derived_fields change
-            JOIN edges link ON link.to_path = change.path AND link.proof = 'proven'
-            WHERE change.field = 'costModifier' AND change.value ->> '$.kind' = 'research'
-                AND change.value ->> '$.operation' = 'multiply' AND change.value ->> '$.value' < 1
-            """;
-
     /** Effects that a player reads as a sentence. They come with the lines of the technology. */
     private static final Set<String> SENTENCES = Set.of("SimulationEventEffect_AddEmpireExoticDiplomaticAbility",
             "SimulationEventEffect_AddEmpireUnitAbility", "SimulationEventEffect_AddOrRemoveInfluence", "SimulationEventEffect_ApplyCostModifier",
@@ -113,7 +103,6 @@ final class TechnologyReader {
     private final Map<String, List<HandedOver>> handedOver;
     private final Map<String, List<Other>> others;
     private final Set<String> evolvedUnits;
-    private final Set<String> cheaperResearch;
     private final RuleTables rules;
     private final List<EraStart> eras;
     private final List<Catalogue.Entry> listed;
@@ -133,7 +122,6 @@ final class TechnologyReader {
         handedOver = export.sql(HANDED_OVER).query(HandedOver.class).stream().collect(groupingBy(HandedOver::technology));
         others = export.sql(OTHER_TECHNOLOGIES).query(Other.class).stream().collect(groupingBy(Other::technology));
         evolvedUnits = export.links("evolvesFrom").keySet();
-        cheaperResearch = Set.copyOf(export.sql(CHEAPER_RESEARCH).query(String.class).list());
         rules = new RuleTables(export);
         this.eras = eras;
     }
@@ -149,18 +137,16 @@ final class TechnologyReader {
     }
 
     Technologies read(Things things) {
-        List<List<Integer>> priceLists = listed.stream().flatMap(entry -> prices(entry.path()).stream()).distinct()
-                .sorted(Comparator.comparing(List::getFirst)).toList();
         List<Technology> technologies = listed.stream()
-                .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "technology", () -> technology(entry, things, priceLists)).stream())
+                .flatMap(entry -> bad.leaveOutIfBad(entry.path(), "technology", () -> technology(entry, things)).stream())
                 .sorted(Comparator.comparing(Technology::ref, Ref.BY_NAME)).toList();
-        return new Technologies(technologies, priceLists, eras);
+        return new Technologies(technologies, eras);
     }
 
-    private Technology technology(Catalogue.Entry entry, Things things, List<List<Integer>> priceLists) {
+    private Technology technology(Catalogue.Entry entry, Things things) {
         String path = entry.path();
         SourceReader.Availability available = sources.of(path);
-        Optional<List<Integer>> prices = prices(path);
+        Optional<List<Integer>> prices = Optional.ofNullable(costs.get(path)).map(TechnologyCost::prices);
         if (prices.isEmpty()) {
             bad.report("The game data file does not know the price of " + path);
         }
@@ -170,27 +156,15 @@ final class TechnologyReader {
                 .era(available.era())
                 .field(fields.get(path))
                 .onlyFor(sources.onlyFor(path))
-                .priceList(isResearched(available) ? prices.map(priceLists::indexOf) : Optional.empty())
                 .lowestPrice(available.era().flatMap(era -> prices.flatMap(list -> lowestPrice(era, list))))
                 .unlocks(handed.stream().flatMap(one -> unlock(one).stream()).toList())
                 .gives(handed.stream().flatMap(one -> gift(one).stream()).toList())
-                .makesResearchCheaper(Stream.concat(Stream.of(path), handed.stream().map(HandedOver::thing)).filter(Objects::nonNull)
-                        .filter(cheaperResearch::contains).flatMap(one -> catalogue.at(one).stream()).distinct().toList())
                 .effects(things.find(entry.ref().key()).orElseThrow().effects())
                 .requires(others(path, false))
                 .excludes(others(path, true))
                 .sources(available.ways())
                 .lore(texts.read(entry.lore()))
                 .build();
-    }
-
-    private Optional<List<Integer>> prices(String path) {
-        return Optional.ofNullable(costs.get(path)).map(TechnologyCost::prices);
-    }
-
-    /** The rest is given by a quest, finished. Its record still has a price, but nobody ever pays it. */
-    private static boolean isResearched(SourceReader.Availability available) {
-        return available.era().isPresent() || available.ways().stream().anyMatch(way -> way.opens().equals(Optional.of(Source.Opens.RESEARCH)));
     }
 
     private Optional<Integer> lowestPrice(int era, List<Integer> prices) {

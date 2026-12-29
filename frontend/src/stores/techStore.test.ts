@@ -92,7 +92,7 @@ describe("useTechStore", () => {
         expect(state.getTechByKey("Tech_Shared")?.name).toBe("Second Tech");
     });
 
-    it("avoids duplicate tech loads until invalidated or refreshed", async () => {
+    it("avoids duplicate tech loads until invalidated", async () => {
         mockedApiClient.getTechs.mockResolvedValue([]);
 
         await useTechStore.getState().loadTechs();
@@ -104,9 +104,5 @@ describe("useTechStore", () => {
         await useTechStore.getState().loadTechs();
 
         expect(mockedApiClient.getTechs).toHaveBeenCalledTimes(2);
-
-        await useTechStore.getState().refreshTechs();
-
-        expect(mockedApiClient.getTechs).toHaveBeenCalledTimes(3);
     });
 });

@@ -102,8 +102,7 @@ class FrontendControllerRouteTest {
                 .andExpect(forwardedUrl("/info.html"));
 
         mockMvc.perform(get("/admin/import"))
-                .andExpect(status().isOk())
-                .andExpect(forwardedUrl("/index.html"));
+                .andExpect(status().isNotFound());
     }
 
     @Test

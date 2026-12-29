@@ -8,8 +8,6 @@ import { readNamed, type Named } from "./named";
 export interface MyGame {
   faction?: Named;
   era?: number;
-  /** How many technologies the reader has by now. Only the page about them asks for it. */
-  technologies?: number;
 }
 
 type KeptGame = [MyGame, (change: (before: MyGame) => MyGame) => void];
@@ -23,18 +21,11 @@ export const useMyGame = () => use(MyGameContext);
 export const useKeptGame = (): KeptGame => useKept("myGame", readGame);
 
 function readGame(kept: unknown): MyGame {
-  const { faction, era, technologies } = (kept ?? {}) as Partial<Record<keyof MyGame, unknown>>;
+  const { faction, era } = (kept ?? {}) as Partial<Record<keyof MyGame, unknown>>;
   return {
     faction: readNamed(faction),
     era: typeof era === "number" ? readEra(`${era}`) : undefined,
-    technologies: typeof technologies === "number" ? readAmount(`${technologies}`) : undefined,
   };
-}
-
-/** "11" as a number of technologies. Undefined for anything that nobody can have. */
-export function readAmount(text: string): number | undefined {
-  const amount = Number(text);
-  return Number.isInteger(amount) && amount > 0 && amount < 1000 ? amount : undefined;
 }
 
 /** My game as filters of a page: `?faction=…&era=…`. */

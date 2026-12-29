@@ -52,7 +52,6 @@ describe("the file of a player", () => {
     await userEvent.type(await screen.findByLabelText(/^Search by name/), "Knotlore");
     await whose("All empires");
     await whose("Reed Folk (you)");
-    await userEvent.click(screen.getByRole("button", { name: "Open as a plan" }));
     await restOn(await screen.findByRole("link", { name: "Soup Kitchen" }));
     await userEvent.click(screen.getByRole("button", { name: "Rope" }));
     const panel = screen.getByRole("region", { name: "Technology details" });

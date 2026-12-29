@@ -61,8 +61,7 @@ class AnswerFormat implements WebMvcConfigurer {
     }
 
     private static boolean isNew(NativeWebRequest request) {
-        String address = request.getNativeRequest(HttpServletRequest.class).getRequestURI();
-        return address.startsWith("/api/game/") || address.startsWith("/api/builds");
+        return request.getNativeRequest(HttpServletRequest.class).getRequestURI().startsWith("/api/game/");
     }
 
     @Bean

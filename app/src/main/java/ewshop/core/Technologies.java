@@ -4,11 +4,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * @param priceLists the Science for the next technology, by the number of technologies a player already has. At normal speed, without
- *                   discounts. Many technologies share one list
- * @param eras       every Era but the first, in which the game begins
+ * @param eras every Era but the first, in which the game begins
  */
-public record Technologies(List<Technology> technologies, List<List<Integer>> priceLists, List<EraStart> eras) {
+public record Technologies(List<Technology> technologies, List<EraStart> eras) {
 
     /**
      * @param technologies how many a player must have for this Era to begin, with those from the start
@@ -47,6 +45,8 @@ public record Technologies(List<Technology> technologies, List<List<Integer>> pr
      * The least Science that a player pays for a technology of this Era. Its price rises with every technology the player has. Some are there
      * from the start, and a later Era begins only after a number of them. So nobody ever pays the first prices of a list.
      *
+     * @param prices       the Science for the next technology, by the number of technologies a player already has. At normal speed, without
+     *                     discounts
      * @param fromTheStart how many technologies a player has on the first turn
      * @return empty when it is not known when the Era begins
      */

@@ -126,7 +126,7 @@ const isAbout = ({ faction, lines }: ApprovalFromTrait, district: District) =>
   traitsFor(district, faction)?.lines.some((line) => isHelping(line, helps) && lines.some((one) => textInWords(one.text) === textInWords(line.text))) ??
   false;
 
-function columnsOf({ approval, answer, factions, player, plan, onOpen }: ApprovalProps): Column<Giver>[] {
+function columnsOf({ approval, answer, factions, player, onOpen }: ApprovalProps): Column<Giver>[] {
   const { faction } = player;
   const linesFrom = (lines: EffectLine[]) => <RowLines lines={lines.map((line) => rowLine(line, helps))} />;
 
@@ -197,7 +197,7 @@ function columnsOf({ approval, answer, factions, player, plan, onOpen }: Approva
       return limits.length > 0 ? limits.map((limit) => <div key={limit}>{limit}</div>) : undefined;
     },
   };
-  const shared = improvementColumns({ factions, player, helps, plan, onOpen });
+  const shared = improvementColumns({ factions, player, helps, onOpen });
   const columns = Object.fromEntries(shared.map((column) => [column.id, column]));
   return shared.map((column): Column<Giver> => ({
     ...column,

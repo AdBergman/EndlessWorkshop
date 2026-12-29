@@ -12,9 +12,6 @@ import { isFor } from "@/game/isFor";
 import type { Named } from "@/game/named";
 import { NotKnown } from "@/game/NotKnown";
 import { Facts, ForModders } from "@/game/Opened";
-import { whereInPlan } from "@/game/plan/planWords";
-import type { OpenPlan } from "@/game/plan/usePlans";
-import { science } from "@/game/plan/words";
 import type { Technology, Unlock } from "@/game/technologyTypes";
 import { ThingLink } from "@/game/ThingLink";
 import type { MajorFaction, Ref } from "@/game/types";
@@ -40,8 +37,8 @@ export interface TechnologyDetailsProps {
   units?: UnitsAnswer;
   factions: Ref[];
   faction?: MajorFaction;
-  /** The reader's own for the faction. */
-  plan?: OpenPlan;
+  /** The chosen faction starts with it. */
+  isStarting?: boolean;
   /** What the row above it has said already. Undefined: there is no such row. */
   said?: "name" | "everything";
   /** Why there is none. */
@@ -69,7 +66,7 @@ export function hasMore(props: Pick<TechnologyDetailsProps, "technology" | "fact
 
 /** What a technology is, under its row: its picture and its story, what it opens, and the facts. */
 export function TechnologyDetails(props: TechnologyDetailsProps) {
-  const { technology, plan, said, note, children } = props;
+  const { technology, said, note, children } = props;
   const picture = pictureOf(technology.ref);
   return (
     <>
@@ -86,7 +83,6 @@ export function TechnologyDetails(props: TechnologyDetailsProps) {
             <GameText text={technology.lore} />
           </p>
         )}
-        {plan && isFor(technology, plan.faction) && <InPlan technology={technology.ref} plan={plan} />}
       </div>
       {hasMore(props) && <WhatItDoes {...props} />}
       <div>
@@ -154,40 +150,23 @@ function WhatItDoes(props: TechnologyDetailsProps) {
   );
 }
 
-function InPlan({ technology, plan }: { technology: Ref; plan: OpenPlan }) {
-  if (plan.isStarting(technology)) return <p>Starting technology</p>;
-  const step = plan.stepOf(technology);
-  return (
-    <div className={styles.inPlan}>
-      <button onClick={() => (step ? plan.remove(technology) : plan.put(technology))}>{step ? "Remove from the plan" : "Add to the plan"}</button>
-      {step?.place && (
-        <p>
-          Place {step.place}: {step.price === undefined ? "price not known" : science(step.price)}
-        </p>
-      )}
-      {step && !step.place && <p>In the plan, but not counted.</p>}
-    </div>
-  );
-}
-
 function TechnologyFacts(props: TechnologyDetailsProps) {
-  const { technology, technologies, units, factions, faction, plan, said, explained, onOpen } = props;
+  const { technology, technologies, units, factions, faction, isStarting, said, explained, onOpen } = props;
   const { ref, era, field, onlyFor, lowestPrice, requires, excludes, sources } = technology;
   const isSaid = said === "everything";
   const rowSays = use(RowSays);
   const neededBy = technologies.filter((other) => isFor(other, faction) && other.requires.some(({ key }) => key === ref.key));
-  const others = (some: Ref[], { inFull, saysWhere }: { inFull?: true; saysWhere?: true } = {}) =>
+  const others = (some: Ref[], { inFull }: { inFull?: true } = {}) =>
     some.length > 0 && (
       <ul>
         {some.map((other) => {
           const itself = technologies.find((one) => one.ref.key === other.key);
-          const where = [itself?.era && `Era ${itself.era}`, saysWhere && plan && (whereInPlan(plan, other) ?? "not in the plan")];
           return (
             <li key={other.key}>
               <button className="link" onClick={() => onOpen(other)}>
                 {other.name}
               </button>
-              <span className="muted">{where.filter(Boolean).map((words) => `, ${words}`)}</span>
+              {itself?.era && <span className="muted">, Era {itself.era}</span>}
               {/* What one would have instead, to choose between the two. */}
               {inFull && itself && (
                 <div className={styles.instead}>
@@ -204,16 +183,18 @@ function TechnologyFacts(props: TechnologyDetailsProps) {
     <Facts
       facts={[
         ["Era", !isSaid && era],
-        // A plan, a phone and a narrow table have no column for it.
+        // A phone and a narrow table have no column for it.
         ["Field", !rowSays.has("field") && field],
         ["Faction", onlyFor.length > 0 && !(isSaid && !faction) && whoHas(onlyFor, factions)],
         [
           "Price",
           questOf(technology)?.isGiven ? (
             "None, it is a quest reward"
+          ) : isStarting ? (
+            "None, it is a starting technology"
           ) : (
             <>
-              {lowestPrice === undefined ? <NotKnown /> : `From ${science(lowestPrice)}, rises with each technology`}
+              {lowestPrice === undefined ? <NotKnown /> : `From ${lowestPrice.toLocaleString("en")} Science, rises with each technology`}
               {explained && (
                 <div>
                   <Link to={explained}>How research works</Link>
@@ -222,7 +203,7 @@ function TechnologyFacts(props: TechnologyDetailsProps) {
             </>
           ),
         ],
-        ["Requires", others(requires, { saysWhere: true })],
+        ["Requires", others(requires)],
         ["Exclusive with", others(excludes, { inFull: true })],
         ["Required by", others(neededBy.map((other) => other.ref))],
         [era ? "Other source" : "Source", sources.length > 0 && <FirstWays thing={{ sources }} />],

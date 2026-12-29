@@ -70,45 +70,9 @@ describe("the technologies of one empire", () => {
     expect(await found()).toEqual(["3 Ground LensOnly Lantern Guild"]);
     await search("7");
     expect(screen.getByText("Nothing found for “7”.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Open as a plan" })).not.toBeInTheDocument();
     // It stands in the title, and can be taken off there.
     await userEvent.click(screen.getByRole("button", { name: "Remove the filter “7”" }));
     expect(await found()).toHaveLength(3);
-  });
-
-  it("open as a plan with what the search leaves, in the order of the game", async () => {
-    const router = await open();
-    await ofOne();
-    await search("3");
-    await userEvent.click(screen.getByRole("button", { name: "Open as a plan" }));
-    // The other one is not in today's game: the plan names it, and does not count it.
-    expect(screen.getByText("This puts your faction and these technologies into the address, which our server sees.")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Open 1 of these 2 as a plan" }));
-    const { pathname, search: query } = router.state.location;
-    expect([pathname, Object.fromEntries(new URLSearchParams(query))]).toEqual([
-      "/tech",
-      { faction: "Faction_Lantern", order: "Technology_Zyxmill Tech_Lens" },
-    ]);
-    await act(() => router.navigate(-1));
-    expect(await screen.findByLabelText(/^Search by name/)).toHaveValue("3");
-  });
-
-  it("say whose faction goes into the address, and count what the plan will count", async () => {
-    const into = (which: string) => `This puts ${which} faction and these technologies into the address, which our server sees.`;
-    const offer = () => screen.getByRole("button", { name: /^Open .*(\d|this one) as a plan$/ }).parentElement!.textContent;
-    await open();
-    await ofOne();
-    await userEvent.click(screen.getByRole("button", { name: "Open as a plan" }));
-    // Of three one is no longer in the game.
-    expect(offer()).toBe(`Open 1 of these 3 as a plan${into("your")} You start with 1 of them.`);
-    // The plan shows the other one without a number: a quest gives it.
-    await whose("Reed Folk 2");
-    expect(offer()).toBe(`Open these 2 as a plan${into("their")} They start with 1 of them.`);
-    await whose("All empires");
-    expect(offer()).toBe(`Open 1 of your 3 as a plan${into("your")} You start with 1 of them.`);
-    await whose("Lantern Guild (you)");
-    await search("rope");
-    expect(offer()).toBe(`Open this one as a plan${into("your")} You start with it.`);
   });
 
   it("stand there in the words of the report when ours do not come, and with ours after Try again", async () => {

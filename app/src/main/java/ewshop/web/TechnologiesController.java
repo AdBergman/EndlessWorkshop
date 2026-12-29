@@ -24,7 +24,7 @@ class TechnologiesController {
     record TechnologiesAnswer(List<ThingWithFiles<Technology>> technologies,
                               @JsonUnwrapped @JsonIgnoreProperties("technologies") Technologies others) {}
 
-    /** Everything the technologies page shows: the table, one opened technology, comparisons and the plan. */
+    /** Everything the technologies page shows: the table and one opened technology. */
     @GetMapping("/api/game/technologies")
     TechnologiesAnswer technologies() {
         return technologies;

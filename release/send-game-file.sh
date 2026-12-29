@@ -13,7 +13,7 @@ echo "Building the site at $(git log -1 --format='%h %s')"
 
 folder=$(mktemp -d)
 java -Xmx400m -jar app/target/app-*.jar --server.port="$port" --spring.profiles.active=dev --ewshop.local-import.enabled=false \
-  --ewshop.game-data-file="$file" --ewshop.site-data-file="$folder/site.sqlite" > "$folder/log" 2>&1 &
+  --ewshop.game-data-file="$file" > "$folder/log" 2>&1 &
 site=$!
 trap 'kill $site 2> /dev/null; rm -rf "$folder"' EXIT
 until info=$(curl -sf "http://127.0.0.1:$port/api/game/info"); do

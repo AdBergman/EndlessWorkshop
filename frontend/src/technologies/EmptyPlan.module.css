@@ -1,8 +1,0 @@
-.empty {
-  padding: 8px 10px 24px;
-}
-
-.empty p + p {
-  margin-top: 8px;
-  color: var(--muted);
-}

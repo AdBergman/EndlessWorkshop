@@ -236,10 +236,10 @@ class RealGameFileTest {
     @Test
     void theTechnologiesAreComplete() {
         List<Technology> technologies = game.technologies().technologies();
-        System.out.printf("technologies: %d, with an Era %d, for everybody %d, unlocks %d, price lists %d%n", technologies.size(),
+        System.out.printf("technologies: %d, with an Era %d, for everybody %d, unlocks %d%n", technologies.size(),
                 technologies.stream().filter(technology -> technology.era().isPresent()).count(),
                 technologies.stream().filter(technology -> technology.onlyFor().isEmpty()).count(),
-                technologies.stream().mapToInt(technology -> technology.unlocks().size()).sum(), game.technologies().priceLists().size());
+                technologies.stream().mapToInt(technology -> technology.unlocks().size()).sum());
 
         assertThat(technologies).hasSameSizeAs(game.things().byKey().values().stream()
                 .filter(thing -> thing.listed() && thing.ref().kind() == Kind.TECHNOLOGY).toList());
@@ -249,9 +249,6 @@ class RealGameFileTest {
                 .toList();
         System.out.println("technologies: Dust that they give " + dust);
         assertThat(dust).isNotEmpty();
-        // One does it itself, and one opens a building that does. With another export format there would be none, and no plan would warn.
-        assertThat(technologies.stream().flatMap(technology -> technology.makesResearchCheaper().stream()).map(Ref::kind))
-                .contains(Kind.TECHNOLOGY, Kind.IMPROVEMENT);
     }
 
     /** The example of the game summary: eight orders of research from February 2026, with many keys that are gone since. */

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { stepWith, useAddress } from "@/app/useAddress";
 import { Facts, OpenedSection } from "@/game/Opened";
-import { technologies as amountOf } from "@/game/plan/planWords";
+import { technologies as amountOf } from "@/game/technologies/words";
 import { phone, useMedia } from "@/parts/useMedia";
 import { linesOfEconomy, titles } from "./chartLines";
 import { notOnPhone, valueInCell, type EmpireRow } from "./empireColumns";

@@ -7,8 +7,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Finds the technology that a saved build or an old link means. They hold a key, or a name if they are from before February 2026. Several
- * technologies can have the same name, each for other factions, so a name only says enough together with the faction of the build.
+ * Finds the technology that an old link means. It holds a key, or a name if it is from before February 2026. Several technologies can have
+ * the same name, each for other factions, so a name only says enough together with the faction of the link.
  *
  * @param factions those that a player can choose
  */
@@ -35,7 +35,7 @@ public record OldTechnologies(List<Technology> technologies, List<Ref> factions)
     }
 
     /**
-     * @param faction the faction that the build is for, in any of the words of {@link #faction}
+     * @param faction the faction that the link is for, in any of the words of {@link #faction}
      * @return empty when the game no longer has this technology, and when the name alone does not say which one it is
      */
     public Optional<Technology> find(String faction, String keyOrName) {

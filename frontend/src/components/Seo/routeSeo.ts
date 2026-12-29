@@ -44,7 +44,7 @@ export const publicRouteSeo: Record<PublicRouteSeoKey, PublicRouteSeoConfig> = {
         path: "/",
         title: "Endless Workshop | Endless Legend 2 Tools and References",
         description:
-            "Interactive Endless Legend 2 tools and references for tech planning, unit evolution, codex browsing, mods, and end-game report analysis.",
+            "Interactive Endless Legend 2 tools and references for technologies, unit evolution, codex browsing, mods, and end-game report analysis.",
         robots: "noindex, follow",
         indexable: false,
     },
@@ -66,13 +66,13 @@ export const publicRouteSeo: Record<PublicRouteSeoKey, PublicRouteSeoConfig> = {
         path: "/tech",
         title: titled("Technologies, the tech tree by Era"),
         description:
-            "Look up every Endless Legend 2 technology by Era, with what it unlocks, gives and costs. Plan your order of research with prices, and share it with a link.",
+            "Every Endless Legend 2 technology by Era: what it unlocks and gives, what it costs, and what it requires.",
         indexable: true,
         jsonLd: {
             "@context": "https://schema.org",
             "@type": "WebPage",
             name: "Technologies, the tech tree by Era",
-            description: "Endless Legend 2 technologies by Era, with what they unlock, give and cost, and plans for the order of research.",
+            description: "Endless Legend 2 technologies by Era, with what they unlock, give, cost and require.",
             url: `${SITE_URL}/tech`,
         },
     },

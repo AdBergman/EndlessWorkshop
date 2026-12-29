@@ -5,7 +5,7 @@ enum Section {
     FACTIONS("Factions", "/factions", "Open in Factions", "See when you can propose it"),
     UNITS("Units", "/units", "Open in Units", "Compare it with all %d units"),
     HEROES("Heroes", "/heroes", "Open in Heroes", "Compare all heroes, skills and equipment"),
-    TECHNOLOGIES("Technologies", "/tech", "Open in Technologies", "See its Era and plan your research"),
+    TECHNOLOGIES("Technologies", "/tech", "Open in Technologies", "See its Era, price and requirements"),
     CITIES("Cities", "/cities", "Open in Cities", "See what else helps your City"),
     QUESTS("Quests", "/quests", "Open in Quests", "See every choice and its reward"),
     CODEX("Codex", "/codex", "Open in the Codex", "Search every word, ability and status");

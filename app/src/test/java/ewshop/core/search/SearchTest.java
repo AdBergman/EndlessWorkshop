@@ -297,8 +297,7 @@ class SearchTest {
     }
 
     private Technology.TechnologyBuilder technology(int thing) {
-        return Technology.builder().ref(things.get(thing).ref()).onlyFor(List.of()).unlocks(List.of()).gives(List.of()).makesResearchCheaper(List.of())
-                .effects(List.of());
+        return Technology.builder().ref(things.get(thing).ref()).onlyFor(List.of()).unlocks(List.of()).gives(List.of()).effects(List.of());
     }
 
     /** Whoever plays a faction then sees the list of that faction, but only when the hit stands in it. */

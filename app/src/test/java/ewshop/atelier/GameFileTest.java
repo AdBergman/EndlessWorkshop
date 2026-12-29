@@ -94,9 +94,8 @@ class GameFileTest {
         GameData game = GameFile.read(file);
 
         assertThat(game.leftOut()).singleElement().asString().contains("does not know the price", "Tech_Rope");
-        assertThat(game.technologies().priceLists()).hasSize(2);
         assertThat(game.technologies().technologies()).filteredOn(technology -> technology.ref().name().equals("Rope")).singleElement()
-                .matches(rope -> rope.priceList().isEmpty() && rope.lowestPrice().isEmpty());
+                .matches(rope -> rope.lowestPrice().isEmpty());
     }
 
     @Test
@@ -106,7 +105,6 @@ class GameFileTest {
         GameData game = GameFile.read(file);
 
         assertThat(game.leftOut()).singleElement().asString().contains("Tech_Rope", "technologyCost");
-        assertThat(game.technologies().priceLists()).hasSize(2);
     }
 
     /** "7 + 3 × Era" is nothing to reckon with in a game. */

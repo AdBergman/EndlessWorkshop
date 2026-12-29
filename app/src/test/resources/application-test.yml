@@ -15,7 +15,6 @@ seo:
   output-dir: target/test-data/generated
 
 ewshop:
-  site-data-file: target/test-data/site-${random.uuid}.sqlite
   local-import:
     enabled: false
 

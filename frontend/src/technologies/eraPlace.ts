@@ -18,6 +18,3 @@ export function arriveAt(place: string, placeOfAddress: string): void {
   if (`#${place}` === placeOfAddress) showGroup(place);
   document.getElementById(headingId(place))?.focus({ preventScroll: true });
 }
-
-/** Where an Era begins in the table of a plan. Not the place on Research: there the rows are those of the Era itself. */
-export const placeInPlan = (era: number) => `plan-era-${era}`;

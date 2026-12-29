@@ -7,6 +7,7 @@ import { info } from "@/game/answers/info";
 import { technologies as backendAnswer } from "@/game/answers/technologies";
 import { units } from "@/game/answers/units";
 import { forgetAll } from "@/game/load";
+import { MyGameContext, type MyGame } from "@/game/myGame";
 import TechnologiesPage from "./TechnologiesPage";
 
 const answers = vi.fn<(path: string) => Response | Promise<Response>>();
@@ -27,8 +28,14 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals());
 
-async function openAt(address: string) {
-  const router = createMemoryRouter([{ path: "/tech", element: <TechnologiesPage /> }], { initialEntries: [address] });
+/** @param game what the reader has said that they play */
+async function openAt(address: string, game: MyGame = {}) {
+  const page = (
+    <MyGameContext value={[game, () => undefined]}>
+      <TechnologiesPage />
+    </MyGameContext>
+  );
+  const router = createMemoryRouter([{ path: "/tech", element: page }], { initialEntries: [address] });
   await act(async () =>
     render(
       <StrictMode>
@@ -71,7 +78,7 @@ describe("the technologies page", () => {
   it("has the Eras under each other, each with what its technologies share", async () => {
     await openAt("/tech?faction=Faction_Lantern");
     expect(lines()).toEqual([
-      "Era 1 1 technology Each technology you research makes the next one dearer. Add all to the plan",
+      "Era 1 1 technology Each technology you research makes the next one dearer. ",
       "Rope",
       expect.stringMatching(/^Era 2.?1 technology unlocks after 2 technologies/),
       "Ground Lens",
@@ -89,7 +96,8 @@ describe("the technologies page", () => {
   it("says in the row what a technology opens and gives, and what stands in its way", async () => {
     await openAt("/tech?faction=Faction_Lantern");
     expect(cell("Rope", "Unlocks")).toEqual(["Soup Kitchen improvement", "Dim the Lamps order", "Wax Works converter"]);
-    expect(cell("Rope", "Plan")).toEqual(["Known"]);
+    // The faction starts with it, so it costs nothing.
+    expect(cell("Rope", "Price")).toEqual(["Known"]);
     expect(cell("Twin Mirror", "Effect")).toEqual([
       "Strangers offer to carry the lamp",
       "Choose 1 of 5 Heroes, level 2 to 4",
@@ -129,10 +137,7 @@ describe("the technologies page", () => {
     withFilters();
     const router = await openAt("/tech");
     expect(title()).toBe("All 5 technologies");
-    // How many technologies somebody has says something only for a faction.
-    expect(screen.queryByLabelText(/^Already researched/)).not.toBeInTheDocument();
     await choose("Faction", "Reed Folk");
-    expect(screen.getByLabelText(/^Already researched/)).toBeInTheDocument();
     expect(shown()).toEqual(["Rope", "Endless Wick"]);
     expect(within(screen.getByRole("group", { name: "Field" })).getByRole("button", { name: "Company 1" })).toBeInTheDocument();
     await choose("Field", "Company");
@@ -215,13 +220,14 @@ describe("the technologies page", () => {
     await click(nameIn("Twin Mirror"));
     // The place stays, so Back does not move the table.
     expect(router.state.location.search + router.state.location.hash).toBe("?faction=Faction_Lantern&open=Tech_Mirror#era-2");
-    expect(fact("Requires")).toBe("Rope, Era 1, you start with it");
+    expect(fact("Requires")).toBe("Rope, Era 1");
     // The two of a choice side by side.
     expect(fact("Exclusive with")).toMatch(/^Ground Lens, Era 2.?Beacon out of the Spark.?Lets a Spark/);
     // The row has said the rest.
     expect(details().queryByText("Effect")).not.toBeInTheDocument();
 
     await click(details().getByRole("button", { name: "Rope" }));
+    expect(fact("Price")).toMatch(/^None, it is a starting technology/);
     expect(about("Soup Kitchen")).toBe("80 Labour, one per City−1 Supper eaten+2 Songs");
     expect(about("Dim the Lamps")).toBe("The army waits in the dark.");
     expect(about("Wax Works")).toBe("Turns Labour into candles.");
@@ -274,6 +280,18 @@ describe("the technologies page", () => {
     expect(document.querySelector("tbody [data-opens]")).toHaveFocus();
   });
 
+  it.each([
+    ["a shared plan", "?share=5a1f0c1e-0000-4000-8000-000000000001&faction=Faction_Reed", true],
+    ["the own plan", "?view=plan&faction=Faction_Reed&list=units", false],
+    ["the order of a game", "?order=Tech_Rope+Tech_Zyxmill&faction=Faction_Reed&known=4", false],
+  ])("opens for the faction of an address from before that led to %s", async (_, search, isShared) => {
+    localStorage.setItem("plans", '[{"id":1,"name":"Mine","faction":{"key":"Faction_Reed","name":"Reed Folk"},"technologies":[{"key":"Tech_Wick","name":"Endless Wick"}]}]');
+    await openAt(`/tech${search}`);
+    expect(shown()).toEqual(["Rope", "Endless Wick"]);
+    expect(screen.queryAllByText("Saved plans are gone since version 2.0.")).toHaveLength(isShared ? 1 : 0);
+    expect(answers).not.toHaveBeenCalledWith(expect.stringContaining("builds"));
+  });
+
   it("can be used while the technologies are on the way", async () => {
     let arrive = (_: Response) => {};
     answers.mockImplementation((path) => (path === "/api/game/technologies" ? new Promise((resolve) => (arrive = resolve)) : answerOf(path)));
@@ -284,5 +302,64 @@ describe("the technologies page", () => {
     await act(async () => arrive(Response.json(backendAnswer)));
     expect(screen.getByLabelText(/^Search technologies/)).toHaveFocus();
     expect(shown()).toEqual(["Rope"]);
+  });
+});
+
+describe("the way to an Era", () => {
+  /** A phone, or a wide window. */
+  const inAWindow = (isSmall: boolean) =>
+    vi.stubGlobal("matchMedia", () => ({ matches: isSmall, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  const placeOf = ({ state: { location } }: Awaited<ReturnType<typeof openAt>>) => location.search + location.hash;
+
+  beforeEach(() => {
+    // jsdom has no dialogs. In a small window the filters are one over the page.
+    HTMLDialogElement.prototype.showModal = function () {
+      this.setAttribute("open", "");
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.removeAttribute("open");
+    };
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it("is on a phone a choice that filters nothing", async () => {
+    inAWindow(true);
+    const [any] = backendAnswer.technologies;
+    const many = Array.from({ length: 40 }, (_, index) => ({ ...any, ref: { ...any.ref, key: `Tech_${index}` } }));
+    const withMany = { ...backendAnswer, technologies: [...backendAnswer.technologies, ...many] };
+    answers.mockImplementation((path) => (path === "/api/game/technologies" ? Response.json(withMany) : answerOf(path)));
+    const router = await openAt("/tech");
+    const choice = screen.getByRole("combobox", { name: "Go to Era" });
+    await act(async () => userEvent.selectOptions(choice, "Era 2"));
+    expect(placeOf(router)).toBe("#era-2");
+    expect(document.activeElement).toHaveTextContent(/^Era 2/);
+    expect(choice).toHaveDisplayValue("Go to Era");
+  });
+
+  it.each([
+    ["a phone, where the filters stand far above it", true, "#era-2"],
+    ["a wide window, where the filters stay in view", false, ""],
+  ])("leads to mine after a filter on %s", async (_, isSmall, place) => {
+    inAWindow(isSmall);
+    // The reader is above the whole list.
+    vi.spyOn(HTMLTableSectionElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 500));
+    withFilters();
+    const router = await openAt("/tech", { era: 2 });
+    if (isSmall) await click(button("Filters"));
+    const dust = () => screen.getByRole("group", { name: "Yield" }).querySelector("button")!;
+    await click(dust());
+    expect(placeOf(router)).toBe(`?helps=dust${place}`);
+    // Whoever takes it away stays at the filters.
+    await click(dust());
+    expect(placeOf(router)).toBe("");
+  });
+
+  it("does not take a reader away from the search field", async () => {
+    inAWindow(true);
+    vi.spyOn(HTMLTableSectionElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 500));
+    const router = await openAt("/tech", { era: 2 });
+    await click(button("Filters"));
+    await type(screen.getByLabelText(/^Search technologies/), "rope");
+    expect(placeOf(router)).toBe("?q=rope");
   });
 });

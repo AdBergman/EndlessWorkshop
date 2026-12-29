@@ -2,24 +2,20 @@ import type { ReactNode } from "react";
 import { Emblem } from "@/game/Emblem";
 import { whoHas } from "@/game/forWhom";
 import { nameOfYield } from "@/game/helpsWith";
-import { isFor } from "@/game/isFor";
 import type { Named } from "@/game/named";
 import { NoFixedEra } from "@/game/NoFixedEra";
-import type { OpenPlan } from "@/game/plan/usePlans";
 import { OwnLines } from "@/game/technologies/OwnLines";
 import { TechnologyName } from "@/game/technologies/TechnologyName";
 import { Unlocks } from "@/game/technologies/Unlocks";
+import { isStartingFor, questOf } from "@/game/technologies/words";
 import type { Technology } from "@/game/technologyTypes";
 import type { MajorFaction, Ref } from "@/game/types";
 import type { UnitsAnswer } from "@/game/unitTypes";
 import type { Column } from "@/parts/DataTable";
-import { InMyPlan } from "./InMyPlan";
 import { Needs } from "./Needs";
 import { InScience } from "./InScience";
 import { isSaver, whatHelps, type Question } from "./whatHelps";
 import styles from "./columns.module.css";
-
-/* The columns that Research and a plan have in common. */
 
 interface NameNeeds {
   /** Undefined: technologies of all factions. */
@@ -34,30 +30,24 @@ interface CellNeeds {
 }
 
 /** What it opens. */
-export const unlocksColumn = <Row,>(of: (row: Row) => Technology | undefined, { units }: CellNeeds): Column<Row> => ({
+const unlocksColumn = ({ units }: CellNeeds): Column<Technology> => ({
   id: "unlocks",
   title: "Unlocks",
   className: styles.unlocks,
   wraps: 200,
   place: "text",
-  cell: (row) => {
-    const technology = of(row);
-    return technology && <Unlocks technology={technology} units={units} />;
-  },
+  cell: (technology) => <Unlocks technology={technology} units={units} />,
 });
 
 /** What it does by itself. In a narrow table it stands under what it opens. */
-export const givesColumn = <Row,>(of: (row: Row) => Technology | undefined, { faction }: CellNeeds): Column<Row> => ({
+const givesColumn = ({ faction }: CellNeeds): Column<Technology> => ({
   id: "gives",
   title: "Effect",
   wraps: 190,
   leavesBelow: 900,
   foldsInto: "unlocks",
   place: "text",
-  cell: (row) => {
-    const technology = of(row);
-    return technology && <OwnLines technology={technology} faction={faction} />;
-  },
+  cell: (technology) => <OwnLines technology={technology} faction={faction} />,
 });
 
 /** What helps with that, and in one column all the rest. */
@@ -94,11 +84,6 @@ interface ColumnNeeds extends NameNeeds, CellNeeds {
   factions: Ref[];
   /** What the reader is short of. */
   question?: Question;
-  /** Undefined without a faction. */
-  plan?: OpenPlan;
-  /** The price of a technology: the lowest of all, or in an open Era that of the reader's next one. */
-  priceOf: (technology: Technology) => number | undefined;
-  isNextPrice: (technology: Technology) => boolean;
   /** What to know about these prices. */
   aboutPrices: string;
   /** Takes the sorting away. Undefined where there is none, and the rows stand under their Eras. */
@@ -106,8 +91,7 @@ interface ColumnNeeds extends NameNeeds, CellNeeds {
 }
 
 export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
-  const { factions, faction, question, plan, priceOf, isNextPrice, aboutPrices, onByEra, onOpen } = needs;
-  const itself = (technology: Technology) => technology;
+  const { factions, faction, question, aboutPrices, onByEra, onOpen } = needs;
   const isLast = (technology: Technology) => question !== undefined && isSaver(whatHelps(technology, question));
   return [
     {
@@ -154,7 +138,7 @@ export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
       sortValue: ({ field }) => field,
       cell: ({ field }) => field,
     },
-    ...(question ? answerColumns(question, needs) : [unlocksColumn(itself, needs), givesColumn(itself, needs)]),
+    ...(question ? answerColumns(question, needs) : [unlocksColumn(needs), givesColumn(needs)]),
     {
       id: "price",
       title: "Price",
@@ -162,8 +146,9 @@ export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
       numeric: true,
       lowestFirst: true,
       place: "top",
-      sortValue: priceOf,
-      cell: (technology) => <Price technology={technology} amount={priceOf(technology)} isNext={isNextPrice(technology)} />,
+      sortValue: ({ lowestPrice }) => lowestPrice,
+      cell: (technology) =>
+        faction && isStartingFor(technology, faction) ? <span className="muted">Known</span> : <Price technology={technology} />,
     },
     {
       id: "needs",
@@ -174,13 +159,6 @@ export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
       place: "text",
       cell: (technology) => <Needs technology={technology} onOpen={onOpen} />,
     },
-    ...only(plan !== undefined, {
-      id: "plan",
-      title: "Plan",
-      className: styles.plan,
-      place: "top",
-      cell: (technology) => isFor(technology, plan!.faction) && <InMyPlan technology={technology} plan={plan!} />,
-    }),
   ];
 }
 
@@ -199,8 +177,8 @@ function ForWhom({ onlyFor, factions }: { onlyFor: Ref[]; factions: Ref[] }): Re
 }
 
 /** "from 24 [sign]": each technology makes the next one dearer. */
-function Price({ technology, amount, isNext }: { technology: Technology; amount?: number; isNext: boolean }) {
-  if (amount !== undefined) return <InScience amount={amount} before={isNext ? undefined : "from "} />;
+function Price({ technology }: { technology: Technology }) {
+  if (technology.lowestPrice !== undefined) return <InScience amount={technology.lowestPrice} before="from " />;
   // What a quest gives finished costs nothing, and its column says that the quest gives it.
-  return technology.priceList === undefined && !technology.era ? null : <span className="muted">Not known</span>;
+  return questOf(technology)?.isGiven ? null : <span className="muted">Not known</span>;
 }

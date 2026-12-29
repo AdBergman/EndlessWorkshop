@@ -20,7 +20,7 @@ public class FrontendController {
         this.seoOutputLocator = seoOutputLocator;
     }
 
-    @RequestMapping(value = {"", "/", "/admin/import", "/admin/import/"})
+    @RequestMapping(value = {"", "/"})
     public String forwardIndexDocument() {
         return "forward:/index.html";
     }

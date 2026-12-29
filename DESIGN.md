@@ -62,8 +62,7 @@ the rows.
    A row that opens has a small quiet arrow at its right end, and in the open row the cross stands there. A row that leads to another
    page, or does nothing, has none. It is for the eye alone. On a phone it stands in the margin, so it takes no room from the row.
 3. **Space belongs to the data.** One small bar at the top that scrolls away, about 53 px high. No bar at the bottom, not even for a
-   message (`PlanMessage` shows where one stands). Between the
-   bar and the table stands one line: the title line, see below. The first row (or the heading
+   message. Between the bar and the table stands one line: the title line, see below. The first row (or the heading
    of the first group) begins within 175 px of the top at 1440 x 900.
 4. **The left side is for filters**, and it is closed at first. Closed it takes no room. What is on also stands beside the count, with an
    x to take it off, so nobody wonders where the rows went. On pages made for reading and in the Codex the contents
@@ -193,7 +192,6 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
   then does not say them again, so the filters offer the order.
 - **Price:** the column is "Price" on every page, at the right: number and sign, not bold, all currencies in the one column, "from 24" where it
   rises. The sign says its name to the mouse, the keyboard and a screen reader, on a phone beside it; the opened row says it in words (`ShortPrice`).
-- **Lists of one thing** (what a plan gives) are the small buttons of the subpages with the number in brackets: "Improvements (2)".
 - **Subpages on a phone:** "Filters" stands first there too. Where the subpages do not fit beside it, they are one button with the name of
   the open one (`isMenuOnPhone`). Two that fit stay side by side. The title and what limits it follow under them.
 - **Compare:** two large pictures with the numbers between them, the prices last, the better one in orange.

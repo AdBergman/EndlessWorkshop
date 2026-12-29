@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The scenes of a release on the practice server, one at a time: release/practice/rehearse.sh <scene>. "practice.sh up" comes first.
-# Each scene prints what the script said, what a visitor saw, and how many builds open afterwards. Nothing here knows the real server.
+# Each scene prints what the script said, what a visitor saw, and which containers are there afterwards. Nothing here knows the real server.
 set -euo pipefail
 cd "$(dirname "$0")"
 work=${WORK:?the folder of practice.sh}
@@ -31,33 +31,17 @@ scene() {
   after
 }
 
-links() {
-  { neon -c 'SELECT uuid FROM shared_tech_builds'
-    on_server python3 - "$DATA/site/site.sqlite" 2> /dev/null << 'END' || true
-import sqlite3, sys
-for link, in sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True).execute("SELECT uuid FROM tech_build"): print(link)
-END
-  } | sort -u
-}
-
 after() {
   echo "Containers: $(on_server docker ps -a --format '{{.Names}} ({{.Status}})' | sed 's/ ago//;s/About //' | paste -sd ';' -)"
-  echo "All builds: $(links | python3 shown.py "$address")"
-  echo "The first:  $(python3 shown.py "$address" < "$work/links")"
 }
 
 # ---------- Before everything ----------
 
-# The old site as the workflow of the branch live starts it, with 2,000 builds.
+# The old site as the workflow of the branch live starts it.
 old_site() {
   neon -c 'CREATE DATABASE unused'
   run_old_site
-  python3 builds.py save "$address" 1000
-  # The new site takes 1,000 builds a day at most, and these must not count for today.
-  neon -c "UPDATE shared_tech_builds SET created_at = created_at - interval '1 day'"
-  python3 builds.py sql | neon > /dev/null
   settings
-  links > "$work/links"
   after
 }
 
@@ -85,8 +69,6 @@ END
 
 switch() { tell switch; }
 back() { tell back; }
-back_with_50() { python3 builds.py save "$address" 50; tell back; }
-forward_with_20() { python3 builds.py save "$address" 20; tell switch; }
 # Another file, then the same command again, a damaged one, one that did not arrive whole, and the first one again.
 game() {
   local right
@@ -102,10 +84,6 @@ game() {
   tell game half.sqlite 0000
   echo "--- the first one again"
   tell game "$right"
-}
-restore() {
-  python3 builds.py save "$address" 5
-  tell restore "$(backup)"
 }
 
 # ---------- What is measured ----------
@@ -152,12 +130,6 @@ load() {
 
 # ---------- What goes wrong ----------
 
-wrong_password() {
-  neon -c "ALTER USER postgres PASSWORD 'another'"
-  tell switch
-  neon -c "ALTER USER postgres PASSWORD 'invented'"
-}
-
 neon_gone_before() {
   docker stop -t 1 ewshop-practice-neon > /dev/null
   tell switch
@@ -166,7 +138,7 @@ neon_gone_before() {
 
 neon_gone_in_the_middle() {
   tell switch &
-  until_said "The old site has stopped"
+  until_said "The site from before has stopped"
   docker stop -t 1 ewshop-practice-neon > /dev/null
   sleep "${1:-20}"
   docker start ewshop-practice-neon > /dev/null
@@ -223,7 +195,7 @@ kill_at() {
 docker_hangs() {
   tell switch &
   local work=$!
-  until_said "The old site has stopped"
+  until_said "The site from before has stopped"
   docker kill -s STOP ewshop-practice-server > /dev/null # it is the first process there
   wait "$work"
   echo "--- The next command, Docker still hangs"
@@ -238,12 +210,8 @@ released_from_live() {
   on_server docker rm -f ewshop-app-backup > /dev/null
   on_server docker rm -f ewshop-app > /dev/null
   run_old_site
-  python3 builds.py save "$address" 5
   tell switch
-  echo "--- back without the name of the image"
-  IMAGE='' ../on-server.sh back || echo "(ended with $?)"
-  echo "--- back with it"
-  tell back
+  echo "--- the older one has another name"
   on_server docker rename ewshop-app-neon ewshop-app-neon-1
   tell switch
 }
@@ -263,79 +231,6 @@ broken_site_and_no_neon() {
 
 # After a crash: finish the way back, and nothing else.
 only_the_way_back() { IMAGE='' ../on-server.sh switch || echo "(ended with $?)"; }
-
-# Nothing says that the builds of the old site were copied after its end. The new site has to be the one that runs.
-no_proof() {
-  on_server rm "$home/ewshop-release/copied"
-  tell switch
-  echo "--- and the old site is not there at all"
-  on_server rm "$home/ewshop-release/copied"
-  on_server docker rename ewshop-app-neon elsewhere
-  tell switch
-  on_server docker rename elsewhere ewshop-app-neon
-}
-
-backup() { on_server sh -c "cd $DATA/site/backups && ls -d before-*/site.sqlite | sort | ${1:-tail} -n 1"; }
-
-# Builds are saved on the restored site, and then it has to go back all the same.
-restore_and_kill() {
-  tell restore "$(backup)" &
-  local work=$!
-  until_said "The site answers"
-  python3 builds.py save "$address" 5
-  on_server sh -c "kill \$(cat $home/ewshop-release/pid)"
-  wait "$work"
-}
-
-restore_and_crash() {
-  tell restore "$(backup)" > /dev/null 2>&1 &
-  until_said "The site answers"
-  python3 builds.py save "$address" 5
-  docker kill ewshop-practice-server > /dev/null
-  docker start ewshop-practice-server > /dev/null
-  until on_server docker info > /dev/null 2>&1; do sleep 1; done
-  sleep 5
-  echo "After the crash /tech answers $(curl -s -o /dev/null -w '%{http_code}' "$address/tech")."
-  tell restore "$(backup)"
-}
-
-# The disk is full when the way back begins.
-restore_and_full_disk() {
-  on_server sh -c "docker stop ewshop-app && cd $DATA && mv site aside && mkdir site \
-    && mount -t tmpfs -o size=\$((\$(du -sm aside | cut -f1) + 60))m none site \
-    && cp -a aside/. site/ && docker start ewshop-app" > /dev/null
-  until curl -sf "$address/actuator/health" > /dev/null; do sleep 0.5; done
-  tell restore "$(backup)" &
-  local work=$!
-  until_said "The site answers"
-  python3 builds.py save "$address" 5
-  on_server sh -c "head -c 1G /dev/zero > $DATA/site/filler" 2> /dev/null || true
-  on_server sh -c "kill \$(cat $home/ewshop-release/pid)"
-  wait "$work"
-  on_server rm "$DATA/site/filler"
-  echo "--- The next command, with room on the disk"
-  tell restore "$(backup)"
-}
-
-damage() { on_server python3 -c "
-import sys
-with open(sys.argv[1], 'r+b') as file:
-    file.seek(0, 2); size = file.tell()
-    for place in range(200_000, size, 400_000): file.seek(place); file.write(b'damaged' * 600)" "$1"; }
-
-# Some pages of site.sqlite are gone. The newest backup has nearly all builds.
-restore_for_a_damaged_file() {
-  on_server docker stop ewshop-app > /dev/null
-  damage "$DATA/site/site.sqlite"
-  on_server docker start ewshop-app > /dev/null
-  tell restore "$(backup)"
-}
-
-restore_a_damaged_backup() {
-  on_server sh -c "cd $DATA/site/backups && mkdir -p damaged && cp $(backup) damaged/site.sqlite"
-  damage "$DATA/site/backups/damaged/site.sqlite"
-  tell restore damaged/site.sqlite
-}
 
 # The power of the server is gone when the script says these words, and it comes back. crash_at <words> <seconds later> <command>
 crash_at() {

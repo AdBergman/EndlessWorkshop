@@ -45,7 +45,7 @@ jobs:
             exit 1
           fi
 
-      # A release from live would start the old site without the builds of the new one. The checklist has the commit that refuses it.
+      # A release from live would put the old site in the place of the new one. The checklist has the commit that refuses it.
       - name: Require that live releases nothing any more
         run: |
           git fetch -q --depth 1 origin live
