@@ -4,7 +4,29 @@ management:
     build:
       enabled: false # /actuator/info is public, and nobody needs to know when and as what this was built
 
+spring:
+  web:
+    resources:
+      cache:
+        cachecontrol: # for icons and other files without a hash in their name. SiteFiles has the rest
+          max-age: 7d
+          stale-while-revalidate: 30d # after that week a browser shows the one it has, and asks for a newer one meanwhile
+
 server:
+  compression:
+    enabled: true
+    min-response-size: 2KB
+    mime-types:
+      - application/json
+      - application/problem+json
+      - text/html
+      - text/plain
+      - text/css
+      - text/javascript # what Spring calls a script. Under its other name alone, scripts went out unpacked, 2.6 times as large
+      - application/javascript
+      - image/svg+xml
+      - application/xml
+      - text/xml
   tomcat:
     servlet:
       use-relative-redirects: true # visitors come over https, and behind the proxy the site does not know that
