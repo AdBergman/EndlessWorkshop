@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { reachedByKeyboard } from "@/app/usePressed";
 import styles from "./Hint.module.css";
@@ -28,7 +28,8 @@ export function Hint({ content, children }: { content: ReactNode; children: Reac
   };
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
-  useEffect(() => {
+  // With the drawing and not after it: an Escape in between would close what is under the hint.
+  useLayoutEffect(() => {
     if (!place) return;
     // A screen reader says it after the name of what the keyboard is on.
     const target = around.current?.querySelector("a, button, [tabindex]");
