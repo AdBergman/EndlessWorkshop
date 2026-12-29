@@ -33,6 +33,8 @@
   --common: #b9c4cd;
   /* A loss has no colour of its own. It goes with its last user. */
   --worse: currentColor;
+  /* Around what has the focus. */
+  --ring: 2px solid var(--orange-soft);
   /* The small dark buttons, and what they open. */
   --button: rgb(255 255 255 / 0.045);
   --button-line: rgb(255 255 255 / 0.1);
@@ -186,8 +188,13 @@ main.page {
 }
 
 :where(.page) :focus-visible {
-  outline: 2px solid var(--orange-soft);
+  outline: var(--ring);
   outline-offset: 2px;
+}
+
+/* usePressed. A field has its ring always, as it has in every browser. */
+[data-pressed] :focus-visible:not(input, textarea, select) {
+  --ring: none;
 }
 
 /* The words of a search in what it has found: useMarks. */

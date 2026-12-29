@@ -23,7 +23,7 @@
 }
 
 .link:focus-visible::after {
-  outline: 2px solid var(--orange-soft);
+  outline: var(--ring);
   outline-offset: -2px;
 }
 

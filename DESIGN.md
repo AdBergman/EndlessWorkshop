@@ -127,7 +127,8 @@ These made an earlier version look generated, and it was thrown away for it.
 - Every size and colour comes from `theme.css`. Contrast is at least 4.5:1.
 - The keyboard reaches everything and the focus is seen; Esc closes what is open. No sideways scrolling of the page on a phone.
 - A press never loses the keyboard. Where it takes its own button away, or leads to another page, the focus goes on at what came: the
-  opened row, the count or the title. In a box that scrolls the mark of the focus lies inside the thing it is on.
+  opened row, the count or the title. In a box that scrolls the mark of the focus lies inside the thing it is on. The mark is for the
+  keyboard: after a press with the mouse nothing has it but a field (`--ring`, `usePressed`).
 - What a press changes elsewhere is said in a `role="status"` that is always on the page. One that comes with its words is not heard.
 - What only a hint says is also said in the opened row: a finger cannot rest on a word.
 - The owner has seen it. No reviewer, person or agent, replaces that.
