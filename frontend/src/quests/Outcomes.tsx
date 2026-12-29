@@ -191,12 +191,10 @@ interface OutcomeLineProps extends Reward {
   faction?: Ref;
   /** Only words, where a press anywhere opens the quest. */
   isPlain?: boolean;
-  /** One of several in a sentence, and not a line of its own. */
-  isInText?: true;
 }
 
 /** One thing that an answer brings, after its condition. A loss has its minus or its word. */
-export function OutcomeLine({ outcome, when, isHidden, notWith = [], before, faction, isPlain, isInText }: OutcomeLineProps) {
+export function OutcomeLine({ outcome, when, isHidden, notWith = [], before, faction, isPlain }: OutcomeLineProps) {
   const [{ era }] = useMyGame();
   const nameOf = (thing: Ref) => (isPlain ? thing.name : <ThingLink thing={thing} />);
   const told = tell(outcome, era, nameOf, isPlain ? withoutLinks : (text) => text);
@@ -220,15 +218,6 @@ export function OutcomeLine({ outcome, when, isHidden, notWith = [], before, fac
       {part}
     </Fragment>
   ));
-  if (isInText) {
-    return (
-      <span className={styles.inText}>
-        {condition && `${condition}: `}
-        {told.what}
-        {besides.length > 0 && <> ({besides})</>}
-      </span>
-    );
-  }
   return (
     <div className={styles.outcome}>
       {condition && <span className="muted">{condition}: </span>}
@@ -237,16 +226,13 @@ export function OutcomeLine({ outcome, when, isHidden, notWith = [], before, fac
   );
 }
 
-/** What happens as well, and the game does not show it: one muted sentence. */
+/** What happens as well, and the game does not show it. */
 export const Hidden = ({ rewards, ...props }: { rewards: Reward[] } & Pick<OutcomeLineProps, "faction" | "isPlain">) =>
   rewards.length > 0 && (
     <div className={`muted ${styles.hidden}`}>
-      Hidden by the game:{" "}
+      Hidden by the game:
       {rewards.map((reward, index) => (
-        <Fragment key={index}>
-          {index > 0 && "; "}
-          <OutcomeLine {...reward} {...props} isInText />
-        </Fragment>
+        <OutcomeLine key={index} {...reward} {...props} />
       ))}
     </div>
   );

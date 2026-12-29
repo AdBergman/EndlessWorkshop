@@ -41,11 +41,7 @@
   color: var(--ink);
 }
 
-/* In a sentence nothing stands on a line of its own. */
-.inText :is(div, .sentence) {
-  display: inline;
-}
-
-.inText div + div::before {
-  content: ", ";
+/* It comes without anybody's doing, so it is said more quietly. */
+.hidden .what {
+  font-weight: 400;
 }

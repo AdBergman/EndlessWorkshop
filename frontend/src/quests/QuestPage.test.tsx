@@ -305,7 +305,7 @@ const learned: Outcome = { sort: "experience", things: [], names: [], amount: { 
 describe("the rewards", () => {
   /** The lines of what the game shows, and of what it does not. */
   const lines = () => {
-    const [shown, notShown] = wordsOf(page().getByRole("heading", { name: "What you get" }).parentElement)!.split("Hidden by the game: ");
+    const [shown, notShown] = wordsOf(page().getByRole("heading", { name: "What you get" }).parentElement)!.split("Hidden by the game:");
     return { shown, notShown };
   };
 
@@ -318,7 +318,7 @@ describe("the rewards", () => {
     expect(shown).toContain("If you already have it, instead: +300 Copper");
     // Nobody should learn of it only afterwards.
     expect(shown).toContain("−1 Songs Sulking, a loss, for good, hidden by the game");
-    expect(notShown).toBe("You lend a lamp. You hope. (Sweet Talk, Trait, for good, opens Lamp Loan, as soon as the quest begins)");
+    expect(notShown).toBe("You lend a lamp. You hope. Sweet Talk, Trait, for good, opens Lamp Loan, as soon as the quest begins");
   });
 
   it("says of what the game calls neither good nor bad that it is both", async () => {
@@ -391,7 +391,7 @@ describe("the rewards", () => {
     await openAt("/quests/Quest_Marsh_1");
 
     expect(page().getByRole("heading", { name: "What you get besides the Pacification" }).nextElementSibling).toHaveTextContent(
-      /^Hidden by the game: If somebody listens and your faction has the affinity of the Reed Folk: .*; Not for the Reed Folk: /,
+      /^Hidden by the game: ?If somebody listens and your faction has the affinity of the Reed Folk: .* Not for the Reed Folk: /,
     );
     expect(page().getByText("It also pacifies the minor faction that gives the quest.")).toBeInTheDocument();
     expect(wordsOf(page().getByText("Fails when:").parentElement)).toBe("Fails when: Somebody sings a wrong note.");

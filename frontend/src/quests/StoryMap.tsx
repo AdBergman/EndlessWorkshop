@@ -89,7 +89,7 @@ function Step({ step, next, heads, meets, isRoad, after }: StepProps) {
 function Answers({ step, goesOn, meets }: { step: QuestStep; goesOn: boolean; meets: boolean }) {
   const { quest, answers, roads } = step;
   const { always, rows } = rowsOf(answers);
-  const nothing = bringsNothing(always) ? "No reward" : rows.flat().every(bringsNothing) ? undefined : "Nothing more";
+  const nothing = bringsNothing(always) ? "No reward" : "Nothing more";
   return (
     <ul>
       {!bringsNothing(always) && <Row className={styles.always} lines={[{ ...always, objective: <span className="muted">Whatever you do</span> }]} />}
