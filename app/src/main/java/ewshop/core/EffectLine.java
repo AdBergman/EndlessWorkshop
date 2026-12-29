@@ -136,6 +136,11 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
         return words(text);
     }
 
+    /** What is true: the words, or the right amount where the tooltip has a wrong one. */
+    public String rightWords() {
+        return really.filter(amount -> !amount.leftOpen).map(Amount::amount).orElseGet(this::words);
+    }
+
     public static String words(List<Piece> text) {
         return SPACES.matcher(text.stream().flatMap(piece -> piece.text().stream()).collect(joining())).replaceAll(" ").strip();
     }

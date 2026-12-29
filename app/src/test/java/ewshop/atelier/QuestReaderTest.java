@@ -346,6 +346,22 @@ class QuestReaderTest {
                 .singleElement().satisfies(outcome -> assertThat(outcome.gain()).contains(false));
     }
 
+    /** The tooltip adds to a "Cost" what the price is less by. */
+    @Test
+    void whatIsTakenOffACostIsNoLoss() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = ? WHERE field = 'tooltipLines' AND path LIKE '%Council_Candle%'", """
+                [{"kind": "propertyEffect", "key": "SoupBonus", "state": "rendered", "text": "+0.5 Soup Cost"},
+                 {"kind": "propertyEffect", "key": "SoupPrice", "state": "rendered", "text": "+(1.5 - Soup Cost) Copper for a Soup"},
+                 {"kind": "propertyEffect", "key": "Bread", "state": "rendered", "text": "+2 Bread Cost"}]""");
+
+        assertThat(outcomes(GameFile.read(file), "Story_Reed_3").filter(outcome -> outcome.sort() == Outcome.Sort.NOTABLE_JOINS)).singleElement()
+                .satisfies(outcome -> {
+                    assertThat(outcome.does()).extracting(EffectLine::rightWords)
+                            .containsExactly("-0.5 Soup Cost", "+(1.5 - Soup Cost) Copper for a Soup", "+2 Bread Cost");
+                    assertThat(outcome.mixed()).isTrue();
+                });
+    }
+
     /** The effect takes "the Notable the quest picks", and only the pick says who that is. */
     @Test
     void whoLosesANotableIsToldWhatGoesWithHim() {

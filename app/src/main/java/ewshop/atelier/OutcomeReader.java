@@ -498,7 +498,7 @@ final class OutcomeReader {
     }
 
     private static boolean says(Pattern pattern, EffectLine line) {
-        return pattern.matcher(line.words()).find();
+        return pattern.matcher(line.rightWords()).find();
     }
 
     private Optional<Thing> thingAt(@Nullable String path) {
