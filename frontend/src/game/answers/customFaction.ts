@@ -193,10 +193,73 @@ export const customFaction: CustomFactionAnswer = {
       "points": 10
     }
   ],
-  "populations": {
-    "count": 2,
-    "points": 0
-  },
+  "peoples": [
+    {
+      "ref": {
+        "kind": "population",
+        "key": "Population_Wicks",
+        "name": "Wicks"
+      },
+      "faction": {
+        "kind": "majorFaction",
+        "key": "Faction_Lantern",
+        "name": "Lantern Guild"
+      },
+      "points": 0,
+      "effects": [ ]
+    },
+    {
+      "ref": {
+        "kind": "population",
+        "key": "Population_Toads",
+        "name": "Toads"
+      },
+      "faction": {
+        "kind": "minorFaction",
+        "key": "Minor_Marsh",
+        "name": "Marsh Choir"
+      },
+      "points": 0,
+      "effects": [
+        {
+          "text": [
+            {
+              "text": "-1 Copper on Reed Torch"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "+2 Naps on "
+            },
+            {
+              "text": " Loafers",
+              "icon": "Loafer"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "leaders": [
+    {
+      "name": "Keeper Oda",
+      "faction": {
+        "kind": "majorFaction",
+        "key": "Faction_Lantern",
+        "name": "Lantern Guild"
+      }
+    },
+    {
+      "name": "Old Rushes",
+      "faction": {
+        "kind": "majorFaction",
+        "key": "Faction_Reed",
+        "name": "Reed Folk"
+      }
+    }
+  ],
   "noQuests": [
     {
       "text": "Nobody tells a story about you."

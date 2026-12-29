@@ -7,7 +7,6 @@ import ewshop.testing.AnswerFile;
 import ewshop.testing.SiteTest;
 import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -120,8 +119,16 @@ class CustomFactionControllerTest {
     }
 
     @Test
+    void thePeoplesAndTheLeadersThatAPlayerCanChooseSayWhoseTheyAre() {
+        assertThat(this.<String>all("$.peoples[*].ref.name")).containsExactly("Wicks", "Toads");
+        assertThat(this.<String>all("$.peoples[*].faction.name")).containsExactly("Lantern Guild", "Marsh Choir");
+        assertThat(this.<Integer>all("$.peoples[*].points")).containsExactly(0, 0);
+        assertThat(this.<String>all("$.leaders[*].name")).containsExactly("Keeper Oda", "Old Rushes");
+        assertThat(this.<String>all("$.leaders[*].faction.name")).containsExactly("Lantern Guild", "Reed Folk");
+    }
+
+    @Test
     void theRestIsSaidInOneWord() {
-        assertThat(JsonPath.<Map<String, Object>>read(json, "$.populations")).isEqualTo(Map.of("count", 2, "points", 0));
         assertThat(this.<String>all("$.noQuests[*].text")).containsExactly("Nobody tells a story about you.");
     }
 

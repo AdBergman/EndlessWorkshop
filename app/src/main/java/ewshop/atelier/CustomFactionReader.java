@@ -21,8 +21,9 @@ import ewshop.core.faction.CustomFaction.Brings;
 import ewshop.core.faction.CustomFaction.Choice;
 import ewshop.core.faction.CustomFaction.Closed;
 import ewshop.core.faction.CustomFaction.Group;
+import ewshop.core.faction.CustomFaction.Leader;
 import ewshop.core.faction.CustomFaction.OnlySaid;
-import ewshop.core.faction.CustomFaction.Populations;
+import ewshop.core.faction.CustomFaction.People;
 import ewshop.core.faction.CustomFaction.Roster;
 import ewshop.core.faction.CustomFaction.ShutOut;
 import ewshop.core.faction.CustomFaction.Why;
@@ -90,9 +91,20 @@ final class CustomFactionReader {
     private static final String ONLY_WITH = "MandatoryFactionAffinity";
     private static final String GIVES = "gives";
 
-    private static final String POPULATIONS = """
-            SELECT count(*) AS count, coalesce(max(json ->> '$.CustomFactionCost'), 0) AS points FROM records
-            WHERE category LIKE 'Population%Definition' AND json ->> '$.IsAvailableForCustomFaction'
+    private static final String PEOPLES = """
+            SELECT people.path, people.json ->> '$.CustomFactionCost' AS points, own.from_path AS faction
+            FROM records people LEFT JOIN edges own ON own.to_path = people.path AND own.proof = 'proven' AND own.json_pointer LIKE '/Population/%'
+                AND own.from_category IN ('FactionDefinition', 'MinorFactionDefinition')
+            WHERE people.category LIKE 'Population%Definition' AND people.json ->> '$.IsAvailableForCustomFaction' AND points IS NOT NULL
+            GROUP BY people.path
+            """;
+
+    private static final String LEADERS = """
+            SELECT leader.path, own.from_path AS affinity
+            FROM records leader LEFT JOIN edges own ON own.to_path = leader.path AND own.proof = 'proven'
+                AND own.json_pointer LIKE '/LeaderDefinition/%'
+            WHERE leader.category = 'LeaderDefinition' AND leader.json ->> '$.IsAvailableForCustomFaction'
+            GROUP BY leader.path
             """;
 
     private static final String NO_QUESTS = """
@@ -119,6 +131,10 @@ final class CustomFactionReader {
 
     private record Part(String path, int points) {}
 
+    private record PeopleRow(String path, int points, @Nullable String faction) {}
+
+    private record LeaderRow(String path, @Nullable String affinity) {}
+
     private record Named(String path, String place, String other) {}
 
     private final Export export;
@@ -127,17 +143,20 @@ final class CustomFactionReader {
     private final Factions factions;
     private final EffectReader effects;
     private final TraitReader traits;
+    private final NamesWithoutPage names;
     private final Map<String, List<Named>> named;
     private final List<AffinityRow> affinities;
     private final List<TraitRow> rows;
 
-    CustomFactionReader(Export export, Catalogue catalogue, RichText texts, Factions factions, EffectReader effects, TraitReader traits) {
+    CustomFactionReader(Export export, Catalogue catalogue, RichText texts, Factions factions, EffectReader effects, TraitReader traits,
+                        NamesWithoutPage names) {
         this.export = export;
         this.catalogue = catalogue;
         this.texts = texts;
         this.factions = factions;
         this.effects = effects;
         this.traits = traits;
+        this.names = names;
         List<Named> all = export.sql(NAMED).query(Named.class).list();
         List.of(FORBIDS, BRINGS, ONLY_WITH).forEach(place ->
                 export.bad().reportIfNone("trait or affinity with a " + place, all.stream().filter(one -> one.place.equals(place))));
@@ -154,8 +173,7 @@ final class CustomFactionReader {
         export.bad().reportIfNone("number of points for a custom faction", points.stream());
         return new CustomFaction(points.stream().findFirst().orElse(0), allAffinities(all, cities, majorFactions), rosters(),
                 battleAffinities(things),
-                export.sql(POPULATIONS).query(Populations.class).single(),
-                export.sql(NO_QUESTS).query(String.class).optional().flatMap(texts::read), groups(things, technologies),
+                peoples(things), leaders(), export.sql(NO_QUESTS).query(String.class).optional().flatMap(texts::read), groups(things, technologies),
                 rows.stream().filter(row -> !row.forPlayers).map(row -> catalogue.page(row.path)).sorted(Ref.BY_NAME).toList());
     }
 
@@ -196,6 +214,26 @@ final class CustomFactionReader {
                 .sorted(comparing((BattleAffinity one) -> one.faction().isEmpty())
                         .thenComparing(one -> one.faction().orElse(one.trait().ref()), Ref.BY_NAME))
                 .toList();
+    }
+
+    private List<People> peoples(Things things) {
+        List<People> all = export.sql(PEOPLES).query(PeopleRow.class).stream().flatMap(row -> catalogue.at(row.path).stream()
+                        .flatMap(ref -> things.find(ref.key()).stream())
+                        .map(thing -> new People(thing.ref(), Optional.ofNullable(row.faction).flatMap(catalogue::at), row.points, thing.effects())))
+                .sorted(comparing((People one) -> one.faction().filter(faction -> faction.kind() == Kind.MAJOR_FACTION).isEmpty())
+                        .thenComparing(People::ref, Ref.BY_NAME))
+                .toList();
+        export.bad().reportIfNone("Population for a custom faction", all.stream());
+        return all;
+    }
+
+    private List<Leader> leaders() {
+        List<Leader> all = export.sql(LEADERS).query(LeaderRow.class).stream().flatMap(row -> names.find(row.path).stream()
+                        .map(name -> new Leader(name, affinities.stream().filter(one -> one.path.equals(row.affinity)).findFirst()
+                                .map(one -> catalogue.withKey(one.faction)))))
+                .sorted(comparing(Leader::name)).toList();
+        export.bad().reportIfNone("Leader for a custom faction", all.stream());
+        return all;
     }
 
     private Stream<Part> parts(String kind) {

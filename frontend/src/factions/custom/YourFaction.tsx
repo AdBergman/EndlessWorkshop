@@ -19,7 +19,7 @@ import {
   usedInWords,
   type OwnFaction,
 } from "./ownFaction";
-import { pointsInWords } from "./words";
+import { pointsInWords, rangeOf } from "./words";
 import styles from "./YourFaction.module.css";
 
 interface YourFactionProps {
@@ -72,7 +72,7 @@ export function YourParts({ answer, own }: YourFactionProps) {
 function Chosen({ answer, own }: YourFactionProps) {
   const { params, adjust, go } = useAddress();
   const [copied, setCopied] = useState<{ link: string; isDone: boolean }>();
-  const { affinity, units, battleAffinity } = own;
+  const { affinity, units, battleAffinity, people } = own;
   const cost = costOf(answer, own);
   const missing = oneOfTheseIsMissing(answer, own);
   // The address has it all, so nothing has to be saved.
@@ -99,9 +99,10 @@ function Chosen({ answer, own }: YourFactionProps) {
         ))}
       </ul>
       <ul className={styles.costs}>
-        <Cost of="Affinity" name={affinity?.faction.name} points={affinity?.points} />
-        <Cost of="Units" name={units?.ref.name} points={cost.units} />
-        <Cost of="Battle Affinity" name={battleAffinity?.trait.ref.name} points={cost.battleAffinity} />
+        <Cost of="Affinity" name={affinity?.faction.name} chosen={affinity} all={answer.affinities} />
+        <Cost of="Units" name={units?.ref.name} chosen={units} all={answer.rosters} />
+        <Cost of="Battle Affinity" name={battleAffinity?.trait.ref.name} chosen={battleAffinity} all={answer.battleAffinities} />
+        <Cost of="Population" name={people?.ref.name} chosen={people} all={answer.peoples} />
         <li>
           <span>Traits</span>
           <span>{cost.givenBack < 0 && cost.givenBack !== cost.traits && `of which ${pointsInWords(cost.givenBack)}`}</span>
@@ -134,15 +135,17 @@ interface CostProps {
   of: string;
   /** Of what the player has chosen. */
   name?: string;
-  /** Units and a Battle Affinity count before they are chosen. */
-  points?: number;
+  chosen?: { points: number };
+  /** What a player can choose from. */
+  all: { points: number }[];
 }
 
-const Cost = ({ of, name, points }: CostProps) => (
+/** What is not chosen says what it will cost, and is not in the sum. */
+const Cost = ({ of, name, chosen, all }: CostProps) => (
   <li>
     <span>{of}</span>
-    <span className={name ? undefined : "muted"}>{name ?? "not chosen"}</span>
-    <b>{points !== undefined && pointsInWords(points)}</b>
+    <span className={name ? undefined : "muted"}>{name ?? `not chosen, ${rangeOf(all.map(({ points }) => points))} points`}</span>
+    <b>{chosen && pointsInWords(chosen.points)}</b>
   </li>
 );
 
