@@ -23,6 +23,8 @@ import { rowClass, unitColumns, unknown } from "./columns";
 import { HowAFightWorks } from "./HowAFightWorks";
 import { LevelChoice } from "./LevelChoice";
 import { areWholeLines, eraOf, firstEraOf, inLines, stepInLine, strokesUnder, withPaths, type PathUnit } from "./paths";
+import { mostCompared, Picked, ToCompare } from "./Picking";
+import picking from "./Picking.module.css";
 import { Strokes } from "./Strokes";
 import { takenRows } from "./taken";
 import { UnitComparison } from "./UnitComparison";
@@ -30,10 +32,7 @@ import { UnitDetails } from "./UnitDetails";
 import look from "./UnitDetails.module.css";
 import { UnitFilters } from "./UnitFilters";
 import { findUnits, fromOldAddress, noComparison, noFilters } from "./unitList";
-import styles from "./UnitsPage.module.css";
 import { gainedAt, gainedInWords } from "./veterancy";
-
-const mostCompared = 4;
 
 /* How this page reads what the browser has kept. */
 const readKeys = (kept: unknown) =>
@@ -117,7 +116,7 @@ function Units() {
           {...known}
           era={era}
           outsideFilters={!rows.includes(shown)}
-          comparing={<ToCompare unit={shown} picked={picked} onPick={pick} onCompare={compare} />}
+          comparing={<ToCompare unit={shown} picked={picked} onPick={pick} onClose={opened.close} />}
           onOpen={needs.onOpen}
           onShowSharing={showSharing}
         />
@@ -139,27 +138,29 @@ function Units() {
           </>
         }
       >
-        {picked.length > 0 && <Picked units={picked} onPick={pick} onCompare={() => compare(picked)} />}
-        <DataTable
-          label="Units"
-          columns={columns}
-          rows={rows}
-          rowKey={(unit) => unit.ref.key}
-          hasKeys
-          rowClass={rowClass(lines)}
-          sorting={sorting}
-          onSort={(sort) => adjust({ sort })}
-          openKey={shown?.ref.key}
-          opened={details}
-          pickedKeys={picked.map(({ ref }) => ref.key)}
-          empty={
-            answer ? (
-              <NothingFound one="unit" question={q} onWithoutFilters={isHidden ? () => filterBy({ ...noFilters, q }) : undefined} />
-            ) : (
-              "Loading units"
-            )
-          }
-        />
+        <div className={picking.list}>
+          {picked.length > 0 && <Picked units={picked} all={units} onPick={pick} onCompare={() => compare(picked)} />}
+          <DataTable
+            label="Units"
+            columns={columns}
+            rows={rows}
+            rowKey={(unit) => unit.ref.key}
+            hasKeys
+            rowClass={rowClass(lines)}
+            sorting={sorting}
+            onSort={(sort) => adjust({ sort })}
+            openKey={shown?.ref.key}
+            opened={details}
+            pickedKeys={picked.map(({ ref }) => ref.key)}
+            empty={
+              answer ? (
+                <NothingFound one="unit" question={q} onWithoutFilters={isHidden ? () => filterBy({ ...noFilters, q }) : undefined} />
+              ) : (
+                "Loading units"
+              )
+            }
+          />
+        </div>
         {rows.length > 0 && (
           <Notes>
             {lines && <p>A grey number is the same as one step before.</p>}
@@ -181,10 +182,8 @@ function Units() {
           classes={classes}
           abilities={abilities}
           criticalDamagePercent={criticalDamagePercent}
-          levels={levels}
+          veterancy={veterancy ?? []}
           level={level}
-          gained={gained}
-          onLevel={onLevel}
           fight={answer.fight}
           onAgainst={showWhoIsGoodAgainst}
         />
@@ -198,64 +197,4 @@ function experienceInWords(levels: NonNullable<UnitsAnswer["veterancy"]>): strin
   if (levels.some(({ experience }) => experience === null)) return undefined;
   const steps = levels.map(({ level, experience }, index) => `${experience!.toLocaleString("en")} ${index > 0 ? "more" : "Experience"} for level ${level}`);
   return `It takes ${allOf(steps)}.`;
-}
-
-interface ToCompareProps {
-  unit: PathUnit;
-  /** What has been chosen before. */
-  picked: PathUnit[];
-  onPick: (units: PathUnit[]) => void;
-  onCompare: (units: PathUnit[]) => void;
-}
-
-/** The first unit is remembered. Beside the next one it is compared at once. */
-function ToCompare({ unit, picked, onPick, onCompare }: ToCompareProps) {
-  const others = picked.filter((one) => one !== unit);
-  if (others.length < picked.length) return <button onClick={() => onPick(others)}>Remove from comparison</button>;
-  if (others.length === mostCompared) return <button disabled>The comparison is full</button>;
-  if (others.length === 0) return <button onClick={() => onPick([unit])}>Compare with another unit</button>;
-  const all = [...others, unit];
-  return (
-    <button
-      onClick={() => {
-        onPick(all);
-        onCompare(all);
-      }}
-    >
-      Compare with {others.length === 1 ? `the ${others[0].ref.name}` : `these ${others.length}`}
-    </button>
-  );
-}
-
-interface PickedProps {
-  units: PathUnit[];
-  onPick: (units: PathUnit[]) => void;
-  onCompare: () => void;
-}
-
-/** The units chosen for a comparison. They stay when the filters change. */
-function Picked({ units, onPick, onCompare }: PickedProps) {
-  return (
-    <section aria-label="Comparison" className={styles.picked}>
-      <span>Compare</span>
-      {units.map((unit) => (
-        <button
-          key={unit.ref.key}
-          aria-label={`Remove ${unit.ref.name} from comparison`}
-          onClick={() => thenToCount(() => onPick(units.filter((other) => other !== unit)))}
-        >
-          {unit.ref.name} <span className="muted">×</span>
-        </button>
-      ))}
-      <span aria-live="polite" className="muted">
-        {units.length === 1 && "with another unit: open it, and choose it there."}
-        {units.length === mostCompared && `${mostCompared} is the most.`}
-      </span>
-      {units.length > 1 && (
-        <button className="main-action" onClick={onCompare}>
-          Compare
-        </button>
-      )}
-    </section>
-  );
 }

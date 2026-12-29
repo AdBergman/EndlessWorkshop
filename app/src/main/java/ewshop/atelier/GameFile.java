@@ -77,10 +77,11 @@ public final class GameFile {
         Heroes heroes = new HeroReader(export, catalogue, texts, factions, sources, abilities, actives, yields, index).read(things, rules);
         var buildings = new BuildingReader(export, catalogue, texts, factions, sources, yields, costs, index);
         var adjacency = new AdjacencyReader(export, effects, yields, index, factions);
-        var districts = new DistrictReader(export, catalogue, texts, factions, effects, buildings, growth, index, adjacency);
+        var traits = new TraitReader(export, catalogue, effects);
+        var districts = new DistrictReader(export, catalogue, texts, factions, effects, buildings, growth, index, adjacency,
+                new DistrictTraits(export, factions, catalogue, effects, traits, index, things));
         Cities cities = new CityReader(catalogue, bad, buildings, districts, new ResourceReader(export, catalogue, costs)).read(things, units);
         var names = new NamesWithoutPage(export, texts);
-        var traits = new TraitReader(export, catalogue, effects);
         var stories = new StoryReader(export, flows, names);
         var factionReader = new FactionReader(export, catalogue, texts, factions, sources, effects, costs, traits, names, stories);
         WinningOver winningOver = factionReader.winningOver(heroes);

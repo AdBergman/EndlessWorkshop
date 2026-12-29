@@ -9,6 +9,7 @@ import { DataTable, type Column, type Sorting } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { RowButton } from "@/parts/RowButton";
 import { sorted } from "@/parts/sorted";
+import { WithoutTitle } from "@/parts/WithoutTitle";
 import { AllEffects, WhatItDoes } from "../Traits";
 import { isAmong } from "../words";
 import { Brings } from "./Brings";
@@ -52,16 +53,18 @@ export function PartTable({ answer, groups, shown, own, onTake, sorting, onSort,
         </Name>
       ),
     },
-    { id: "does", title: "What it does", wraps: 280, place: "text", cell: (part) => <Does {...part} /> },
+    { id: "does", title: "What it does", wraps: 245, place: "text", cell: (part) => <Does {...part} /> },
     {
       id: "who",
       title: "Who begins with it",
       wraps: 150,
+      leavesBelow: 910,
+      foldsInto: "does",
       place: "text",
       // An affinity has the name of its faction.
       cell: ({ affinity, factions }) => !affinity && <Factions factions={factions} />,
     },
-    { id: "limits", title: "Limits", wraps: 200, place: "text", cell: (part) => answer && <Limits part={part} answer={answer} own={own} /> },
+    { id: "limits", title: "Limits", wraps: 185, place: "text", cell: (part) => answer && <Limits part={part} answer={answer} own={own} /> },
     points,
   ];
   const rows = isSorted ? sorted(shown, columns, sorting) : shown;
@@ -82,6 +85,7 @@ export function PartTable({ answer, groups, shown, own, onTake, sorting, onSort,
       }
       rowKey={({ ref }) => ref.key}
       hasKeys
+      roomForKeys={1180}
       pickedKeys={shown.filter((part) => isMine(part, own)).map(({ ref }) => ref.key)}
       sorting={sorting}
       // The third press brings the groups back.
@@ -150,7 +154,9 @@ const whyPlace = ({ ref }: PartForSale) => `why-${ref.key}`;
 
 const Factions = ({ factions }: Pick<PartForSale, "factions">) => (
   <>
-    <span className={`${styles.onPhone} muted`}>Begins with it: </span>
+    <WithoutTitle>
+      <span className="muted">Begins with it: </span>
+    </WithoutTitle>
     {factions.map((faction) => (
       <span key={faction.key} className={styles.faction}>
         <Emblem faction={faction} /> <ThingLink thing={faction} />

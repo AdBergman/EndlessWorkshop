@@ -165,7 +165,7 @@ describe("the list of improvements", () => {
       "1",
       "City",
     ]);
-    expect(row("Long Perch")).toEqual(["Long Perch; Not for the Reed Folk", "2 Drifters, once", "65", "", "Night Owls Population", "None", "Empire"]);
+    expect(row("Long Perch")).toEqual(["Long Perch; Not for the Reed Folk", "2 Drifters, once", "65", "", "Night Owls Population", "not fixed", "Empire"]);
   });
 
   it("says which answer in a quest unlocks a building", async () => {
@@ -335,7 +335,8 @@ describe("the list of Districts", () => {
     await openAt("/cities?view=districts");
     expect(row("Lamp Post")).toEqual([
       "Lamp Post; Beside a wick; Once per Territory; Not for the Reed Folk; Era 2 for the Lantern Guild",
-      "+4 Copper per Level; +10 Night Honey stock capacity on Empire; −10% Labour cost on Soup Kitchen",
+      "+4 Copper per Level; +10 Night Honey stock capacity on Empire; −10% Labour cost on Soup Kitchen; " +
+        "Flame Honey slots on Wicks, more with each District Level; how many is not known",
       "Each Bog +1 Food; Beside a Lamp Post −2 Food",
       "from 40 Labour; Copper, by a rule; +10 per Lamp Post, +3 per District",
       "Rope; Ground Lens",
@@ -345,6 +346,21 @@ describe("the list of Districts", () => {
     expect(cell("Reed Torch", "Gives by itself")).toBe("Nothing by itself");
     expect(names()).toEqual(["Lamp Post", "Attic", "Reed Torch"]);
     expect(cell("Attic", "Comes with")).toBe("A Hero builds it out of boxes.");
+  });
+
+  it("has what a trait of the chosen faction adds, and not what it takes away", async () => {
+    await openAt(`/cities?view=districts&faction=${lantern.key}`);
+    expect(cell("Lamp Post", "Gives by itself")).toMatch(/Soup Kitchen; With the Lantern Guild:; Posts hold no Night Honey\.; \+3 Wicks per Level$/);
+    expect(screen.getByText(/^With the Lantern Guild, 1 of these also give/)).toHaveTextContent("+2 Moths on Districts of level 2 or higher.");
+  });
+
+  it("finds for a faction also what only its traits make give a yield", async () => {
+    const traits = [{ faction: lantern, lines: [gives(3, "approval").effect], general: [] }];
+    answer = { ...backendAnswer, districts: [{ ...attic, traits }, post, reedTorch] };
+    const router = await openAt(`/cities?view=districts&helps=approval&faction=${lantern.key}`);
+    expect(names()).toEqual(["Attic"]);
+    await act(() => router.navigate(`/cities?view=districts&helps=approval&faction=${owl.key}`));
+    expect(names()).toEqual([]);
   });
 
   it("shows a faction its own Era, and its own way to unlock", async () => {
@@ -395,13 +411,26 @@ describe("the details of a District", () => {
     );
   });
 
-  it("says how its neighbours count, without the numbers that stand in the row", async () => {
+  it("does not say again what its row says of the neighbours, only where it has no row", async () => {
     answer = besideAPost;
-    await openAt("/cities?open=District_HeroDen");
+    const router = await openAt("/cities?open=District_HeroDen");
     expect(cell("Attic", "From its neighbours")).toBe("Beside a Lamp Post +1 Dust");
-    expect(section("Gains from its neighbours")).toBe("Lamp Post A second one adds nothing");
+    expect(details().queryByRole("heading", { name: "Gains from its neighbours" })).not.toBeInTheDocument();
+    await act(() => router.navigate("/cities?open=District_HeroDen&q=nothing"));
+    expect(section("Gains from its neighbours")).toBe("Beside a Lamp Post +1 Dust A second one adds nothing");
     await click(details().getByRole("button", { name: "Lamp Post" }));
-    expect(openRow()).toBe("Lamp Post");
+    expect(router.state.location.search).toContain("open=District_Post");
+  });
+
+  it("names the traits of all factions, and of a chosen one what its row leaves out", async () => {
+    const router = await openAt("/cities?open=District_Post");
+    expect(section("With the traits of a faction")).toBe(
+      "For the Lantern Guild:Posts hold no Night Honey.+3 Wicks per Level+2 Moths on Districts of level 2 or higher",
+    );
+    expect(section("Levels")).toContain("+8 DustMore Honey slots, how many is not known+4 Copper");
+    await act(() => router.navigate(`/cities?open=District_Post&view=districts&faction=${lantern.key}`));
+    expect(section("With the Lantern Guild")).toBe("+2 Moths on Districts of level 2 or higher");
+    expect(section("Levels")).not.toContain("Honey");
   });
 
   it("turns the lines of its neighbours round, and leads to them", async () => {
@@ -433,9 +462,9 @@ describe("the details of a District", () => {
     // It has no row there, so its details say by themselves what it is.
     expect(details().getByRole("heading", { level: 2, name: "Lamp Post" })).toBeInTheDocument();
     expect(details().getByText("Outside the current filters")).toBeInTheDocument();
-    expect(section("Gives to its neighbours")).toMatch(/^Lamp Post −2 Food .*Not for the Reed Folk$/);
+    expect(section("Gives to its neighbours")).toMatch(/^Lamp Post −2 Food .*, not for the Reed Folk$/);
     await act(() => router.navigate(`/cities?open=District_Post&faction=${owl.key}`));
-    expect(section("Gains from its neighbours")).toContain("Each Bog +1 Food Each one counts Of no use to the Owl Court");
+    expect(section("Gains from its neighbours")).toContain("Each Bog +1 Food Each one counts, of no use to the Owl Court");
   });
 
   it("has the rules for its place, also the one without words", async () => {
@@ -618,7 +647,7 @@ describe("what goes with what", () => {
     expect(fact("Goes with")).toBe("Reed Torch");
     await click(details().getByRole("button", { name: "Reed Torch" }));
     expect(section("Improvements for it")).toBe(
-      "Soup Kitchen Only Reed FolkEra 1+2 Copper on Reed Torch−15% Copper cost on Lamp Posts Districts" +
+      "Soup Kitchen Only Reed Folk Era 1+2 Copper on Reed Torch−15% Copper cost on Lamp Posts Districts" +
         "Reed Barn Era 2+4 dust on Reed TorchReed Loft Era 5+8 dust on Reed Torch",
     );
     // The list of Districts has no row for it.
