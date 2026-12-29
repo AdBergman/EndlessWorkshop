@@ -108,7 +108,8 @@ stronger than that of a button (`--field-line`, 3:1), so that one sees where to 
 
 ## Type
 
-Georgia for titles and names, the system face for everything that is read or compared, Audiowide for the wordmark only. **Five sizes and no
+Georgia for titles and names, the system face for everything that is read or compared, Audiowide for the wordmark only,
+in the bar and as the title of Info. **Five sizes and no
 others:** 40, 24, 18, 16 and 14 px. The title of a page is 24, so that it fits on one line with its controls; 40 is for the name of the one
 thing that a page is about, such as a faction or an entry of the Codex, and for the two names in Compare. Text and table cells are 16;
 14 is for column heads, notes and the game's keys, which are set in monospace. Lines of text are at most 75 characters long:
@@ -140,8 +141,7 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
 
 - **Bar:** gear and wordmark, small dark buttons, the current page in orange, a thin orange line under it, the search and the faction
   dropdown at the right. It stays on one line: beside a long faction the search gets narrower. Below 1100 px the menu is one button.
-  One muted line under the wordmark says what the site is, and for which game. It is never wider than the wordmark and never makes the bar
-  higher.
+  That this is a fan project stands on Info alone, not in the bar or at the foot of a page.
 - **Message:** a button that was pressed shows what it did, and a second press takes it back. Only what nobody would see otherwise, such as
   a row that is gone, has a small message with Undo at the right end of the table's head. It goes after 8 seconds, but not while the
   pointer or the keyboard is on it. Ctrl+Z works all the same.

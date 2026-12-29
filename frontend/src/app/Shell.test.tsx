@@ -57,6 +57,11 @@ describe("the frame around every page", () => {
     expect(await screen.findByText("Data of game version 9.9.1")).toBeInTheDocument();
   });
 
+  it("leaves it to Info to say that this is a fan project", () => {
+    openAt("/units");
+    expect(document.body).not.toHaveTextContent(/\bfan\b/i);
+  });
+
   it("begins a new page at its top, and leaves the way back to the browser", async () => {
     const router = createMemoryRouter([{ element: <Shell />, children: [{ path: "*", element: <Address /> }] }], { initialEntries: ["/units"] });
     render(<RouterProvider router={router} />);
