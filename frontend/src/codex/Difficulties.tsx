@@ -12,8 +12,9 @@ const limit = (more?: number) => {
   return more === 0 ? "No more than the player" : `${more} more than the player`;
 };
 
+const says: Row<Difficulty> = { name: "Description", cell: ({ text }) => text && <span className="muted"><GameText text={text} /></span> };
+
 const firstRows: Row<Difficulty>[] = [
-  { name: "Description", cell: ({ text }) => text && <small><GameText text={text} /></small> },
   { name: "Peace with the player", cell: ({ peace }) => (!peace ? nothing("None") : peace.untilTurn ? `Until turn ${peace.untilTurn}` : "The whole game") },
   {
     name: "War planning",
@@ -65,7 +66,7 @@ export function Difficulties({ difficulties }: { difficulties: Difficulty[] }) {
     <section>
       <Heading id="difficulty">Difficulty</Heading>
       <p className={styles.under}>Bonuses and limits of the computer players.</p>
-      <SideBySide label="Difficulties" place="difficulty" columns={difficulties} rows={[...firstRows, ...inCities, ...lastRows]} isWide />
+      <SideBySide label="Difficulties" place="difficulty" columns={difficulties} says={says} rows={[...firstRows, ...inCities, ...lastRows]} />
       <div className={styles.notes}>
         <p>The turns of peace are for Normal speed and stretch with it. The turns of war do not.</p>
         {growing && (

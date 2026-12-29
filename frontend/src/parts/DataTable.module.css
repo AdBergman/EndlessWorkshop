@@ -306,6 +306,7 @@
 
 .table .under > * {
   border-bottom: 0;
+  color: inherit;
 }
 
 .table .group th {
@@ -415,10 +416,16 @@
 .blocks {
   --head-height: 55px;
   --group: 36px;
+  /* How far the lines of a row stand in: under its name, not under the icon before it. */
+  --hang: 0px;
+}
+
+.blocks:has(> table > tbody > tr > .first [data-hangs]) {
+  --hang: 44px;
 }
 
 /* Without values under each other one line is enough. */
-.blocks:not(:has(thead:global(.heard), thead .value)) {
+.blocks:not(:has(thead:global(.heard), thead .value:not(:global(.heard)))) {
   --head-height: 37px;
 }
 
@@ -443,7 +450,21 @@
   border-bottom: 1px solid var(--between);
 }
 
+.blocks tr:not(.group, .details) {
+  padding-left: var(--hang);
+}
+
+.blocks tr:not(.group, .details) > .first {
+  margin-left: calc(-1 * var(--hang));
+}
+
+/* Several lines of words under each other. */
+.blocks tbody {
+  line-height: 1.5;
+}
+
 .blocks tr.details {
+  --hang: 0px;
   display: block;
   position: relative;
   padding: 0;
@@ -519,8 +540,12 @@
   min-width: 0;
 }
 
+.blocks tbody .first:has(+ .top) {
+  padding-right: 10px;
+}
+
 .blocks .top {
-  max-width: 50%;
+  max-width: calc(50% + var(--hang) / 2);
   overflow: hidden;
   color: var(--muted);
   text-overflow: ellipsis;
@@ -534,6 +559,15 @@
 
 .blocks tbody .value {
   font-size: var(--note-size);
+}
+
+/* One alone has the room. Those with their names stand two and two. */
+.blocks tbody :is(.named, .value:not(.value ~ .value):not(:has(~ .value))) {
+  font-size: inherit;
+}
+
+.blocks tbody .named {
+  width: 50%;
 }
 
 .blocks tbody .named::before {

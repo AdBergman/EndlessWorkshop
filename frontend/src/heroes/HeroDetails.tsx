@@ -85,7 +85,7 @@ function Brings({ hero, abilities, unitClass, traits, rules }: BringsProps) {
         .map((trait) => (
           <Signed key={trait.ref.key} icon={undefined} title={trait.ref.name} note="Trait">
             <EffectLines effects={trait.effects} />
-            {isOnHaven(trait) && rules.havenLevel !== null && <small>A Hero needs level {rules.havenLevel} to build a Haven.</small>}
+            {isOnHaven(trait) && rules.havenLevel !== null && <p className="muted">A Hero needs level {rules.havenLevel} to build a Haven.</p>}
           </Signed>
         ))}
       {abilities.map(({ ref, effects, never }) => (

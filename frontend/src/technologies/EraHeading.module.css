@@ -4,6 +4,10 @@
   gap: 0 24px;
 }
 
+.sentence {
+  font-size: var(--text-size);
+}
+
 .extras {
   display: flex;
   flex: 1;

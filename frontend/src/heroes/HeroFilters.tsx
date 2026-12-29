@@ -14,6 +14,7 @@ import { countOf } from "@/parts/countOf";
 import { Filtered, type Filter, type FilterOption } from "@/parts/Filtered";
 import { Icon } from "@/parts/Icon";
 import { SearchBox } from "@/parts/Toolbar";
+import { phone, useMedia } from "@/parts/useMedia";
 import { findHeroes, kindsOfCouncilor, noFilters, partsOf, places, type KnownHero } from "./heroList";
 
 const ways: Source["way"][] = ["market", "draw", "quest"];
@@ -36,6 +37,7 @@ interface HeroFiltersProps {
 /** The page with its title and its filters. Every filter stands in the address and nowhere else. */
 export function HeroFilters({ answer, heroes, factions, faction, result, tabs, whole, children }: HeroFiltersProps) {
   const { params, filterBy } = useAddress();
+  const onPhone = useMedia(phone);
   const filter = (name: string, title: string, options: FilterOption[], more?: Partial<Filter>): Filter => {
     const count = (option: string) => {
       const wanted = new URLSearchParams(params);
@@ -56,6 +58,7 @@ export function HeroFilters({ answer, heroes, factions, faction, result, tabs, w
       note: "Own Heroes first, then the others available",
       count: (option) => result?.found.filter((hero) => hero.faction?.key === option).length,
     }),
+    ...(onPhone ? [order(answer)] : []),
   ];
   // Of all heroes: the filter is on, also when the search finds nobody who has it.
   const shared = heroes.flatMap(partsOf).find(({ key }) => key === params.get("with"))?.name;
@@ -89,6 +92,15 @@ export function HeroFilters({ answer, heroes, factions, faction, result, tabs, w
     </Filtered>
   );
 }
+
+/** There the head of the table does not name the attributes, so nobody could sort by them. */
+const order = ({ attributes }: HeroesAnswer): Filter => ({
+  name: "sort",
+  title: "Order",
+  note: "Highest first",
+  hidesNothing: true,
+  options: attributes.map(({ number, ref: { name } }) => ({ value: `-${number}`, name, words: `Highest ${name}` })),
+});
 
 export const iconWith = (src: string | undefined) => src && <Icon src={src} />;
 

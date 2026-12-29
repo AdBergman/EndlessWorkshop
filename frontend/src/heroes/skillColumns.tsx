@@ -29,6 +29,7 @@ export function skillColumns({ all, first, onJump, onByLevel }: ColumnNeeds): Co
     {
       id: "name",
       title: "Skill",
+      className: styles.skill,
       wraps: 150,
       beside: onByLevel && (
         <button className={`link ${styles.byLevel}`} onClick={onByLevel}>
@@ -37,7 +38,7 @@ export function skillColumns({ all, first, onJump, onByLevel }: ColumnNeeds): Co
       ),
       sortValue: ({ ref }) => ref.name,
       cell: (skill) => (
-        <div className={styles.its}>
+        <div className={styles.its} data-hangs>
           {skillIcon(skill.ref.key) && <Icon src={skillIcon(skill.ref.key)!} className={styles.icon} />}
           <span id={skill.ref.key} data-name tabIndex={skill === first ? 0 : -1} className={styles.name}>
             {skill.ref.name}
@@ -49,6 +50,7 @@ export function skillColumns({ all, first, onJump, onByLevel }: ColumnNeeds): Co
     {
       id: "does",
       title: "Effect",
+      className: styles.does,
       wraps: 230,
       place: "text",
       cell: (skill) => (
@@ -62,6 +64,7 @@ export function skillColumns({ all, first, onJump, onByLevel }: ColumnNeeds): Co
     {
       id: "used",
       title: "Use",
+      className: styles.used,
       wraps: 150,
       // There, and on a phone, it stands above what the skill does: the class "folded".
       leavesBelow: 770,

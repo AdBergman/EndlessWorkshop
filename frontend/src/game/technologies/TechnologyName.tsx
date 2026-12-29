@@ -16,7 +16,7 @@ export function TechnologyName({ technology, dot, onOpen }: TechnologyNameProps)
   const picture = pictureOf(technology.ref);
   const sign = signOf(technology.field);
   return (
-    <div className={styles.its}>
+    <div className={styles.its} data-hangs>
       {picture ? (
         <img src={picture} alt="" width={36} height={36} loading="lazy" className={styles.picture} />
       ) : (

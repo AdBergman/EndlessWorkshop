@@ -1,6 +1,4 @@
 .leads {
   display: block;
   color: var(--muted);
-  font-size: var(--note-size);
-  line-height: 1.6;
 }

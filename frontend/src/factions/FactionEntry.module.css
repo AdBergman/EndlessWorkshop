@@ -1,6 +1,5 @@
 .entry {
-  /* About 75 letters. */
-  --column: 650px;
+  --column: var(--reading);
   /* What was jumped to does not stand at the very edge, and in a small window it stands below the line with the two lists. */
   --place-top: 14px;
   /* The tables are parts of a text here. Their heads go by with it. */
