@@ -32,8 +32,9 @@ public record Building(Ref ref, Optional<Integer> era, List<FactionEra> eraByFac
      * @param under     it belongs under the line before it
      * @param districts those that the line names. A faction that can have none of them gets nothing from it
      * @param change    as in {@link EffectLine}
+     * @param atHigherLevels what a District says instead at its second level and above, where the file does not say how much more it gives there
      */
-    public record Line(List<Piece> text, boolean under, List<Ref> districts, Optional<Change> change) {}
+    public record Line(List<Piece> text, boolean under, List<Ref> districts, Optional<Change> change, Optional<List<Piece>> atHigherLevels) {}
 
     /** Units that come with it, once. */
     public record Army(Ref unit, int amount) {}

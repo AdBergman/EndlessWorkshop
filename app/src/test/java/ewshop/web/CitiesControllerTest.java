@@ -1,5 +1,6 @@
 package ewshop.web;
 
+import static java.util.stream.Collectors.joining;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.jayway.jsonpath.Configuration;
@@ -120,7 +121,17 @@ class CitiesControllerTest {
 
     @Test
     void whatIsSaidTwiceIsShownOnce() {
-        assertThat(names("District_Post", "$.building.effects[*].text[0].text")).containsExactly("+4 ", "+10 Night Honey stock capacity on Empire", "-10% Labour cost on Soup Kitchen");
+        assertThat(names("District_Post", "$.building.effects[*].text[0].text")).containsExactly("+4 ", "+10 Night Honey stock capacity on Empire", "-10% Labour cost on Soup Kitchen",
+                "Flame Honey slots on ");
+    }
+
+    /** The file has the formula, and never a number for "Honey slots for each level". */
+    @Test
+    void anAmountThatTheFileNeverSaysIsSaidInWordsAtEveryLevel() {
+        assertThat(words("District_Post", "$.building.effects[3].text[*].text"))
+                .isEqualTo("Flame Honey slots on Wicks, more with each District Level; how many is not known");
+        assertThat(words("District_Post", "$.building.effects[3].atHigherLevels[*].text"))
+                .isEqualTo("More \u00a0Honey slots, how many is not known");
     }
 
     @Test
@@ -185,6 +196,10 @@ class CitiesControllerTest {
 
     private List<Object> names(String district, String path) {
         return read("$.districts[?(@.building.ref.key == '" + district + "')]", path);
+    }
+
+    private String words(String district, String path) {
+        return names(district, path).stream().map(Object::toString).collect(joining());
     }
 
     private List<Object> improvement(String key, String path) {

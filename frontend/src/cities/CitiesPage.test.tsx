@@ -333,7 +333,8 @@ describe("the list of Districts", () => {
     await openAt("/cities?view=districts");
     expect(row("Lamp Post")).toEqual([
       "Lamp Post; Beside a wick; Once per Territory; Not for the Reed Folk; Era 2 for the Lantern Guild",
-      "+4 Copper per Level; +10 Night Honey stock capacity on Empire; −10% Labour cost on Soup Kitchen",
+      "+4 Copper per Level; +10 Night Honey stock capacity on Empire; −10% Labour cost on Soup Kitchen; " +
+        "Flame Honey slots on Wicks, more with each District Level; how many is not known",
       "Each Bog +1 Food; Beside a Lamp Post −2 Food",
       "from 40 Labour; Copper, by a rule; +10 per Lamp Post, +3 per District",
       "Rope; Ground Lens",
@@ -390,7 +391,8 @@ describe("the details of a District", () => {
       /^from 40 Labour\+10 for each Lamp Post in the City\+3 for each District in the CityThe first three: 40, 53, 66, and 3 more for each other District/,
     );
     expect(section("Levels")).toBe(
-      "Level 1+4 DustLevel 2+8 Dust+4 CopperWith 3 Districts beside itThen called Tall Lamp PostLevel 3+12 Dust+2 Copper per LevelWith 5 Districts beside it",
+      "Level 1+4 DustLevel 2+8 DustMore Honey slots, how many is not known+4 CopperWith 3 Districts beside itThen called Tall Lamp Post" +
+        "Level 3+12 DustMore Honey slots, how many is not known+2 Copper per LevelWith 5 Districts beside it",
     );
   });
 

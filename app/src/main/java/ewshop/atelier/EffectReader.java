@@ -543,10 +543,12 @@ final class EffectReader {
     private Optional<EffectLine> effectLine(String text, Optional<Amount> really) {
         String words = AT_LEAST_LEVEL.matcher(OUTSIDE_BATTLE.matcher(text).replaceAll(" outside battle")).replaceAll("of level $1 or higher");
         words = ONCE_MORE_FOR_EACH.matcher(words).replaceFirst("+100% $2 for each $1");
+        words = UnknownForEachLevel.asSentence(words);
         // The rate stays on one line.
         words = AT_THIS_RATE.matcher(words)
                 .replaceFirst(rate -> Matcher.quoteReplacement(rate.group(2) + ": " + rate.group(1).replace(' ', '\u00a0')));
         return texts.read(words).map(pieces ->
-                new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really).withChange(yields.change(pieces)));
+                new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really).withChange(yields.change(pieces))
+                        .withFormula(UnknownForEachLevel.formulaOf(text)));
     }
 }

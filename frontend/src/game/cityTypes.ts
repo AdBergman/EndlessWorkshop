@@ -60,6 +60,8 @@ export interface BuildingLine extends EffectLine {
    * Empty: it names none with a page.
    */
   districts: Ref[];
+  /** What a District says of the line at its second level and above, where the game's data does not say how much more it gives there. */
+  atHigherLevels?: Text;
 }
 
 /** One line of effects or adjacency. A line that takes something away is not here. */

@@ -191,6 +191,49 @@ export const cities: CitiesAnswer = {
               }
             ],
             "districts": [ ]
+          },
+          {
+            "text": [
+              {
+                "text": "Flame Honey slots on ",
+                "icon": "Flame"
+              },
+              {
+                "text": "Wicks",
+                "link": {
+                  "kind": "term",
+                  "key": "BattleWick",
+                  "name": "Wick"
+                }
+              },
+              {
+                "text": ", more with each "
+              },
+              {
+                "text": "District Level",
+                "link": {
+                  "kind": "term",
+                  "key": "GameDistrictLevel",
+                  "name": "Level"
+                }
+              },
+              {
+                "text": "; how many is not known"
+              }
+            ],
+            "districts": [ ],
+            "atHigherLevels": [
+              {
+                "text": "More "
+              },
+              {
+                "text": " Honey slots",
+                "icon": "Flame"
+              },
+              {
+                "text": ", how many is not known"
+              }
+            ]
           }
         ],
         "givesUnits": [ ],

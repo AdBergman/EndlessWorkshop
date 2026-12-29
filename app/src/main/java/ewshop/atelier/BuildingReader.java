@@ -102,11 +102,15 @@ final class BuildingReader {
                 .yields(Stream.concat(effects.stream(), neighbours.stream())
                         .flatMap(line -> yields.in(line, districts.namedIn(line)).stream()).toList())
                 .saves(effects.stream().flatMap(BuildingReader::savedBy).distinct().toList())
-                .effects(effects.stream().map(line -> new Line(line.text(), line.under(), districts.namedIn(line), line.change())).toList())
+                .effects(effects.stream().map(this::line).toList())
                 .givesUnits(armies(path))
                 .sources(available.ways())
                 .lore(texts.read(entry.lore()))
                 .build();
+    }
+
+    private Line line(EffectLine line) {
+        return new Line(line.text(), line.under(), districts.namedIn(line), line.change(), UnknownForEachLevel.atHigherLevels(line));
     }
 
     private static Stream<Yield.Kind> savedBy(EffectLine line) {
