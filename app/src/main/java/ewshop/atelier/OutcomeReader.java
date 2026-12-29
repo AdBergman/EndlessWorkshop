@@ -93,6 +93,13 @@ final class OutcomeReader {
     /** The same where the game hides it: what a map shows, and how strong the armies are that a task asks to beat. */
     private static final Set<Sort> SETS_THE_SCENE_WHEN_HIDDEN = Set.of(Sort.VISION, Sort.EXPERIENCE, Sort.HEALTH);
 
+    /** Whom an effect reaches by its name alone, where the file says no more. "Then": what is founded or built later goes without. */
+    private static final Map<String, String> REACHED = Map.of(
+            "_ApplyStatusOnEmpireSettlements", "all Cities and Camps that you have then",
+            "_ApplyStatusOnEmpireArmiesUnits", "all armies that you have then",
+            "_ApplyStatusOnArmyUnits", "an army, which one: Not known",
+            "_RemoveStatus", "a unit, which one: Not known");
+
     /** By the export's word for the effect. A resource is a record of its own. */
     private static final Map<String, String> CURRENCIES = Map.of("_AddOrRemoveMoney", "GameDust", "_AddOrRemoveInfluence", "GameInfluence",
             "_AddResearch", "GameScience", "_AddFoodStock", "GameFood");
@@ -351,7 +358,8 @@ final class OutcomeReader {
                 .level(Optional.ofNullable(effect.level()).map(level -> amount(level, found.level)))
                 .more(Optional.ofNullable(effect.openUnits()).orElse(0))
                 .noUseFor(Optional.of(noUseFor(sort, found, does)).filter(some -> !some.isEmpty()))
-                .where(Optional.ofNullable(effect.on()).map(target -> reached(target, together.picks)).or(() -> unitsOf(found)))
+                .where(Optional.ofNullable(effect.on()).map(target -> reached(target, together.picks)).or(() -> unitsOf(found))
+                        .or(() -> Optional.ofNullable(REACHED.get(word))))
                 .turns(turns(sort, found))
                 .forGood(isForGood(sort, found) && !together.ended.containsAll(found.keys))
                 .gain(gain(sort, found, amount, does))

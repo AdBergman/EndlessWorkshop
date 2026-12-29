@@ -347,7 +347,9 @@ INSERT INTO derived_fields (path, field, value) VALUES
         "answers": [{"title": "%Feed", "description": "%Feed says", "effects": [
             {"effect": "SimulationEventEffect_AddFoodStock", "amount": {"value": -20}, "on": {"plain": "your capital"}},
             {"effect": "SimulationEventEffect_ApplyStatus", "records": [{"field": "StatusDefinition", "key": "Status_Sulk"}],
-                "on": {"plain": "the territory of the settlement of the event"}}]}],
+                "on": {"plain": "the territory of the settlement of the event"}},
+            {"effect": "SimulationEventEffect_ApplyStatusOnEmpireSettlements", "records": [{"field": "StatusDefinition", "key": "Status_Sulk"}]},
+            {"effect": "SimulationEventEffect_ApplyStatusOnArmyUnits", "records": [{"field": "StatusDefinition", "key": "Status_Sulk"}]}]}],
         "windows": {"Visit": [{"key": "%Well", "side": "narrator", "kind": "choice"}]}}'),
     ('NarrativeEvent/Event_Clear.json', 'narrativeEvent', '{"trigger": {"onlyIf": {"plain": "Only if at least 1 Tidefall has come and the sky is clear",
         "conditions": [{"type": "property", "plain": "at least 1 Tidefall has come"}, {"type": "sky", "plain": "the sky is clear"},
