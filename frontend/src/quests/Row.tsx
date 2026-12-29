@@ -14,6 +14,7 @@ import {
   objectiveIn,
   oftenInWords,
   onlyIfInWords,
+  otherTasksInShort,
   otherTasksInWords,
   taskInWords,
   upToInWords,
@@ -82,15 +83,18 @@ interface ObjectivesProps {
   /** Which of them. */
   index: number;
   isAnswer: boolean;
+  /** Without the conditions of the game, where only one stands there. */
+  isShort?: true;
 }
 
 /** The tasks of one line: "Have 2 Works or up to 7, or another objective, the game decides". Several lines are one such sentence. */
-export function Objectives({ lines, index, isAnswer }: ObjectivesProps) {
+export function Objectives({ lines, index, isAnswer, isShort }: ObjectivesProps) {
   const { tasks, decided } = lines[index];
   const explains = useExplains();
   const objective = (task?: QuestTask) => <Objective task={task} isAnswer={isAnswer} />;
   if (lines.length === 1) {
-    const others = tasks.length > 0 && otherTasksInWords(tasks, decided, explains(tasks[0]));
+    const inWords = isShort ? otherTasksInShort : otherTasksInWords;
+    const others = tasks.length > 0 && inWords(tasks, decided, explains(tasks[0]));
     return (
       <>
         {objective(tasks.at(0))} <Territory task={tasks.at(0)} />
