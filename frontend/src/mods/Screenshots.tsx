@@ -1,13 +1,15 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import styles from "./ModsPage.module.css";
 
 export interface Screenshot {
   /** The name of its file. */
   src: string;
-  /** Of the file. A picture is never drawn larger than it is. */
+  /** Of the file. */
   width: number;
   height: number;
   caption: string;
+  /** Which part the small one shows, where the middle says little: a place as in CSS. Small ones are twice as wide as high. */
+  smallShows?: string;
 }
 
 interface ScreenshotsProps {
@@ -17,24 +19,25 @@ interface ScreenshotsProps {
   onEnlarge: (screenshot: Screenshot) => void;
 }
 
-/** The first one large, and the others under it: two, then three in a row. */
+/** Small ones, all of the same size. A press shows one whole. */
 export function Screenshots({ of, all, onEnlarge }: ScreenshotsProps) {
-  return (
-    <div className={styles.screenshots}>
-      {all.map((one) => (
-        <figure key={one.src} style={{ maxWidth: one.width }}>
-          <button aria-label={`Enlarge ${of} screenshot: ${one.caption}`} onClick={() => onEnlarge(one)}>
-            <Picture {...one} isLazy />
-          </button>
-          <figcaption>{one.caption}</figcaption>
-        </figure>
-      ))}
-    </div>
-  );
+  return all.map((one) => (
+    <figure key={one.src} className={styles.screenshot}>
+      <button aria-label={`Enlarge ${of} screenshot: ${one.caption}`} onClick={() => onEnlarge(one)}>
+        <Picture {...one} isLazy style={{ objectPosition: one.smallShows }} />
+      </button>
+      <figcaption>{one.caption}</figcaption>
+    </figure>
+  ));
 }
 
-function Picture({ src, width, height, caption, isLazy }: Screenshot & { isLazy?: true }) {
-  return <img src={`/graphics/mods/${src}.webp`} alt={caption} width={width} height={height} loading={isLazy && "lazy"} />;
+interface PictureProps extends Screenshot {
+  isLazy?: true;
+  style?: CSSProperties;
+}
+
+function Picture({ src, width, height, caption, isLazy, style }: PictureProps) {
+  return <img src={`/graphics/mods/${src}.webp`} alt={caption} width={width} height={height} loading={isLazy && "lazy"} style={style} />;
 }
 
 /** One in its own size, or as large as the window. */
