@@ -9,7 +9,9 @@ import type { Named } from "@/game/named";
 import type { Plan } from "@/game/plan/keptPlans";
 import { beforeTheirEra, beginsLater, rulesOf, workOut, type WorkedOut } from "@/game/plan/plan";
 import { goneInWords } from "@/game/plan/planWords";
+import { forFaction, ofBuild, ofGame, type SharedPlan } from "@/game/plan/sharedPlan";
 import type { Plans } from "@/game/plan/usePlans";
+import type { TechnologyDetailsProps } from "@/game/technologies/TechnologyDetails";
 import type { BuildAnswer, DroppedTechnologiesAnswer, TechnologiesAnswer } from "@/game/technologyTypes";
 import type { MajorFaction } from "@/game/types";
 import { allOf } from "@/game/words";
@@ -22,9 +24,7 @@ import { OpenedTechnology } from "./OpenedTechnology";
 import { PlanFrame } from "./PlanFrame";
 import { readList } from "./planLists";
 import { PlanTable } from "./PlanTable";
-import { forFaction, ofBuild, ofGame, type SharedPlan } from "./sharedPlan";
 import styles from "./SharedPlanView.module.css";
-import type { TechnologyDetailsProps } from "./TechnologyDetails";
 
 interface SharedPlanViewProps {
   answer: TechnologiesAnswer;

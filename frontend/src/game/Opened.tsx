@@ -1,14 +1,14 @@
 import { use, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { PlaceName } from "@/app/whereFrom";
 import { TabTitle } from "@/components/Seo/TabTitle";
-import type { ThingWithFiles } from "@/game/types";
-import { CopyButton } from "./CopyButton";
+import { CopyButton } from "@/parts/CopyButton";
+import { Icon } from "@/parts/Icon";
+import { Key } from "@/parts/Key";
+import { StandsAlone } from "@/parts/standsAlone";
+import type { Opened as OpenedThing } from "@/parts/useOpened";
 import { FoldedValues } from "./FoldedValues";
-import { Icon } from "./Icon";
-import { Key } from "./Key";
 import styles from "./Opened.module.css";
-import { StandsAlone } from "./standsAlone";
-import type { Opened as OpenedThing } from "./useOpened";
+import type { ThingWithFiles } from "./types";
 
 interface OpenedProps {
   /** What it shows: "Unit". */

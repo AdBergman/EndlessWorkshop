@@ -1,7 +1,7 @@
 import { unitClassIcon } from "@/game/icons";
+import type { PathUnit } from "@/game/units/paths";
+import { pictureOf } from "@/game/units/pictures";
 import { Icon } from "@/parts/Icon";
-import type { PathUnit } from "./paths";
-import { pictureOf } from "./pictures";
 import styles from "./UnitPicture.module.css";
 
 /** A unit as the game shows it. One without a picture has the icon of its class. */

@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useAddress } from "@/app/useAddress";
 import type { WorkedOut } from "@/game/plan/plan";
+import { saveAs } from "@/game/saveAs";
+import { SaveButton } from "@/game/TakeAlong";
 import type { MajorFaction } from "@/game/types";
-import { saveAs } from "@/parts/saveAs";
-import { SaveButton } from "@/parts/TakeAlong";
 import { readList, type PlanList } from "./planLists";
 
 interface DownloadCsvProps {

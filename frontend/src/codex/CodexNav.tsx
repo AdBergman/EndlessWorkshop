@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import { contentsAddress } from "@/app/addresses";
 import type { CodexAnswer } from "@/game/codexTypes";
 import { useExtra } from "@/game/load";
+import { pagesFound } from "@/game/search/allFound";
 import type { ListKind, SearchAnswer } from "@/game/types";
 import { Icon } from "@/parts/Icon";
-import { pagesFound } from "@/search/allFound";
 import { contents, rowsHere, type ContentsRow } from "./contents/contents";
 import styles from "./CodexNav.module.css";
 

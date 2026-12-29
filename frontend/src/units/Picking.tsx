@@ -1,7 +1,7 @@
 import { useAddress } from "@/app/useAddress";
+import type { PathUnit } from "@/game/units/paths";
 import { thenToCount } from "@/parts/thenToCount";
 import { Choice } from "@/parts/Toolbar";
-import type { PathUnit } from "./paths";
 import styles from "./Picking.module.css";
 import { factionsOf } from "./unitList";
 

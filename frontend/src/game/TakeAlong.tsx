@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { CopyButton } from "./CopyButton";
-import { toCsv, type CsvValue } from "./csv";
-import { rowsOf } from "./rowsOf";
+import { CopyButton } from "@/parts/CopyButton";
+import { toCsv, type CsvValue } from "@/parts/csv";
+import { rowsOf } from "@/parts/rowsOf";
+import { Switch } from "@/parts/Switch";
+import { useShowsKeys } from "@/parts/useShowsKeys";
 import { saveAs } from "./saveAs";
-import { Switch } from "./Switch";
 import styles from "./TakeAlong.module.css";
-import { useShowsKeys } from "./useShowsKeys";
 
 interface TakeAlongProps {
   /** Of the file, without its ending. */

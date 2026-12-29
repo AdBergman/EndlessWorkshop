@@ -9,16 +9,16 @@ import { listed } from "@/game/listed";
 import { useAnswer } from "@/game/load";
 import type { Named } from "@/game/named";
 import type { WorkedOut } from "@/game/plan/plan";
+import { BuildingLines } from "@/game/technologies/BuildingLines";
+import { findBuilding } from "@/game/technologies/openedBuildings";
+import type { TechnologyDetailsProps } from "@/game/technologies/TechnologyDetails";
+import { Fact } from "@/game/technologies/Unlocks";
 import type { MajorFaction } from "@/game/types";
 import type { Combat, Unit, UnitsAnswer } from "@/game/unitTypes";
 import { damage, stepInWords } from "@/game/unitWords";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { RowButton } from "@/parts/RowButton";
-import { BuildingLines } from "./BuildingLines";
-import { findBuilding } from "./openedBuildings";
 import { openedBy, tableOf, type Opened, type OpenedList } from "./planLists";
-import type { TechnologyDetailsProps } from "./TechnologyDetails";
-import { Fact } from "./Unlocks";
 import styles from "./OpenedTable.module.css";
 
 interface OpenedTableProps {

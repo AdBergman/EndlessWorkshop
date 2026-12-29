@@ -7,15 +7,15 @@ import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
 import { NoFixedEra } from "@/game/NoFixedEra";
 import type { OpenPlan } from "@/game/plan/usePlans";
+import { OwnLines } from "@/game/technologies/OwnLines";
+import { Unlocks } from "@/game/technologies/Unlocks";
 import type { Technology } from "@/game/technologyTypes";
 import type { MajorFaction, Ref } from "@/game/types";
 import type { UnitsAnswer } from "@/game/unitTypes";
 import type { Column } from "@/parts/DataTable";
 import { InMyPlan } from "./InMyPlan";
 import { Needs } from "./Needs";
-import { OwnLines } from "./OwnLines";
 import { Science } from "./Science";
-import { Unlocks } from "./Unlocks";
 import { isSaver, whatHelps, type Question } from "./whatHelps";
 import styles from "./columns.module.css";
 

@@ -5,19 +5,19 @@ import { Loading } from "@/game/Answer";
 import type { CitiesAnswer } from "@/game/cityTypes";
 import { Emblem } from "@/game/Emblem";
 import { tryAgain, useExtra, useExtraOrFailure } from "@/game/load";
+import { Opened } from "@/game/Opened";
 import { rulesOf, workOut } from "@/game/plan/plan";
 import { technologies as amountOf } from "@/game/plan/planWords";
+import { ofGame } from "@/game/plan/sharedPlan";
+import { TakeAlong } from "@/game/TakeAlong";
 import type { DroppedTechnologiesAnswer, TechnologiesAnswer, Technology } from "@/game/technologyTypes";
 import type { MajorFaction } from "@/game/types";
 import type { UnitsAnswer } from "@/game/unitTypes";
 import { Notes } from "@/parts/HowItWorks";
-import { Opened } from "@/parts/Opened";
-import { TakeAlong } from "@/parts/TakeAlong";
 import { SearchBox } from "@/parts/Toolbar";
 import { useLater } from "@/parts/useLater";
 import { phone, useMedia } from "@/parts/useMedia";
 import { useOpenedAt } from "@/parts/useOpened";
-import { ofGame } from "@/technologies/sharedPlan";
 import { inWords, type EmpireName } from "./empires";
 import { InThisGame } from "./InThisGame";
 import { OfAllEmpires, tableOfAll } from "./OfAllEmpires";
@@ -30,7 +30,7 @@ import styles from "./ReportPage.module.css";
 const everybody = "all";
 
 // What an open row says: most readers look at the list first.
-const loadDetails = () => import("@/technologies/TechnologyDetails");
+const loadDetails = () => import("@/game/technologies/TechnologyDetails");
 
 /** Who researched what, and on which turn. */
 export function Technologies(props: TabProps) {

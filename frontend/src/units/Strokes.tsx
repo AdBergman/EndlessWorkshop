@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { Stroke } from "./paths";
+import type { Stroke } from "@/game/units/paths";
 import styles from "./Strokes.module.css";
 
 /** The upgrade line beside a name, one stroke for each step. It needs a place with a position of its own around it, and --tone. */

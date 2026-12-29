@@ -1,10 +1,10 @@
 import { NothingFound } from "@/game/NothingFound";
+import { OwnLines } from "@/game/technologies/OwnLines";
+import { Unlocks } from "@/game/technologies/Unlocks";
 import type { MajorFaction } from "@/game/types";
 import { DataTable, type Column, type RowGroup } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { phone, useMedia } from "@/parts/useMedia";
-import { OwnLines } from "@/technologies/OwnLines";
-import { Unlocks } from "@/technologies/Unlocks";
 import type { Empire } from "./readReport";
 import { inEras, type Entry } from "./researched";
 import { notToday, TechnologyName, type TableProps } from "./TechnologyName";

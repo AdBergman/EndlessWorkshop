@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useExtraOrFailure } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
+import { allFound } from "@/game/search/allFound";
 import type { SearchAnswer } from "@/game/types";
-import { allFound } from "@/search/allFound";
 import { searchPath, type Asked } from "./asked";
 
 const pauseAfterALetter = 80;

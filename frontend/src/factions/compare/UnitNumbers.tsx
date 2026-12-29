@@ -3,11 +3,11 @@ import { Costs } from "@/game/Costs";
 import { textIcon } from "@/game/icons";
 import { NoFixedEra } from "@/game/NoFixedEra";
 import { ThingLink } from "@/game/ThingLink";
+import { figures } from "@/game/units/figures";
+import { eraOf, inLines, priceAt, priceEra, stepInLine, withPaths } from "@/game/units/paths";
 import type { Unit } from "@/game/unitTypes";
+import { unknown } from "@/game/unitWords";
 import { Icon } from "@/parts/Icon";
-import { unknown } from "@/units/columns";
-import { figures } from "@/units/figures";
-import { eraOf, inLines, priceAt, priceEra, stepInLine, withPaths } from "@/units/paths";
 import styles from "./UnitNumbers.module.css";
 
 /** The units of one faction with the numbers that stand on Units, each form under the one that it comes from. */

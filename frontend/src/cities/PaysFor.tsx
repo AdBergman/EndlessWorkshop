@@ -2,10 +2,10 @@ import type { Player } from "@/game/buildings/forPlayer";
 import type { Building, CitiesAnswer, Resource } from "@/game/cityTypes";
 import { useExtra } from "@/game/load";
 import type { Named } from "@/game/named";
+import { OpenedList } from "@/game/Opened";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ref } from "@/game/types";
 import type { Unit, UnitsAnswer } from "@/game/unitTypes";
-import { OpenedList } from "@/parts/Opened";
 import { isOwn, payers } from "./resourceList";
 import styles from "./details.module.css";
 

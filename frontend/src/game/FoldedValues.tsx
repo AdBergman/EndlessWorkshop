@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Answer, Loading } from "@/game/Answer";
-import type { ThingWithFiles } from "@/game/types";
+import { useLater } from "@/parts/useLater";
+import { Answer, Loading } from "./Answer";
 import styles from "./FoldedValues.module.css";
-import { useLater } from "./useLater";
+import type { ThingWithFiles } from "./types";
 
 const importValues = () => import("./InTheFiles").then(({ InTheFiles }) => InTheFiles);
 

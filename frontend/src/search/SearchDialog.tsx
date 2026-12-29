@@ -5,10 +5,10 @@ import type { StepToThing } from "@/app/whereFrom";
 import { Emblem } from "@/game/Emblem";
 import { SiteUpdated } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
+import { nameOfPlace, type Found } from "@/game/search/found";
 import { Icon } from "@/parts/Icon";
 import { Key } from "@/parts/Key";
 import { useMarks } from "@/parts/useMarks";
-import { nameOfPlace, type Found } from "./found";
 import { ask, fewestLetters, prepareSearch, useSearch } from "./useSearch";
 import styles from "./SearchDialog.module.css";
 

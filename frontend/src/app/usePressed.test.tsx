@@ -1,9 +1,9 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
+import { Opened } from "@/game/Opened";
 import { DataTable } from "@/parts/DataTable";
 import { Hint } from "@/parts/Hint";
-import { Opened } from "@/parts/Opened";
 import { RowName } from "@/parts/RowName";
 import { useOpened } from "@/parts/useOpened";
 import { Shell } from "./Shell";

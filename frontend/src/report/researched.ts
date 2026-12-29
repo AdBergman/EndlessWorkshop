@@ -1,6 +1,6 @@
 import type { Named } from "@/game/named";
+import { nameIn, today } from "@/game/plan/sharedPlan";
 import type { DroppedTechnologiesAnswer, Technology } from "@/game/technologyTypes";
-import { nameIn, today } from "@/technologies/sharedPlan";
 import { beginOfEra, type EmpireName } from "./empires";
 import type { Empire, Researched } from "./readReport";
 

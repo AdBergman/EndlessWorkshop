@@ -4,14 +4,14 @@ import { factionColor } from "@/game/factionColor";
 import { unitClassIcon } from "@/game/icons";
 import { NoFixedEra } from "@/game/NoFixedEra";
 import type { Ability, Ref } from "@/game/types";
+import { eraOf, priceAt, priceEra, stepInLine, strokesOf, type PathUnit } from "@/game/units/paths";
 import type { Combat, Unit } from "@/game/unitTypes";
-import { damage } from "@/game/unitWords";
+import { critical, damage, unknown } from "@/game/unitWords";
 import { signed } from "@/game/words";
 import type { Column } from "@/parts/DataTable";
 import { Icon } from "@/parts/Icon";
 import { RowButton } from "@/parts/RowButton";
 import { AbilitySigns } from "./AbilitySigns";
-import { eraOf, priceAt, priceEra, stepInLine, strokesOf, type PathUnit } from "./paths";
 import { Strokes } from "./Strokes";
 import { abilitiesOf } from "./unitList";
 import { withGained, type Gained } from "./veterancy";
@@ -31,9 +31,6 @@ interface ColumnNeeds {
   onByLine?: () => void;
   onOpen: (unit: Ref) => void;
 }
-
-/** In a cell without room for more. Under the table stands what it means. */
-export const unknown = "?";
 
 /** On a phone the numbers of these stand in the opened row. */
 const onlyWide = 641;
@@ -145,9 +142,6 @@ export function unitColumns({ abilities, gained, era, lines, saysFaction, onByLi
     },
   ];
 }
-
-/** "20%", and 0 where the chance is known to be none. */
-export const critical = ({ criticalChance }: Combat) => (criticalChance === 0 ? "0" : `${Number((criticalChance * 100).toFixed(1))}%`);
 
 /** The look of a row: a new line begins with a stroke over it, a sorted table has one over every row. */
 export const rowClass = (lines: PathUnit[] | undefined) => (unit: PathUnit) =>

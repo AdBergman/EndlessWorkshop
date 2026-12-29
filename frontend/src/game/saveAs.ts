@@ -1,5 +1,5 @@
-import { load } from "@/game/load";
-import type { InfoAnswer } from "@/game/types";
+import { load } from "./load";
+import type { InfoAnswer } from "./types";
 
 /** Saves a table as a file. Its name says of which version of the game it is; when that cannot be had, it is saved without. */
 export async function saveAs(name: string, table: string) {

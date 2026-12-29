@@ -1,7 +1,7 @@
 import { Costs } from "@/game/Costs";
 import type { Cost } from "@/game/types";
-import type { Figure } from "./figures";
-import { firstEraOf, priceAt, wholePrice, type PathUnit } from "./paths";
+import type { Figure } from "@/game/units/figures";
+import { firstEraOf, priceAt, wholePrice, type PathUnit } from "@/game/units/paths";
 
 /**
  * What units cost in an Era, for the numbers of a comparison: the price that the table has, and what all steps cost together.

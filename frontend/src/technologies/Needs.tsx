@@ -1,7 +1,7 @@
 import type { Named } from "@/game/named";
+import { questOf } from "@/game/technologies/words";
 import type { Technology } from "@/game/technologyTypes";
 import { ThingLink } from "@/game/ThingLink";
-import { questOf } from "./words";
 
 interface NeedsProps {
   technology: Technology;

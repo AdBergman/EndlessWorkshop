@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { useWhereFrom, type StepToThing } from "@/app/whereFrom";
 import { GameText } from "@/game/GameText";
-import { ForModders, OpenedList, OpenedSection } from "@/parts/Opened";
+import { ForModders, OpenedList, OpenedSection } from "@/game/Opened";
 import { AllEffects } from "../Traits";
 import { isAmong } from "../words";
 import { ByKind } from "./ByKind";
