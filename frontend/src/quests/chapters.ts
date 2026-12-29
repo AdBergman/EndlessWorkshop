@@ -1,4 +1,4 @@
-import type { Outcome, Outcomes, QuestAnswerOption, QuestPlace, QuestRoad, QuestStep, QuestStoryAnswer } from "@/game/questTypes";
+import type { Outcome, Outcomes, QuestAnswerOption, QuestRoad, QuestStep, QuestStoryAnswer } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
 import { givesOf, sameFor } from "./gives";
 import { endInWords } from "./tasks";
@@ -11,7 +11,6 @@ export interface ChapterHead {
   name: string;
   /** The words on the buttons that lead onto its road, if the road begins with it. */
   after: string[];
-  place: QuestPlace;
 }
 
 /** Steps with the same chapter and name that follow each other. */
@@ -53,7 +52,7 @@ export function headsOf(steps: QuestStep[], place = "chapter"): Map<string, Chap
     chaptersOf(steps).map(({ number, name, after, steps: [first] }) => {
       const times = (seen.get(number) ?? 0) + 1;
       seen.set(number, times);
-      return [first.quest.key, { id: `${place}-${number}${times > 1 ? `-${times}` : ""}`, number, name, after, place: first.place }];
+      return [first.quest.key, { id: `${place}-${number}${times > 1 ? `-${times}` : ""}`, number, name, after }];
     }),
   );
 }

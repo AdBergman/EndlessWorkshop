@@ -44,7 +44,7 @@ export function FactionEntry<Faction extends { ref: Ref }>(props: FactionEntryPr
     <main className={`page ${styles.entry}`}>
       {/* The server writes the same ones into the page that it sends: SitePages.java. */}
       <PageSeo
-        title={titled(`${ref.name} · ${ref.kind === "majorFaction" ? "Faction, how it plays" : "Minor faction"}`)}
+        title={titled(`${ref.name} · ${ref.kind === "majorFaction" ? "Faction, playstyle and traits" : "Minor faction"}`)}
         description={cutForSearch(textInWords(summary).replace(/\s+/g, " "))}
         path={addressOf(ref)}
         isThere={false}

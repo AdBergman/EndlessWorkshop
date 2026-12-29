@@ -429,7 +429,7 @@ describe("the rewards", () => {
   it("names the pieces of which one comes", async () => {
     await openAt("/quests/Story_Reed_2_Loud");
 
-    const pieces = page().getByText("Which ones").closest("details");
+    const pieces = page().getByText("Possible items").closest("details");
     expect(pieces?.parentElement).toHaveTextContent("One of 2 pieces of equipment");
     expect(within(pieces!).getAllByRole("listitem").map(wordsOf)).toEqual(["Fishing Rod", "Firefly"]);
   });

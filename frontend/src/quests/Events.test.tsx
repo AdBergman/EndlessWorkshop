@@ -120,9 +120,9 @@ describe("all events", () => {
     await press(button("Filters"));
     const filter = (group: string, name: string) => within(page().getByRole("group", { name: group })).getByRole("button", { name });
 
-    await press(filter("Loss", "Any 2"));
+    await press(filter("Negative effect", "Any 2"));
     expect(addressOf(router)).toBe("/quests?view=events&takes=1");
-    expect(filter("Loss", "Any 2")).toHaveAttribute("aria-pressed", "true");
+    expect(filter("Negative effect", "Any 2")).toHaveAttribute("aria-pressed", "true");
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("2 of 3 events");
     expect(page().queryByRole("link", { name: "The Fair" })).not.toBeInTheDocument();
 

@@ -44,7 +44,7 @@ export interface TreatyGroup {
   /** What all of them share, so that no row says it. */
   isFreeToPropose: boolean;
   isForever: boolean;
-  /** The same in words, after when they can be used, and with the truce that each of them brings. */
+  /** The same in words, after when they can be used, and with the truce that each of them gives. */
   shared: string[];
 }
 
@@ -61,7 +61,7 @@ export function groupsOf(treaties: Treaty[]): TreatyGroup[] {
         note,
         isFreeToPropose && "all free to propose",
         isForever && "none can be revoked",
-        truce && treaties.every((treaty) => treaty.truce === truce) && `each brings a truce of ${truce} turns`,
+        truce && treaties.every((treaty) => treaty.truce === truce) && `each gives a truce of ${truce} turns`,
       ].filter((words) => typeof words === "string");
       return { title, treaties, isFreeToPropose, isForever, shared };
     });

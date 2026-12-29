@@ -30,12 +30,12 @@ export function HowItCounts({ answer }: { answer: CustomFactionAnswer }) {
         </p>
       </Part>
       <Part title="Affinity">
-        <p>An affinity does not bring the traits of its faction. You buy them one by one.</p>
+        <p>An affinity does not include the traits of its faction. You buy them one by one.</p>
       </Part>
       <Part title="Population and Leader">
         <p>
           You choose one of {peoples.length} <Link to={contentsAddress({ kind: "population" })}>Populations</Link>. The game can refuse one with some
-          traits, and its file does not say with which.
+          traits. Which ones: Not known.
         </p>
         <p>You also choose a Leader. The file has no price and no effect for them:</p>
         {/* Some names have a comma. */}

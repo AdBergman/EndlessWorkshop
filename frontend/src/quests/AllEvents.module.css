@@ -8,9 +8,12 @@
   color: var(--muted);
 }
 
-/* It takes two lines there, so the buttons stay together above it. */
+/* Beside the button of the filters, where it takes no line of its own. */
 @media (max-width: 640px) {
   .without {
     order: 1;
+    flex: 1 1 200px;
+    font-size: var(--note-size);
+    line-height: 1.3;
   }
 }

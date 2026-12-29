@@ -150,7 +150,7 @@ class SitePages implements RouterFunction<ServerResponse> {
 
     private Page pageOf(MajorFaction faction) {
         // The same as in FactionEntry.tsx.
-        return new Page("factions", Heading.of(faction.ref().name() + " · Faction, how it plays", GameWords.plain(faction.summary())), addressOf(faction.ref()),
+        return new Page("factions", Heading.of(faction.ref().name() + " · Faction, playstyle and traits", GameWords.plain(faction.summary())), addressOf(faction.ref()),
                 true, texts.of(faction));
     }
 

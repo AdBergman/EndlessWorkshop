@@ -76,7 +76,7 @@ const Details = ({ outcome: { oneOf, things, amount, level } }: { outcome: Outco
 
 function OneOf({ things }: { things: Ref[] }) {
   return (
-    <KeptFold id={things.map(({ key }) => key).join()} title="Which ones" className={styles.oneOf}>
+    <KeptFold id={things.map(({ key }) => key).join()} title="Possible items" className={styles.oneOf}>
       <ul>
         {things.map((thing) => (
           <li key={thing.key}>

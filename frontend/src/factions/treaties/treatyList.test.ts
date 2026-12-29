@@ -88,7 +88,7 @@ it("groups the treaties by when one can use them and who decides, with what a gr
       names: ["Loud Bell"],
       isFreeToPropose: false,
       isForever: true,
-      shared: ["only during a war", "none can be revoked", "each brings a truce of 4 turns"],
+      shared: ["only during a war", "none can be revoked", "each gives a truce of 4 turns"],
     },
   ]);
   expect(groupsOf([loan])).toHaveLength(1);

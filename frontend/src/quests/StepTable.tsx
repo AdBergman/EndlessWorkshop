@@ -72,7 +72,7 @@ function Answer(props: AnswerProps) {
     <section className={word ? `${rows.row} ${rows.withWord}` : rows.row} aria-label={word ?? "Objective"}>
       {/* The only answer has no word. What stands in it still belongs under a heading, for a screen reader. */}
       <h2 className={word ? rows.word : "heard"}>{word ?? "Objective"}</h2>
-      <div className={rows.lines}>{gives || tasks.length === 0 ? <OneReward {...props} /> : <RewardOfEach {...props} />}</div>
+      <div>{gives || tasks.length === 0 ? <OneReward {...props} /> : <RewardOfEach {...props} />}</div>
     </section>
   );
 }
@@ -87,7 +87,7 @@ function OneReward(props: AnswerProps) {
       {groups.map((group, index) => (
         <Group key={index} group={group}>
           {(task) => (
-            <div className={styles.task}>
+            <div>
               {objective(task, group.word)}
               {next(task)}
             </div>
