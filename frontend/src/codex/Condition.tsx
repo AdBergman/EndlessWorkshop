@@ -25,11 +25,11 @@ export function Condition({ condition, map }: { condition: PathCondition; map: G
           </>
         )}
       </p>
-      {byMap && !byMap.rule && <small>The number depends on the map and on the number of empires.</small>}
+      {byMap && !byMap.rule && <p>The number depends on the map and on the number of empires.</p>}
       {technologies.length > 0 && (
-        <small>
+        <p>
           These count: <Names things={technologies} />
-        </small>
+        </p>
       )}
       {monument && <Price {...monument} />}
       {pacifying && <Pacifying {...pacifying} />}
@@ -39,7 +39,7 @@ export function Condition({ condition, map }: { condition: PathCondition; map: G
 
 function Price({ count, price }: NonNullable<PathCondition["monument"]>) {
   return (
-    <small>
+    <p>
       Base price of all {count}:{" "}
       {price ? (
         <>
@@ -56,6 +56,6 @@ function Price({ count, price }: NonNullable<PathCondition["monument"]>) {
       ) : (
         <NotKnown />
       )}
-    </small>
+    </p>
   );
 }

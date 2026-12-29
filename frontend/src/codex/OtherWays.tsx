@@ -31,9 +31,9 @@ export function OtherWays({ winning: { paths, otherWays, sharedVictory, speeds }
                     </span>
                   ))}
                 </p>
-                <small>
+                <p>
                   Formula of the score: <NotKnown />
-                </small>
+                </p>
               </>
             )}
           </article>
