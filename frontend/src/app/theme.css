@@ -190,9 +190,9 @@ main.page {
   font: inherit;
 }
 
-:where(.page) ::placeholder {
-  color: var(--muted);
-  opacity: 1;
+:where(.page) :is(input, select) {
+  border-color: var(--field-line);
+}
 
 @media (max-width: 850px) {
   :root {
@@ -208,15 +208,15 @@ main.page {
   }
 }
 
+:where(.page) ::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
 :where(.page) :is(button, select, [type="checkbox"]) {
   cursor: pointer;
 }
 
-:where(.page) :is(input, select) {
-  border-color: var(--field-line);
-}
 /* The states of all that can be pressed. Nothing moves in any of them.
    At rest it has a box, or a line under its words. Under the pointer the box gets a little lighter, and words without one light orange. */
 :where(.page) button:where(:not(:disabled)):hover {
@@ -242,6 +242,16 @@ main.page {
   color: var(--orange);
 }
 
+/* A finger has no other sign that it has hit something. The one that a phone draws itself is dark on dark. */
+:is(.page, .site-bar) {
+  -webkit-tap-highlight-color: rgb(255 255 255 / 0.12);
+}
+
+:is(.page, .site-bar) :is(a, button, select, summary, label:has([type="checkbox"])):active:not(:disabled) {
+  background-image: var(--pressed);
+}
+
+/* What is off stands back and answers to nothing. */
 :where(.page) button:disabled {
   opacity: 0.55;
   cursor: default;
@@ -266,16 +276,6 @@ main.page {
 }
 
 /* The words of a search in what it has found: useMarks. */
-/* A finger has no other sign that it has hit something. The one that a phone draws itself is dark on dark. */
-:is(.page, .site-bar) {
-  -webkit-tap-highlight-color: rgb(255 255 255 / 0.12);
-}
-
-:is(.page, .site-bar) :is(a, button, select, summary, label:has([type="checkbox"])):active:not(:disabled) {
-  background-image: var(--pressed);
-}
-
-/* What is off stands back and answers to nothing. */
 ::highlight(found) {
   background: color-mix(in srgb, var(--orange) 35%, transparent);
 }

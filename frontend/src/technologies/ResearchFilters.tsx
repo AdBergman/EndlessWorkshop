@@ -91,6 +91,7 @@ export function ResearchFilters({ tabs, technologies, factions, filters, ask, am
       title={amount === undefined ? "Technologies" : titleOf(amount, isAll)}
       tabs={tabs}
       filters={all}
+      isWaiting={amount === undefined}
       others={[{ name: "q", words: q && `“${q}”` }]}
       search={
         <>

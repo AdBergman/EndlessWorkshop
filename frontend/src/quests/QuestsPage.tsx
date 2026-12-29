@@ -64,7 +64,8 @@ function BesideTheList({ isOne, children }: { isOne: boolean; children: ReactNod
 
 /** What a search finds in both tabs, and the tabs. */
 function useBothTabs(isEvents: boolean) {
-  const { params } = useAddress();
+  const { params, addressWith } = useAddress();
+  const navigate = useNavigate();
   const [{ faction: mine }] = useMyGame();
   const faction = params.get("faction");
   const q = params.get("q");
@@ -72,6 +73,7 @@ function useBothTabs(isEvents: boolean) {
   const { params: kept, adjust } = useStep();
   const { path, found } = useQuestSearch(q ?? "", faction ?? mine?.key, !!q && kept.get("all") === q);
   const whose = faction ? { key: faction } : undefined;
+  const clear = () => navigate(addressWith({ q: null }, ""), { replace: true });
   const tabs = {
     label: "Quests and events",
     tabs: [
@@ -80,7 +82,7 @@ function useBothTabs(isEvents: boolean) {
     ],
   };
   const results = found ? (
-    <Hits answer={found} isEvents={isEvents} showAll={() => adjust({ all: q })} />
+    <Hits answer={found} isEvents={isEvents} showAll={() => adjust({ all: q })} onClear={clear} />
   ) : (
     path && (
       <Answer key={path} of="search">
@@ -88,7 +90,7 @@ function useBothTabs(isEvents: boolean) {
       </Answer>
     )
   );
-  return { tabs, found, results };
+  return { tabs, found, results, clear };
 }
 
 /** Shows that the search is on its way, and tells the Answer around it when it has failed. */
@@ -139,18 +141,16 @@ function TitleOfQuests({ tabs, found, faction, kind }: WhichQuests) {
   );
 }
 
-function Quests({ found, results, faction, kind, story }: WhichQuests) {
-  const { addressWith } = useAddress();
-  const navigate = useNavigate();
+function Quests({ found, results, clear, faction, kind, story }: WhichQuests) {
   // Another story is another page, and begins at its top.
   if (story) return <StoryPage key={story} factionKey={story} />;
   return (
     <>
       <PageSeo {...publicRouteSeo.quests} />
       {results || <AllQuests kind={kind} factionKey={faction} />}
-      {found && (
+      {found && found.quests.found + found.events.found > 0 && (
         <p className={styles.clear}>
-          <button onClick={() => navigate(addressWith({ q: null }, ""), { replace: true })}>Clear the search</button>
+          <button onClick={clear}>Clear the search</button>
         </p>
       )}
     </>

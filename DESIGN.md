@@ -91,6 +91,19 @@ the numbers of those resources. The colour of a faction appears on its emblem an
 its icon, and the word stands beside it. Never colour alone: a
 better value is also said in words for a screen reader. A loss has no colour of its own: its minus sign says it.
 
+**What can be pressed shows it, and only `theme.css` says how.** No movement, no shadow, no other colour:
+
+| State | An area (button, row, head) | Only words (link) |
+| --- | --- | --- |
+| at rest | its own ground | a quiet line under it |
+| under the pointer | a light veil (`--pointed`) | light orange |
+| pressed | twice that veil (`--pressed`) | the same veil |
+| chosen or open | orange words on `--here` | the same |
+| off | muted, and no answer to the pointer | the same |
+
+A page gives a thing its ground with `background-color`, never with `background`: that would wipe the veil. The edge of a field is
+stronger than that of a button (`--field-line`, 3:1), so that one sees where to write.
+
 ## Type
 
 Georgia for titles and names, the system face for everything that is read or compared, Audiowide for the wordmark only. **Five sizes and no
@@ -137,7 +150,11 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
   The title of a list carries its count ("282 traits", "37 of 282 traits"). A search field in the line stands before the title or at the
   right end, so that it does not move while somebody types.
 - **Nothing at an address:** "Page not found" or "Entry not found", one line, and "Search for ..." with the words of the address where that
-  finds something. It leads to the search of all sections. No second search field.
+  finds something. It leads to the search of all sections. No second search field (`EntryNotFound`).
+- **Nothing found:** one sentence where the first row would be, "Nothing found for “moss” with these filters.", then what helps: the tab that has
+  it, "Clear the search", "Without filters". The same on every page, in the Codex and in the search window (`NothingFound`).
+- **While the data is on its way** no filter says a number and none is off (`isWaiting`): "0" would be an answer.
+- **A jump within the page** ("Losses, Gains, City Cap") has the line of a link (`.jumps`). Without it, it reads as text.
 - **Heading of a group** (an Era, a faction): its name in Georgia 18, count and price muted beside it, never orange.
 - **Explanations** ("How research works") stand closed at the foot of the page, not above the table.
 - **Table:** hairlines between groups, or between rows that are several lines high. An upgrade line is drawn in the name column. A number that stayed the same
@@ -153,6 +170,8 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
 - **Steps with choices** (a story): a muted line begins the step and says when it comes ("Step 2, if you chose Search in step 1"), then each
   choice with what to do. What every choice brings stands once beside them ("Either choice: ..."), and in a row only what it brings besides
   ("Also: ..."). The thing comes first, then its condition.
+- **A head that sorts** has a small double triangle beside it, the sorted one its arrow. Not on Units, before the owner has seen it, and not where
+  the table is narrow (`--sort-sign`).
 - **Column titles** of a long page stay in view. Where the columns stand under each other, each line says what it is ("Objective: ...").
 - **A label for several lines** stands once in its cell, muted before them ("Each", "First"), or over them where the column is narrow
   (`Lines`).
@@ -191,4 +210,6 @@ These made an earlier version look generated, and it was thrown away for it.
   keyboard: after a press with the mouse nothing has it but a field (`--ring`, `usePressed`).
 - What a press changes elsewhere is said in a `role="status"` that is always on the page. One that comes with its words is not heard.
 - What only a hint says is also said in the opened row: a finger cannot rest on a word.
+- On a phone a button is at least 44 px high (`--finger`), and a link in a row at least 24 px: a miss opens the row. An opened row that is
+  nearly as high as the window has a "Close" at its foot too.
 - The owner has seen it. No reviewer, person or agent, replaces that.

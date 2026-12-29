@@ -2,9 +2,17 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
   gap: 8px 12px;
   overflow-wrap: anywhere;
+}
+
+.nothing > p {
+  margin: 0;
+}
+
+/* The words of the search are marked where they are found. */
+.nothing ::highlight(found) {
+  background: none;
 }
 
 @media (max-width: 850px) {

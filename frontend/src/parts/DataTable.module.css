@@ -460,6 +460,11 @@
   flex-basis: 100%;
 }
 
+.blocks tr > *,
+.blocks .empty {
+  padding-inline: 0;
+}
+
 .blocks tr > * {
   padding-block: 0;
 }
@@ -551,11 +556,6 @@
   padding-block: 0;
 }
 
-/* A row with values that are not known says all of its values in one line of words. */
-.blocks tr:has(> .value.shared) > .value {
-  width: auto;
-  padding: 0;
-  white-space: pre;
 /* Between two names under each other a finger would open the row. Their areas meet, and no line gets higher. */
 .blocks tbody tr:not(.details) :is(a, :global(.link)):not([data-opens]) {
   margin-block: -4px;
@@ -569,6 +569,11 @@
   margin-left: 4px;
 }
 
+/* A row with values that are not known says all of its values in one line of words. */
+.blocks tr:has(> .value.shared) > .value {
+  width: auto;
+  padding: 0;
+  white-space: pre;
 }
 
 .blocks tr:has(> .value.shared) > .value ~ .value::before {

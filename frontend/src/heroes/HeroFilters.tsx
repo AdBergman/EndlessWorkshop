@@ -54,7 +54,7 @@ export function HeroFilters({ answer, heroes, factions, faction, result, tabs, w
     filter("faction", "Faction", factions.map((one) => ({ value: one.key, name: one.name, words: `${one.name} first`, icon: <Emblem faction={one} /> })), {
       hidesNothing: true,
       note: "Own Heroes first, then the others available",
-      count: (option) => result?.found.filter((hero) => hero.faction?.key === option).length ?? 0,
+      count: (option) => result?.found.filter((hero) => hero.faction?.key === option).length,
     }),
   ];
   // Of all heroes: the filter is on, also when the search finds nobody who has it.
@@ -65,6 +65,7 @@ export function HeroFilters({ answer, heroes, factions, faction, result, tabs, w
       title={result ? countOf(result.found.length, heroes.length, "heroes") : "Heroes"}
       tabs={{ label: "Views of the heroes", tabs, isMenuOnPhone: true }}
       filters={filters}
+      isWaiting={!result}
       others={[{ name: "q", words: q && `“${q}”` }, { name: "with", words: shared }]}
       search={
         <>

@@ -69,7 +69,7 @@ describe("the technologies of one empire", () => {
     await search("3 lens");
     expect(await found()).toEqual(["3 Ground LensOnly Lantern Guild"]);
     await search("7");
-    expect(screen.getByText('No technology matches "7".')).toBeInTheDocument();
+    expect(screen.getByText("Nothing found for “7”.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Open as a plan" })).not.toBeInTheDocument();
     // It stands in the title, and can be taken off there.
     await userEvent.click(screen.getByRole("button", { name: "Remove the filter “7”" }));

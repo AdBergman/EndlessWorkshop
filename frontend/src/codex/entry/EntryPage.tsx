@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, Navigate } from "react-router-dom";
-import { addressOf, contentsAddress, entryAddress } from "@/app/addresses";
+import { Navigate } from "react-router-dom";
+import { addressOf, entryAddress } from "@/app/addresses";
 import { usePlaceOfAddress } from "@/app/place";
 import { useAddress } from "@/app/useAddress";
 import { PlaceName, type StepToThing } from "@/app/whereFrom";
@@ -8,6 +8,7 @@ import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo } from "@/components/Seo/routeSeo";
 import { Answer, Loading } from "@/game/Answer";
 import type { ThingAnswer } from "@/game/codexTypes";
+import { EntryNotFound } from "@/game/EntryNotFound";
 import { useAnswer } from "@/game/load";
 import type { Ref } from "@/game/types";
 import { listOfKind, listWith, type CodexList } from "../lists";
@@ -37,7 +38,10 @@ export default function EntryPage() {
           of="entry"
           failed={(tryAgain, { status }) =>
             status === 404 ? (
-              <Unknown />
+              <>
+                <PageSeo {...publicRouteSeo.codex} robots="noindex, follow" />
+                <EntryNotFound thing={key} isPage />
+              </>
             ) : (
               <>
                 {nameOnly}
@@ -99,17 +103,4 @@ function opensElsewhere({ ref, page, notInTheStandardGame }: ThingAnswer): strin
   const address = addressOf(ref);
   // Victory sends the ways to win here that the standard game does not have.
   return address === entryAddress(ref) || notInTheStandardGame ? undefined : address;
-}
-
-function Unknown() {
-  return (
-    <div className={styles.unknown}>
-      <PageSeo {...publicRouteSeo.codex} robots="noindex, follow" />
-      <h1>No such entry</h1>
-      <p role="alert">This is not in the game any more, or has another name.</p>
-      <p>
-        <Link to={contentsAddress()}>The Codex</Link>
-      </p>
-    </div>
-  );
 }

@@ -457,7 +457,7 @@ describe("a faction of one's own", () => {
 
   it("says so when the filter leaves nothing", async () => {
     await openAt(`${listed}&show=mine`);
-    expect(page().getByText("No part with these filters.")).toBeInTheDocument();
+    expect(page().getByText("Nothing found with these filters.")).toBeInTheDocument();
     await press(page().getByRole("button", { name: "Without filters" }));
     expect(names()).toHaveLength(17);
   });

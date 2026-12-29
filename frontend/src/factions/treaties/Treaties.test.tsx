@@ -205,7 +205,7 @@ describe("the list of the treaties", () => {
 
   it("says when there is nothing", async () => {
     const router = await openAt(`${listed}&q=soup spoon`);
-    expect(page().getByText('No treaty matches "soup spoon".')).toBeInTheDocument();
+    expect(page().getByText("Nothing found for “soup spoon”.")).toBeInTheDocument();
     await act(async () => userEvent.clear(page().getByRole("searchbox")));
     expect(names()).toHaveLength(4);
     expect(router.state.location.search).toBe("?view=treaties");

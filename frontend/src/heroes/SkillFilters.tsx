@@ -63,6 +63,7 @@ export function SkillFilters({ answer, all, faction, heroClass, who, result, tab
       title={result ? countOf(result.found.length, all.length, "skills") : "Skills"}
       tabs={{ label: "Views of the heroes", tabs, isMenuOnPhone: true }}
       filters={filters}
+      isWaiting={!result}
       others={[{ name: "q", words: q && `“${q}”` }]}
       search={
         <>

@@ -195,7 +195,7 @@ function Nobody({ heroes, tabs }: { heroes: KnownHero[]; tabs: ListTab[] }): Rea
     const isHidden = findHeroes(heroes, new URLSearchParams({ q }), undefined).found.length > 0;
     // A faction hides nobody, so it stays.
     const withoutFilters = () => filterBy({ ...noFilters, q, faction: params.get("faction") });
-    return <NothingFound one="hero" question={q} tabs={tabs} onWithoutFilters={isHidden ? withoutFilters : undefined} />;
+    return <NothingFound question={q} tabs={tabs} onWithoutFilters={isHidden ? withoutFilters : undefined} />;
   }
   return (
     <>

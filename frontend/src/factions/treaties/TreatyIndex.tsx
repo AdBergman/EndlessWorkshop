@@ -57,6 +57,7 @@ export function TreatyIndex({ tabs }: ViewProps) {
           count: (value) => findTreaties(answer ?? nothingYet, question, value).found.length,
         },
       ]}
+      isWaiting={!answer}
       others={[{ name: "q", words: question && `“${question}”` }]}
       onReset={() => filterBy({ q: null, when: null })}
       whole={<TakeAlong name="treaties" table="Treaties" />}
@@ -77,7 +78,7 @@ export function TreatyIndex({ tabs }: ViewProps) {
         }
         empty={
           answer ? (
-            <NothingFound one="treaty" question={question} onWithoutFilters={when ? () => filterBy({ when: null }) : undefined} />
+            <NothingFound question={question} onWithoutFilters={when ? () => filterBy({ when: null }) : undefined} />
           ) : (
             <Waiting path={path} of="treaties" />
           )

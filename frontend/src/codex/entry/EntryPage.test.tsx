@@ -337,7 +337,7 @@ describe("an entry of the Codex", () => {
 
   it("says that a key is not in the game, and that an answer did not come", async () => {
     await openAt(entryOf({ key: "Nobody" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("This is not in the game any more, or has another name.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Check the address, or search.");
   });
 
   it("keeps the list when an entry does not come, and tries again", async () => {

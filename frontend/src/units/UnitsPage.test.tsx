@@ -140,7 +140,7 @@ describe("the units page", () => {
     expect(shownUnits()).not.toContain("Lighthouse");
 
     await act(async () => userEvent.type(screen.getByLabelText("Health at least"), "000"));
-    expect(screen.getByText("No unit with these filters.")).toBeInTheDocument();
+    expect(screen.getByText("Nothing found with these filters.")).toBeInTheDocument();
     await click(button("Without filters"));
     expect(shownUnits()).toHaveLength(10);
   });
@@ -203,14 +203,17 @@ describe("the units page", () => {
   it("keeps the words of a search that only the filters hide, and offers no way out where there is none", async () => {
     withFilters();
     const router = await openAt("/units?q=heron&tier=2");
-    expect(screen.getByText('No unit matches "heron" with these filters.')).toBeInTheDocument();
+    expect(screen.getByText("Nothing found for “heron” with these filters.")).toBeInTheDocument();
     await click(button("Without filters"));
     expect(router.state.location.search).toBe("?q=heron");
     expect(shownUnits()).toEqual(["Heron"]);
 
     await act(async () => userEvent.type(screen.getByLabelText("Search units and abilities"), "zzz"));
-    expect(screen.getByText('No unit matches "heronzzz".')).toBeInTheDocument();
+    expect(screen.getByText("Nothing found for “heronzzz”.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Without filters" })).not.toBeInTheDocument();
+    await click(button("Clear the search"));
+    expect(router.state.location.search).toBe("");
+    expect(shownUnits().length).toBeGreaterThan(1);
   });
 
   it("finds a unit by what it does, shows the sentence, and narrows to what says it", async () => {
@@ -836,9 +839,6 @@ describe("the units page", () => {
     expect(router.state.location.search).toBe(now);
   });
 
-  it("says that the unit of a link is gone, and the keys lead from there to the table", async () => {
-    answers.mockImplementation((path) => (path.startsWith("/api/game/things/") ? new Response("", { status: 404 }) : Response.json(answer)));
-    await openAt("/units?open=Unit_Candle");
   it("closes long details at their end too, on a phone", async () => {
     onPhone();
     const contentRect = { height: 5000 };
@@ -853,6 +853,9 @@ describe("the units page", () => {
     expect(button("Lighthouse")).toHaveFocus();
   });
 
+  it("says that the unit of a link is gone, and the keys lead from there to the table", async () => {
+    answers.mockImplementation((path) => (path.startsWith("/api/game/things/") ? new Response("", { status: 404 }) : Response.json(answer)));
+    await openAt("/units?open=Unit_Candle");
     expect(details().getByText("Entry not found. Check the address, or search.")).toBeInTheDocument();
     await press("{Escape}");
     expect(names()[0]).toHaveFocus();
@@ -865,6 +868,8 @@ describe("the units page", () => {
     await openAt("/units");
     expect(screen.getByText("Loading units")).toBeInTheDocument();
     expect(screen.queryByText(/\d units/)).not.toBeInTheDocument();
+    // Nobody knows yet how many there are: not "0", and not off.
+    expect(button("By Era 1")).toBeEnabled();
 
     const search = screen.getByLabelText("Search units and abilities");
     await act(async () => userEvent.type(search, "kindle"));

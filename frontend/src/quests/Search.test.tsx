@@ -83,7 +83,10 @@ describe("the search in quests and events", () => {
 
   it("begins with what the open tab is about", async () => {
     found.events = { found: 1, hits: [{ row: storm, spot: { in: "name" } }] };
+    // What the server has sent stands over the page until that is there.
+    document.body.insertAdjacentHTML("beforeend", '<div id="sent"></div>');
     await openAt("/quests?view=events&q=marsh");
+    expect(document.getElementById("sent")).toBeNull();
 
     await hits("Quests");
     expect(screen.getAllByRole("region").map((list) => list.querySelector("h2")?.textContent)).toEqual(["Events 1", "Quests 3"]);
@@ -169,7 +172,7 @@ describe("the search in quests and events", () => {
     found = { q: "", quests: nothing, events: nothing };
     const router = await openAt("/quests?faction=Faction_Reed&q=zebra");
 
-    expect(await screen.findByText("No quest or event has these words.")).toBeInTheDocument();
+    expect(await screen.findByText(/^Nothing found/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Clear the search" }));
     expect(await screen.findByRole("heading", { name: "The story of the Reed Folk" })).toHaveFocus();
     expect(router.state.location.search).toBe("?faction=Faction_Reed");

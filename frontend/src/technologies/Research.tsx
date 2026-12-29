@@ -185,7 +185,7 @@ export function Research(props: ResearchProps) {
         opened={opened(rows)}
         empty={
           isThere ? (
-            <NothingFound one="technology" question={q} onWithoutFilters={isHidden ? () => filter({ ...noFilters, q }) : undefined} />
+            <NothingFound question={q} onWithoutFilters={isHidden ? () => filter({ ...noFilters, q }) : undefined} />
           ) : (
             "Loading technologies"
           )
