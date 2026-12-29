@@ -13,7 +13,7 @@ class WinningController {
         winning = game.winning();
     }
 
-    /** Everything that the page Winning shows. */
+    /** Everything that the page Victory shows. */
     @GetMapping("/api/game/winning")
     Winning winning() {
         return winning;
