@@ -24,6 +24,7 @@ import { iconOfResource } from "../look";
 import { findResources, pictureOfResource } from "../resourceList";
 import { RowLines } from "../RowLines";
 import { boosterInWords } from "../words";
+import styles from "./Approval.module.css";
 import { Folds } from "./Folds";
 import type { ApprovalProps } from "./HowApprovalWorks";
 import { Section } from "./Section";
@@ -184,11 +185,11 @@ interface AmountProps {
 
 /** "from 245 Science", "10 Klax per City". The icon stands for the name, which is only heard. */
 const Amount = ({ before = "", number, icon, name, after }: AmountProps) => (
-  <>
+  <span className={styles.amount}>
     <GameText text={[{ text: `${before}${number.toLocaleString("en")} ` }, ...(icon ? [{ icon }] : [])]} />
     <span className={icon && "heard"}>{name}</span>
     {after}
-  </>
+  </span>
 );
 
 /** What a row that is no building is sorted by. */

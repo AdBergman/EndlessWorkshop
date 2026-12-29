@@ -43,10 +43,17 @@ export function Folds({ causes, factions, faction, improvements = [], events = [
     <div className={styles.folds}>
       <Improvements buildings={buildings} faction={faction} />
       {kinds.map(({ kind, title }) => (
-        <Causes key={kind} title={title} causes={own.filter(({ by }) => by.kind === kind)} factions={factions} faction={faction}>
-          {kind === "status" && events.map((some) => <li key={some.turns}><GameText text={forATime(some, true)} />: events</li>)}
-        </Causes>
+        <Causes key={kind} title={title} causes={own.filter(({ by }) => by.kind === kind)} factions={factions} faction={faction} />
       ))}
+      {events.length > 0 && (
+        <Fold title="Events">
+          {events.map((some) => (
+            <li key={some.turns}>
+              <GameText text={forATime(some, true)} />
+            </li>
+          ))}
+        </Fold>
+      )}
     </div>
   );
 }
@@ -68,11 +75,10 @@ function Improvements({ buildings, faction }: { buildings: Building[]; faction?:
 
 interface CausesProps extends Pick<FoldsProps, "causes" | "factions" | "faction"> {
   title: string;
-  children?: ReactNode;
 }
 
 /** What does the same stands together: "−3 Approval on Citizens: Hydracorn, Last Lord". */
-function Causes({ title, causes, factions, faction, children }: CausesProps) {
+function Causes({ title, causes, factions, faction }: CausesProps) {
   if (causes.length === 0) return null;
   const groups = Map.groupBy(causes, ({ needs, lines }) => [needs?.at, ...lines.map(({ text }) => textInWords(text))].join());
   return (
@@ -92,7 +98,6 @@ function Causes({ title, causes, factions, faction, children }: CausesProps) {
           })}
         </li>
       ))}
-      {children}
     </Fold>
   );
 }

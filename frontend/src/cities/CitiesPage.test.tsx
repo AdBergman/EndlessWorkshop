@@ -1032,7 +1032,8 @@ describe("Approval, a page to read", () => {
     expect(wordsOf(list("Populations (2)"))).toBe("Populations (2)−3 Approval on Poets: Moths, Toads");
     expect(wordsOf(list("Statuses (2)"))).toBe("Statuses (2)−80 Approval: Locked OutNo fixed amount: Rust");
     // The table says the worst one. Two of one name that do the same are one to a player.
-    expect(wordsOf(list("Statuses (1)"))).toBe("Statuses (1)+5 Approval: Long Nap+2 or +7 Approval for 5 turns: events");
+    expect(wordsOf(list("Statuses (1)"))).toBe("Statuses (1)+5 Approval: Long Nap");
+    expect(wordsOf(list("Events"))).toBe("Events+2 or +7 Approval for 5 turns");
     expect(wordsOf(list("Populations (1)"))).toBe("Populations (1)+9 Approval: Moths (15 in the empire, 10 for the Owl Court)");
     const takes = list("Improvements (1)");
     expect(wordsOf(takes)).toMatch(/Moth Shrine \(Era 2\): ./);
