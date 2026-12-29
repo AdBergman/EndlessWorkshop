@@ -10,7 +10,9 @@ export default function InfoPage() {
         <p className={styles.lead}>
           Endless Workshop is an independent fan-made reference and planning tool for <strong>Endless Legend 2</strong>.
         </p>
-        <p>It currently includes tools for technology planning, units, quests, codex data, mods, and end-game report analysis.</p>
+        <p>
+          It currently includes tools for factions, units, heroes, technologies, cities, quests, codex data, mods, and end-game report analysis.
+        </p>
         <div className={styles.official}>
           <p>Official resources:</p>
           <ul>

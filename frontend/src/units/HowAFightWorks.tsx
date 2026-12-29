@@ -38,7 +38,7 @@ export function HowAFightWorks({ fight, criticalDamagePercent, units, onAgainst 
         <p>Shield is extra Health: it is used up first, and gone after the enemy's next turn.</p>
         <p>The numbers on this page are exact, with their decimals. How the game rounds them: Not known.</p>
       </Part>
-      <Part title="Striking back">
+      <Part title="Retaliation">
         <p>
           Unless an ability says otherwise, a Unit attacked from the next tile strikes back
           {strikingBack
@@ -73,7 +73,7 @@ export function HowAFightWorks({ fight, criticalDamagePercent, units, onAgainst 
           <Spared {...fight} classes={units.map(({ unitClass }) => unitClass)} />
         </Part>
       )}
-      <Part title="Where a Unit stands">
+      <Part title="Position">
         <Ground {...fight} />
       </Part>
       <Part title="Before the fight">
@@ -88,7 +88,7 @@ export function HowAFightWorks({ fight, criticalDamagePercent, units, onAgainst 
         )}
         {outlooks.length > 0 && <p>Before a battle the game itself calls it {anyOf(outlooks)}.</p>}
       </Part>
-      <Part title="How it ends">
+      <Part title="End of battle">
         <p>
           All enemies are dead, or your Unit ends a Battle Round on their Command Post
           {commandPostHealth !== null && `: then the Units of the loser also lose ${commandPostHealth}% of their highest Health`}.
@@ -196,7 +196,7 @@ function AgainstTheComputer({ computer }: Pick<Fight, "computer">) {
         <thead>
           <tr>
             <th scope="col">Difficulty</th>
-            <th scope="col">Its Units</th>
+            <th scope="col">Units</th>
             <th scope="col">More with every Tidefall</th>
           </tr>
         </thead>

@@ -58,6 +58,7 @@ export function PartTable({ answer, groups, shown, own, start, onTake, sorting, 
     {
       id: "name",
       title: "Part",
+      className: styles.parts,
       // "Order of Zelevas" beside its box and its emblem.
       wraps: 260,
       cell: (part) => (

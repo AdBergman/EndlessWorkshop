@@ -149,7 +149,7 @@ final class Records {
         List<EffectLine> gives = faction.alliance().stream().flatMap(alliance -> alliance.effects().stream()).toList();
         return Own.start().more(List.of(faction.temper().ref().name()))
                 .first(Stream.concat(under("In your empire", gives).stream(),
-                        sentence("Its Units:", inOneSentence(faction.units().stream().map(unit -> unit.ref().name()).toList(), "and")).stream()).toList()).build();
+                        sentence("Units:", inOneSentence(faction.units().stream().map(unit -> unit.ref().name()).toList(), "and")).stream()).toList()).build();
     }
 
     private Own path(Path path) {
