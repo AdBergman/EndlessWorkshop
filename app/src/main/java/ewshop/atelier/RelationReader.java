@@ -129,6 +129,8 @@ final class RelationReader {
     /** What an action of a faction leaves on somebody, and the Population that it makes. Other actions only move one that is there already. */
     private static final List<String> GIVES = List.of("/RelatedStatuses", "/ObservatoryStatusToApply", "/CityStatus",
             "/ForcedToHomelessPopulationStatus", "/PopulationToAddDefinition");
+    /** Of an ability, only the best one works. */
+    private static final List<String> TAKES_AWAY = List.of("/DisabledLowerAbilities");
     private static final Map<String, When> TREATIES = Map.of("/OtherAcceptedTreatyStatus", When.SIGNED,
             "/OtherCancelledTreatyStatus", When.CANCELLED);
 
@@ -167,18 +169,20 @@ final class RelationReader {
     }
 
     List<Relation> read() {
-        List<String> fields = Stream.of(HAS, GIVES, TREATIES.keySet()).flatMap(Collection::stream).toList();
+        List<String> fields = Stream.of(HAS, GIVES, TAKES_AWAY, TREATIES.keySet()).flatMap(Collection::stream).toList();
         Map<String, List<FieldLink>> links = export.sql(LINKS).param("fields", fields).query(FieldLink.class).stream()
                 .collect(groupingBy(FieldLink::field));
         Stream<Relation> has = HAS.stream().flatMap(field -> of(field, links, Way.HAS));
         Stream<Relation> gives = GIVES.stream().flatMap(field -> of(field, links, Way.GIVES));
+        Stream<Relation> takesAway = TAKES_AWAY.stream().flatMap(field -> of(field, links, Way.TAKES_AWAY));
         Stream<Relation> treaties = TREATIES.entrySet().stream().flatMap(field -> of(field.getKey(), links, Way.GIVES)
                 .map(one -> one.toBuilder().when(Optional.of(field.getValue())).build()));
         Stream<Relation> asks = traits.whatAsksForThem().flatMap(one -> relation(one.trait(), Way.NEEDS, one.thing()));
         Map<String, List<String>> factions = export.sql(PARTS_OF_FACTIONS).query(Link.class).stream()
                 .collect(groupingBy(Link::of, mapping(Link::by, toList())));
         return Stream.of(has, items(), paths(), deposits(), gives, gifts(factions), given(ACTIONS, "action that has to be unlocked", factions),
-                given(OPINIONS_OF_FACTIONS, "opinion of a faction from the start", factions), afterAnEvent(), treaties, asks)
+                given(OPINIONS_OF_FACTIONS, "opinion of a faction from the start", factions), afterAnEvent(), takesAway,
+                        treaties, asks)
                 .flatMap(all -> all).distinct().toList();
     }
 

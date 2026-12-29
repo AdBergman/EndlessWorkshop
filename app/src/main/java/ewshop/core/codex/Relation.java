@@ -19,10 +19,11 @@ import lombok.Builder;
  * @param turns     how long it stays otherwise; empty where the status itself says it
  * @param forGood   it stays until something takes it away, whatever the status itself says
  * @param notAlways it can also not come: by chance, or because more must hold
+ * @param words     how it asks for it, in the words of the export: "If the target has the status Damaged". Empty where the file has none
  */
 @Builder(toBuilder = true)
 public record Relation(Ref of, Way way, Ref by, Optional<String> answer, Optional<String> stance, Optional<When> when, List<Reach> reaches,
-                       Optional<Lasts> lasts, Optional<Integer> turns, boolean forGood, boolean notAlways) {
+                       Optional<Lasts> lasts, Optional<Integer> turns, boolean forGood, boolean notAlways, Optional<String> words) {
 
     public enum Way {
         HAS,
@@ -31,7 +32,11 @@ public record Relation(Ref of, Way way, Ref by, Optional<String> answer, Optiona
         SPREADS,
         TAKES_AWAY,
         /** It cannot be had or done without. */
-        NEEDS
+        NEEDS,
+        /** It cannot be had or done with it. */
+        NOT_WITH,
+        /** Whether it is there makes a difference: a condition, a task or an amount is about it. */
+        ASKS_FOR
     }
 
     public enum When {
@@ -89,6 +94,6 @@ public record Relation(Ref of, Way way, Ref by, Optional<String> answer, Optiona
 
     public static RelationBuilder start(Ref of, Way way, Ref by) {
         return builder().of(of).way(way).by(by).answer(Optional.empty()).stance(Optional.empty()).when(Optional.empty()).reaches(List.of())
-                .lasts(Optional.empty()).turns(Optional.empty());
+                .lasts(Optional.empty()).turns(Optional.empty()).words(Optional.empty());
     }
 }

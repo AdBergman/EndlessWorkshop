@@ -129,5 +129,5 @@ const wordsInFiles: Record<string, string> = {
 
 function fileNameOf(list: PlanList, faction: { name: string }): string {
   const word = wordsInFiles[faction.name] ?? faction.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  return `endless-workshop-${word}-${list === "order" ? "techs" : list}.csv`;
+  return `endless-workshop-${word}-${list === "order" ? "techs" : list}`;
 }

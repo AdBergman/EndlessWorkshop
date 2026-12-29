@@ -38,5 +38,12 @@ export const thingTrait: ThingAnswer = {
       "key": "Treaty_Lamp_Loan",
       "name": "Lamp Loan"
     }
+  ],
+  "notWith": [
+    {
+      "kind": "treaty",
+      "key": "Declaration_Compliment",
+      "name": "Polite Nod"
+    }
   ]
 };

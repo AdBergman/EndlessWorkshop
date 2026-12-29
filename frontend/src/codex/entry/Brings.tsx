@@ -4,7 +4,7 @@ import { useExtra } from "@/game/load";
 import { ThingLink } from "@/game/ThingLink";
 import type { Kind, Ref } from "@/game/types";
 import { SaysNothing } from "../SaysNothing";
-import { NamesByKind, NamesInLine } from "./NamesByKind";
+import { NamesByKind, NamesInLine } from "@/game/NamesByKind";
 import { Part } from "./Part";
 import { useIsNamed } from "./rowAbove";
 import { howItComes, whatItBrings, whomItReaches } from "./words";

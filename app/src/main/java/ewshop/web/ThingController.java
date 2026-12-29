@@ -10,6 +10,7 @@ import ewshop.core.Thing;
 import ewshop.core.Things;
 import ewshop.core.codex.Codex;
 import ewshop.core.codex.Entry;
+import ewshop.core.codex.InTheFiles;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
@@ -42,13 +43,14 @@ class ThingController {
     }
 
     /** @param page what opens in its place, for a higher level of a District and for the key of an old link */
-    record Looked(@JsonUnwrapped Entry entry, Optional<Ref> page) {}
+    record Looked(@JsonUnwrapped Filed<Entry> entry, Optional<Ref> page) {}
 
     /** All that the Codex says about one thing. */
     @GetMapping("/api/game/things/{key}")
     Looked entry(@PathVariable String key) {
         Optional<Ref> page = pageOf(key);
-        return codex.find(key).or(() -> page.flatMap(today -> codex.find(today.key()))).map(entry -> new Looked(entry, page))
+        return codex.find(key).or(() -> page.flatMap(today -> codex.find(today.key()))).map(entry -> Filed.of(entry, entry.ref(), codex))
+                .map(entry -> new Looked(entry, page))
                 .orElseThrow(ThingController::isNotThere);
     }
 
@@ -57,6 +59,12 @@ class ThingController {
         Optional<Ref> page = pageOf(key);
         return things.find(key).or(() -> page.flatMap(today -> things.find(today.key()))).map(thing -> Preview.of(thing, page))
                 .orElseThrow(ThingController::isNotThere);
+    }
+
+    /** For somebody who makes mods. No page asks for it before he does, and none offers it where there is nothing: {@link Filed}. */
+    @GetMapping("/api/game/things/{key}/files")
+    InTheFiles inTheFiles(@PathVariable String key) {
+        return codex.inTheFiles(key).orElseThrow(ThingController::isNotThere);
     }
 
     private Optional<Ref> pageOf(String key) {

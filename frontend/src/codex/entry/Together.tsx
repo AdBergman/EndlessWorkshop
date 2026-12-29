@@ -1,5 +1,5 @@
 import type { ThingAnswer } from "@/game/codexTypes";
-import { NamesInLine } from "./NamesByKind";
+import { NamesInLine } from "@/game/NamesByKind";
 import { Part } from "./Part";
 import styles from "./Entry.module.css";
 

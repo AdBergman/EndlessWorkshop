@@ -16,14 +16,17 @@ import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.Thing;
 import ewshop.core.Things;
+import ewshop.core.codex.Entry.Asking;
 import ewshop.core.codex.Entry.Brought;
 import ewshop.core.codex.Entry.Cause;
 import ewshop.core.codex.Entry.Origin;
 import ewshop.core.codex.Entry.Same;
 import ewshop.core.codex.Relation.Way;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -125,9 +128,29 @@ final class EntryWriter {
                 .takenAwayBy(some(causes(toIt, Way.TAKES_AWAY)))
                 .brings(some(brings(fromIt, by(toIt, Way.NEEDS))))
                 .neededBy(some(by(toIt, Way.NEEDS)))
+                .notWith(some(by(toIt, Way.NOT_WITH)))
+                .askedForBy(some(askedForBy(toIt)))
                 .takesTheEffectOf(some(inOrder(withoutEffect.getOrDefault(ref, List.of()).stream())))
                 .namedIn(some(List.copyOf(namedIn.getOrDefault(ref, Set.of()))))
                 .sameName(some(sameName(thing))).build();
+    }
+
+    /** What asks for a thing with a page of its own stands here, because that page is for players. */
+    Optional<InTheFiles> inTheFiles(Ref ref) {
+        List<Relation> toIt = WITH_A_PAGE.contains(ref.kind()) ? about.getOrDefault(ref, List.of()) : List.of();
+        var found = new InTheFiles(Optional.ofNullable(facts.values().get(ref)), some(askedForBy(toIt)));
+        return Optional.of(found).filter(one -> one.values().isPresent() || one.askedForBy().isPresent());
+    }
+
+    /** What the entry names already is only worth a second word where the file has a sentence about it. */
+    private List<Asking> askedForBy(List<Relation> toIt) {
+        Set<Ref> named = toIt.stream().filter(one -> one.way() != Way.ASKS_FOR).map(Relation::by).collect(toSet());
+        var alike = new LinkedHashMap<List<?>, List<Relation>>();
+        toIt.stream().filter(one -> one.way() == Way.ASKS_FOR && (one.words().isPresent() || !named.contains(one.by())))
+                .sorted(comparing((Relation one) -> one.words().isEmpty()).thenComparing(Relation::by, IN_ORDER))
+                .forEach(one -> alike.computeIfAbsent(List.of(one.words(), one.words().isEmpty() && one.by().kind() == Kind.QUEST), _ -> new ArrayList<>())
+                        .add(one));
+        return alike.values().stream().map(all -> new Asking(all.getFirst().words(), causes(all, Way.ASKS_FOR))).toList();
     }
 
     /** A Notable has it from the effect that he brings. */

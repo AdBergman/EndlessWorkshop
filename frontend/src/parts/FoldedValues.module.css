@@ -1,0 +1,31 @@
+.values {
+  --kind-width: 104px;
+
+  margin-top: 6px;
+}
+
+.values summary {
+  color: var(--muted);
+}
+
+.values ul {
+  margin-top: 6px;
+  list-style: none;
+}
+
+.values li + li {
+  margin-top: 6px;
+}
+
+.values h3 {
+  margin-top: 16px;
+}
+
+.values summary + p,
+.asking {
+  margin-top: 6px;
+}
+
+.asking + .asking {
+  margin-top: 12px;
+}
