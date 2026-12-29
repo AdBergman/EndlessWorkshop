@@ -5,6 +5,7 @@ import { earlyEndsOf, endingsOf, type ChapterHead } from "./chapters";
 import { bringsNothing, linesOf, rowsOf } from "./gives";
 import { Brings, Row } from "./Row";
 import { StepLink } from "./StepLink";
+import { taskInWords } from "./tasks";
 import { inSentence, placeInWords, roadInWords, sameOfAll, stopInWords, waitInWords } from "./words";
 import styles from "./StoryMap.module.css";
 
@@ -27,6 +28,7 @@ export function StoryMap({ steps, heads, meets = false, isRoad, after }: StoryMa
         <Step
           key={step.quest.key}
           step={step}
+          before={index > 0 ? steps[index - 1] : undefined}
           next={steps.at(index + 1)}
           heads={heads}
           meets={meets}
@@ -40,11 +42,12 @@ export function StoryMap({ steps, heads, meets = false, isRoad, after }: StoryMa
 
 interface StepProps extends Omit<StoryMapProps, "steps" | "meets"> {
   step: QuestStep;
+  before?: QuestStep;
   next?: QuestStep;
   meets: boolean;
 }
 
-function Step({ step, next, heads, meets, isRoad, after }: StepProps) {
+function Step({ step, before, next, heads, meets, isRoad, after }: StepProps) {
   const { quest, place, answers, roads, comes, canBeSkipped } = step;
   const head = heads.get(quest.key);
   const Title = isRoad ? "h3" : "h2";
@@ -71,7 +74,7 @@ function Step({ step, next, heads, meets, isRoad, after }: StepProps) {
           </span>
         )}
         {comes && <p>{waitInWords(comes)}.</p>}
-        {canBeSkipped && <p>(this step comes only sometimes)</p>}
+        {canBeSkipped && <p>{skippedInWords(step, before)}</p>}
         <Answers step={step} goesOn={goesOn} meets={!!next || meets} />
       </div>
       {roads.length > 0 && <Roads roads={roads} heads={heads} meets={!!next || meets} />}
@@ -83,6 +86,16 @@ function Step({ step, next, heads, meets, isRoad, after }: StepProps) {
       {!goesOn && answers.length > 0 && <End step={step} />}
     </li>
   );
+}
+
+/** Which tasks of the step before lead to a step that others pass by. */
+function skippedInWords({ quest, place }: QuestStep, before?: QuestStep): string {
+  const all = before?.answers.flatMap(({ tasks }) => tasks) ?? [];
+  const leading = all.filter(({ leadsTo }) => leadsTo?.quest.key === quest.key);
+  if (!before || leading.length === 0 || leading.length === all.length) return "(this step comes only sometimes)";
+  const tasks = [...new Set(leading.map((task) => `“${taskInWords(task)}”`))];
+  const step = before.place.chapter === place.chapter ? `step ${before.place.step}` : inSentence(placeInWords(before.place));
+  return `Comes only after ${anyOf(tasks)} in ${step}.`;
 }
 
 /** A row for each answer, and above them once what all of them bring. */
