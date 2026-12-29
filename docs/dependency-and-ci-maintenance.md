@@ -110,7 +110,7 @@ reimporting tech even if its export has not changed. Tech-first imports without
 any major faction dataset retain legacy bootstrap behavior.
 
 Verify `/api/factions`, `/api/units`, `/api/techs`, Codex faction browsing, and a
-SandShaper/alternate direct link and saved build. Explicit prototypes and internal
+SandShaper/alternate direct link. Explicit prototypes and internal
 rows should remain absent. The top navigation should still show five factions.
 Current live export acquisition and production imports require maintainer access;
 local startup fixtures must never populate production.
@@ -184,9 +184,8 @@ For `main`:
 2. `gh workflow run deploy.yml --ref main -f go=<today in UTC, 2026-12-31>`.
    Without the day of the owner's word it refuses before anything is built.
 3. Wait for the run to finish. It repeats the tests, builds and pushes the image
-   and runs `release/server.sh switch` on the server, which copies and compares
-   the saved builds, checks the new site, and goes back by itself when something
-   is wrong.
+   and runs `release/server.sh switch` on the server, which checks the new site
+   and goes back by itself when something is wrong.
 
 A release ships everything on `main` at that moment, not one selected change. To
 see what is live, check the commit of the latest successful run. To undo a later
