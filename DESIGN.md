@@ -141,7 +141,7 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
 
 - **Bar:** gear and wordmark, small dark buttons, the current page in orange, a thin orange line under it, the search and the faction
   dropdown at the right. It stays on one line: beside a long faction the search gets narrower. Below 1100 px the menu is one button.
-  That this is a fan project stands on Info alone, not in the bar or at the foot of a page.
+  That this is a fan project, and of which game version the data is, stands on Info alone. No page has a footer.
 - **Message:** a button that was pressed shows what it did, and a second press takes it back. Only what nobody would see otherwise, such as
   a row that is gone, has a small message with Undo at the right end of the table's head. It goes after 8 seconds, but not while the
   pointer or the keyboard is on it. Ctrl+Z works all the same.

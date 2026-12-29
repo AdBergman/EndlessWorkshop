@@ -23,8 +23,7 @@ function placeNow(): Place {
 }
 
 /**
- * A window that is loaded again shows the place where it was. The browser alone looks for it too early: the page is still short then, and
- * its footer would hold the window at the lower end while everything else comes.
+ * A window that is loaded again shows the place where it was. The browser alone looks for it too early: the page is still short then.
  */
 export function usePlaceOfWindow(): void {
   useEffect(() => {

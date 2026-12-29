@@ -1,7 +1,10 @@
+import { useExtra } from "@/game/load";
+import type { InfoAnswer } from "@/game/types";
 import styles from "./InfoPage.module.css";
 
-/** What the site is, whose the game is, and where to find people. The only page that says that this is a fan project. */
+/** What the site is, whose the game is, where to find people, and of which version of the game the numbers are. No other page says any of it. */
 export default function InfoPage() {
+  const info = useExtra<InfoAnswer>("/info");
   return (
     <main className="page">
       <div className={styles.words}>
@@ -30,6 +33,7 @@ export default function InfoPage() {
         <p>
           You can usually reach me on the official Discord as <strong>CalmBreakfast</strong>.
         </p>
+        <p className={styles.version}>{info && `Data of game version ${info.gameVersion}`}</p>
       </div>
     </main>
   );

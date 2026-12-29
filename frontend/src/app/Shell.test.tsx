@@ -52,11 +52,6 @@ describe("the frame around every page", () => {
     expect(mainNavigation().querySelector("[aria-current=page]")).toHaveTextContent(section);
   });
 
-  it("says at its foot of which version of the game the numbers are", async () => {
-    openAt("/units");
-    expect(await screen.findByText("Data of game version 9.9.1")).toBeInTheDocument();
-  });
-
   it("leaves it to Info to say that this is a fan project", () => {
     openAt("/units");
     expect(document.body).not.toHaveTextContent(/\bfan\b/i);

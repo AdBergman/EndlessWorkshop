@@ -1,8 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Link, Outlet, useLocation, useNavigationType, useOutletContext } from "react-router-dom";
-import { useExtra } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
-import type { InfoAnswer } from "@/game/types";
 import { isTyping } from "@/parts/isTyping";
 import { openRow } from "@/parts/openRow";
 import { useIsKept } from "@/parts/useKept";
@@ -16,11 +14,10 @@ import { useWayBack } from "./useWayBack";
 import "./bar.css";
 import styles from "./Shell.module.css";
 
-/** Header, navigation and footer around every page. */
+/** What is around every page: the bar, and what has to be said over the page. */
 export function Shell() {
   const isKept = useIsKept();
   const hasMoved = useStartOfPage();
-  const info = useExtra<InfoAnswer>("/info");
   usePlaceOfWindow();
   useWayBack();
   usePressed();
@@ -33,10 +30,6 @@ export function Shell() {
         </p>
       )}
       <Outlet context={hasMoved} />
-      <footer className={`page ${styles.footer}`}>
-        <Link to="/info">Info</Link>
-        {info && <small>Data of game version {info.gameVersion}</small>}
-      </footer>
     </>
   );
 }

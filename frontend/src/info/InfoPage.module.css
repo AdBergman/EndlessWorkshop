@@ -54,6 +54,12 @@
   margin-top: 24px;
 }
 
+/* Its line is there before the number comes. */
+.version {
+  min-height: 24px;
+  color: var(--muted);
+}
+
 .words ul {
   display: flex;
   flex-wrap: wrap;

@@ -20,7 +20,7 @@ strong + .loading {
   padding: 0;
 }
 
-/* The footer stays where it will be. */
+/* As high as the page that comes. */
 .wholePage {
   min-height: calc(100dvh - var(--header-height));
 }
