@@ -62,11 +62,8 @@ const rowOf = ({ event, faction, without = [], saysMoment, above }: ToldEvent, i
 });
 
 /** Who does not get an answer, and when the others do. */
-function exceptionIn(answer: EventChoice, faction?: Ref): ReactNode {
-  const who = forWhom(answer, faction);
-  const offered = answer.when && <span className={styles.offered}>only {answer.when}</span>;
-  return (who || offered) && <>{who}{who && offered && ", "}{offered}</>;
-}
+const exceptionIn = (answer: EventChoice, faction?: Ref): string =>
+  [forWhom(answer, faction), answer.when && `only ${answer.when}`].filter(Boolean).join(", ");
 
 function Choices({ event, faction }: Pick<ToldEvent, "event" | "faction">) {
   return (
