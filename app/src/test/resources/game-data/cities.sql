@@ -216,7 +216,8 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"price": "ferry", "words": "A ferry costs 3 Copper."},
         {"price": "marketBuying", "words": "You buy at 2 times the price.", "numbers": {"times": 2, "least": 1}},
         {"price": "marketSelling", "words": "You sell at 0.25 times the price.", "numbers": {"times": 0.25, "most": 1}},
-        {"price": "resourceBooster", "words": "A booster costs 4 of its resource and lasts 6 Turns.", "gameSpeed": "HoneyCost"}]');
+        {"price": "resourceBooster", "words": "A booster costs 4 of its resource and lasts 6 Turns.",
+            "numbers": {"perCity": 4}, "gameSpeed": "HoneyCost"}]');
 INSERT INTO edges (from_path, json_pointer, to_path) VALUES
     ('ResourceDefinition/Resource_Honey.json', '/BoosterEffect/serializableElementName', 'Descriptor/Effect_Supper.json'),
     ('ExtractorDefinition/Extractor_Honey.json', '/PointOfInterestPrerequisite/serializablePointOfInterestNames/0', 'DepositDefinition/Deposit_Honey.json'),

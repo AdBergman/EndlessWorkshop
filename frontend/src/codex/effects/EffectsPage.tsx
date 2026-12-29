@@ -11,6 +11,7 @@ import { NothingFound } from "@/game/NothingFound";
 import { SearchNotes } from "@/game/SearchNotes";
 import { Waiting } from "@/game/Waiting";
 import { WithoutRow } from "@/game/WithoutRow";
+import { countOf } from "@/parts/countOf";
 import { DataTable } from "@/parts/DataTable";
 import type { Filter } from "@/parts/Filtered";
 import { Opened } from "@/parts/Opened";
@@ -81,17 +82,17 @@ export default function EffectsPage() {
       {answer && <PageIsThere />}
       <PlaceName value={placeName}>
         <CodexFrame
-          title={title}
+          title={answer ? countOf(result.found.length, all, title.toLowerCase()) : title}
+          widest={`${all} of ${all} ${title.toLowerCase()}`}
           nav={{ here: kind && title }}
           box={
             <SearchBox
               label="Search abilities and statuses"
-              example="Names and what they do: against Flying"
+              example="Name or effect: against Flying"
               value={params.get("q") ?? ""}
               onChange={(q) => filterBy({ q })}
             />
           }
-          count={answer && (result.found.length < all ? `${result.found.length} of ${all}` : `${all}`)}
           filters={effectFilters(rows, params)}
           onReset={() => filterBy(noEffectFilters)}
           whole={
@@ -169,8 +170,8 @@ function effectFilters(rows: EffectRow[], params: URLSearchParams): Filter[] {
   return [
     filter("kind", "Kind", (["ability", "status"] as const).map((value) => ({ value, name: allOfKind(value) })), { isInTitle: true }),
     // The file has these words only for abilities, and calls only statuses bad.
-    ...(kind === "status" ? [] : [filter("does", "What an ability does", Object.entries(doing).map(([value, name]) => ({ value, name })))]),
-    filter("who", "Who has or brings it", owners.map((value) => ({ value, name: allOfKind(value) }))),
-    ...(kind === "ability" ? [] : [filter("negative", "Good or bad", [{ value: "1", name: "Only negative" }])]),
+    ...(kind === "status" ? [] : [filter("does", "Ability effect", Object.entries(doing).map(([value, name]) => ({ value, name })))]),
+    filter("who", "Source", owners.map((value) => ({ value, name: allOfKind(value) }))),
+    ...(kind === "ability" ? [] : [filter("negative", "Status", [{ value: "1", name: "Only negative" }])]),
   ];
 }

@@ -16,19 +16,19 @@ export function HowItEnded({ report: { wonBy, waysToWin, topScore }, names }: { 
   const best = topScore === null ? undefined : names.get(topScore);
   return (
     <section>
-      <h2>How it ended</h2>
+      <h2>Result</h2>
       <Facts
         facts={[
           [
             "Won by",
             <>
               {wonBy ? <Way word={wonBy} winning={answer} /> : <NotKnown />}{" "}
-              <small>{wonBy === "VictoryPath" ? "The report does not say which path, nor who won." : "The report does not say who won."}</small>
+              <small>{wonBy === "VictoryPath" ? "The report does not say which path or who won." : "The report does not say who won."}</small>
             </>,
           ],
           ["Top score", best && <EmpireLabel empire={best} />],
           [
-            "Ways to win",
+            "Victory conditions",
             waysToWin === null ? (
               <NotKnown />
             ) : waysToWin.length === 0 ? (

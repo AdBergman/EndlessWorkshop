@@ -199,8 +199,11 @@ export const approval: Approval = {
       }
     ]
   },
+  "technologies": [ ],
+  "gains": [ ],
   "losses": [ ],
-  "fromEvents": [ ],
+  "givenByEvents": [ ],
+  "takenByEvents": [ ],
   "overthrow": {
     "after": 6,
     "lasts": 3,
@@ -223,6 +226,13 @@ export const approval: Approval = {
       "kind": "majorFaction",
       "key": "Faction_Reed",
       "name": "Reed Folk"
+    }
+  ],
+  "ofTheirTile": [
+    {
+      "kind": "district",
+      "key": "District_Torch",
+      "name": "Reed Torch"
     }
   ]
 };

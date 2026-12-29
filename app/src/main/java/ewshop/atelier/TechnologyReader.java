@@ -33,7 +33,7 @@ final class TechnologyReader {
             SELECT gives.path AS technology, effect.value ->> '$.effect' AS effect, coalesce(link.to_path, action.from_path) AS thing,
                    link.to_category AS category,
                    words.title, words.description,
-                   effect.value ->> '$.amount.value' AS amount, effect.value ->> '$.amount.words' AS rule,
+                   effect.value ->> '$.amount.value' AS amount, effect.value ->> '$.amount.words' AS rule, formula.to_path AS formula,
                    effect.value ->> '$.level.value' AS from_level, effect.value ->> '$.maxLevel' AS to_level
             FROM derived_fields gives
             JOIN json_each(gives.value) list
@@ -41,6 +41,8 @@ final class TechnologyReader {
             LEFT JOIN json_each(effect.value, '$.records') record
             LEFT JOIN derived_links link ON link.path = gives.path AND link.field = 'gives'
                 AND link.place = '$[' || list.key || '].effects[' || effect.key || '].records[' || record.key || '].key'
+            LEFT JOIN derived_links formula ON formula.path = gives.path AND formula.field = 'gives'
+                AND formula.place = '$[' || list.key || '].effects[' || effect.key || '].amount.formula'
             LEFT JOIN edges action ON effect.value ->> '$.effect' = 'SimulationEventEffect_UnlockAction' AND action.proof = 'proven'
                 AND action.from_category = 'ActionTypeUIMappers' AND action.json_pointer = '/RawTitle'
                 AND action.to_key = effect.value ->> '$.names[0].title'
@@ -76,7 +78,8 @@ final class TechnologyReader {
 
     private record HandedOver(String technology, String effect, @Nullable String thing, @Nullable String category,
                               @Nullable String title, @Nullable String description,
-                              @Nullable String amount, @Nullable String rule, @Nullable String fromLevel, @Nullable String toLevel) {}
+                              @Nullable String amount, @Nullable String rule, @Nullable String formula, @Nullable String fromLevel,
+                              @Nullable String toLevel) {}
 
     private record Other(String technology, String other, boolean excluded) {}
 
@@ -101,6 +104,7 @@ final class TechnologyReader {
     private final Map<String, List<HandedOver>> handedOver;
     private final Map<String, List<Other>> others;
     private final Set<String> evolvedUnits;
+    private final RuleTables rules;
     private final List<EraStart> eras;
     private final List<Catalogue.Entry> listed;
     private final int fromTheStart;
@@ -119,6 +123,7 @@ final class TechnologyReader {
         handedOver = export.sql(HANDED_OVER).query(HandedOver.class).stream().collect(groupingBy(HandedOver::technology));
         others = export.sql(OTHER_TECHNOLOGIES).query(Other.class).stream().collect(groupingBy(Other::technology));
         evolvedUnits = export.links("evolvesFrom").keySet();
+        rules = new RuleTables(export);
         this.eras = eras;
     }
 
@@ -219,7 +224,7 @@ final class TechnologyReader {
             case "SimulationEventEffect_DrawHeroes" -> Optional.of(Gift.of(new Heroes(
                     whole(one.amount), whole(one.fromLevel), whole(one.toLevel == null ? one.fromLevel : one.toLevel))));
             case "SimulationEventEffect_AddOrRemoveMoney" ->
-                    Optional.of(Gift.ofDust(one.rule == null ? String.valueOf(whole(one.amount)) : one.rule));
+                    Optional.of(Gift.ofDust(one.rule == null ? String.valueOf(whole(one.amount)) : one.rule, rules.of(one.formula)));
             default -> {
                 if (!SENTENCES.contains(one.effect) && !one.effect.startsWith("SimulationEventEffect_Unlock")) {
                     bad.report("The site does not know what a technology gives with " + one.effect + ", so " + one.technology + " does not say it.");

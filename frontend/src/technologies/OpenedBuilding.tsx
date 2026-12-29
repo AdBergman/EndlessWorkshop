@@ -12,7 +12,7 @@ interface OpenedBuildingProps {
   player: Player;
 }
 
-/** What a City may build now: the price, how many, and all that it gives. Until that is loaded, the name alone. */
+/** What a City may build now: the price, its limit, and all that it gives. Until that is loaded, the name alone. */
 export function OpenedBuilding({ thing, cities, player }: OpenedBuildingProps) {
   const { building, district } = findBuilding(thing.key, cities);
   return (
@@ -23,7 +23,8 @@ export function OpenedBuilding({ thing, cities, player }: OpenedBuildingProps) {
       {building && (
         <>
           <small>
-            {priceOf(building)}, {limitInWords(building)}
+            {priceOf(building)}
+            {building.limit && `, ${limitInWords(building)}`}
           </small>
           <BuildingLines building={building} district={district} player={player} />
         </>

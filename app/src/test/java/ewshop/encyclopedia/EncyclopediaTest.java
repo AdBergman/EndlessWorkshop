@@ -150,7 +150,7 @@ class EncyclopediaTest {
                 "<a class=\"button\" href=\"/quests/Story_Reed_1\">Open the quest &quot;Lights Out&quot;</a>",
                 "<a class=\"button\" href=\"/heroes\">Open Heroes</a>");
         isGone("/encyclopedia/units/moth-king/unit-moth-second", "Moth King has no page any more", "This Unit is an enemy in Fortresses.",
-                "<a class=\"button\" href=\"/encyclopedia/words/copper/gamedust\">What a Copper is</a>", "<a class=\"button\" href=\"/units\">Open Units</a>");
+                "<a class=\"button\" href=\"/encyclopedia/words/copper/gamedust\">Open &quot;Copper&quot;</a>", "<a class=\"button\" href=\"/units\">Open Units</a>");
         isGone("/encyclopedia/districts/porch", "Porch has no page any more", "The name is still in Endless Legend 2, version 9.9.1.",
                 "<a class=\"button\" href=\"/cities?view=districts\">Open Cities</a>");
     }
@@ -172,8 +172,8 @@ class EncyclopediaTest {
         PageHead page = pageOf(get(address));
         assertThat(page.title()).isEqualTo("Page not found | Endless Legend 2");
         assertThat(page.listed()).isFalse();
-        assertThat(page.content()).contains("<h1>There is no page here</h1>", "<p>The address may have a slip in it.</p>",
-                "<form action=\"/codex\" role=\"search\"><label>Search all sections <input type=\"search\" name=\"q\"", "value=\"" + name + "\"",
+        assertThat(page.content()).contains("<h1>Page not found</h1>", "<p>Check the address, or search.</p>",
+                "<a class=\"button\" href=\"/codex?q=" + name + "\">Search for &quot;" + name + "&quot;</a>",
                 "<a class=\"button\" href=\"/codex\">Open the Codex</a>");
     }
 
@@ -182,6 +182,6 @@ class EncyclopediaTest {
             "/encyclopedia/units/qqqqqqqq"})
     void aNameThatIsNoneOrFindsNothingIsNotRepeated(String address) {
         assertThat(get(address)).hasStatus(404);
-        assertThat(pageOf(get(address)).content()).contains("There is no page here", "value=\"\"");
+        assertThat(pageOf(get(address)).content()).contains("Page not found").doesNotContain("Search for");
     }
 }

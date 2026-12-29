@@ -21,6 +21,8 @@ export interface CitiesAnswer {
     selling: number | null;
     /** What a Resource Booster costs and how long it lasts. Only for a resource with something in booster. */
     booster: string | null;
+    /** So many of its resource it costs for each City. The words say what else counts. */
+    boosterForEachCity: number | null;
     /** The speed of the game changes that price, but not how long it lasts. */
     boosterFollowsSpeed: boolean;
   };

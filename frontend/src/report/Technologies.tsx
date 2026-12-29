@@ -110,7 +110,7 @@ function Researched({ report, names, you, factions, frame, know }: TabProps & { 
       filters={[
         {
           name: "whose",
-          title: "Whose",
+          title: "Empire",
           isInTitle: true,
           options: [
             ...order.map(([index, name]) => ({ value: `${index}`, name: inWords(name), icon: <Emblem faction={name.faction} /> })),
@@ -120,7 +120,7 @@ function Researched({ report, names, you, factions, frame, know }: TabProps & { 
         },
       ]}
       others={[{ name: "q", words: question && `“${question}”` }]}
-      search={<SearchBox label="Names or a turn" example="Names, or a turn: 24" short="Name, turn" value={question} onChange={(q) => filterBy({ q })} />}
+      search={<SearchBox label="Search by name or turn" example="Name or turn: 24" short="Name, turn" value={question} onChange={(q) => filterBy({ q })} />}
       onChange={(changes) => filterBy("whose" in changes ? { ...changes, sort: null } : changes)}
       onReset={() => filterBy({ q: null, whose: null, sort: null })}
       whole={
@@ -145,7 +145,7 @@ function Researched({ report, names, you, factions, frame, know }: TabProps & { 
       )}
       {!know && (
         <p role="alert" className={styles.notice}>
-          Our names, and what the technologies open, could not be loaded. <button onClick={tryAgain}>Try again</button>
+          Our names and the effects of the technologies could not be loaded. <button onClick={tryAgain}>Try again</button>
         </p>
       )}
       {found ? (
@@ -167,7 +167,7 @@ function Researched({ report, names, you, factions, frame, know }: TabProps & { 
         />
       )}
       <Notes>
-        {!one && <p>The turn on which each empire had it. – means never.</p>}
+        {!one && <p>Turn of research for each empire. –: not researched</p>}
         {unknown.length > 0 && <p>The report does not say what they researched: {unknown.map(([, name]) => inWords(name)).join(", ")}.</p>}
       </Notes>
     </ReportFrame>

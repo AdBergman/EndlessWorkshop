@@ -149,7 +149,7 @@ record Entry(Ref ref, Optional<Ref> faction, Optional<Place> place, Words name, 
 
     private static String inWords(Gift gift) {
         return gift.thing().map(Ref::name).or(() -> gift.heroes().map(heroes -> heroes.amount() + " Heroes to choose from"))
-                .orElseGet(() -> gift.dust().orElseThrow() + " Dust");
+                .orElseGet(() -> gift.byEra().isPresent() ? "Dust, " + gift.amountOfDust().orElseThrow() : gift.amountOfDust().orElseThrow() + " Dust");
     }
 
     private static String inOneLine(Stream<String> facts) {

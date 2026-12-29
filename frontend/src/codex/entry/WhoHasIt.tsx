@@ -17,12 +17,12 @@ export function WhoHasIt({ thing }: { thing: ThingAnswer }) {
   const isUnknown = origin && (ref.kind === "ability" || ref.kind === "trait");
   if (others.length === 0 && points === undefined && !ruleOfBattle && !isUnknown && !council) return null;
   return (
-    <Part title="Who has it" count={others.length + (council?.heroes.length ?? 0)}>
+    <Part title="Owners" count={others.length + (council?.heroes.length ?? 0)}>
       {others.length > 0 && <NamesByKind things={others.map((ref) => ({ ref }))} of={ref.name} />}
       {council && <WithoutAPage {...council} />}
       {points !== undefined && (
         <p className={others.length > 0 ? styles.more : undefined}>
-          {faction || others.length > 0 ? "Also a" : "A"} faction of your own can have it, for{" "}
+          {faction || others.length > 0 ? "Also in" : "In"} a custom faction, for{" "}
           <Link to={`/factions?view=custom&open=${encodeURIComponent(ref.key)}`}>{`${points}`.replace("-", "−")} points</Link>.
         </p>
       )}

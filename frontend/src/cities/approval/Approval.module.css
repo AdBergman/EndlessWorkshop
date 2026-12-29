@@ -53,6 +53,17 @@
   text-wrap: pretty;
 }
 
+/* A number and its icon stay together. */
+.amount,
+.amount span {
+  white-space: nowrap;
+}
+
+/* Under the name nobody sees the title of its column. */
+.page [data-folded="with"]::before {
+  content: "Unlocked by: ";
+}
+
 /* What is to be read under a table. */
 .under {
   padding: 10px 10px 0;

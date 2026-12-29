@@ -32,6 +32,8 @@ export interface FilterOption {
 export interface FilteredProps {
   /** With how much is left: "24 of 212 units". */
   title: string;
+  /** The longest that the title gets while somebody types into a box beside it. */
+  widest?: string;
   /** How much is left, where the title says something else. */
   left?: string;
   tabs?: { label: string; tabs: Tab[] };
@@ -59,7 +61,7 @@ export interface FilteredProps {
 
 /** A list with its title line and its filters. These stand at the left, over the page in a small window, and are closed at first. */
 export function Filtered(props: FilteredProps) {
-  const { title, left, tabs, nav, inLine, filters = [], search, more, others = [], step, onChange, onReset, whole, children } = props;
+  const { title, widest, left, tabs, nav, inLine, filters = [], search, more, others = [], step, onChange, onReset, whole, children } = props;
   const address = useAddress();
   const { params, filterBy } = step ?? address;
   const change = onChange ?? filterBy;
@@ -100,7 +102,7 @@ export function Filtered(props: FilteredProps) {
   );
   return (
     <>
-      <TitleLine title={title} isCount tabs={tabs}>
+      <TitleLine title={title} isCount widest={widest} tabs={tabs}>
         {inLine}
         {on.length > 0 && (
           <ul aria-label="Filters that are on" className={styles.on}>

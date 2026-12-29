@@ -53,7 +53,7 @@ export function WhatIsWrong({ reading: { problem } }: NeedsReading) {
         <p>{problem.words}</p>
         {problem.browserSays && (
           <details>
-            <summary>What the browser says</summary>
+            <summary>Browser message</summary>
             <code>{problem.browserSays}</code>
           </details>
         )}

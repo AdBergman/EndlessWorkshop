@@ -27,7 +27,7 @@ async function openAt(address: string) {
 }
 
 const rows = () => screen.getAllByRole("row").map((row) => row.textContent);
-const box = () => screen.getByRole("searchbox", { name: "Words, and what they mean" });
+const box = () => screen.getByRole("searchbox", { name: "Search by word or meaning" });
 
 describe("Words", () => {
   it("is a dictionary under its letters, and a word opens the rest of it under its row", async () => {
@@ -64,7 +64,7 @@ describe("Words", () => {
 
     expect(rows().slice(1)).toEqual(["GentleBrings a cup."]);
     expect(address()).toBe("/codex?view=words&q=cup");
-    expect(screen.getByRole("status")).toHaveTextContent(`1 of ${words.words.length}`);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(`1 of ${words.words.length} words`);
     expect(screen.queryByRole("navigation", { name: "Letters" })).not.toBeInTheDocument();
     await userEvent.keyboard("{ArrowDown}");
     expect(screen.getByRole("button", { name: "Gentle" })).toHaveFocus();

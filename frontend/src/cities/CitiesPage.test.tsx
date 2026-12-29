@@ -9,7 +9,7 @@ import { technologies } from "@/game/answers/technologies";
 import { units as unitsAnswer } from "@/game/answers/units";
 import type { Building, BuildingLine, CitiesAnswer, Yield } from "@/game/cityTypes";
 import { forgetAll } from "@/game/load";
-import type { Approval, EffectLine, Kind, Source, YieldKind } from "@/game/types";
+import type { Approval, ApprovalCause, EffectLine, Kind, Source, YieldKind } from "@/game/types";
 import { rowsOf } from "@/parts/rowsOf";
 import CitiesPage from "./CitiesPage";
 
@@ -597,12 +597,12 @@ describe("the plan", () => {
     await click(button("+ Add Ground Lens to plan"));
     expect(planned()).toEqual([{ key: "Tech_Lens", name: "Ground Lens" }]);
     expect(fact("Needs")).toContain("In your plan, place 1");
-    expect(screen.getByRole("status")).toHaveTextContent("Ground Lens is place 1 of 1");
+    expect(screen.getByRole("status")).toHaveTextContent("Ground Lens added at place 1");
     expect(button("Remove Ground Lens from plan")).toHaveFocus();
 
     await click(button("Close details"));
     expect(cell("Moth Shrine", "Comes with")).toBe("Ground Lens; Place 1 in your plan");
-    await click(button("Undo"));
+    await act(async () => userEvent.keyboard("{Control>}z{/Control}"));
     expect(planned()).toBeUndefined();
     expect(cell("Moth Shrine", "Comes with")).toBe("Ground Lens");
   });
@@ -852,22 +852,36 @@ describe("the details", () => {
 
 describe("Approval, a page to read", () => {
   const takes = (words: string): EffectLine => ({ text: [{ text: words }], change: { how: "takes", of: ["approval"] } });
-  const loss = (kind: Kind, name: string, words: string, key = name) => ({ by: { kind, key, name }, lines: [takes(words)] });
+  const loss = (kind: Kind, name: string, words: string, key = name): ApprovalCause => ({ by: { kind, key, name }, lines: [takes(words)], onlyFor: [] });
+  const gain = (kind: Kind, name: string, words: string, rest: Partial<ApprovalCause> = {}) => ({ ...loss(kind, name, words), ...rest });
+  const raises = (words: string): EffectLine => ({ text: [{ text: words }], change: { how: "gives", of: ["approval"] } });
   const fromTrait = (key: string, name: string, trait: string, ...lines: string[]) => ({
     faction: { kind: "majorFaction" as const, key, name },
     trait: { kind: "trait" as const, key: trait, name: trait },
-    lines: lines.map((text): EffectLine => ({ text: [{ text }] })),
+    lines: lines.map(raises),
   });
   const all: Approval = {
     ...approval,
+    technologies: [
+      { by: { kind: "technology", key: "Tech_Lens", name: "Ground Lens" }, era: 2, lowestPrice: 1200, lines: [raises("+20 Approval on Attic")], onlyFor: [] },
+      { by: { kind: "technology", key: "Tech_Reed", name: "Reed Song" }, era: 1, lowestPrice: 90, lines: [raises("+10 Approval")], onlyFor: [reed] },
+    ],
+    gains: [
+      gain("councilorEffect", "Lullaby", "+40 Approval on Attic", { onlyFor: [owl, reed] }),
+      gain("population", "Moths", "+9 Approval", { needs: { at: "15", exceptions: [{ at: "10", factions: [owl] }] } }),
+      gain("status", "Long Nap", "+5 Approval"),
+      { ...gain("status", "Long Nap", "+5 Approval"), by: { kind: "status", key: "Nap_2", name: "Long Nap" } },
+    ],
     losses: [
       loss("improvement", "Moth Shrine", "-2 Approval on Bakers", shrine.ref.key),
       loss("population", "Moths", "-3 Approval on Poets"),
       loss("population", "Toads", "-3 Approval on Poets"),
+      { ...loss("status", "Lost Reeds", "-90 Approval"), onlyFor: [reed] },
       loss("status", "Locked Out", "-80 Approval"),
       { ...loss("status", "Rust", ""), lines: [] },
     ],
-    fromEvents: [{ turns: 5, amounts: [-1, -4] }],
+    givenByEvents: [{ turns: 5, amounts: [2, 7] }],
+    takenByEvents: [{ turns: 5, amounts: [-1, -4] }],
     fromFactions: [
       fromTrait("Faction_Lantern", "Lantern Guild", "Lamps", "+4 Approval on Lamps"),
       fromTrait("Faction_Owl", "Owl Court", "Lamps", "+4 Approval on Lamps"),
@@ -896,7 +910,7 @@ describe("Approval, a page to read", () => {
   it("is one press away from every list, and leads to its parts", async () => {
     const router = await openAt(`/cities?helps=dust&faction=${owl.key}`);
     await click(tabs().getByRole("link", { name: "Approval" }));
-    expect(title()).toBe("How Approval works");
+    expect(title()).toBe("Approval");
     expect(tabs().getByRole("link", { name: "Approval" })).toHaveFocus();
     await click(within(screen.getByRole("navigation", { name: "On this page" })).getByRole("link", { name: "City Cap" }));
     expect(router.state.location.hash).toBe("#too-many-cities");
@@ -905,16 +919,16 @@ describe("Approval, a page to read", () => {
 
   it("says what each level does, and what follows if it stays at the lowest", async () => {
     await openAt(at);
-    const [lowest, ...others] = rowsIn("What Approval gives");
+    const [lowest, ...others] = rowsIn("Levels");
     expect(lowest.slice(0, 2)).toEqual(["Grumpy", "0 to below 20"]);
-    expect(lowest[2]).toMatch(/^−10% Food and IndustryRebel Armies appear regularly/);
+    expect(lowest[2]).toMatch(/^−10% Food, IndustryRebel Armies appear regularly/);
     expect(lowest[3]).toBe(
-      "−5% DustAfter 6 turns there at Normal speed all Councilors lose their seats, all Decrees end, and every City has −30% Food and Science" +
+      "−5% DustAfter 6 turns there at Normal speed all Councilors lose their seats, all Decrees end, and every City has −30% Food, Science" +
         " for 3 turns. After that +45 Approval for 8 turns.",
     );
     expect(others).toEqual([
-      ["Yawning", "20 to below 70", "no change", "no change"],
-      ["Humming", "70 to 90", "+25% Food and Industry", "+8% Dust and Influence"],
+      ["Yawning", "20 to below 70", "No change", "No change"],
+      ["Humming", "70 to 90", "+25% Food, Industry", "+8% Dust, Influence"],
     ]);
     expect(screen.getByText(/^In a City only/)).toHaveTextContent(
       "In a City only 20 and 70 matter: below 70 it loses the +25%. For the average of your empire every point counts.",
@@ -926,68 +940,102 @@ describe("Approval, a page to read", () => {
     expect(screen.getByText(/^Every City starts with/)).toHaveTextContent(
       "Every City starts with 35 Approval. With 4 Bakers and nothing that raises it: 35 − 16 = 19, Grumpy.",
     );
-    expect(rowsIn("What lowers Approval")).toEqual([
+    expect(rowsIn("Losses")).toEqual([
       [
         "Bakers",
-        "−4 for eachFor the Owl Court −2 more for each Night Owls",
-        "Move one to the Poets: +4 Approval and +3 Science, but −5 Food" +
-          "For the Owl Court: +4 Approval (+6 for each Night Owls) and +3 Science, but −2 Dust",
+        "−4 eachOwl Court: −2 more for each Night Owls",
+        "Move one to the Poets: +4 Approval, +3 Science, −5 FoodOwl Court: +4 Approval (+6 for each Night Owls), +3 Science, −2 Dust",
       ],
-      ["Sofa Guests", "−7 for each", "Only whoever finds no free slot in the others is one of them"],
+      ["Sofa Guests", "−7 each", "Only when all other slots are full"],
       [
-        "Cities above your City CapOccupied Cities count too",
-        "−12 in every City and Camp for the first, −25 more for each further one",
+        "OverexpansionCities above your City CapOccupied Cities count too",
+        "−12 in every City and Camp for the first−25 more for each further one",
         "Attach a Territory instead of founding a City",
       ],
       ["Atticbeside Lamp Post", "−6", ""],
-      ["A tile beside a River or LakeFor the Reed Folk", "It gives none, nor any other yield", ""],
-      ["Locked Out", "−80 Approval", ""],
-      ["Some events", "−1 or −4 for 5 turns", ""],
-      ["War Fatigue, and a lack of Dust", "Not known", ""],
+      ["Tile beside a River or LakeOnly Reed Folk", "No Approval, no yields", ""],
+      ["Lost Reeds", "−90 Approval", ""],
+      ["Events", "−1 or −4 for 5 turns", ""],
+      ["War Fatigue, lack of Dust", "Not known", ""],
     ]);
-    expect(screen.getByText(/^Poets cost no Approval/)).toHaveTextContent("only while the Poets have a free slot");
+    expect(screen.getByText(/^Poets cost no Approval/)).toHaveTextContent("A move needs a free slot.");
   });
 
   it("says how many Cities cost nothing", async () => {
     await openAt(at);
     expect(rowsIn("City Cap")).toEqual([
       ["At the start", "2"],
-      ["Era 2 and 3", "+1 with each"],
+      ["Era 2 and 3", "+1 each"],
       ["First LightDeed of Tidefall 1: Be the first to light 12 Beacons.", "+1"],
-      ["The Reed Folk", "It stays at 2"],
-      ["The Lantern Guild", "No limit any more with Oil Level at 4 Jars"],
+      ["The Reed Folk", "2, fixed"],
+      ["The Lantern Guild", "No limit with Oil Level at 4 Jars"],
       ["The Lantern Guild", "−1, and each City can attach 1 Territory more"],
     ]);
   });
 
   it("counts for a chosen faction with what its people give, and says nothing of the others", async () => {
     await openAt("/cities?view=approval&faction=Faction_Owl");
-    expect(rowIn("What lowers Approval", "Bakers")).toEqual([
+    expect(rowIn("Losses", "Bakers")).toEqual([
       "Bakers",
-      "−4 for each−2 more for each Night Owls",
-      "Move one to the Poets: +4 Approval (+6 for each Night Owls) and +3 Science, but −2 Dust",
+      "−4 each−2 more for each Night Owls",
+      "Move one to the Poets: +4 Approval (+6 for each Night Owls), +3 Science, −2 Dust",
     ]);
     // The example counts with people who cost less than their own.
     expect(screen.queryByText(/nothing that raises it/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Reed Folk$/, { selector: "small, strong" })).not.toBeInTheDocument();
   });
 
-  it("is read for another faction with one press", async () => {
-    const router = await openAt(at);
+  it("is read for another faction with one press, and says nothing that this one cannot have", async () => {
+    const router = await openAt("/cities?view=approval&faction=Faction_Owl");
+    expect(rowIn("Losses", "Locked Out")).toBeDefined();
+    expect(rowIn("Gains", "Reed Song")).toBeUndefined();
+    expect(wordsOf(list("Councilors (1)"))).toBe("Councilors (1)+40 Approval on Attic: Lullaby");
+    expect(wordsOf(list("Populations (1)"))).toBe("Populations (1)+9 Approval: Moths (10 in the empire)");
     await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Faction" }), "For the Reed Folk"));
     expect(router.state.location.search).toBe("?view=approval&faction=Faction_Reed");
-    expect(rowIn("What raises Approval", "Reed Folk")?.[1]).toBe("Adds to Reeds:+1 Approval");
-    expect(rowIn("What raises Approval", "Owl Court")).toBeUndefined();
+    expect(rowIn("Losses", "Lost Reeds")).toBeDefined();
+    expect(rowIn("Gains", "Reeds")?.slice(0, 2)).toEqual(["ReedsTrait", "Adds to Reeds:+1 Approval"]);
+    expect(rowIn("Gains", "Lamps")).toBeUndefined();
+    // Whatever would add to it changes nothing for them.
+    expect(rowsIn("City Cap")).toEqual([["The Reed Folk", "2, fixed"]]);
+  });
+
+  it("stands what comes after the chosen Era apart, and never puts Science among prices in Industry", async () => {
+    answer = { ...more(improvement("Bath House", [gives(8, "approval")]), improvement("Cheap Bench", [gives(1, "approval")], { era: 1, sources: [], costs: [{ ...shrine.costs[0], amount: 90 }] })) };
+    const router = await openAt(`${at}&faction=Faction_Reed`);
+    await act(async () => userEvent.selectOptions(screen.getByRole("combobox", { name: "Era" }), "By Era 1"));
+    expect(router.state.location.search).toContain("era=1");
+    const names = () => rowsIn("Gains").map(([name]) => name);
+    expect(names()).toEqual(["By Era 1 3", "Cheap Bench", "Reed SongTechnology", "ReedsTrait", "From Era 2 on 2", "Bath House", "Ground LensTechnology"]);
+    await click(table("Gains").getByRole("button", { name: /Industry/ }));
+    expect(names()).toEqual([
+      ...["By Era 1 1", "Cheap Bench", "By Era 1, other costs 2", "Reed SongTechnology", "ReedsTrait"],
+      ...["From Era 2 on 1", "Bath House", "From Era 2 on, other costs 1", "Ground LensTechnology"],
+    ]);
+    expect(rowIn("Gains", "Ground Lens")).toEqual(["Ground LensTechnology", "+20 Approval on Attic", "", "from 1,200 Science", "", "2", ""]);
+  });
+
+  it("gives a trait that is about a District the row and the price of the District", async () => {
+    const [first, ...rest] = answer.districts;
+    const line = { ...raises("+4 Approval on Lamps"), districts: [] };
+    answer = { ...answer, districts: [{ ...first, traits: [{ faction: lantern, lines: [line], general: [] }] }, ...rest] };
+    await openAt(`${at}&faction=Faction_Lantern`);
+    expect(rowIn("Gains", first.building.ref.name)?.slice(0, 3)).toEqual([expect.stringMatching(/Trait Lamps$/), expect.stringContaining("+4 Approval on Lamps"), expect.anything()]);
+    expect(rowIn("Gains", "Lamps")).toBeUndefined();
   });
 
   it("folds all that costs Approval, with how many there are", async () => {
     await openAt(at);
     expect(screen.getByRole("link", { name: "Toads" })).not.toBeVisible();
-    await click(screen.getByText("Peoples (2)"));
+    await click(screen.getByText("Populations (2)"));
     expect(screen.getByRole("link", { name: "Toads" })).toBeVisible();
-    expect(wordsOf(list("Peoples (2)"))).toBe("Peoples (2)−3 Approval on Poets: Moths, Toads");
-    expect(wordsOf(list("Statuses (2)"))).toBe("Statuses (2)−80 Approval: Locked OutNot one number: Rust");
-    const takes = list("Improvements, and what they give (1)");
+    expect(wordsOf(list("Populations (2)"))).toBe("Populations (2)−3 Approval on Poets: Moths, Toads");
+    expect(wordsOf(list("Statuses (2)"))).toBe("Statuses (2)−80 Approval: Locked OutNo fixed amount: Rust");
+    // The table says the worst one. Two of one name that do the same are one to a player.
+    expect(wordsOf(list("Statuses (1)"))).toBe("Statuses (1)+5 Approval: Long Nap");
+    expect(wordsOf(list("Events"))).toBe("Events+2 or +7 Approval for 5 turns");
+    expect(wordsOf(list("Populations (1)"))).toBe("Populations (1)+9 Approval: Moths (15 in the empire, 10 for the Owl Court)");
+    const takes = list("Improvements (1)");
     expect(wordsOf(takes)).toMatch(/Moth Shrine \(Era 2\): ./);
     expect(within(takes).getByRole("link", { hidden: true })).toHaveAttribute("href", "/cities?open=Improvement_Moth+Shrine");
   });
@@ -995,24 +1043,27 @@ describe("Approval, a page to read", () => {
   it("lists what raises it whatever another list was searched for, and opens a row in its place", async () => {
     answer = more(shrine, improvement("Bath House", [gives(3, "dust"), gives(8, "approval")]));
     const router = await openAt(`${at}&q=nothing+like+this&era=1`);
-    const raises = table("What raises Approval");
-    expect(rowsIn("What raises Approval").map(([name]) => name)).toEqual(["Bath House", "Lantern GuildTrait", "Owl CourtTrait", "Reed FolkTrait"]);
-    expect(rowIn("What raises Approval", "Bath House")?.[1]).toMatch(/^\+8 approval ?\+3 dust$/);
-    expect(raises.getByRole("link", { name: "Reed Folk" })).toHaveAttribute("href", expect.stringContaining("Faction_Reed"));
-    await click(raises.getByRole("button", { name: "Bath House" }));
+    const gains = table("Gains");
+    expect(rowsIn("Gains").map(([name]) => name)).toEqual([
+      ...["By Era 1 4", "Reed SongTechnologyOnly for the Reed Folk", "LampsTrait of the Lantern Guild", "LampsTrait of the Owl Court", "ReedsTrait of the Reed Folk"],
+      ...["From Era 2 on 2", "Bath House", "Ground LensTechnology"],
+    ]);
+    expect(rowIn("Gains", "Bath House")?.[1]).toMatch(/^\+8 approval ?\+3 dust$/);
+    expect(gains.getByRole("link", { name: "Reeds" })).toHaveAttribute("href", expect.stringContaining("Reeds"));
+    await click(gains.getByRole("button", { name: "Bath House" }));
     expect(router.state.location.search).toContain("open=Improvement_Bath+House");
     expect(details().getByRole("button", { name: "Copy the key" })).toBeInTheDocument();
   });
 
   it("leaves out what is not known, and never says a wrong number", async () => {
     const cityCap = { start: null, first: null, further: null, changes: [] };
-    const nothing = { start: null, steps: [], vocations: [], cityCap, losses: [], fromEvents: [], overthrow: null, fromFactions: [], noneByWater: [] };
-    others["/api/game/approval"] = nothing satisfies Approval;
+    const none = { steps: [], vocations: [], technologies: [], gains: [], losses: [], givenByEvents: [], takenByEvents: [], fromFactions: [], noneByWater: [], ofTheirTile: [] };
+    others["/api/game/approval"] = { ...none, start: null, cityCap, overthrow: null } satisfies Approval;
     await openAt(at);
-    expect(rowsIn("What lowers Approval")).toEqual([
-      ["Cities above your City CapOccupied Cities count too", "Not known", "Attach a Territory instead of founding a City"],
+    expect(rowsIn("Losses")).toEqual([
+      ["OverexpansionCities above your City CapOccupied Cities count too", "Not known", "Attach a Territory instead of founding a City"],
       ["Atticbeside Lamp Post", "−6", ""],
-      ["War Fatigue, and a lack of Dust", "Not known", ""],
+      ["War Fatigue, lack of Dust", "Not known", ""],
     ]);
     expect(rowsIn("City Cap")).toEqual([]);
     expect(screen.getByRole("region", { name: "City Cap" })).toHaveTextContent("Not known");
@@ -1022,7 +1073,7 @@ describe("Approval, a page to read", () => {
   it("says when its answer did not come, and tries again", async () => {
     others["/api/game/approval"] = 503;
     await openAt(at);
-    expect(title()).toBe("How Approval works");
+    expect(title()).toBe("Approval");
     others["/api/game/approval"] = all;
     await click(button("Try again"));
     expect(screen.getByText(/^Every City starts with 35 Approval/)).toBeInTheDocument();

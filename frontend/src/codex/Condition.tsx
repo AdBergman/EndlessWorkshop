@@ -40,7 +40,7 @@ export function Condition({ condition, map }: { condition: PathCondition; map: G
 function Price({ count, price }: NonNullable<PathCondition["monument"]>) {
   return (
     <small>
-      Price of all {count}:{" "}
+      Base price of all {count}:{" "}
       {price ? (
         <>
           {price.map(({ amount, currency }, index) => (
@@ -51,7 +51,7 @@ function Price({ count, price }: NonNullable<PathCondition["monument"]>) {
               </span>
             </span>
           ))}{" "}
-          at Normal speed, before anything makes it cheaper or dearer
+          at Normal speed
         </>
       ) : (
         <NotKnown />

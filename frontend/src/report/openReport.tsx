@@ -89,7 +89,7 @@ export function onAPhone() {
 
 /** Chooses an empire in the filters: "All empires". */
 export const whose = (name: string) =>
-  userEvent.click(within(screen.getByRole("group", { name: "Whose" })).getByRole("button", { name: (words) => words.replace(/ \d+$/, "") === name }));
+  userEvent.click(within(screen.getByRole("group", { name: "Empire" })).getByRole("button", { name: (words) => words.replace(/ \d+$/, "") === name }));
 
 /** Long enough for a preview, which would ask the server. */
 export const restOn = async (link: HTMLElement) => {

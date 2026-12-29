@@ -46,6 +46,7 @@ describe("the frame around every page", () => {
     ["/factions/Faction_Reed#traits", "Factions"],
     ["/codex?category=abilities", "Codex"],
     ["/codex", "Codex"],
+    ["/info", "Info"],
   ])("marks where the reader is: %s", (address, section) => {
     openAt(address);
     expect(mainNavigation().querySelector("[aria-current=page]")).toHaveTextContent(section);

@@ -36,7 +36,7 @@ export function Unlocks({ technology, units, without = [] }: UnlocksProps) {
       {areMany && (
         <div className={styles.fact}>
           <div>
-            <Link to={unitsOpenedBy(technology.ref)}>{forms.length} units</Link>
+            <Link to={unitsOpenedBy(technology.ref)}>{forms.length} units</Link>{" "}
             <span className={styles.kind}>to specialize into</span>
           </div>
         </div>

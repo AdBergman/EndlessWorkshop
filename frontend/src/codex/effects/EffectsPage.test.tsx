@@ -42,7 +42,7 @@ describe("Abilities and statuses", () => {
   it("begins with what stands on a Unit in a battle, with everything that it does and who brings it", async () => {
     await openAt("/codex?view=effects");
     await screen.findByRole("button", { name: "Dazzled" });
-    expect(screen.getByRole("status")).toHaveTextContent(`${effects.effects.length}`);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(`${effects.effects.length} abilities and statuses`);
     expect(head(/^Statuses in battle/)).toHaveAttribute("aria-expanded", "true");
     expect(row("Dazzled")).toHaveTextContent("Negative, at most for the Battle Round");
     expect(row("Dazzled")).toHaveTextContent("While dazzled:−2 Range");
@@ -76,7 +76,7 @@ describe("Abilities and statuses", () => {
     const address = await openAt("/codex?view=effects");
     await screen.findByRole("button", { name: "Dazzled" });
     await userEvent.click(screen.getByRole("button", { name: "Filters" }));
-    await userEvent.click(within(screen.getByRole("group", { name: "What an ability does" })).getByRole("button", { name: /^Teleport/ }));
+    await userEvent.click(within(screen.getByRole("group", { name: "Ability effect" })).getByRole("button", { name: /^Teleport/ }));
     expect(address()).toBe("/codex?view=effects&does=teleport");
     expect(names()).toEqual(["Hand Mirror"]);
 

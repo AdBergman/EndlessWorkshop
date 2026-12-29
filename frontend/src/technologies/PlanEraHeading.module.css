@@ -5,7 +5,7 @@
 }
 
 /* A wide window has a line that says it: PlanFrame. */
-@media (min-width: 1251px) {
+@media (min-width: 1401px) {
   .after {
     display: none;
   }

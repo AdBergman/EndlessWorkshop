@@ -19,7 +19,7 @@ export function SameName({ thing }: { thing: ThingAnswer }) {
   const others = sameName.filter((other) => !said.includes(other.ref.key) && !isTwin(other));
   if (others.length === 0) return null;
   return (
-    <Part title="The same name" count={others.length}>
+    <Part title="Same name" count={others.length}>
       <ul className={styles.others}>
         {others.map((other) => (
           <li key={other.ref.key}>
@@ -44,7 +44,7 @@ function WhatIsDifferent({ ref, says, saysNothingElse, onlyADraft, whoHas, broug
   return (
     <>
       {saysNothingElse ? <p className="muted">The game says the same about it.</p> : <SaysNothing onlyADraft={onlyADraft} />}
-      {whoHas && <Names title="Who has it" things={whoHas} />}
+      {whoHas && <Names title="Owners" things={whoHas} />}
       {broughtBy && <Names title={whatBringsIt(ref.kind)} things={broughtBy} />}
       {origin && <p>{nobodyIsKnown}</p>}
     </>

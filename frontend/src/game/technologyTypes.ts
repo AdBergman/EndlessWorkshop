@@ -81,6 +81,8 @@ export interface Gift {
   heroes?: { amount: number; fromLevel: number; toLevel: number };
   /** An amount of Dust, or the game's rule for it: "40 + 10 × Era". */
   dust?: string;
+  /** What that rule comes to in each Era, the first value for `from`. Without it only the rule is known. */
+  byEra?: { count: "era"; from: number; values: number[]; lastHolds?: true };
 }
 
 /**

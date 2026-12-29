@@ -64,6 +64,11 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
         this(text, under, really, false, false, Optional.empty(), Optional.empty());
     }
 
+    /** What somebody asks who is short of a yield. */
+    public boolean does(How how, Yield.Kind of) {
+        return change.filter(one -> one.how() == how && one.of().contains(of)).isPresent();
+    }
+
     /** Without the heading that it stands under. */
     public EffectLine onItsOwn() {
         return withUnder(false);

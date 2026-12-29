@@ -35,6 +35,12 @@ const press = (target: Element) => act(async () => userEvent.click(target));
 const header = () => within(screen.getByRole("banner"));
 const headerButton = () => header().getByRole("button", { name: /^My faction/ });
 const panel = () => within(screen.getByRole("region", { name: "My faction" }));
+/** Each choice closes the panel. */
+const choose = async (name: string) => {
+  if (headerButton().getAttribute("aria-expanded") === "false") await press(headerButton());
+  await press(panel().getByRole("button", { name }));
+  expect(headerButton()).toHaveAttribute("aria-expanded", "false");
+};
 const unitsLink = () => header().getByRole("link", { name: "Units" });
 
 describe("My game", () => {
@@ -42,9 +48,9 @@ describe("My game", () => {
     const router = await openAt("/units");
     expect(headerButton()).toHaveTextContent("My faction");
 
-    await press(headerButton());
-    await press(panel().getByRole("button", { name: "Lantern Guild" }));
-    await press(panel().getByRole("button", { name: "Era 1" }));
+    await choose("Lantern Guild");
+    expect(headerButton()).toHaveFocus();
+    await choose("Era 1");
     expect(router.state.location.search).toBe("?faction=Faction_Lantern&era=1");
     expect(headerButton()).toHaveAccessibleName("My faction: Lantern Guild, Era 1");
     expect(headerButton()).toHaveTextContent("Lantern GuildEra 1");
@@ -59,7 +65,8 @@ describe("My game", () => {
 
   it("can be chosen at once by whoever comes from a page without a script", async () => {
     await openAt("/units#my-game");
-    await press(panel().getByRole("button", { name: "Lantern Guild" }));
+    expect(headerButton()).toHaveAttribute("aria-expanded", "true");
+    await choose("Lantern Guild");
     expect(kept()).toEqual({ faction: lantern });
   });
 
@@ -70,12 +77,12 @@ describe("My game", () => {
       throw new DOMException("Full", "QuotaExceededError");
     });
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    await press(panel().getByRole("button", { name: "Era 1" }));
+    await choose("Era 1");
     expect(screen.getByRole("alert")).toHaveTextContent("Your browser could not save your last changes.");
     expect(headerButton()).toHaveTextContent("Era 1");
 
     full.mockRestore();
-    await press(panel().getByRole("button", { name: "Lantern Guild" }));
+    await choose("Lantern Guild");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(kept()).toEqual({ faction: lantern, era: 1 });
   });
@@ -95,10 +102,11 @@ describe("My game", () => {
     expect(link).toHaveAttribute("href", "/tech?faction=Faction_Lantern");
     await press(link);
     await screen.findByRole("heading", { name: /^\d+ technologies$/ });
-    await press(headerButton());
-    await press(panel().getByRole("button", { name: "Era 3" }));
+    await choose("Era 3");
     expect(router.state.location.search + router.state.location.hash).toBe("?faction=Faction_Lantern#era-3");
     expect(within(screen.getByRole("table")).getByRole("button", { name: "Rope", expanded: false })).toBeInTheDocument();
+    // The keyboard goes on there as well.
+    expect(document.activeElement).toHaveTextContent(/^Era 3/);
   });
 
   it("never changes an address that somebody opened", async () => {
@@ -112,7 +120,8 @@ describe("My game", () => {
     answers.mockImplementation((path) => Response.json({ "/api/game/info": info, "/api/game/units": units }[path] ?? technologies));
     const router = await openAt("/tech");
     await press(screen.getByRole("button", { name: "Choose a faction to plan" }));
-    await press(panel().getByRole("button", { name: "Lantern Guild" }));
+    expect(headerButton()).toHaveAttribute("aria-expanded", "true");
+    await choose("Lantern Guild");
     expect(router.state.location.search).toBe("?faction=Faction_Lantern");
     expect(screen.queryByRole("button", { name: "Choose a faction to plan" })).not.toBeInTheDocument();
   });
@@ -141,28 +150,28 @@ describe("My game", () => {
   it("clears only the filters that are still its own", async () => {
     keepGame({ faction: lantern, era: 2 });
     const router = await openAt("/units?faction=Faction_Reed&era=2&class=Class_Torch");
-    await press(headerButton());
-    await press(panel().getByRole("button", { name: "Clear" }));
+    await choose("Clear");
     expect(kept()).toEqual({});
-    expect(panel().getByRole("button", { name: "Clear" })).toHaveFocus();
+    expect(headerButton()).toHaveFocus();
     expect(router.state.location.search).toBe("?faction=Faction_Reed&class=Class_Torch");
   });
 
   it("shows the page of any faction with one press, of all, and of the minor ones, which nobody plays", async () => {
     keepGame({ faction: lantern });
     const router = await openAt("/units?class=Class_Torch");
-    const choose = async (name: string) => {
-      await press(panel().getByRole("button", { name }));
+    const pageAfter = async (name: string) => {
+      await choose(name);
       return router.state.location.search;
     };
+    expect(await pageAfter("Minor factions")).toBe("?class=Class_Torch&faction=minor");
     await press(headerButton());
-    expect(await choose("Minor factions")).toBe("?class=Class_Torch&faction=minor");
     expect(panel().getByRole("button", { name: "Minor factions" })).toHaveAttribute("aria-pressed", "true");
     expect(kept()).toEqual({ faction: lantern });
     // Chosen before, and the page follows all the same.
-    expect(await choose("Lantern Guild")).toBe("?class=Class_Torch&faction=Faction_Lantern");
-    expect(await choose("All")).toBe("?class=Class_Torch");
+    expect(await pageAfter("Lantern Guild")).toBe("?class=Class_Torch&faction=Faction_Lantern");
+    expect(await pageAfter("All")).toBe("?class=Class_Torch");
     expect(kept()).toEqual({});
+    await press(headerButton());
     expect(panel().getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -190,6 +199,9 @@ describe("My game", () => {
     await act(async () => userEvent.tab());
     expect(panel().getByRole("button", { name: "Lantern Guild" })).toHaveFocus();
     await act(async () => userEvent.keyboard(" "));
+    expect(headerButton()).toHaveTextContent("Lantern Guild");
+    expect(headerButton()).toHaveFocus();
+    await act(async () => userEvent.keyboard("{Enter}"));
     expect(panel().getByRole("button", { name: "Lantern Guild" })).toHaveAttribute("aria-pressed", "true");
     // One Escape closes the panel, and not the details as well.
     await act(async () => userEvent.keyboard("{Escape}"));
@@ -198,11 +210,19 @@ describe("My game", () => {
     expect(screen.getByRole("region", { name: "Unit details" })).toBeInTheDocument();
   });
 
-  it("closes with a press outside", async () => {
+  it("closes with a press outside, which does not open the row under it", async () => {
     await openAt("/units");
     await press(headerButton());
-    await press(screen.getByRole("heading", { level: 1 }));
+    const row = () => screen.getByRole("button", { name: "Spark" });
+    await press(row());
     expect(headerButton()).toHaveAttribute("aria-expanded", "false");
+    expect(row()).toHaveAttribute("aria-expanded", "false");
+    await press(row());
+    expect(row()).toHaveAttribute("aria-expanded", "true");
+    // The other buttons of the bar work at once.
+    await press(headerButton());
+    await press(header().getByRole("button", { name: "Menu" }));
+    expect(header().getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "true");
   });
 
   it("forgets a faction that is gone from the game, and takes over a new name", async () => {
@@ -228,7 +248,7 @@ describe("My game", () => {
     await press(headerButton());
     // No event: a browser does not send it to a page that it has put to sleep.
     keepGame({ faction: lantern });
-    await press(panel().getByRole("button", { name: "Era 2" }));
+    await choose("Era 2");
     expect(kept()).toEqual({ faction: lantern, era: 2 });
     expect(headerButton()).toHaveTextContent("Lantern GuildEra 2");
   });

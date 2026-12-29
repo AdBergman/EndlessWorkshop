@@ -168,9 +168,9 @@ function page(content: ReactNode, seoKey?: AppRouteSeoKey, { writesItsHead = fal
 
 function NoSuchPage() {
   return (
-    <InsteadOfPage title="There is no page here">
+    <InsteadOfPage title="Page not found">
       <NotHere />
-      <p>The address may have a slip in it.</p>
+      <p>Check the address, or search.</p>
       <Link to={contentsAddress()} className="main-action">
         Open the Codex
       </Link>

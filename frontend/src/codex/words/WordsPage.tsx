@@ -13,6 +13,7 @@ import { Names } from "@/game/Names";
 import { Waiting } from "@/game/Waiting";
 import { WithoutRow } from "@/game/WithoutRow";
 import { textInWords } from "@/game/words";
+import { countOf } from "@/parts/countOf";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { headingId, showGroup } from "@/parts/groupPlace";
 import { Opened } from "@/parts/Opened";
@@ -71,10 +72,10 @@ export default function WordsPage() {
       {answer && <PageIsThere />}
       <PlaceName value={placeName}>
         <CodexFrame
-          title="Words"
+          title={answer ? countOf(found?.length ?? words.length, words.length, "words") : "Words"}
+          widest={`${words.length} of ${words.length} words`}
           nav={{ here: "Words", children: !found && allLetters }}
-          box={<SearchBox label="Words, and what they mean" value={typed} onChange={(q) => filterBy({ q }, "")} />}
-          count={answer && (found ? `${found.length} of ${words.length}` : `${words.length}`)}
+          box={<SearchBox label="Search by word or meaning" value={typed} onChange={(q) => filterBy({ q }, "")} />}
           whole={<TakeAlong name="words" table="Words" rows={() => taken(words)} />}
         >
           <div ref={place} className={styles.words}>
@@ -139,7 +140,7 @@ const columns = (onOpen: (key: string) => void, linkTo: ReturnType<typeof useEnt
   },
   {
     id: "says",
-    title: "What it means",
+    title: "Meaning",
     place: "text",
     wraps: 300,
     cell: ({ says, see }) => (
@@ -156,7 +157,7 @@ const columns = (onOpen: (key: string) => void, linkTo: ReturnType<typeof useEnt
 ];
 
 /** Every word with the whole text about it, and not only the sentence that stands in the table. */
-const taken = (words: WordsAnswer["words"]) => [["Key", "Word", "What it means"], ...words.map(({ ref, text }) => [ref.key, ref.name, text && textInWords(text)])];
+const taken = (words: WordsAnswer["words"]) => [["Key", "Word", "Meaning"], ...words.map(({ ref, text }) => [ref.key, ref.name, text && textInWords(text)])];
 
 /** In a small window the letter that stays in view leads to all others. */
 function LetterToAll({ letter, children }: { letter: string; children: ReactNode }) {

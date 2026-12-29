@@ -207,7 +207,7 @@ describe("a shared plan", () => {
     expect(screen.getByRole("button", { name: "My plans" })).toHaveFocus();
     expect(plans().map(({ name }) => name)).toEqual(["Bright", "Mine"]);
     expect(plans()[1]).toEqual(mine);
-    await click("Undo");
+    await act(async () => userEvent.keyboard("{Control>}z{/Control}"));
     expect(plans()).toEqual([mine]);
 
     await act(async () => router.navigate("/tech?share=old"));
@@ -225,7 +225,7 @@ describe("a shared plan", () => {
 
   it("begins in the middle of a game when its link says so, and is kept like that", async () => {
     const router = await openAt("/tech?share=old&known=2");
-    expect(screen.getByText("With 2 technologies known")).toBeInTheDocument();
+    expect(screen.getByText("Already researched: 2")).toBeInTheDocument();
     expect(rows()[0]).toMatch(/^Era 2 1 technology for 44 Science/);
     await click("Keep it");
     expect(router.state.location.search).toBe(`?view=plan&faction=${lantern.key}`);
@@ -234,7 +234,7 @@ describe("a shared plan", () => {
     expect(await lastCopied()).toMatch(/share=5a1f0c1e-0000-4000-8000-000000000001&known=2$/);
 
     await act(async () => router.navigate("/tech?share=old"));
-    expect(screen.queryByText(/known$/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Already researched/)).not.toBeInTheDocument();
     await click("Keep it");
     // The same order from the beginning is another plan.
     expect(plans().map(({ name }) => name)).toEqual(["Bright 2", "Bright", "Mine"]);
@@ -255,10 +255,10 @@ describe("a shared plan", () => {
   it("can be the order of a game", async () => {
     await openAt(`/tech?faction=${lantern.key}&order=Tech_Rope+Tech_Lens+Tech_Rope`);
     expect(screen.getByRole("heading", { name: "From your game, as the Lantern Guild" })).toBeInTheDocument();
-    expect(screen.getByText("It holds this more than once: Rope. Here it stands once.")).toBeInTheDocument();
+    expect(screen.getByText("More than once in this plan, counted once: Rope.")).toBeInTheDocument();
     // The game is over: nothing in it is missing, and what came early did come.
     expect(screen.getByText("Ground Lens came before Era 2.")).toBeInTheDocument();
-    expect(screen.queryByText(/still missing before/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/needed for/)).not.toBeInTheDocument();
     await click("Keep it");
     expect(plans()[0].name).toBe("Lantern Guild game");
   });

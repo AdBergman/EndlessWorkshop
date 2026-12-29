@@ -280,6 +280,27 @@
     font-size: var(--part-size);
   }
 
+  /* Under the numbers: whose veterancy and forms these are. */
+  .content .side > strong {
+    color: var(--head);
+    font: 700 var(--name-size)/1.25 var(--serif);
+  }
+
+  .side > strong + .level {
+    margin-top: 4px;
+  }
+
+  .duel > .notes {
+    grid-column: 1 / -1;
+    padding-top: 0;
+  }
+
+  .several tfoot td {
+    padding: 12px 16px 0 0;
+    font-size: var(--text-size);
+    vertical-align: top;
+  }
+
   .columns,
   .pair .columns {
     grid-template-columns: minmax(0, 1fr);
@@ -288,7 +309,7 @@
   }
 
   /* What a number is stays in view while the units are scrolled. */
-  .several :is(tbody th, thead td) {
+  .several :is(tbody th, thead td, tfoot td:first-child) {
     position: sticky;
     left: 0;
     background: var(--ground);

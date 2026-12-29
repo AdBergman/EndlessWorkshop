@@ -373,9 +373,9 @@
   display: block;
 }
 
-/* What a link or the keyboard brings into view is not under the head, and not under a line at the lower edge. */
+/* What a link or the keyboard brings into view is not under the head. */
 .blocks tbody :is(tr, th, input, button) {
-  scroll-margin-block: calc(var(--above, 0px) + var(--head-height) + var(--group) + 20px) 75px;
+  scroll-margin-block: calc(var(--above, 0px) + var(--head-height) + var(--group) + 20px) 20px;
 }
 
 .blocks thead tr {

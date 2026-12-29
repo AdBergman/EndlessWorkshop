@@ -276,7 +276,7 @@ class SearchTest {
         add(Kind.TECHNOLOGY, "Dry Feet", "The marsh has patience.");
         add(Kind.TECHNOLOGY, "Dry Hands", "Nobody knows why.");
         var bridge = new Unlock(Unlock.Opens.BUILD, Optional.of(new Ref(Kind.IMPROVEMENT, "Bridge", "Plank Bridge")), Optional.empty(), Optional.empty());
-        technologies.add(technology(0).unlocks(List.of(bridge)).gives(List.of(Gift.ofDust("40"))).effects(List.of(line("+2 Copper", false))).build());
+        technologies.add(technology(0).unlocks(List.of(bridge)).gives(List.of(Gift.ofDust("40", Optional.empty()))).effects(List.of(line("+2 Copper", false))).build());
         technologies.add(technology(1).build());
 
         assertThat(found("dry")).containsExactly("Dry Feet: Unlocks Plank Bridge; Gives 40 Dust; +2 Copper", "Dry Hands: Nobody knows why.");

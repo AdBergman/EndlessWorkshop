@@ -99,6 +99,18 @@ class GameFileTest {
         assertThat(game.technologies().priceLists()).hasSize(2);
     }
 
+    /** "7 + 3 × Era" is nothing to reckon with in a game. */
+    @Test
+    void aGiftOfCopperIsSaidForEachEra() {
+        change("INSERT INTO derived_links (path, field, place, to_path) VALUES ('TechnologyDefinition/Tech_Owl.json', 'gives',"
+                + " '$[0].effects[0].amount.formula', 'RpnDefinition/Rule_Owl.json')");
+        change("INSERT INTO derived_fields (path, field, value) VALUES ('RpnDefinition/Rule_Owl.json', 'ruleForm',"
+                + " '{\"inputs\": [], \"steps\": {\"count\": \"EraLevel\", \"from\": 1, \"values\": [10, 1300], \"lastHolds\": false}}')");
+
+        assertThat(GameFile.read(file).technologies().technologies().stream().flatMap(technology -> technology.gives().stream())
+                .flatMap(gift -> gift.amountOfDust().stream())).containsExactly("Era 1 to 2: 10 / 1,300");
+    }
+
     @Test
     void withoutTheTechnologiesFromTheStartTheFirstPriceIsShownAndReported() {
         change("UPDATE derived_fields SET value = json_remove(value, '$.from[2]') WHERE key = 'Tech_Rope' AND field = 'sources'");
