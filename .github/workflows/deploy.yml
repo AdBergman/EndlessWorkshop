@@ -2,6 +2,7 @@ name: Build & Deploy EWShop
 
 # Pushing never deploys. The new site on main is released only on the owner's word, with the day on which it was given:
 #   gh workflow run deploy.yml --ref main -f go=2026-12-31
+# The day proves nothing, for whoever may start a run can type it. It stops a run by mistake, and one that is started again later.
 # Until then the live site is the branch live. Urgent fixes go there and are released with its own copy of this file:
 #   gh workflow run deploy.yml --ref live
 on:
@@ -95,7 +96,7 @@ jobs:
     needs: test-gate
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: production # the owner approves it on GitHub, and it holds the settings of the server
+    environment: production # GitHub lets only main in. It holds the address, the login name and the key of the server
     env:
       IMAGE: calmbreakfast/ew-shop:${{ github.sha }} # never :latest, that stays the last image from the branch live
 

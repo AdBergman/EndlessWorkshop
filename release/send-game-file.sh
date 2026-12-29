@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # Gives the site a new file of game data: release/send-game-file.sh <game-data.sqlite>
-# It is opened here first, with the code of this checkout, so check out the commit that is live. Then it is sent, compared and used.
+# It is opened here first, with the code of this checkout. So check out the commit that will read it: the one that is live, or before the first
+# release the one to be released. Then it is sent, compared and used.
 set -euo pipefail
 file=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 cd "$(dirname "$0")/.."
 server=${SERVER:-ew-shop}
 port=${PORT_HERE:-8098}
 
-[ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "This checkout has changes. Check out the commit that is live."; exit 1; }
+[ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "This checkout has changes. Check out the commit that will read the file."; exit 1; }
 echo "Building the site at $(git log -1 --format='%h %s')"
+rm -f app/target/app-*.jar # one of another version would be started in its place
 ./mvnw -B -q -pl app -am package -Dmaven.test.skip=true
 
 folder=$(mktemp -d)

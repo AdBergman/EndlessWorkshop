@@ -64,7 +64,8 @@ The folder for the data must be readable for user 10001, with every folder above
 **Then:** the file `ewshop-release/settings` in the home folder, as described at the top of `release/server.sh`, and `release/send-game-file.sh <file>`.
 The old site does not notice.
 
-**On GitHub:** the environment `production` and the secrets listed in [dependency-and-ci-maintenance.md](../dependency-and-ci-maintenance.md).
+**On GitHub:** the environment `production` and the secrets listed in [dependency-and-ci-maintenance.md](../dependency-and-ci-maintenance.md). They have
+been there since 2026-12-29.
 
 **On the day, right before the first `switch`: the branch `live` refuses to release.** A release from there would put the old site in the
 place of the new one. The workflow looks for the sentence below in the file of `live` and does not start without it. This is the first step of the
@@ -77,12 +78,11 @@ first job:
           exit 1
 ```
 
-**Right after that commit, the owner moves the secret `LIGHTSAIL_SSH_KEY`** from the repository into the environment `production`. Until then a workflow
-in any pushed branch can read it. GitHub does not show the value again, so have the key at hand first.
+**The commit does not reach the runs from before it.** GitHub offers "Re-run" for 30 days, with the workflow of that time: the release of 2026-12-27 can
+be started again until 2027-01-26, and it would put the old site back and delete the new container. Nobody presses it. If it has happened, see "There are
+two old sites" below.
 
-A run of `main` that waits for the approval holds up a run of `live`, because only one release works at a time. Cancel one that is not needed.
-
-After `back`, take that commit away again: then `live` is the site that visitors see. To release from there, the key has to be in the repository again.
+After `back`, take the commit on `live` away again: then `live` is the site that visitors see, and urgent fixes come from there.
 
 ## What the script checks
 
@@ -106,7 +106,8 @@ Then it only reports: the game version, how much of the game data could not be r
 opens the technologies and says that saved plans are gone; five old addresses from a search engine; the sitemap at the public address, because
 the script does not see the proxy.
 
-**After 10, 30 and 60 minutes:** the site has not started again, and its memory is below 600 MB.
+**After 10, 30 and 60 minutes:** the site has not started again, and its memory is below 600 MB. On the server:
+`docker inspect -f '{{.RestartCount}}' ewshop-app; docker stats --no-stream ewshop-app`.
 
 ## When something is wrong
 
