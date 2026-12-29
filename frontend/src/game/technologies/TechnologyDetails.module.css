@@ -59,10 +59,6 @@
   cursor: pointer;
 }
 
-.folded summary:hover {
-  color: var(--orange-soft);
-}
-
 .folded ul {
   display: grid;
   gap: 14px;

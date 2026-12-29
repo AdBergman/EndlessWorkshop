@@ -224,8 +224,8 @@ describe("the heroes", () => {
     expect(screen.getByRole("link", { name: "Heroes (0)" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Skills (1)" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Equipment (0)" })).toBeInTheDocument();
-    expect(screen.getByText('No hero matches "wakes".')).toBeInTheDocument();
-    await click(screen.getByRole("link", { name: "1 skill does." }));
+    expect(screen.getByText("Nothing found for “wakes”.")).toBeInTheDocument();
+    await click(screen.getByRole("link", { name: "1 skill matches" }));
     expect(router.state.location.search).toBe("?view=skills&faction=Faction_Lantern&q=wakes");
     expect(screen.getByRole("rowheader", { name: "Wide Swing" })).toBeInTheDocument();
   });

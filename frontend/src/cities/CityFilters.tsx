@@ -92,6 +92,7 @@ export function CityFilters({ one, many, tabs, factions, filters, has, example, 
       tabs={tabsOf(tabs)}
       inLine={inLine}
       filters={all.filter(({ name }) => knows(name as "helps"))}
+      isWaiting={!result}
       others={[
         { name: "q", words: q && `“${q}”` },
         // It hides nothing here, but what is counted is only for them.

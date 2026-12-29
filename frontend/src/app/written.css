@@ -133,6 +133,7 @@
 
 :where(.written) .button:hover {
   border-color: var(--button-line-strong);
+  background-image: var(--pointed);
   color: var(--head);
 }
 
@@ -144,7 +145,7 @@
 }
 
 :where(.written) .button:first-child:hover {
-  background: var(--orange-soft);
+  background-color: var(--orange-soft);
   color: var(--on-orange);
 }
 
@@ -205,10 +206,6 @@
   cursor: pointer;
 }
 
-:where(.written) summary:hover {
-  color: var(--orange-soft);
-}
-
 :where(.written) details[open] summary::after {
   content: ":";
 }
@@ -245,6 +242,7 @@
 
 :where(.written) .letters a:hover {
   border-color: var(--button-line-strong);
+  background-image: var(--pointed);
   color: var(--head);
 }
 

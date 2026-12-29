@@ -37,7 +37,7 @@
 
 .side li a:hover,
 .line li a:hover {
-  color: var(--orange);
+  color: var(--orange-soft);
 }
 
 .side a[aria-current="page"],
@@ -77,7 +77,7 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 41px;
+  min-height: var(--finger);
   text-align: left;
 }
 

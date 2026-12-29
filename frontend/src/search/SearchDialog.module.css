@@ -23,23 +23,21 @@
   position: absolute;
   top: 16px;
   right: 16px;
-  width: 41px;
-  min-height: 41px;
+  width: var(--finger);
+  min-height: var(--finger);
   padding: 0;
 }
 
 /* The close button stands beside it. */
 .box {
   width: calc(100% - 51px);
-  min-height: 41px;
+  min-height: var(--finger);
   margin-bottom: 8px;
   font-size: var(--name-size);
 }
 
 .status {
   padding-left: 12px;
-  color: var(--muted);
-  font-size: var(--note-size);
   overflow-wrap: anywhere;
 }
 
@@ -79,12 +77,12 @@
 }
 
 .row:hover {
-  background: var(--well);
+  background-image: var(--pointed);
   color: inherit;
 }
 
 .row[aria-selected="true"] {
-  background: var(--here);
+  background-color: var(--here);
 }
 
 .row[aria-selected="true"] :is(strong, i) {

@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { NothingFound } from "@/game/NothingFound";
 import type { QuestSearchAnswer, QuestSpot } from "@/game/questSearchTypes";
 import type { QuestRow } from "@/game/questTypes";
 import { Notes } from "@/parts/HowItWorks";
@@ -19,10 +20,11 @@ interface HitsProps {
   /** The tab that is open. What it is about stands first. */
   isEvents: boolean;
   showAll: () => void;
+  onClear: () => void;
 }
 
 /** What has the words of a search, each with everything that its row says elsewhere: the hit is the answer. */
-export function Hits({ answer: { q, quests, events }, isEvents, showAll }: HitsProps) {
+export function Hits({ answer: { q, quests, events }, isEvents, showAll, onClear }: HitsProps) {
   const place = useRef<HTMLDivElement>(null);
   useMarks(place, q);
   const ofQuests = (
@@ -37,7 +39,11 @@ export function Hits({ answer: { q, quests, events }, isEvents, showAll }: HitsP
   );
   return (
     <div ref={place}>
-      {quests.found + events.found === 0 && <p className={styles.nothing}>No quest or event has these words.</p>}
+      {quests.found + events.found === 0 && (
+        <div className={styles.nothing}>
+          <NothingFound question={q} onClear={onClear} />
+        </div>
+      )}
       {isEvents ? [ofEvents, ofQuests] : [ofQuests, ofEvents]}
     </div>
   );

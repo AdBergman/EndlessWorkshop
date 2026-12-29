@@ -154,12 +154,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-.filters li button:hover:not(:disabled) {
-  background: var(--raised);
+.filters li button:hover:where(:not(:disabled)) {
+  background-image: var(--pointed);
 }
 
 .filters li button[aria-pressed="true"] {
-  background: var(--here);
+  background-color: var(--here);
   font-weight: 600;
 }
 
@@ -207,11 +207,7 @@ dialog.over {
 
 .over button,
 .over li button {
-  min-height: 42px;
-}
-
-.over li button:hover:not(:disabled) {
-  background: var(--well);
+  min-height: var(--finger);
 }
 
 .head {
@@ -235,5 +231,13 @@ dialog.over {
 @media (max-width: 1000px) {
   .whole {
     margin-left: 0;
+  }
+}
+
+/* As high as a finger, in the line as it is. */
+@media (max-width: 850px) {
+  .on button {
+    margin-block: -9px;
+    padding-block: 9px;
   }
 }

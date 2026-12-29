@@ -122,9 +122,4 @@
   .head > div {
     flex-basis: calc(100% - 62px);
   }
-
-  /* Under the name, as high as a finger. */
-  .head > button {
-    min-height: 41px;
-  }
 }

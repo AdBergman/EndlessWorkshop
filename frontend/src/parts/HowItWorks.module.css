@@ -15,8 +15,7 @@
   font-size: var(--text-size);
 }
 
-.how:hover,
-.parts summary:hover {
+.how:hover {
   color: var(--orange-soft);
 }
 
@@ -177,7 +176,7 @@ button.how[aria-expanded] {
 
   /* High enough for a finger, also over the air around the line. */
   .how {
-    min-height: 40px;
+    min-height: var(--finger);
     margin-block: -6px;
   }
 

@@ -36,7 +36,7 @@
 }
 
 .letters a:hover {
-  background: var(--raised);
+  background-image: var(--pointed);
 }
 
 /* The whole line of a letter can be pressed. */
@@ -95,6 +95,6 @@
 @media (max-width: 1000px) {
   .letters a {
     min-width: 40px;
-    height: 42px;
+    height: var(--finger);
   }
 }

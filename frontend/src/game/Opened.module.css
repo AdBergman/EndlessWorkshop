@@ -52,7 +52,23 @@
   position: absolute;
   z-index: 1;
   top: 4px;
-  right: 4px;
+  right: 0;
+  min-width: 33px;
+}
+
+/* As large as a finger. It can lie on a picture there. */
+@media (max-width: 850px) {
+  .opened > button.close {
+    top: 0;
+    min-width: var(--finger);
+    min-height: var(--finger);
+    background-color: color-mix(in srgb, var(--raised) 75%, transparent);
+  }
+}
+
+.foot {
+  grid-column: 1 / -1;
+  justify-self: start;
 }
 
 .section {

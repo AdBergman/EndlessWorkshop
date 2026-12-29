@@ -4,6 +4,7 @@ import { buildingIcon } from "@/game/buildingIcons";
 import { Emblem } from "@/game/Emblem";
 import { nameOfPlace, type Found } from "@/game/search/found";
 import type { SearchAnswer } from "@/game/types";
+import { NothingFound } from "@/game/NothingFound";
 import { Waiting } from "@/game/Waiting";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { Key } from "@/parts/Key";
@@ -24,10 +25,11 @@ interface HitsProps {
   /** Somebody has pressed Enter after these words. */
   opensFirst: boolean;
   onAll: () => void;
+  onClear: () => void;
 }
 
 /** What a search finds, the best first. Every row leads to where the thing stands on the site. */
-export function Hits({ hits: { answer, found, path, hasFailed, isOld }, question, list, opensFirst, onAll }: HitsProps) {
+export function Hits({ hits: { answer, found, path, hasFailed, isOld }, question, list, opensFirst, onAll, onClear }: HitsProps) {
   const table = useRef<HTMLDivElement>(null);
   const from = useWhereFrom();
   const showAll = useShowAll(table, found?.rows.length ?? 0, onAll);
@@ -65,16 +67,11 @@ export function Hits({ hits: { answer, found, path, hasFailed, isOld }, question
   ];
   return (
     <div ref={table} aria-busy={isOld} className={styles.hits}>
-      <DataTable label="Found" columns={columns} rows={found.rows} rowKey={({ key }) => key} hasKeys empty={nothingFound(question, list)} />
+      <DataTable label="Found" columns={columns} rows={found.rows} rowKey={({ key }) => key} hasKeys empty={<NothingFound question={question} list={list} onClear={onClear} />} />
       {answer.all > answer.hits.length && <Rest answer={answer} pages={found.all - answer.all} onAll={showAll} />}
     </div>
   );
 }
-
-const nothingFound = (q: string, list?: string) =>
-  list
-    ? `Nothing found for “${q}” in ${list}.`
-    : `Nothing found for “${q}”. Try a shorter word.`;
 
 const WhatItIs = ({ found: { kind, faction, place, points } }: { found: Found }) => (
   <>

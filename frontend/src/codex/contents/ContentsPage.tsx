@@ -70,7 +70,11 @@ export default function ContentsPage() {
             title={question && hits.found ? `${hits.found.all} ${hits.found.all === 1 ? "result" : "results"}` : frame.title}
             whole={question && <TakeAlong name="found-in-the-codex" table="Found" />}
           >
-            {question ? <Hits hits={hits} question={question} list={here} opensFirst={opensFirst} onAll={() => adjust({ all: "1" })} /> : <Front />}
+            {question ? (
+              <Hits hits={hits} question={question} list={here} opensFirst={opensFirst} onAll={() => adjust({ all: "1" })} onClear={() => type("")} />
+            ) : (
+              <Front />
+            )}
           </CodexFrame>
         )}
       </PlaceName>

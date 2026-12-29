@@ -82,5 +82,5 @@ td.values.values {
 
 .one select {
   width: 100%;
-  min-height: 41px;
+  min-height: var(--finger);
 }

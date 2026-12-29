@@ -54,13 +54,13 @@
 }
 
 .box tbody tr.picked {
-  background: var(--raised);
+  background-color: var(--raised);
 }
 
 /* Not for a finger: a row that answers to it would take the taps at the edge of the box in the next row. */
 @media (hover: hover) {
-  .box tbody tr:has([data-opens]):hover {
-    background: var(--raised);
+  .box tbody tr:not(.details):has([data-opens]):hover {
+    background-image: var(--pointed);
   }
 
   .box tbody tr:not(.open):hover [data-opens] {
@@ -68,8 +68,18 @@
   }
 }
 
+/* What is pressed in it can be something else: pressName. */
+.box tbody tr:not(.details):has([data-opens]):active:not(:has(:is(a, input, label, summary, button:not([data-opens])):active)) {
+  background-image: var(--pressed);
+}
+
+/* The row says it. */
+.box tbody tr [data-opens]:active {
+  background-image: none;
+}
+
 .box tbody :is(tr.open, tr.details) {
-  background: var(--raised);
+  background-color: var(--raised);
 }
 
 .box thead {
@@ -85,24 +95,64 @@
   font-size: inherit;
 }
 
+/* A head that sorts, beside those that do not. The sign stands in the air at the end of its column, which gets no wider by it. */
+.box thead button {
+  position: relative;
+}
+
+.box thead button::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 5px);
+  left: calc(100% + max(0px, var(--air) - 6px));
+  display: var(--sort-sign, block);
+  width: min(6px, var(--air));
+  height: 10px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 40%, 0 40%, 0 60%, 100% 60%, 50% 100%, 0 60%, 0 40%);
+  opacity: 0.6;
+}
+
+.box thead button:hover::after {
+  opacity: 1;
+}
+
 .box thead [aria-sort] button {
   color: var(--orange);
 }
 
 /* Which way it is sorted, beside the word. */
 .box thead [aria-sort] button::after {
-  content: "";
+  position: static;
   display: inline-block;
+  width: auto;
+  height: auto;
   margin-left: 5px;
   border: 4.5px solid transparent;
   border-top-color: currentColor;
   border-bottom-width: 0;
+  background: none;
+  clip-path: none;
+  opacity: 1;
   vertical-align: 0.16em;
 }
 
 .box thead [aria-sort="ascending"] button::after {
   border-top-width: 0;
   border-bottom: 5px solid currentColor;
+}
+
+/* What stands beside the title in one head, "By Era": it leads back to the groups, and is not the one that is sorted. */
+.box thead button:not(:last-child) {
+  margin-right: 8px;
+}
+
+.box thead button:global(.link) {
+  color: inherit;
+}
+
+.box thead button:global(.link)::after {
+  display: none;
 }
 
 .box thead b {
@@ -167,8 +217,9 @@
   background: var(--raised);
 }
 
+/* What is said there stands where the first row would. */
 .empty {
-  padding: 32px 10px;
+  padding: 10px;
 }
 
 /* That it is loading, or has failed. */
@@ -295,7 +346,8 @@
   position: sticky;
   left: 0;
   z-index: 1;
-  background: var(--ground);
+  background-color: var(--ground);
+  background-image: inherit;
 }
 
 @container (max-width: 1080px) {
@@ -320,6 +372,11 @@
 @container (max-width: 860px) {
   .table :is(th, td) {
     --air: 4px;
+  }
+
+  /* No room for it. */
+  .table thead {
+    --sort-sign: none;
   }
 }
 
@@ -437,8 +494,13 @@
   flex-basis: 100%;
 }
 
+.blocks tr > *,
+.blocks .empty {
+  padding-inline: 0;
+}
+
 .blocks tr > * {
-  padding: 0;
+  padding-block: 0;
 }
 
 .blocks tbody tr.group {
@@ -539,6 +601,19 @@
 
 .blocks thead th:has(button) {
   padding-block: 0;
+}
+
+/* Between two names under each other a finger would open the row. Their areas meet, and no line gets higher. */
+.blocks tbody tr:not(.details) :is(a, :global(.link)):not([data-opens]) {
+  margin-block: -4px;
+  padding-block: 4px;
+}
+
+/* What stands over the end of its cell would be cut off. */
+.blocks thead .top button::after {
+  position: static;
+  display: inline-block;
+  margin-left: 4px;
 }
 
 /* A row with values that are not known says all of its values in one line of words. */

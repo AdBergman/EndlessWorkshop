@@ -16,10 +16,10 @@
 }
 
 .eras a:hover {
-  background: var(--well);
+  background-image: var(--pointed);
 }
 
 .choice select {
-  min-height: 41px;
+  min-height: var(--finger);
   padding-inline: 8px 2px;
 }

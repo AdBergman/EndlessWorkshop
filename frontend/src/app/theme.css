@@ -40,6 +40,11 @@
   --button: rgb(255 255 255 / 0.045);
   --button-line: rgb(255 255 255 / 0.1);
   --button-line-strong: rgb(255 255 255 / 0.24);
+  /* A field is only its edge, so that is seen better: 3 to 1 against the ground. */
+  --field-line: #655d55;
+  /* Laid over what is under the pointer, and over what is pressed. */
+  --pointed: linear-gradient(rgb(255 255 255 / 0.08) 0 0);
+  --pressed: linear-gradient(rgb(255 255 255 / 0.18) 0 0);
   --here: rgb(255 127 50 / 0.12);
   --here-line: rgb(255 127 50 / 0.42);
   --serif: Georgia, "Times New Roman", serif;
@@ -60,8 +65,17 @@
   --side-room: 152px;
   /* Over that line, and over what stands beside it. */
   --line-top: 14px;
+  /* As high as a button is at least where a finger presses it: in the window of a tablet, and more on a phone. */
+  --finger: 41px;
   /* The bar scrolls away with the page, so nothing has to keep clear of it. */
   --header-height: 53px;
+}
+
+/* A phone believes that the finger is still there after a press. */
+@media (hover: none) {
+  :root {
+    --pointed: none;
+  }
 }
 
 * {
@@ -143,12 +157,6 @@ main.page {
   text-decoration-color: color-mix(in srgb, var(--orange) 65%, transparent);
 }
 
-:where(.page) a:hover,
-.page .link:hover {
-  color: var(--orange-soft);
-  text-decoration-color: currentColor;
-}
-
 /* In a table and in what a row opens it is one of many too. */
 .page :is(table, [data-details]) .link {
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
@@ -161,8 +169,9 @@ main.page {
   background: none;
 }
 
-/* What stands in a line of names says itself that it leads somewhere, and so does a whole row or card. */
-:where(.page nav) a,
+/* What stands in a line of names says itself that it leads somewhere, and so does a whole row or card. Not the ways down the page, which stand
+   in the title line beside words and numbers that lead nowhere. */
+:where(.page nav:not(.jumps)) a,
 :where(.page) a:where(:has(strong, small)) {
   text-decoration: none;
 }
@@ -182,9 +191,27 @@ main.page {
   padding: 3px 11px;
   border: 1px solid var(--button-line);
   border-radius: 5px;
-  background: var(--button);
+  background-color: var(--button);
   color: inherit;
   font: inherit;
+}
+
+:where(.page) :is(input, select) {
+  border-color: var(--field-line);
+}
+
+@media (max-width: 850px) {
+  :root {
+    --finger: 44px;
+  }
+
+  :where(.page) :is(button, input, select) {
+    min-height: var(--finger);
+  }
+
+  :where(.page) summary {
+    padding-block: 10px;
+  }
 }
 
 :where(.page) ::placeholder {
@@ -196,18 +223,41 @@ main.page {
   cursor: pointer;
 }
 
-:where(.page) :is(button, select):hover {
+/* The states of all that can be pressed. Nothing moves in any of them.
+   At rest it has a box, or a line under its words. Under the pointer the box gets a little lighter, and words without one light orange. */
+:where(.page) button:where(:not(:disabled)):hover {
   border-color: var(--button-line-strong);
   color: var(--head);
 }
 
-/* Something that is on, or a page that one is at. */
+/* Weaker than every other rule: what says "background: none" is only words. */
+:where(.page :is(button, select):not(:disabled):hover) {
+  background-image: var(--pointed);
+}
+
+:where(.page) :is(a, summary):hover,
+.page .link:hover {
+  color: var(--orange-soft);
+  text-decoration-color: currentColor;
+}
+
+/* Something that is on or open, or a page that one is at. The pointer lays its light over the orange. */
 :where(.page) :is([aria-pressed="true"], button[aria-expanded="true"]) {
   border-color: var(--here-line);
-  background: var(--here);
+  background-color: var(--here);
   color: var(--orange);
 }
 
+/* A finger has no other sign that it has hit something. The one that a phone draws itself is dark on dark. */
+:is(.page, .site-bar) {
+  -webkit-tap-highlight-color: rgb(255 255 255 / 0.12);
+}
+
+:is(.page, .site-bar) :is(a, button, select, summary, label:has([type="checkbox"])):active:not(:disabled) {
+  background-image: var(--pressed);
+}
+
+/* What is off stands back and answers to nothing. */
 :where(.page) button:disabled {
   opacity: 0.55;
   cursor: default;
@@ -262,7 +312,7 @@ main.page {
 }
 
 .page .quiet:hover:not(:disabled) {
-  color: var(--orange);
+  color: var(--orange-soft);
 }
 
 /* The main action, the only thing that is filled. */
@@ -274,7 +324,7 @@ main.page {
 }
 
 .page .main-action:hover:not(:disabled) {
-  background: var(--orange-soft);
+  background-color: var(--orange-soft);
 }
 
 .page a.main-action {

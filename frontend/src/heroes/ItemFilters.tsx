@@ -78,6 +78,7 @@ export function ItemFilters({ answer: { heroes, classes }, items, result, findWi
       title={title ?? "Equipment"}
       tabs={{ label: "Views of the heroes", tabs, isMenuOnPhone: true }}
       filters={filters}
+      isWaiting={!result}
       others={[{ name: "q", words: value("q") && `“${value("q")}”` }, { name: "with", words: ability }]}
       search={
         <>

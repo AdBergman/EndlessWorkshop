@@ -16,10 +16,6 @@
   margin-top: 20px;
 }
 
-.unknown p {
-  margin-top: 12px;
-}
-
 /* Room for the two columns of an entry. */
 @media (min-width: 1200px) {
   .page article {
