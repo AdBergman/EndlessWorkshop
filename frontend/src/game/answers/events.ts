@@ -74,6 +74,54 @@ export const events: EventsAnswer = {
                   }
                 ],
                 "opens": [ ]
+              },
+              {
+                "sort": "status",
+                "things": [
+                  {
+                    "kind": "status",
+                    "key": "Status_Sulk",
+                    "name": "Sulking"
+                  }
+                ],
+                "names": [ ],
+                "where": "all Cities and Camps that you have then",
+                "forGood": true,
+                "gain": false,
+                "does": [
+                  {
+                    "text": [
+                      {
+                        "text": "-1 Songs"
+                      }
+                    ]
+                  }
+                ],
+                "opens": [ ]
+              },
+              {
+                "sort": "status",
+                "things": [
+                  {
+                    "kind": "status",
+                    "key": "Status_Sulk",
+                    "name": "Sulking"
+                  }
+                ],
+                "names": [ ],
+                "where": "an army, which one: Not known",
+                "forGood": true,
+                "gain": false,
+                "does": [
+                  {
+                    "text": [
+                      {
+                        "text": "-1 Songs"
+                      }
+                    ]
+                  }
+                ],
+                "opens": [ ]
               }
             ],
             "notShown": [ ]

@@ -1,8 +1,8 @@
 import { use, type ReactNode } from "react";
-import { isOfUseToo, type Player } from "@/game/buildings/forPlayer";
+import { isOfUseToo, neighboursOf, type Player } from "@/game/buildings/forPlayer";
 import { FromNeighbour } from "@/game/buildings/FromNeighbour";
 import { Gives } from "@/game/buildings/Gives";
-import { secondInWords } from "@/game/buildings/words";
+import { oneOf, secondInWords } from "@/game/buildings/words";
 import type { CitiesAnswer, District } from "@/game/cityTypes";
 import { Emblem } from "@/game/Emblem";
 import { whoHas } from "@/game/forWhom";
@@ -50,8 +50,12 @@ export function DistrictDetails(props: DistrictDetailsProps) {
   const rowSays = use(RowSays);
   const isPriceInRow = rowSays.has("price");
   const versions = districts.filter((other) => other.building.standsFor?.key === ref.key);
-  // The row says what is of use, and "each" or "beside a" says how it counts.
+  // The row says what is of use, but only a hint in it says how "beside a" counts.
   const gains = adjacency.map((line) => ({ line, isUseful: isOfUseToo(line, player) })).filter(({ isUseful }) => isAlone || !isUseful);
+  const counted = isAlone ? [] : adjacency.filter((line) => line.of && line.amount !== undefined && !line.each && isOfUseToo(line, player));
+  const seconds = [counted.filter(({ amount = 0 }) => amount > 0), counted.filter(({ amount = 0 }) => amount < 0)]
+    .filter((lines) => lines.length > 0)
+    .map((lines) => secondInWords(lines[0], oneOf.format(new Set(lines.flatMap((line) => neighboursOf(building, line, player).map(({ name }) => name))))));
 
   const link = (to: Named, words: ReactNode = to.name) => (
     <button key={to.key} className="link" onClick={() => onOpen(to)}>
@@ -76,9 +80,12 @@ export function DistrictDetails(props: DistrictDetailsProps) {
           <Levels district={district} faction={faction} />
         </OpenedSection>
 
-        {gains.length > 0 && (
+        {(gains.length > 0 || seconds.length > 0) && (
           <OpenedSection title="Gains from its neighbours">
             <OpenedList>
+              {seconds.map((words) => (
+                <li key={words}>{words}</li>
+              ))}
               {gains.map(({ line, isUseful }, index) => (
                 <li key={index} className={isUseful ? undefined : "muted"}>
                   <FromNeighbour building={building} line={line} player={player} onOpen={onOpen} />{" "}

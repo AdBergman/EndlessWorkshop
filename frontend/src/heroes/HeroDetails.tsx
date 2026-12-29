@@ -71,7 +71,7 @@ function Brings({ hero, abilities, traits, rules }: { hero: KnownHero } & Pick<H
   return (
     <SignedList>
       {councilor && !isInRow && (
-        <Signed icon={councilIcon} title={councilor.ref.name} note="In the Council">
+        <Signed icon={councilIcon} title={councilor.ref.name} note="In the Council, any seat">
           <EffectLines effects={councilor.effects} />
         </Signed>
       )}
@@ -160,7 +160,7 @@ function HeroFacts({ hero, hirePrices, rules }: { hero: KnownHero } & Pick<Heroe
       />,
     ],
     // The row says what it gives there, but not what the game calls it.
-    ["In the Council", isCouncilInRow && <ThingLink thing={hero.councilor!.ref} />],
+    ["In the Council", isCouncilInRow && <><ThingLink thing={hero.councilor!.ref} />, works in any seat</>],
     ["Wears", hero.gear.length > 0 ? hero.gear.map((item) => <div key={item.key}><ThingLink thing={item} /></div>) : "Nothing"],
     ["Good against", bonuses && <Classes of={goodAgainst(unitClass, bonuses)} says="more Damage to them" />],
     [

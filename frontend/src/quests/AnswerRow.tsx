@@ -3,7 +3,7 @@ import type { QuestStep } from "@/game/questTypes";
 import type { Line } from "./gives";
 import { Objectives, Row } from "./Row";
 import { StepLink } from "./StepLink";
-import { placeInWords } from "./words";
+import { backInWords, placeInWords } from "./words";
 import styles from "./AnswerRow.module.css";
 
 interface AnswerRowProps {
@@ -32,7 +32,17 @@ export function AnswerRow({ step, word, lines, nothing, later, id }: AnswerRowPr
       word={word && link(word)}
       lines={lines.map((line, index) => {
         const objectives = <Objectives lines={lines} index={index} isAnswer={word !== undefined} />;
-        return { ...line, objective: word || index > 0 ? objectives : link(objectives), later: index === 0 && later };
+        const back = line.tasks.length > 0 && backInWords(line.tasks[0], step);
+        return {
+          ...line,
+          objective: word || index > 0 ? objectives : link(objectives),
+          later: (
+            <>
+              {back && <p className="muted">{back}.</p>}
+              {index === 0 && later}
+            </>
+          ),
+        };
       })}
       nothing={nothing}
     />

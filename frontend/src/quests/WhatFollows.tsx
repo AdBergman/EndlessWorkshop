@@ -5,7 +5,7 @@ import { anyOf } from "@/game/words";
 import { useKept } from "@/parts/useKept";
 import { chaptersOf, flatSteps, headsOf } from "./chapters";
 import { StepLink } from "./StepLink";
-import { Endings, Roads } from "./StoryMap";
+import { EarlyEnds, Endings, Roads } from "./StoryMap";
 import styles from "./WhatFollows.module.css";
 
 /** What comes after each answer, under it. Where the roads never meet, first their chapters and their ends, and each step on a press. */
@@ -52,6 +52,7 @@ const Way = ({ road, roads }: { road: QuestRoad; roads: QuestRoad[] }) => (
         </li>
       ))}
     </ol>
+    <EarlyEnds road={road} />
     <Endings road={road} roads={roads} />
   </div>
 );

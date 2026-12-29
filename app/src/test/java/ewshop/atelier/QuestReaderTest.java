@@ -1,10 +1,12 @@
 package ewshop.atelier;
 
+import static java.util.stream.Collectors.joining;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.core.EffectLine;
 import ewshop.core.GameData;
 import ewshop.core.Ref;
+import ewshop.core.quest.Answer;
 import ewshop.core.quest.Event;
 import ewshop.core.quest.Outcome;
 import ewshop.core.quest.Quest;
@@ -14,6 +16,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -204,6 +207,68 @@ class QuestReaderTest {
     }
 
     @Test
+    void numbersOfDifferentThingsAreTwoTasks() {
+        change("Story_Reed_1", "Have at least 5 [Flame] Wicks", "Have at least 5 <a=GameDust>Dust</a>");
+
+        assertThat(tasks(GameFile.read(file), "Story_Reed_1")).hasSize(2).allMatch(task -> task.numbers().isEmpty());
+    }
+
+    /** Only the highest number has to hold for a turn, so its sentence has more to fill in. */
+    @Test
+    void theHighestNumberMayHaveToHoldLongerThanTheOthers() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = "
+                + "json_remove(value, '$.choices[0].steps[0].completion[0].sentence.parameters[1]') "
+                + "WHERE field = 'questFlow' AND key = 'Story_Reed_1'");
+
+        List<Task> tasks = tasks(GameFile.read(file), "Story_Reed_1");
+
+        assertThat(tasks).singleElement().extracting(Task::numbers)
+                .isEqualTo(List.of(new Task.Rung(3, Optional.empty()), new Task.Rung(5, Optional.of(1))));
+    }
+
+    /** The numbers between them are for somebody, so only the ends say who gets none. */
+    @ParameterizedTest
+    @CsvSource(textBlock = """
+            you have at least 2 Wicks, you have at least 2 Wicks and you have less than 7 Wicks
+            , """)
+    void whoHasTooLittleOrTooMuchForEveryNumberIsTold(@Nullable String least, @Nullable String told) {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.choices[0].steps[0].onlyIf', json(?), "
+                + "'$.choices[0].steps[1].onlyIf', json(?)) WHERE field = 'questFlow' AND key = 'Story_Reed_1'",
+                least == null ? "null" : conditions(least, "you have less than 3 Wicks"),
+                conditions("you have at least 3 Wicks", "you have less than 7 Wicks"));
+
+        Task wicks = tasks(GameFile.read(file), "Story_Reed_1").getFirst();
+
+        assertThat(wicks.numbers()).hasSize(2);
+        assertThat(wicks.onlyIf()).isEqualTo(Stream.ofNullable(told).toList());
+        assertThat(wicks.needs()).isEmpty();
+    }
+
+    @Test
+    void whatIsNotAndNotIsSaidOnce() {
+        String never = conditions("the reader is not the Heron", "the reader is not the Owl", "you have a door", "the reader is not the Pike");
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.choices[0].steps[0].onlyIf', json(?), "
+                + "'$.choices[0].steps[1].onlyIf', json(?)) WHERE field = 'questFlow' AND key = 'Story_Reed_1'", never, never);
+
+        assertThat(tasks(GameFile.read(file), "Story_Reed_1").getFirst().onlyIf())
+                .containsExactly("the reader is not the Heron or the Owl or the Pike and you have a door");
+    }
+
+    private static String conditions(String... plain) {
+        return "{\"plain\": \"\", \"conditions\": [" + Stream.of(plain)
+                .map(one -> "{\"type\": \"count\", \"plain\": \"" + one + "\", \"absent\": false, \"records\": []}")
+                .collect(joining(", ")) + "]}";
+    }
+
+    @Test
+    void aTaskThatNeedsAPlaceCannotAlwaysCome() {
+        List<Task> tasks = tasks(GameFile.read(file), "Story_Reed_3_Open");
+
+        assertThat(tasks).allMatch(task -> task.onlyIf().isEmpty());
+        assertThat(tasks).extracting(Task::needs).containsExactly(List.of("the tile has a door"), List.of("the tile has a window"), List.of());
+    }
+
+    @Test
     void aStoryWithADamagedQuestDoesNotTakeTheOthersAway() {
         change("Story_Reed_2_Loud", "\"weight\":", "\"renamed\":");
 
@@ -314,6 +379,37 @@ class QuestReaderTest {
         assertThat(tasks(GameFile.read(file), "Story_Reed_3_Open")).extracting(Task::mostOften).containsExactly(true, false, false);
     }
 
+    /** The game marks who opened the door, and who has the mark gets the first task, however light the second one is. */
+    @Test
+    void whatThePlayerDidInTheStepBeforeDecidesAndNothingIsDrawn() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_remove(json_set(value, '$.choices[0].steps[1].picks', json(?), "
+                + "'$.choices[0].steps[2].picks', json(?), '$.choices[0].steps[2].weight', 1), '$.choices[0].steps[0]') "
+                + "WHERE field = 'questFlow' AND key = 'Story_Reed_3_Open'", marked(true), marked(false));
+
+        Answer answer = quest(GameFile.read(file), "Story_Reed_3_Open").orElseThrow().answers().getFirst();
+
+        assertThat(answer.decided()).isTrue();
+        assertThat(answer.tasks()).noneMatch(Task::mostOften).extracting(Task::onlyIf).containsExactly(
+                List.of("you did the task of “Open the door” in chapter 3, step 1"),
+                List.of("you did not do the task of “Open the door” in chapter 3, step 1"));
+    }
+
+    private static String marked(boolean isMarked) {
+        return """
+                {"plain": "", "conditions": [{"type": "mark", "plain": "your empire was marked earlier with a mark the game does not name",
+                "absent": %s, "records": ["Mark_Door"]}]}""".formatted(!isMarked);
+    }
+
+    /** It is drawn only if no other is possible, and the other one always is. */
+    @Test
+    void aTaskWithoutWeightNeverComesBesideOneThatNeedsNothing() {
+        change("Story_Reed_3_Shut", "\"weight\":100", "\"weight\":0");
+
+        assertThat(tasks(GameFile.read(file), "Story_Reed_3_Shut")).hasSize(1);
+        change("Story_Reed_3_Shut", "\"weight\":1,", "\"weight\":0,");
+        assertThat(tasks(GameFile.read(file), "Story_Reed_3_Shut")).hasSize(2);
+    }
+
     @Test
     void aMarkedTerritorySaysWhatItIsLike() {
         change("Story_Reed_3_Open", "Stand at the door", "Claim the marked <a=GameTerritory>Territory</a>");
@@ -327,13 +423,14 @@ class QuestReaderTest {
     }
 
     @Test
-    void whatOnlyThoseGetWhoHaveItIsNotSaid() {
+    void whatOnlyThoseGetWhoHaveItIsASlipAndNoReward() {
         assertThat(outcomes(GameFile.read(file), "Story_Reed_2_Loud")).extracting(Outcome::sort).contains(Outcome.Sort.TRAIT);
         change("Story_Reed_2_Loud", "\"key\":\"Trait_Reed_Flattery\"}]}", """
                 "key":"Trait_Reed_Flattery"}],"onlyIf":{"plain":"Only if your empire has the trait Sweet Talk",
                 "traits":[{"trait":"Trait_Reed_Flattery","has":true,"factions":[]}]}}""");
 
         assertThat(outcomes(GameFile.read(file), "Story_Reed_2_Loud")).extracting(Outcome::sort).doesNotContain(Outcome.Sort.TRAIT);
+        assertThat(tasks(GameFile.read(file), "Story_Reed_2_Loud")).extracting(Task::slip).containsOnlyOnce(true);
     }
 
     /** Only a loss, although the Notable is a gift. */
@@ -344,6 +441,40 @@ class QuestReaderTest {
 
         assertThat(outcomes(GameFile.read(file), "Story_Reed_3").filter(outcome -> outcome.sort() == Outcome.Sort.NOTABLE_JOINS))
                 .singleElement().satisfies(outcome -> assertThat(outcome.gain()).contains(false));
+    }
+
+    /** The tooltip adds to a "Cost" what the price is less by. */
+    @Test
+    void whatIsTakenOffACostIsNoLoss() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = ? WHERE field = 'tooltipLines' AND path LIKE '%Council_Candle%'", """
+                [{"kind": "propertyEffect", "key": "SoupBonus", "state": "rendered", "text": "+0.5 Soup Cost"},
+                 {"kind": "propertyEffect", "key": "SoupPrice", "state": "rendered", "text": "+(1.5 - Soup Cost) Copper for a Soup"},
+                 {"kind": "propertyEffect", "key": "Bread", "state": "rendered", "text": "+2 Bread Cost"}]""");
+
+        assertThat(outcomes(GameFile.read(file), "Story_Reed_3").filter(outcome -> outcome.sort() == Outcome.Sort.NOTABLE_JOINS)).singleElement()
+                .satisfies(outcome -> {
+                    assertThat(outcome.does()).extracting(EffectLine::rightWords)
+                            .containsExactly("-0.5 Soup Cost", "+(1.5 - Soup Cost) Copper for a Soup", "+2 Bread Cost");
+                    assertThat(outcome.mixed()).isTrue();
+                });
+    }
+
+    /** The effect takes "the Notable the quest picks", and only the pick says who that is. */
+    @Test
+    void whoLosesANotableIsToldWhatGoesWithHim() {
+        change("Story_Reed_2_Loud", "\"SimulationEventEffect_ApplyStatus\",\"records\":[{\"field\":\"StatusDefinition\",\"key\":\"Status_Sulk\"}],"
+                + "\"on\":{\"plain\":\"the Hero",
+                "\"SimulationEventEffect_DestroyCourtesanPermanently\",\"records\":[],\"on\":{\"plain\":\"the Notable");
+        change("Story_Reed_2_Loud", "\"the Hero the quest picks is Old Pike\",\"records\":[\"Hero_Pike\"]",
+                "\"the Notable the quest picks is Aunt Candle\",\"records\":[\"Notable_Candle\"]");
+
+        GameData data = GameFile.read(file);
+        List<EffectLine> whatSheGives = outcomes(data, "Story_Reed_3").filter(outcome -> outcome.sort() == Outcome.Sort.NOTABLE_JOINS)
+                .findFirst().orElseThrow().does();
+
+        assertThat(whatSheGives).isNotEmpty();
+        assertThat(outcomes(data, "Story_Reed_2_Loud").filter(outcome -> outcome.sort() == Outcome.Sort.NOTABLE_LOST))
+                .singleElement().satisfies(outcome -> assertThat(outcome.does()).isEqualTo(whatSheGives));
     }
 
     /** The tooltip of the trait only praises. */

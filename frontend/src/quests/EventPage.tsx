@@ -6,6 +6,7 @@ import { NotHere } from "@/components/Seo/NotHere";
 import PageSeo from "@/components/Seo/PageSeo";
 import { Answer } from "@/game/Answer";
 import type { EventAnswer, EventChoice } from "@/game/eventTypes";
+import { theFactions } from "@/game/forWhom";
 import { GameText } from "@/game/GameText";
 import { useAnswer } from "@/game/load";
 import { useMyGame } from "@/game/myGame";
@@ -83,7 +84,7 @@ const Frame = ({ name, event, children }: { name?: string; event?: EventAnswer; 
 );
 
 function Answers({ event }: { event: EventAnswer }) {
-  const { answers, broughtBy, once } = event;
+  const { answers, nobodys, broughtBy, once } = event;
   const [{ faction }] = useMyGame();
   const who = forWhom(event);
   const isNever = !!faction && !canGet(event, faction);
@@ -108,6 +109,11 @@ function Answers({ event }: { event: EventAnswer }) {
         )}
         <p>{once ? "Once in a game for each empire." : "Can come again, once the other events of its kind have come."}</p>
         {who && !isNever && <p>{who}.</p>}
+        {nobodys.map(({ word, onlyFor }) => (
+          <p key={word} className="muted">
+            Nobody gets the answer “{word}”: it is only for {theFactions(onlyFor)}, and the event never comes to them.
+          </p>
+        ))}
       </div>
       <div className={styles.key}>
         <ForModders thing={event} />

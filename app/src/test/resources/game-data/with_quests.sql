@@ -215,9 +215,9 @@ UPDATE derived_fields SET value = json_patch(value, '{"choices": [{"buttons": []
         {"effect": "SimulationEventEffect_RemoveStatus", "shown": false, "records": [{"field": "StatusDefinition", "key": "Status_Wide_Awake"}]}]}]}]}')
     WHERE field = 'questFlow' AND path = 'QuestDefinition/Side_Reed_2.json';
 
--- Two answers that never meet again. The last page is only for one faction.
+-- Two answers that never meet again, and the game marks who has opened the door. The last page is only for one faction.
 UPDATE derived_fields SET value = json_patch(value, '{"opening": "Ask", "choices": [
-    {"buttons": [{"key": "%Door"}], "steps": [{"next": "Story_Reed_3_Open", "rewards": [
+    {"buttons": [{"key": "%Door"}], "tags": {"startOn": [], "doneOn": ["Mark_Door"]}, "steps": [{"next": "Story_Reed_3_Open", "rewards": [
         {"effect": "SimulationEventEffect_UnlockHero", "records": [{"field": "HeroDefinition", "key": "Hero_Slipper"}], "level": {"formula": "Rule_Copper", "words": "100 per Moon"}},
         {"effect": "SimulationEventEffect_SwitchFactionLeader", "records": [{"field": "LeaderDefinition", "key": "Leader_Owl"}]}]}]},
     {"buttons": [{"key": "%Bolt"}], "steps": [{"next": "Story_Reed_3_Shut", "rewards": [
@@ -316,7 +316,8 @@ INSERT INTO derived_fields (path, field, value) VALUES
         "wait": {"fromStart": 20, "after": [{"category": "Weather", "turns": 6}, {"category": "Visits", "turns": 0}, {"category": "News", "turns": 9}]},
         "trigger": {
             "onlyIf": {"plain": "Only if all of it is so", "conditions": [
-                {"type": "tag", "plain": "your empire does not have the trait Stare", "absent": true, "factions": ["Faction_Owl"]},
+                {"type": "tag", "plain": "your empire does not have the trait Stare", "absent": true, "records": ["Stare"],
+                    "factions": ["Faction_Owl"]},
                 {"type": "self", "plain": "the empire is your empire"},
                 {"type": "mark", "plain": "your empire was marked earlier with a mark the game does not name"}]},
             "picks": {"plain": "Only if you have a councilor with an Oil effect", "conditions": [
@@ -335,7 +336,9 @@ INSERT INTO derived_fields (path, field, value) VALUES
                 {"effect": "SimulationEventEffect_ApplyStatus", "records": [{"field": "StatusDefinition", "key": "Status_Sulk"}],
                     "on": {"plain": "the settlement of the event"}, "turns": 5},
                 {"effect": "SimulationEventEffectNarrativeSpawner_SpawnArmy", "armyOf": "enemy", "amount": {"value": 1},
-                    "records": [{"field": "SpecificUnit", "key": "Unit_Heron"}]}]}],
+                    "records": [{"field": "SpecificUnit", "key": "Unit_Heron"}]}]},
+            {"title": "%Sit", "onlyIf": {"plain": "Only if your empire has the trait Stare", "conditions": [
+                {"type": "tag", "plain": "your empire has the trait Stare", "records": ["Stare"], "factions": ["Faction_Owl"]}]}}],
         "windows": {
             "Storm": [{"key": "%Dusk", "side": "narrator", "kind": "text"}, {"key": "%Rumble", "side": "narrator", "kind": "choice"}],
             "Under": [{"key": "%Hidden", "side": "left", "kind": "text", "speaker": {"dependsOn": "councilor"}}]}}'),
@@ -346,7 +349,9 @@ INSERT INTO derived_fields (path, field, value) VALUES
         "answers": [{"title": "%Feed", "description": "%Feed says", "effects": [
             {"effect": "SimulationEventEffect_AddFoodStock", "amount": {"value": -20}, "on": {"plain": "your capital"}},
             {"effect": "SimulationEventEffect_ApplyStatus", "records": [{"field": "StatusDefinition", "key": "Status_Sulk"}],
-                "on": {"plain": "the territory of the settlement of the event"}}]}],
+                "on": {"plain": "the territory of the settlement of the event"}},
+            {"effect": "SimulationEventEffect_ApplyStatusOnEmpireSettlements", "records": [{"field": "StatusDefinition", "key": "Status_Sulk"}]},
+            {"effect": "SimulationEventEffect_ApplyStatusOnArmyUnits", "records": [{"field": "StatusDefinition", "key": "Status_Sulk"}]}]}],
         "windows": {"Visit": [{"key": "%Well", "side": "narrator", "kind": "choice"}]}}'),
     ('NarrativeEvent/Event_Clear.json', 'narrativeEvent', '{"trigger": {"onlyIf": {"plain": "Only if at least 1 Tidefall has come and the sky is clear",
         "conditions": [{"type": "property", "plain": "at least 1 Tidefall has come"}, {"type": "sky", "plain": "the sky is clear"},

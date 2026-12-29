@@ -80,6 +80,14 @@ class EventsControllerTest {
         assertThat(this.<String>all(STORM, "$.answers[1]['onlyIf', 'notFor'][*]")).isEmpty();
     }
 
+    /** The storm never comes to the Owl Court, and only the Owl Court could sit it out. */
+    @Test
+    void anAnswerForThoseWhomTheEventNeverComesToIsNobodys() throws IOException {
+        assertThat(this.<String>all(STORM, "$.nobodys[*].word")).containsExactly("Sit in the dark");
+        assertThat(this.<String>all(STORM, "$.nobodys[*].onlyFor[*].name")).containsExactly("Owl Court");
+        assertThat(json("")).doesNotContain("Sit in the dark");
+    }
+
     @Test
     void whatIsSaidStandsOnlyInTheEventItself() throws IOException {
         assertThat(this.<String>all(STORM, "$.answers[*].says")).containsExactly("Under the table, all of you.");
@@ -102,13 +110,19 @@ class EventsControllerTest {
     @Test
     void aDoomwraithWorksWhereItsInfluenceIs() throws IOException {
         assertThat(this.<String>one(STORM, "$.answers[1].gives.shown[0].where")).isEqualTo("the settlement of the event");
-        assertThat(this.<String>all(VISIT, "$.answers[0].gives.shown[*].where"))
+        assertThat(this.<String>all(VISIT, "$.answers[0].gives.shown[:2].where"))
                 .containsExactly("your capital", "the territory of your City or Camp under Doomwraith Influence");
+    }
+
+    @Test
+    void aStatusSaysOnWhatItIsAlsoWhereTheFileHasOnlyTheNameOfTheEffect() throws IOException {
+        assertThat(this.<String>all(VISIT, "$.answers[0].gives.shown[2:].where"))
+                .containsExactly("all Cities and Camps that you have then", "an army, which one: Not known");
     }
 
     @Test
     void foodIsWorthNothingToWhoNeverEats() throws IOException {
         assertThat(this.<String>all(VISIT, "$.answers[0].gives.shown[0].noUseFor[*].name")).containsExactly("Owl Court");
-        assertThat(this.<Boolean>all(VISIT, "$.answers[0].gives.shown[*].gain")).containsExactly(false, false);
+        assertThat(this.<Boolean>all(VISIT, "$.answers[0].gives.shown[*].gain")).containsOnly(false);
     }
 }

@@ -40,8 +40,9 @@ class SearchController {
 
     /** @param faction the key of the one that the player has chosen, if any */
     @GetMapping("/api/game/search/quests")
-    QuestSearchAnswer searchInQuests(@RequestParam(defaultValue = "") String q, @RequestParam(defaultValue = "") String faction) {
-        QuestSearch.Found found = questSearch.find(q, faction);
+    QuestSearchAnswer searchInQuests(@RequestParam(defaultValue = "") String q, @RequestParam(defaultValue = "") String faction,
+                                     @RequestParam(defaultValue = "20") int most) {
+        QuestSearch.Found found = questSearch.find(q, faction, Math.clamp(most, 0, MOST_HITS));
         return new QuestSearchAnswer(q, found.quests(), found.events());
     }
 }

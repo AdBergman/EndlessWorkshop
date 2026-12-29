@@ -65,19 +65,19 @@ class QuestSearchTest {
     /** The file names no faction for the second quest of the village, and the first one is only for the Lantern Guild. */
     @Test
     void aQuestForWhoeverPlaysIsForEveryFaction() {
-        assertThat(SEARCH.find("third voice", "Faction_Reed").quests().hits()).extracting(hit -> hit.row().ref().key())
+        assertThat(SEARCH.find("third voice", "Faction_Reed", 20).quests().hits()).extracting(hit -> hit.row().ref().key())
                 .containsExactly("Quest_Marsh_2", "Quest_Marsh_1");
-        assertThat(SEARCH.find("third voice", "Faction_Lantern").quests().hits()).extracting(hit -> hit.row().ref().key())
+        assertThat(SEARCH.find("third voice", "Faction_Lantern", 20).quests().hits()).extracting(hit -> hit.row().ref().key())
                 .containsExactly("Quest_Marsh_1", "Quest_Marsh_2");
     }
 
     @Test
-    void onlyTheBestTwentyAreThereAndTheTrueNumber() {
+    void onlyTheBestAreThereAndTheTrueNumber() {
         List<Quest> lamps = IntStream.range(0, 30).mapToObj(number -> Quest.builder().ref(new Ref(Kind.QUEST, "Lamp_" + number, "Lamp " + number))
                 .reachable(number < 25).group(Optional.empty()).text(Optional.empty()).place(Optional.empty()).minorFaction(Optional.empty())
                 .answers(List.of()).endsWhen(List.of()).opening(List.of()).talks(List.of()).build()).toList();
 
-        Hits<QuestRow> hits = new QuestSearch(new Quests(lamps, List.of(), List.of())).find("lamp", "").quests();
+        Hits<QuestRow> hits = new QuestSearch(new Quests(lamps, List.of(), List.of())).find("lamp", "", 20).quests();
 
         assertThat(hits.found()).isEqualTo(25);
         assertThat(hits.hits()).hasSize(20);
@@ -91,15 +91,15 @@ class QuestSearchTest {
     }
 
     private static List<String> quests(String typed) {
-        return hits(SEARCH.find(typed, "").quests(), QuestRow::ref);
+        return hits(SEARCH.find(typed, "", 20).quests(), QuestRow::ref);
     }
 
     private static List<String> events(String typed) {
-        return hits(SEARCH.find(typed, "").events(), EventRow::ref);
+        return hits(SEARCH.find(typed, "", 20).events(), EventRow::ref);
     }
 
     private static List<String> namesOfEvents(String typed, String faction) {
-        return SEARCH.find(typed, faction).events().hits().stream().map(hit -> hit.row().ref().name()).toList();
+        return SEARCH.find(typed, faction, 20).events().hits().stream().map(hit -> hit.row().ref().name()).toList();
     }
 
     /** "Lights Out: task 0/1: Do this". */

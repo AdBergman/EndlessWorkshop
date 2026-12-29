@@ -17,11 +17,15 @@ import lombok.Builder;
  * @param comes     what else must hold
  * @param once      in a game, for each empire. The others come again when all of their kind have come
  * @param question  what is said when the buttons appear
+ * @param nobodys   answers that the game never offers, because the event does not come to those whom they are for
  * @param after     what is said after each answer, in the order of the answers
  */
 @Builder
 public record Event(Ref ref, Moment moment, List<Ref> onlyFor, List<Ref> notFor, List<Ref> broughtBy, Optional<Wait> comes, boolean once,
-                    List<Page> question, List<Choice> answers, List<Page> opening, List<List<Page>> after) {
+                    List<Page> question, List<Choice> answers, List<Nobodys> nobodys, List<Page> opening, List<List<Page>> after) {
+
+    /** An answer that nobody gets. */
+    public record Nobodys(String word, List<Ref> onlyFor) {}
 
     /** The page has the words for these. */
     public enum Moment {

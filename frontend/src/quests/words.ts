@@ -20,6 +20,13 @@ export function stopInWords({ quest, place }: QuestStop, here?: QuestPlace): str
 /** "chapter 5, step 1", for the middle of a sentence. */
 export const inSentence = (words: string) => words.replace(/^Chapter /, "chapter ");
 
+/** A task that does not lead on: "Then back to chapter 6, step 1". Undefined for all others. */
+export function backInWords({ leadsTo }: QuestTask, { quest, place }: QuestStop & { place: QuestPlace }): string | undefined {
+  if (leadsTo?.quest.key === quest.key) return "Then this step comes again";
+  const to = leadsTo?.place;
+  return to?.chapter === place.chapter && to.step < place.step ? `Then back to ${inSentence(placeInWords(to))}` : undefined;
+}
+
 /** "begins on turn 3 at Fast speed, 5 at Normal, 7 at Endless". */
 export const startInWords = (starts: QuestStoryAnswer["starts"]) =>
   `begins on turn ${starts.map(({ speed, turn }, index) => `${turn} at ${speed}${index === 0 ? " speed" : ""}`).join(", ")}`;
@@ -52,6 +59,10 @@ export const numberOf = (amount: QuestAmount, era: number | undefined) => amount
 
 /** The words of a text without what they lead to, for a place that is a link itself. */
 export const withoutLinks = (text: Text): Text => text.map(({ link, ...piece }): Piece => ({ ...piece, text: piece.text ?? link?.name }));
+
+/** The game ends some of its tasks with one, and in a list more is said behind them. */
+export const withoutFullStop = (text: Text): Text =>
+  text.map((piece, index) => (index === text.length - 1 ? { ...piece, text: piece.text?.replace(/\.\s*$/, "") } : piece));
 
 /** The one thing that all of them have in common, or undefined. */
 export function sameOfAll<T>(tasks: QuestTask[], of: (task: QuestTask) => T): T | undefined {

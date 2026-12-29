@@ -166,6 +166,10 @@ final class Catalogue {
         return Optional.ofNullable(byKey.get(key)).orElseThrow(() -> new IllegalStateException("There is no page for " + key));
     }
 
+    Optional<String> pathOf(String key) {
+        return byPath.values().stream().filter(entry -> entry.ref.key().equals(key)).map(Entry::path).findFirst();
+    }
+
     Map<String, Ref> byKey() {
         return byKey;
     }
