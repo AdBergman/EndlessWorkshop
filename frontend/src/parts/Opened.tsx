@@ -41,6 +41,8 @@ export function Opened({ kind, opened, inPlaces, hidesKey, className = "", style
       <button className={`quiet ${styles.close}`} aria-label="Close details" onClick={close}>
         ✕
       </button>
+      {/* The row above has the name for who sees it. */}
+      {shown && !use(StandsAlone) && <h2 className="heard">{shown.ref.name}</h2>}
       <PlaceName value={shown?.ref.name}>{children}</PlaceName>
       {shown && !inPlaces && !hidesKey && <ForModders thing={shown} />}
     </section>
