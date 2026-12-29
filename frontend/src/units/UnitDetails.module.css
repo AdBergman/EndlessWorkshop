@@ -131,3 +131,11 @@
     padding-right: 8px;
   }
 }
+
+@container list (max-width: 300px) {
+  .figures {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: start;
+  }
+}

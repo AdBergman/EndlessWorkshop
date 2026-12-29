@@ -34,3 +34,9 @@
   display: block;
   margin-top: 8px;
 }
+
+@media (max-width: 320px) {
+  .numbers dd + dd {
+    grid-column: 1 / -1;
+  }
+}

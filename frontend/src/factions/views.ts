@@ -1,4 +1,5 @@
 import type { TabsProps } from "@/parts/Tabs";
+import { upTo } from "@/parts/useMedia";
 
 const major = { name: "Major factions", short: "Major", address: "/factions" };
 const minor = { name: "Minor factions", short: "Minor", address: "/factions?view=minor" };
@@ -14,7 +15,7 @@ export interface ViewProps {
 }
 
 /** Windows whose title line has no room for the search and the filters of these lists. */
-export const narrow = "(max-width: 1399px)";
+export const narrow = upTo(1399);
 
 /** The tabs of all four lists, with the one that is open. On the page of a faction none is. */
 export const tabsAt = (view?: keyof typeof views, isNarrow = false): ViewProps["tabs"] => ({

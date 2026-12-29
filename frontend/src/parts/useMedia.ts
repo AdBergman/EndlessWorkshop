@@ -1,7 +1,14 @@
 import { useCallback, useSyncExternalStore } from "react";
+import { inRem } from "./inRem";
+
+/** Windows up to that width, as `@media (max-width: 850px)` in a style sheet. */
+export const upTo = (px: number) => `(max-width: ${inRem(px)})`;
 
 /** Windows in which a table is laid out as blocks. The same width stands in the CSS modules. */
-export const phone = "(max-width: 850px)";
+export const phone = upTo(850);
+
+/** Windows in which nothing stands beside the page. The same width stands in the CSS modules. */
+export const small = upTo(1100);
 
 /** Whether the window is like that at the moment: `useMedia(phone)`. */
 export function useMedia(query: string): boolean {

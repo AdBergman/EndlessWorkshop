@@ -9,7 +9,7 @@ import { useExtraOrFailure } from "@/game/load";
 import { Waiting } from "@/game/Waiting";
 import type { WinningAnswer } from "@/game/winningTypes";
 import { PageParts, PagePartsLine } from "@/parts/PageParts";
-import { useMedia } from "@/parts/useMedia";
+import { upTo, useMedia } from "@/parts/useMedia";
 import { CodexFrame } from "./CodexFrame";
 import nav from "./CodexNav.module.css";
 import { Deeds } from "./Deeds";
@@ -27,7 +27,7 @@ export default function WinningPage() {
   usePlaceOfAddress(!!winning);
   const { place } = useAddress();
   // Beside the text, and where there is no room for that, in a line above it: these are the chapters of a page that is read.
-  const isSmall = useMedia("(max-width: 1000px)");
+  const isSmall = useMedia(upTo(1000));
   const chapters = winning && <Chapters winning={winning} isBeside={!isSmall} />;
 
   const conditions = winning && [...winning.paths.flatMap(({ conditions }) => conditions.map(({ ref }) => ref.key)), ...winning.otherWays.map(({ key }) => key)];

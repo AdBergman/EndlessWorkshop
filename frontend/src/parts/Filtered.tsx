@@ -9,7 +9,7 @@ import { thenToCount } from "./thenToCount";
 import { TitleLine } from "./TitleLine";
 import { Choice } from "./Toolbar";
 import { useKept } from "./useKept";
-import { useMedia } from "./useMedia";
+import { upTo, useMedia } from "./useMedia";
 
 /** One choice of several, or none. */
 export interface Filter {
@@ -79,7 +79,7 @@ export function Filtered(props: FilteredProps) {
   const address = useAddress();
   const { params, filterBy } = step ?? address;
   const change = onChange ?? filterBy;
-  const isSmall = useMedia("(max-width: 1000px)");
+  const isSmall = useMedia(upTo(1000));
   // Whoever works with them open finds them open. Over the page they would hide it.
   const [isKeptOpen, keepOpen] = useKept("filtersOpen", isTrue);
   const [isNavClosed, closeNav] = useKept("navClosed", isTrue);

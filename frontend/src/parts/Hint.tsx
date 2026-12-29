@@ -4,7 +4,6 @@ import { reachedByKeyboard } from "@/app/usePressed";
 import styles from "./Hint.module.css";
 
 const delay = 120;
-const width = 340;
 
 /** Shows more about its children while a mouse or the keyboard rests on them. The content is only drawn then. */
 export function Hint({ content, children }: { content: ReactNode; children: ReactNode }) {
@@ -73,9 +72,7 @@ export function Hint({ content, children }: { content: ReactNode; children: Reac
 }
 
 /** Under the target, or above it in the lower half of the window. */
-function placeBeside(target: DOMRect): CSSProperties {
-  const left = Math.max(8, Math.min(target.left, window.innerWidth - width - 8));
-  return target.top < window.innerHeight / 2
-    ? { left, top: target.bottom + 8 }
-    : { left, bottom: window.innerHeight - target.top + 8 };
+function placeBeside({ left, top, bottom }: DOMRect): CSSProperties {
+  const upOrDown: CSSProperties = top < window.innerHeight / 2 ? { top: bottom + 8 } : { bottom: window.innerHeight - top + 8 };
+  return { ...upOrDown, "--left": `${left}px` } as CSSProperties;
 }

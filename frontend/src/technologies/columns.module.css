@@ -12,6 +12,15 @@
   .all {
     display: none;
   }
+
+  /* Without its title a number says itself what it is. */
+  td.era::before {
+    content: "Era\a0";
+  }
+
+  td.era > span {
+    margin-left: 0;
+  }
 }
 
 /* Room for the name, its picture and what it is in one line. What was asked for comes first. */

@@ -61,7 +61,7 @@
 }
 
 /* Two parts of short texts. Beside each other the pictures of the units come into view without scrolling. */
-@media (min-width: 1181px) {
+@media (width > 1180px) {
   .beside {
     --row-title: 156px;
     --row-air: 8px;
