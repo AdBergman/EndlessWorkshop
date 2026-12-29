@@ -20,8 +20,3 @@ p.notKept {
   /* A page that grows above it would push the reader down to it, and a reload would end at the bottom. */
   overflow-anchor: none;
 }
-
-.footer nav {
-  display: flex;
-  gap: 18px;
-}

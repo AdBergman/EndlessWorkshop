@@ -7,6 +7,7 @@ import { useAnswer } from "@/game/load";
 import { useMyGame, type MyGame as Game } from "@/game/myGame";
 import type { Named } from "@/game/named";
 import type { InfoAnswer } from "@/game/types";
+import { headingId } from "@/parts/groupPlace";
 import { Icon } from "@/parts/Icon";
 import { sections } from "./sections";
 import { useAddress, type AddressChanges } from "./useAddress";
@@ -68,8 +69,10 @@ function Choices({ onChosen }: { onChosen: () => void }) {
   /** Only the half that was pressed: the other may have changed in another tab. */
   const choose = (change: Game) => {
     keep((before) => ({ ...before, ...change }));
-    page?.change(game, { ...game, ...change });
+    const place = page?.change(game, { ...game, ...change });
     onChosen();
+    // The page has gone to that Era, and so does the keyboard.
+    if (place) document.getElementById(headingId(place.slice(1)))?.focus({ preventScroll: true });
   };
   /** Also when it was chosen before, and the page has another one by now. */
   const play = (chosen: Named | undefined) => {
@@ -145,7 +148,8 @@ function useOpenPage() {
     faction: key ? { key, name: key } : undefined,
     showMinor: minor && (() => go(minor)),
     isMinor: minor && key === minor.faction,
-    change: (before: Game, after: Game) => {
+    /** @return the place to which the page goes, if it has one for the choice */
+    change: (before: Game, after: Game): string | undefined => {
       const [old, chosen] = [filtersOf(before), filtersOf(after)];
       const changes: AddressChanges = {};
       for (const name of Object.keys(chosen)) {
@@ -156,6 +160,7 @@ function useOpenPage() {
       const place = placeOf?.(after);
       const isMoved = place !== placeOf?.(before);
       if (isMoved || Object.keys(changes).length > 0) go(changes, undefined, isMoved ? place : undefined);
+      return isMoved ? place : undefined;
     },
   };
 }

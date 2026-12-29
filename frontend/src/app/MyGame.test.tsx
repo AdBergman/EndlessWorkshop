@@ -105,6 +105,8 @@ describe("My game", () => {
     await choose("Era 3");
     expect(router.state.location.search + router.state.location.hash).toBe("?faction=Faction_Lantern#era-3");
     expect(within(screen.getByRole("table")).getByRole("button", { name: "Rope", expanded: false })).toBeInTheDocument();
+    // The keyboard goes on there as well.
+    expect(document.activeElement).toHaveTextContent(/^Era 3/);
   });
 
   it("never changes an address that somebody opened", async () => {
