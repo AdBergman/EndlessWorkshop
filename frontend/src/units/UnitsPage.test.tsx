@@ -328,7 +328,7 @@ describe("the units page", () => {
 
     await click(details().getByRole("button", { name: "Beacon" }));
     expect(router.state.location.search).toBe("?open=Unit_Beacon");
-    expect(fact("Needs")).toMatch(/^Technology: Ground Lens/);
+    expect(fact("How you get it")).toMatch(/^Upgrade the Spark from Era \d \(technology Ground Lens\)/);
     await act(async () => router.navigate(-1));
     expect(name("Spark")).toHaveAttribute("aria-expanded", "true");
   });
@@ -510,7 +510,29 @@ describe("the units page", () => {
   it("names the usual way to get a unit first", async () => {
     await openAt("/units?open=Unit_Drifter");
     // It also comes with a quest, but every player can win over the minor faction.
-    expect(fact("Needs")).toMatch(/^Minor faction/);
+    expect(fact("How you get it")).toMatch(
+      /^From the minor faction Marsh Choir\s*or from a trait\s*or one joins you: quest Afraid of the Dark, only for the Reed Folk/,
+    );
+  });
+
+  it("puts an or between the ways to a unit, and folds the many", async () => {
+    const quests = ["Lost", "Found", "Hidden"].map((name) => ({
+      way: "quest" as const,
+      from: ref("quest", name),
+      sometimes: false,
+      onlyFor: [],
+    }));
+    const units = [{ ...answer.units[0], ref: ref("unit", "Lamp"), sources: [...answer.units[2].sources, ...quests] }];
+    answers.mockImplementation(() => Response.json({ ...answer, units }));
+    await openAt("/units?open=Lamp");
+    const ways = details().getByText("How you get it").parentElement!;
+    expect(within(ways).getAllByRole("listitem", { hidden: true }).map(wordsOf)).toEqual([
+      expect.stringMatching(/^Recruit it from Era 3 \(Era effect The Herons Return/),
+      "or one joins you: quest Lost ",
+      "or one joins you: quest Found ",
+      "or one joins you: quest Hidden ",
+    ]);
+    expect(within(ways).getByText("or 1 more way")).toBeInTheDocument();
   });
 
   it("says what is not known, and never 0", async () => {
@@ -797,7 +819,7 @@ describe("the units page", () => {
   });
 
   it("says that the unit of a link is gone, and the keys lead from there to the table", async () => {
-    answers.mockImplementation((path) => (path.endsWith("/preview") ? new Response("", { status: 404 }) : Response.json(answer)));
+    answers.mockImplementation((path) => (path.startsWith("/api/game/things/") ? new Response("", { status: 404 }) : Response.json(answer)));
     await openAt("/units?open=Unit_Candle");
     expect(details().getByText("Entry not found. Check the address, or search.")).toBeInTheDocument();
     await press("{Escape}");
