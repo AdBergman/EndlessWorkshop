@@ -29,7 +29,9 @@ function linesOf(node: Node): string[] {
   for (const child of node.childNodes) {
     // The key of the row has been said.
     if (child instanceof Element && child.matches("[data-folded=key]")) continue;
-    if (child instanceof Element && (child.matches(blocks) || child.querySelector(blocks))) lines.push(...linesOf(child), "");
+    // A line that stands for several has each of them in words.
+    if (child instanceof HTMLElement && child.dataset.each) lines.push(child.dataset.each, "");
+    else if (child instanceof Element && (child.matches(blocks) || child.querySelector(blocks))) lines.push(...linesOf(child), "");
     else lines[lines.length - 1] += child.textContent;
   }
   return lines;
