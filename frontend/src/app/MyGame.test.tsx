@@ -44,6 +44,13 @@ const choose = async (name: string) => {
 const unitsLink = () => header().getByRole("link", { name: "Units" });
 
 describe("My game", () => {
+  it("says first which pages it changes, and has the Era before the factions", async () => {
+    await openAt("/units");
+    await press(headerButton());
+    expect(panel().getByText("Units, Heroes, Tech, Cities and Quests open with it")).toBeVisible();
+    expect(panel().getAllByRole("group").map((one) => one.getAttribute("aria-label"))).toEqual(["My Era", "My faction"]);
+  });
+
   it("changes the page at once, step by step", async () => {
     const router = await openAt("/units");
     expect(headerButton()).toHaveTextContent("My faction");
@@ -196,6 +203,10 @@ describe("My game", () => {
     await openAt("/units?open=Unit_Spark");
     headerButton().focus();
     await act(async () => userEvent.keyboard("{Enter}"));
+    await act(async () => userEvent.tab());
+    expect(panel().getByRole("button", { name: "Clear" })).toHaveFocus();
+    // Past the Eras.
+    for (const _ of panel().getAllByRole("button", { name: /^Era/ })) await act(async () => userEvent.tab());
     await act(async () => userEvent.tab());
     expect(panel().getByRole("button", { name: "Lantern Guild" })).toHaveFocus();
     await act(async () => userEvent.keyboard(" "));

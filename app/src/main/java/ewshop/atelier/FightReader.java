@@ -6,14 +6,17 @@ import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
 
 import ewshop.atelier.RuleNumbers.Operation;
+import ewshop.core.Equipment;
 import ewshop.core.Fight;
 import ewshop.core.Fight.BesideEnemy;
 import ewshop.core.Fight.ByDifficulty;
 import ewshop.core.Fight.Charge;
 import ewshop.core.Fight.ClassBonus;
+import ewshop.core.Fight.GearBonus;
 import ewshop.core.Fight.StrikingBack;
 import ewshop.core.Fight.Surrounded;
 import ewshop.core.Fight.Wounded;
+import ewshop.core.Item;
 import ewshop.core.Ref;
 import ewshop.core.Winning.Difficulty;
 import java.math.BigDecimal;
@@ -53,36 +56,41 @@ final class FightReader {
     /** Which abilities the units of a class have from it. Some come from another class that it is made of. */
     private static final String WITH_CLASSES = """
             WITH given AS (
-                SELECT DISTINCT class.to_path AS by_class, ability.to_path AS ability FROM derived_links ability
+                SELECT DISTINCT class.to_path AS holder, ability.to_path AS ability FROM derived_links ability
                 JOIN derived_links class ON class.path = ability.path AND class.field = 'classAbilities' AND class.place = '$.class'
                 WHERE ability.field = 'classAbilities' AND ability.place LIKE '%.ability' AND ability.path LIKE 'UnitDefinition%'
             )
             """;
 
     /** Before a hit on a unit with a certain mark, the one that hits gets an effect. */
-    private static final String CLASS_BONUSES = WITH_CLASSES + """
-            SELECT given.by_class, mark.to_path AS mark, bonus.to_path AS effect FROM given
+    private static final String BONUSES = """
+            SELECT given.holder, mark.to_path AS mark, bonus.to_path AS effect FROM given
             JOIN derived_links part ON part.path = given.ability AND part.field = 'abilityEffects'
             JOIN derived_fields does ON does.path = part.to_path AND does.field = 'battleEffects'
             JOIN json_each(does.value, '$.groups') step
             JOIN json_each(step.value, '$.onlyIf.conditions') asked ON asked.value ->> '$.type' = 'BattleCondition_HasDescriptor'
-                AND asked.value ->> '$.target.code' = 3 AND asked.value ->> '$.not' = 0
+                AND asked.value ->> '$.not' = 0
             JOIN derived_links mark ON mark.path = does.path AND mark.field = 'battleEffects'
                 AND mark.place = '$.groups[' || step.key || '].onlyIf.conditions[' || asked.key || '].descriptor'
             JOIN derived_links bonus ON bonus.path = does.path AND bonus.field = 'battleEffects'
                 AND bonus.place = '$.groups[' || step.key || '].effects[0].records[0].key'
-            WHERE does.category = 'BattleAbilityDefinition_Class' AND step.value ->> '$.event.names[0]' = 'PreAttack'
-                AND step.value ->> '$.effects[0].kind' = 'addModifier'
+            WHERE step.value ->> '$.event.names[0]' = 'PreAttack' AND step.value ->> '$.effects[0].kind' = 'addModifier'
             """;
+    private static final String CLASS_BONUSES = WITH_CLASSES + BONUSES
+            + "AND does.category = 'BattleAbilityDefinition_Class' AND asked.value ->> '$.target.code' = 3";
+    /** The equipment says "the adversary" for the same unit. */
+    private static final String ABILITY_BONUSES =
+            "WITH given AS (SELECT DISTINCT path AS holder, path AS ability FROM derived_links WHERE field = 'abilityEffects')" + BONUSES
+                    + "AND asked.value ->> '$.target.code' IN (3, 4)";
 
     private static final String MARKS = WITH_CLASSES + """
-            SELECT DISTINCT given.by_class, mark.to_path AS mark FROM given
+            SELECT DISTINCT given.holder, mark.to_path AS mark FROM given
             JOIN edges mark ON mark.from_path = given.ability AND mark.json_pointer LIKE '/DescriptorReferences/%' AND mark.proof = 'proven'
             """;
     private static final String MARK_OF_HEROES = "UnitDescriptor_Effect/Effect_Unit_HeroTag.json";
 
     private static final String WEAK_BESIDE_ENEMIES = WITH_CLASSES + """
-            SELECT DISTINCT given.by_class FROM given
+            SELECT DISTINCT given.holder FROM given
             JOIN derived_links part ON part.path = given.ability AND part.field = 'abilityEffects'
             JOIN derived_links status ON status.path = part.to_path AND status.field = 'battleEffects'
                 AND status.to_path LIKE '%/Status_Unit_BreakRangedDamage.json'
@@ -90,7 +98,7 @@ final class FightReader {
 
     /** The free hit on whoever walks away asks for a tag that its target must not have, and an ability can give it. */
     private static final String SLIP_AWAY = WITH_CLASSES + """
-            SELECT DISTINCT given.by_class FROM given JOIN records ability ON ability.path = given.ability
+            SELECT DISTINCT given.holder FROM given JOIN records ability ON ability.path = given.ability
             JOIN derived_fields hit ON hit.path = 'BattleAbilityDefinition_CommonRules/BattleAbility_OpportunityAttack.json'
                 AND hit.field = 'battleEffects'
             JOIN json_each(hit.value, '$.groups') step
@@ -105,9 +113,10 @@ final class FightReader {
     /** In the order of their keys the best one stands first. */
     private static final String OUTLOOKS = "SELECT text FROM texts WHERE text_key LIKE '\\%BattleTendancy%Title' ESCAPE '\\' ORDER BY text_key";
 
-    private record Bonus(String byClass, String mark, String effect) {}
+    /** @param holder a class or an ability */
+    private record Bonus(String holder, String mark, String effect) {}
 
-    private record Mark(String byClass, String mark) {}
+    private record Mark(String holder, String mark) {}
 
     private final Export export;
     private final Catalogue catalogue;
@@ -124,12 +133,15 @@ final class FightReader {
         bad = export.bad();
     }
 
-    Fight read(List<Difficulty> difficulties) {
+    Fight read(List<Difficulty> difficulties, Equipment equipment) {
+        Map<String, List<Ref>> marked = export.sql(MARKS).query(Mark.class).stream()
+                .collect(groupingBy(Mark::mark, flatMapping(one -> catalogue.at(one.holder).stream(), toList())));
         return Fight.builder()
                 .strikingBack(strikingBack())
                 .charge(charge())
                 .slippingAway(classes(SLIP_AWAY, "class that nobody hits when it walks away"))
-                .classBonuses(classBonuses())
+                .classBonuses(classBonuses(marked))
+                .gearBonuses(gearBonuses(marked, equipment.items()))
                 .higherDamage(percent(numbers.added("BattleAbility_Descriptor/BattleAbility_Descriptor_ElevationBonus.json", DAMAGE)))
                 .securedDefense(points(numbers.added(GROUND.formatted("SecuredPosition"), DEFENSE)))
                 .forestDefense(points(numbers.added(GROUND.formatted("Forest"), DEFENSE)))
@@ -195,9 +207,7 @@ final class FightReader {
         return shields.size() == 1 ? shields.getFirst() : null;
     }
 
-    private List<ClassBonus> classBonuses() {
-        Map<String, List<Ref>> marked = export.sql(MARKS).query(Mark.class).stream()
-                .collect(groupingBy(Mark::mark, flatMapping(one -> catalogue.at(one.byClass).stream(), toList())));
+    private List<ClassBonus> classBonuses(Map<String, List<Ref>> marked) {
         Map<String, List<Bonus>> byMark = export.sql(CLASS_BONUSES).query(Bonus.class).stream().collect(groupingBy(Bonus::mark));
         List<ClassBonus> bonuses = byMark.entrySet().stream()
                 .flatMap(one -> bad.leaveOutIfBad(one.getKey(), "bonus against a class", () ->
@@ -212,8 +222,21 @@ final class FightReader {
             throw new IllegalStateException("is the mark of no class");
         }
         Optional<BigDecimal> damage = OneNumber.of(bonuses.stream().flatMap(bonus -> numbers.added(bonus.effect, DAMAGE).stream()));
-        return new ClassBonus(percent(damage.orElseThrow()), inOrder(bonuses.stream().map(bonus -> catalogue.page(bonus.byClass))),
+        return new ClassBonus(percent(damage.orElseThrow()), inOrder(bonuses.stream().map(bonus -> catalogue.page(bonus.holder))),
                 inOrder(against.stream()));
+    }
+
+    /** An ability that asks for something else than a class, such as Encircled, has no mark of one. */
+    private List<GearBonus> gearBonuses(Map<String, List<Ref>> marked, List<Item> items) {
+        return export.sql(ABILITY_BONUSES).query(Bonus.class).stream().filter(bonus -> marked.containsKey(bonus.mark))
+                .flatMap(bonus -> items.stream().filter(item -> catalogue.at(bonus.holder).filter(item.abilities()::contains).isPresent())
+                        .flatMap(item -> percentOf(bonus).map(percent ->
+                                new GearBonus(percent, item.ref(), item.heroClass(), inOrder(marked.get(bonus.mark).stream()))).stream()))
+                .sorted(comparing(GearBonus::item, Ref.BY_NAME)).toList();
+    }
+
+    private Optional<Integer> percentOf(Bonus bonus) {
+        return Optional.ofNullable(percent(numbers.added(bonus.effect, DAMAGE)));
     }
 
     private List<Ref> pages(Stream<String> classes) {

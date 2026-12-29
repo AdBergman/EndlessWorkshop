@@ -73,8 +73,8 @@ the rows.
    In a window without room for that it has the button like the others.
    In a small window the parts of a page to read are behind one button in a line that stays in view (`PagePartsLine`), so that every
    part is two touches away.
-5. **The factions are a dropdown in the bar**, in the same style as its buttons. It closes with every choice. A press outside only
-   closes it and does not open the row below.
+5. **The factions are a dropdown in the bar**, in the same style as its buttons. It says first which pages open with the choice, then come
+   the Era and the factions. It closes with every choice. A press outside only closes it and does not open the row below.
 6. **What changes every row belongs to the table**, such as veterancy, and never to a single unit.
 7. **"Good against" is a filter and a line in the opened row**, never a row of icons at the top.
 8. **The game's own art carries the page**: its icons, faction emblems, unit pictures. Where the game files have no picture, show the name
@@ -106,8 +106,9 @@ A sentence has one size to its end: a condition in it is muted, not smaller. 14 
 The site speaks as a 4X player does, and Units is the measure here too: Health, Upkeep, Era, Price, Abilities.
 
 - A heading, a column and a label is a noun or a term, one or two words: Effect, Source, Requires, Limit, Adjacency. No question, no
-  "what", "how", "its" or "you". Two say more, because readers stopped at the short word: "How you get it" on an opened unit, where "Needs"
-  read as if all of it were needed, and "What it gets from neighbors" on Districts.
+  "what", "how", "its" or "you". A few say more, because readers stopped at the short word: "How you get it" on an opened unit, where "Needs"
+  read as if all of it were needed, "What it gets from neighbors" on Districts, "With 5 of its Population in your empire" on Minor factions,
+  and on Approval by what an effect goes.
 - The game's term first, then that of the genre, never one of our own. One word for one thing on every page, in the game's spelling
   (neighbor, defense, color).
 - A sentence says one thing, as a player would write it to a friend.
@@ -122,6 +123,8 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
 
 - **Bar:** gear and wordmark, small dark buttons, the current page in orange, a thin orange line under it, the search and the faction
   dropdown at the right. It stays on one line: beside a long faction the search gets narrower. Below 1100 px the menu is one button.
+  One muted line under the wordmark says what the site is, and for which game. It is never wider than the wordmark and never makes the bar
+  higher.
 - **Message:** a button that was pressed shows what it did, and a second press takes it back. Only what nobody would see otherwise, such as
   a row that is gone, has a small message with Undo at the right end of the table's head. It goes after 8 seconds, but not while the
   pointer or the keyboard is on it. Ctrl+Z works all the same.

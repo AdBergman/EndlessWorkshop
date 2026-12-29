@@ -15,6 +15,11 @@ describe("the html file of the encyclopedia", () => {
     expect(linksIn("footer")).toEqual([...namesAndAddresses(sections), { name: "Encyclopedia", address: "/encyclopedia" }]);
   });
 
+  it("says at once what the site is, as the living pages do", () => {
+    const words = page.querySelector(".site-brand small")!.textContent!;
+    expect(readFileSync("src/app/Shell.tsx", "utf8")).toContain(`<small>${words}</small>`);
+  });
+
   it("has the search and My faction at the end of its header, each with a way to it", () => {
     expect([...page.querySelectorAll("header > a:not(.site-brand)")].map((link) => link.getAttribute("href"))).toEqual(["/codex", "/factions#my-game"]);
   });
