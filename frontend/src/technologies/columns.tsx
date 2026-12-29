@@ -144,7 +144,14 @@ export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
       sortValue: ({ onlyFor }) => whoHas(onlyFor, factions) || undefined,
       cell: ({ onlyFor }) => <ForWhom onlyFor={onlyFor} factions={factions} />,
     }),
-    { id: "field", title: "Field", leavesBelow: 1100, sortValue: ({ field }) => field, cell: ({ field }) => field },
+    {
+      id: "field",
+      title: "Field",
+      hint: "The part of the research screen that has it: Defense, Discovery, Economy or Society",
+      leavesBelow: 1100,
+      sortValue: ({ field }) => field,
+      cell: ({ field }) => field,
+    },
     ...(question ? answerColumns(question, needs) : [unlocksColumn(itself, needs), givesColumn(itself, needs)]),
     {
       id: "science",

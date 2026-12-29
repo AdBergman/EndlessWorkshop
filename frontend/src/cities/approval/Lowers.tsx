@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { CitiesAnswer } from "@/game/cityTypes";
-import { GameText } from "@/game/GameText";
+import { GameLine, GameText } from "@/game/GameText";
 import type { Named } from "@/game/named";
 import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
@@ -100,7 +100,7 @@ function ofGrowth({ vocations }: Approval, free: Vocation | undefined, faction?:
     const moved = move(vocation, faction);
     return {
       key: vocation.name,
-      name: vocation.name,
+      name: <GameLine text={[{ text: vocation.name }]} />,
       takes: [
         `${signed(amount)} each`,
         ...others.flatMap(({ faction: of, own }) => {

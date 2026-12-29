@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Building, District } from "@/game/cityTypes";
-import { GameText } from "@/game/GameText";
+import { GameLine } from "@/game/GameText";
 import { helpOf, yieldsIn } from "@/game/helpsWith";
 import type { EffectLine, YieldKind } from "@/game/types";
 import { UnitsOnce } from "@/game/UnitsOnce";
@@ -22,7 +22,7 @@ export const ranks = { gives: 0, saves: 1, number: 2, words: 3 };
 
 export function rowLine(line: EffectLine, helps?: YieldKind): RowLine {
   const { text } = line;
-  const content = <GameText text={text} />;
+  const content = <GameLine text={text} />;
   const help = helpOf(line, helps);
   if (help === "gives") return { content: <Helping>{content}</Helping>, rank: ranks.gives };
   if (help === "saves") return { content, rank: ranks.saves };

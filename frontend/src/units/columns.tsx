@@ -7,6 +7,7 @@ import type { Ability, Ref } from "@/game/types";
 import { eraOf, priceAt, priceEra, stepInLine, strokesOf, type PathUnit } from "@/game/units/paths";
 import type { Combat, Unit } from "@/game/unitTypes";
 import { critical, damage, unknown } from "@/game/unitWords";
+import { aboutWord } from "@/game/Word";
 import { signed } from "@/game/words";
 import type { Column } from "@/parts/DataTable";
 import { Icon } from "@/parts/Icon";
@@ -107,16 +108,18 @@ export function unitColumns({ abilities, gained, era, lines, saysFaction, onByLi
       leavesBelow: undefined,
     }),
     fight("defense", "Defense", ({ defense }) => defense, undefined, { gained: gained.defense > 0 ? signed(gained.defense) : undefined }),
-    fight("critical", "Critical", ({ criticalChance }) => criticalChance, critical),
+    fight("critical", "Critical", ({ criticalChance }) => criticalChance, critical, { hint: aboutWord("BattleCriticalChance") }),
     number("range", "Range", ({ range }) => range),
     fight("move", "Move", ({ movement }) => movement),
     number("upkeep", "Upkeep", ({ upkeep }) => upkeep, undefined, {
+      hint: aboutWord("GameUpkeep"),
       lowestFirst: true,
       unknown: ({ upkeep }) => (upkeep === null ? unknown : undefined),
     }),
     {
       id: "era",
       title: "Era",
+      hint: aboutWord("GameTechnologicalEra"),
       numeric: true,
       lowestFirst: true,
       leavesBelow: onlyWide,

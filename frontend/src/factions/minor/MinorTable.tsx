@@ -6,6 +6,7 @@ import { LinesInRow } from "@/game/LinesInRow";
 import { useMyGame } from "@/game/myGame";
 import { NotKnown } from "@/game/NotKnown";
 import { ThingLink } from "@/game/ThingLink";
+import { aboutWord } from "@/game/Word";
 import { DataTable, type Column } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { RowName } from "@/parts/RowName";
@@ -69,6 +70,7 @@ function columnsFor(onOpen: (key: string) => void, answer?: FactionsAnswer, fact
     {
       id: "protectorate",
       title: "Protectorate",
+      hint: aboutWord("GameProtectorate"),
       wraps: 240,
       place: "text",
       cell: ({ alliance }) => alliance.map(({ effects }, index) => <LinesInRow key={index} effects={effects} />),

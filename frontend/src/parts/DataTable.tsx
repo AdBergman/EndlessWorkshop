@@ -26,7 +26,7 @@ export interface Column<Row> {
   /** Another button in the head, beside the title. */
   beside?: ReactNode;
   /** What has to be known to read the column. It shows on pointing at the title. */
-  hint?: string;
+  hint?: ReactNode;
   /** Numbers stand to the right. */
   numeric?: true;
   /** For what only one page has. */
