@@ -13,7 +13,7 @@ import { KeptFold } from "./KeptFold";
 import { AllValues } from "./Outcomes";
 import { Rewards } from "./Rewards";
 import { StepLink } from "./StepLink";
-import { atOnceInWords, groupsOf, ladderInWords, objectiveOf, oftenInWords, withHiddenConditions } from "./tasks";
+import { atOnceInWords, groupsOf, ladderInWords, objectiveOf, oftenInWords, taskInWords, withoutCondition } from "./tasks";
 import { inSentence, numberOf, sameOfAll, stopInWords, valueInEra } from "./words";
 import styles from "./AnswerColumn.module.css";
 
@@ -31,7 +31,7 @@ export function AnswerColumn({ quest, answer, story, pacifies }: AnswerColumnPro
   const { word, tasks, gives } = answer;
   const faction = quest.place?.faction;
   const groups = groupsOf(answer);
-  const hidden = withHiddenConditions(answer);
+  const others = withoutCondition(answer);
   // What is the same for all tasks stands once, at the end.
   const isNextShared = sameOfAll(tasks, ({ leadsTo, last }) => leadsTo?.quest.key ?? (last && quest.place && "the end")) !== undefined;
   const isFailureShared = sameOfAll(tasks, ({ ifItFails }) => ifItFails?.quest.key) !== undefined;
@@ -45,7 +45,7 @@ export function AnswerColumn({ quest, answer, story, pacifies }: AnswerColumnPro
           What has to be done: <NotKnown />
         </p>
       )}
-      {groups.map(({ says, word: before, onlyIf, tasks }, index) => (
+      {groups.map(({ says, word: before, tasks }, index) => (
         <div key={index} className={index > 0 ? styles.later : undefined}>
           {index === 0 && <h3 className="kicker">What to do</h3>}
           {says && <p className={styles.says}>{says}</p>}
@@ -56,13 +56,12 @@ export function AnswerColumn({ quest, answer, story, pacifies }: AnswerColumnPro
                   <Task
                     task={task}
                     before={before}
-                    openCondition={onlyIf}
                     isStorySaid={task !== first && textOf(task) === textOf(first)}
                     faction={faction}
                     isAnswer={word !== undefined}
                   />
                   {!isFailureShared && <Failure task={task} quest={quest} />}
-                  {!isNextShared && <Next task={task} quest={quest} story={story} isOneOfSeveral />}
+                  {!isNextShared && <Next task={task} quest={quest} story={story} />}
                 </div>
                 {task.gives && <Rewards gives={task.gives} faction={faction} pacifies={pacifies} />}
               </li>
@@ -70,17 +69,17 @@ export function AnswerColumn({ quest, answer, story, pacifies }: AnswerColumnPro
           </ul>
         </div>
       ))}
-      {hidden.some(({ onlyIf }) => onlyIf.length > 0) && (
+      {others.length > 0 && (
         <KeptFold
           id={`when ${word}`}
-          title={hidden.length > 1 ? "When the game gives which" : "When the game gives it"}
+          title={`When the game gives the ${others.length > 1 ? "others" : "other one"}`}
           className={styles.when}
         >
           <ul>
-            {hidden.map(({ objective, onlyIf, needs }, index) => (
+            {others.map((task, index) => (
               <li key={index}>
-                {hidden.length > 1 && <strong>{textInWords(objective ?? [])}: </strong>}
-                {whenInWords(onlyIf.length > 0 ? onlyIf : needs)}
+                <strong>{taskInWords(task)}: </strong>
+                {task.needs.length > 0 ? `only if ${anyOf(task.needs)}` : "can always come"}
               </li>
             ))}
           </ul>
@@ -97,16 +96,12 @@ export function AnswerColumn({ quest, answer, story, pacifies }: AnswerColumnPro
   );
 }
 
-const whenInWords = (conditions: string[]) => (conditions.length > 0 ? `only if ${anyOf(conditions)}` : "can always come");
-
 const textOf = ({ story }: QuestTask) => textInWords(story ?? []);
 
 interface TaskProps {
   task: QuestTask;
   /** One word before the objective. */
   before?: string;
-  /** When it is this one of several. Other conditions stand in a fold. */
-  openCondition?: string;
   /** The task above it has the same sentence of the story. */
   isStorySaid: boolean;
   faction?: Ref;
@@ -114,15 +109,22 @@ interface TaskProps {
   isAnswer: boolean;
 }
 
-function Task({ task, before, openCondition, isStorySaid, faction, isAnswer }: TaskProps) {
+function Task({ task, before, isStorySaid, faction, isAnswer }: TaskProps) {
   const { atOnce, mostOften, territory, action, price, numbers, onlyIf, failsWhen } = task;
   const story = isStorySaid ? undefined : task.story;
-  const objective = objectiveOf(task);
+  const [{ era }] = useMyGame();
+  const objective = objectiveOf(task, era);
+  const condition = onlyIf.length > 0 && (
+    <p className={styles.note}>
+      Only if {anyOf(onlyIf)}
+      {mostOften && `, ${oftenInWords(task)}`}.
+    </p>
+  );
   if (atOnce) {
     return (
       <>
-        <p className={styles.objective}>{atOnceInWords(task, isAnswer)}</p>
-        {isAnswer && onlyIf.length > 0 && <p className={styles.note}>Only if {anyOf(onlyIf)}.</p>}
+        <p className={styles.objective}>{atOnceInWords(isAnswer)}</p>
+        {condition}
         <StoryText text={story} />
       </>
     );
@@ -132,10 +134,10 @@ function Task({ task, before, openCondition, isStorySaid, faction, isAnswer }: T
       <p className={styles.objective}>
         {before && <span className={styles.says}>{before} </span>}
         {objective ? <GameText text={objective} /> : <NotKnown />}
-        {mostOften && <small> {oftenInWords(task)}</small>}
+        {mostOften && !condition && <small> {oftenInWords(task)}</small>}
       </p>
       {territory && <p className={styles.note}>The Territory is {territory}.</p>}
-      {openCondition && <p className={styles.note}>Only if {openCondition}.</p>}
+      {condition}
       {numbers.length > 0 && (
         <p className={styles.note}>
           <strong>{ladderInWords(task)}</strong>
@@ -216,19 +218,14 @@ interface NextProps {
   task: QuestTask;
   quest: QuestAnswer;
   story?: QuestStoryAnswer;
-  /** The other tasks of the answer lead somewhere else. */
-  isOneOfSeveral?: true;
 }
 
-function Next({ task, quest, story, isOneOfSeveral }: NextProps) {
-  const { leadsTo, last, atOnce, onlyIf } = task;
+function Next({ task, quest, story }: NextProps) {
+  const { leadsTo, last, atOnce } = task;
   if (last && quest.place) {
-    // It decides here, so it does not wait in the fold with the conditions of the others.
-    const condition = isOneOfSeveral && onlyIf.length > 0 && `If ${anyOf(onlyIf)}`;
     return (
       <p className={styles.next}>
-        {condition && <span className="muted">{condition}: </span>}
-        <strong>{condition ? "the story ends here" : "The story ends here"}</strong>
+        <strong>The story ends here</strong>
       </p>
     );
   }

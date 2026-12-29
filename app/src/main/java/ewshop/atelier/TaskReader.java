@@ -113,8 +113,13 @@ final class TaskReader {
                 return List.of();
             }
             Stream<String> words = (task.numbers().isEmpty() ? each : List.of(forAnyNumber(each))).stream()
-                    .map(one -> one.stream().map(Condition::plain).collect(joining(" and "))).distinct().filter(not(String::isEmpty));
+                    .map(Joined::inWords).distinct().filter(not(String::isEmpty));
             return Stream.concat(words, drawn().size() < all.size() ? Stream.of(NO_OTHER) : Stream.empty()).toList();
+        }
+
+        private static String inWords(List<Condition> all) {
+            return all.stream().filter(one -> all.stream().noneMatch(other -> Opposites.saysMore(other, one)))
+                    .map(Condition::inPlainWords).collect(joining(" and "));
         }
 
         /** Without weight it is only there for when nothing else is possible, and then it asks for less. */

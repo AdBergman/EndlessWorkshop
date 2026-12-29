@@ -53,6 +53,10 @@ export const numberOf = (amount: QuestAmount, era: number | undefined) => amount
 /** The words of a text without what they lead to, for a place that is a link itself. */
 export const withoutLinks = (text: Text): Text => text.map(({ link, ...piece }): Piece => ({ ...piece, text: piece.text ?? link?.name }));
 
+/** The game ends some of its tasks with one, and in a list more is said behind them. */
+export const withoutFullStop = (text: Text): Text =>
+  text.map((piece, index) => (index === text.length - 1 ? { ...piece, text: piece.text?.replace(/\.\s*$/, "") } : piece));
+
 /** The one thing that all of them have in common, or undefined. */
 export function sameOfAll<T>(tasks: QuestTask[], of: (task: QuestTask) => T): T | undefined {
   const [first, ...others] = tasks.map(of);

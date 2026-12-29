@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.UnaryOperator;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
@@ -24,7 +25,12 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
     /** What the game chooses by itself, and does not show beforehand. */
     private static final Pattern A_PICK = Pattern.compile("the (quest picks|event picked)");
 
+    private static final Pattern A_TASK = Pattern.compile("\"(Have |Do not have )(.*)\" is (done already|not done yet)");
+    private static final String AT_LEAST = "at least ";
     private static final Pattern LESS = Pattern.compile("\\b(less than|at most)\\b", Pattern.CASE_INSENSITIVE);
+
+    /** Everybody is without such a thing, so that this always holds. */
+    private static final String WITHOUT_USE = "which nothing in the game gives";
 
     /** The moment of an event is about an empire, and it always has to be the player's own. */
     private static final Set<String> ABOUT_THE_READER = Set.of("the empire is your empire", "the owner is your empire");
@@ -57,6 +63,21 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
 
         List<String> forWhomItNeverHolds() {
             return closedTo == null ? List.of() : closedTo;
+        }
+
+        /** The file names a condition by a task: "Have at most 2 Works in Empire" is done already. Whoever reads it wants to know what to have. */
+        String inPlainWords() {
+            Matcher task = A_TASK.matcher(plain);
+            if (!task.matches()) {
+                return plain;
+            }
+            String what = task.group(2).replaceFirst(" in Empire$", "").replaceFirst("\\bNumber of ", "");
+            if (task.group(3).equals("done already")) {
+                return (task.group(1).equals("Have ") ? "you have " : "you do not have ") + what;
+            }
+            // What has to hold for some turns can be there, and is not done all the same.
+            return what.startsWith(AT_LEAST) && !what.matches(".* for \\d+ turns?") ? "you have less than " + what.substring(AT_LEAST.length())
+                    : "you do not have " + what + " yet";
         }
 
         boolean isAboutTheReader() {
@@ -97,10 +118,11 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
                 || conditions.conditions.stream().anyMatch(condition -> condition.type.equals(IN_THE_TUTORIAL) && !condition.absent));
     }
 
-    /** Those that count: without the word that this is no tutorial, and without what the game never looks at. */
+    /** Those that count: without the word that this is no tutorial, without what the game never looks at and without what always holds. */
     static List<Condition> of(@Nullable Conditions conditions) {
         return conditions == null ? List.of() : conditions.conditions.stream()
-                .filter(condition -> !condition.type.equals(IN_THE_TUTORIAL) && !Boolean.TRUE.equals(condition.notChecked)).toList();
+                .filter(condition -> !condition.type.equals(IN_THE_TUTORIAL) && !Boolean.TRUE.equals(condition.notChecked))
+                .filter(condition -> !condition.absent || !condition.plain.endsWith(WITHOUT_USE)).toList();
     }
 
     /** Those that a player understands in one sentence, without a beginning. Empty where the game gives none of them a name. */

@@ -274,15 +274,16 @@ describe("a task", () => {
     expect(page().getByText(/^What makes it fail:/)).toHaveTextContent("What makes it fail: Not known");
   });
 
-  it("keeps the long conditions of several tasks behind a press", async () => {
+  it("has the condition below its task, and what the others need on the map behind a press", async () => {
     const [task] = questWithATask.answers[0].tasks;
     const home: QuestTask = { ...task, objective: [{ text: "Go home" }], onlyIf: [], needs: [] };
     const door: QuestTask = { ...home, objective: [{ text: "Knock" }], needs: ["the tile has a door"] };
     await openWith({ tasks: [{ ...task, onlyIf: ["it is dark", "it is late"] }, home, door] });
 
-    const which = page().getByText("When the game gives which").closest("details");
+    expect(page().getByText("Only if it is dark or it is late.")).toBeInTheDocument();
+    const which = page().getByText("When the game gives the others").closest("details");
     expect(which).not.toHaveAttribute("open");
-    expect(wordsOf(which)).toContain("only if it is dark or it is late");
+    expect(wordsOf(which)).not.toContain("it is dark");
     expect(wordsOf(which)).toContain("Go home: can always come");
     expect(wordsOf(which)).toContain("Knock: only if the tile has a door");
   });
@@ -290,7 +291,7 @@ describe("a task", () => {
   it("keeps them open for who goes on and comes back", async () => {
     const [task] = questWithATask.answers[0].tasks;
     await openWith({ tasks: [{ ...task, onlyIf: ["it is dark"] }, task] });
-    const which = () => page().getByText("When the game gives which").closest("details")!;
+    const which = () => page().getByText("When the game gives the other one").closest("details")!;
     await act(async () => {
       which().open = true;
       which().dispatchEvent(new Event("toggle"));
@@ -302,11 +303,11 @@ describe("a task", () => {
     expect(which()).toHaveAttribute("open");
   });
 
-  it("can end the story while the others go on, and says when", async () => {
+  it("can end the story while the others go on", async () => {
     const [task] = questWithATask.answers[0].tasks;
     await openWith({ tasks: [task, { ...task, leadsTo: undefined, last: true, onlyIf: ["it is late"] }] });
 
-    expect(wordsOf(page().getByText("the story ends here").parentElement)).toBe("If it is late: the story ends here");
+    expect(wordsOf(page().getByText("The story ends here").closest("li"))).toMatch(/Only if it is late\..*The story ends here$/);
     expect(page().getByRole("link", { name: "chapter 3, step 1" })).toBeInTheDocument();
   });
 

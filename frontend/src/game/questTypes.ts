@@ -107,7 +107,7 @@ export interface QuestAnswerOption {
 export interface QuestTask {
   /** What counts, in the words of the game's own window. Null: with `atOnce` there is nothing to do; otherwise the file does not say it. */
   objective: Text | null;
-  /** Nothing to do: the answer decides at once, or the quest goes on by itself as soon as `onlyIf` holds. */
+  /** Nothing to do: the answer decides at once, or the quest goes on by itself. */
   atOnce?: true;
   /**
    * The same task with a higher number for those who have more already, the lowest first. The objective has the lowest. Empty: only one number.

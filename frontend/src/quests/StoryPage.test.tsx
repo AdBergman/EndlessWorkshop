@@ -7,7 +7,7 @@ import { quest } from "@/game/answers/quest";
 import { quests } from "@/game/answers/quests";
 import { questStory } from "@/game/answers/questStory";
 import { forgetAll } from "@/game/load";
-import type { Outcome, QuestStoryAnswer } from "@/game/questTypes";
+import type { Outcome, QuestAmount, QuestStoryAnswer } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
 
 
@@ -75,8 +75,9 @@ describe("the map of a story", () => {
 
     expect(page().getByRole("heading", { level: 1, name: "The story of the Reed Folk" })).toBeInTheDocument();
     expect(page().getByText("Begins on turn 5 at Night speed.")).toBeInTheDocument();
-    expect(row(/^Chapter 1, step 1, Have at least 3 Flame Wicks for 1 turn/)).toContain("or up to 5 +100 to 400 Copper");
-    expect(row("Chapter 1, step 2, Hit the drum")).toContain("No task: your answer decides at once. Your stance becomes Loud");
+    const wicks = row(/^Chapter 1, step 1, Have at least 3 Flame Wicks for 1 turn/);
+    expect(wicks).toContain("or up to 5, the more you have, the more it asks +100 to 400 Copper");
+    expect(row("Chapter 1, step 2, Hit the drum")).toContain("No task: your answer decides at once. Only if nobody sleepsYour stance becomes Loud");
     expect(page().getByRole("link", { name: "Chapter 1, step 2, Hit the drum" })).toHaveAttribute("href", "/quests/Story_Reed_1_Next");
   });
 
@@ -189,6 +190,29 @@ describe("the map of a story", () => {
     await openAt(map);
 
     expect(row(/Stand at the door/)).toMatch(/Stand at the door most often this one ?Heron joins you ?or Look through the window/);
+  });
+
+  it("has the condition of a task beside it, also where each task brings something else", async () => {
+    const [step] = reedFolk.steps[2].roads[0].steps;
+    const [first] = step.answers[0].tasks;
+    Object.assign(first, { objective: [{ text: "Stand at the door." }], onlyIf: ["you have a door"], mostOften: true });
+    await openAt(map);
+
+    expect(row(/Stand at the door/)).toMatch(/Stand at the door only if you have a door, then most often this one ?Heron joins you ?or Look/);
+  });
+
+  it.each([
+    [undefined, "Bring 10 to 20 Lamp Oil to the door"],
+    [2, "Bring 20 Lamp Oil to the door"],
+  ])("says how much a task asks for in Era %s", async (era, words) => {
+    if (era) localStorage.setItem("myGame", JSON.stringify({ era }));
+    const [, hit] = reedFolk.steps[1].answers;
+    const objective = [{ text: "Bring some " }, { icon: "Oil", text: " Lamp Oil to the door" }];
+    const amount: QuestAmount = { by: { count: "era", from: 1, values: [10, 20] } };
+    hit.tasks = [{ ...hit.tasks[0], atOnce: undefined, onlyIf: [], objective, price: [{ what: "resource", amount }] }];
+    await openAt(map);
+
+    expect(row("Chapter 1, step 2, Hit the drum")).toContain(words);
   });
 
   it("says once what every answer and every task brings, and in the rows only what differs", async () => {

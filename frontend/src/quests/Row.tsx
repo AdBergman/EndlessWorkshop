@@ -1,12 +1,23 @@
 import { Fragment, type ReactNode } from "react";
 import { GameText } from "@/game/GameText";
+import { useMyGame } from "@/game/myGame";
 import { NotKnown } from "@/game/NotKnown";
 import type { QuestTask } from "@/game/questTypes";
 import { phone, useMedia } from "@/parts/useMedia";
 import { bringsNothing, lossesFirst, unlike, type Line } from "./gives";
 import { Hidden, OutcomeLine } from "./Outcomes";
-import { atOnceInWords, beforeInWords, lastDrawn, oftenInWords, onlyIfInWords, otherTasksInWords, taskInWords, upToInWords } from "./tasks";
-import { withoutLinks } from "./words";
+import {
+  atOnceInWords,
+  beforeInWords,
+  lastDrawn,
+  objectiveIn,
+  oftenInWords,
+  onlyIfInWords,
+  otherTasksInWords,
+  taskInWords,
+  upToInWords,
+} from "./tasks";
+import { withoutFullStop, withoutLinks } from "./words";
 import styles from "./Row.module.css";
 
 interface RowProps {
@@ -45,8 +56,10 @@ export const Row = ({ word, lines, nothing, className }: RowProps) => (
 
 /** What counts, without the links in it: all of the row leads to the quest. */
 export function Objective({ task, isAnswer }: { task?: QuestTask; isAnswer: boolean }) {
-  if (task?.atOnce) return atOnceInWords(task, isAnswer);
-  return task?.objective ? <GameText text={withoutLinks(task.objective)} /> : <NotKnown />;
+  const [{ era }] = useMyGame();
+  if (task?.atOnce) return atOnceInWords(isAnswer);
+  const objective = task && objectiveIn(task, era);
+  return objective ? <GameText text={withoutFullStop(withoutLinks(objective))} /> : <NotKnown />;
 }
 
 interface ObjectivesProps {
@@ -69,19 +82,18 @@ export function Objectives({ lines, index, isAnswer }: ObjectivesProps) {
       </>
     );
   }
-  // "Otherwise" needs a condition before it.
-  const hasOther = lines.some((line) => line.tasks.some(({ instead }) => instead === "otherwise"));
   const drawn = lastDrawn(lines.flatMap((line) => line.tasks), decided);
-  return unlike(tasks).map((task, other) => (
-    <Fragment key={taskInWords(task)}>
-      {index + other > 0 && <small>{beforeInWords(task)} </small>}
-      {objective(task)}{" "}
-      {[upToInWords(task), decided || hasOther ? onlyIfInWords(task) : oftenInWords(task), drawn.includes(task) && "(the game decides which)"].map(
-        (words) => words && <small key={words}>{words} </small>,
-      )}
-      <Territory task={task} />
-    </Fragment>
-  ));
+  return unlike(tasks).map((task, other) => {
+    const when = [upToInWords(task), onlyIfInWords(task), oftenInWords(task)].filter(Boolean).join(", ");
+    return (
+      <Fragment key={taskInWords(task)}>
+        {index + other > 0 && <small>{beforeInWords(task)} </small>}
+        {objective(task)} {when && <small>{when} </small>}
+        {drawn.includes(task) && <small>(the game decides which) </small>}
+        <Territory task={task} />
+      </Fragment>
+    );
+  });
 }
 
 /** Which one the game can mark. */

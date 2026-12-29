@@ -4,7 +4,7 @@ import ewshop.atelier.Conditions.Condition;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Tells which conditions never hold at once, as far as their words say it: "less than 2 Works" and "at least 2 Works". */
+/** Compares conditions, as far as their words say it. Some never hold at once: "less than 2 Works" and "at least 2 Works". */
 final class Opposites {
     private static final Pattern NUMBER = Pattern.compile("^([^\"]*?)\\b(?:(no)|(exactly|at least|at most|less than) ([\\d,]+))\\b([^\"]*)$");
     /** "Feudalism is not researched", and a task that "is done already" or "is not done yet". */
@@ -24,6 +24,13 @@ final class Opposites {
         }
         return one.type().equals(Condition.EARLIER_STEP) ? one.records().equals(other.records())
                 : without(one).equals(without(other)) || areApart(range(one.plain()), range(other.plain()));
+    }
+
+    /** "Less than 3 Tidefalls" says all that "less than 4 Tidefalls" says. */
+    static boolean saysMore(Condition one, Condition other) {
+        Range here = range(one.plain());
+        Range there = range(other.plain());
+        return one.type().equals(other.type()) && here.of.equals(there.of) && !here.equals(there) && here.from >= there.from && here.to <= there.to;
     }
 
     private static String without(Condition condition) {
