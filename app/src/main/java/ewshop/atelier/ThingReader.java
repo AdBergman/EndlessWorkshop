@@ -59,9 +59,13 @@ final class ThingReader {
 
     private Thing thing(Catalogue.Entry entry) {
         return new Thing(entry.ref(), entry.listed(), levelOf(entry), sources.ownerOf(entry.path()), textOf(entry), texts.read(entry.lore()),
-                Stream.concat(statuses.linkedIn(entry.path(), effects.of(entry.path(), entry.ref().kind())).stream(),
-                        Stream.ofNullable(sentences.get(entry.path()))).toList(),
+                entry.linesRepeat() ? List.of() : linesOf(entry),
                 effects.never(entry.path()));
+    }
+
+    private List<EffectLine> linesOf(Catalogue.Entry entry) {
+        return Stream.concat(statuses.linkedIn(entry.path(), effects.of(entry.path(), entry.ref().kind())).stream(),
+                Stream.ofNullable(sentences.get(entry.path()))).toList();
     }
 
     /** What nobody can have any more is a loss, though it is no yield. */

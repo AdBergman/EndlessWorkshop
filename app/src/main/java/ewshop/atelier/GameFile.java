@@ -111,7 +111,7 @@ public final class GameFile {
                 winningOver, new CustomFactionReader(export, catalogue, texts, factions, effects, traits, names)
                         .read(things, technologies, cities, majorFactions),
                 new TreatyReader(export, catalogue, factions, effects).read(things), winning.with(quests), quests,
-                new CodexReader(export, catalogue, effects, actives, traits,
+                new CodexReader(export, catalogue, texts, effects, actives, traits,
                         new CouncilReader(export, catalogue, factions, sources, names)).read(factionReader.peopleOfNoFaction(things)),
                 new StatusWordsReader(export, catalogue, effects).read(),
                 new ApprovalReader(export, catalogue, texts, factions).read(causes, winning.deeds(), majorFactions),

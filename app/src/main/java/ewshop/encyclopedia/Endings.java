@@ -1,5 +1,6 @@
 package ewshop.encyclopedia;
 
+import ewshop.core.InWords;
 import ewshop.core.Ref;
 import ewshop.core.codex.Entry.Cause;
 import ewshop.core.codex.Relation.Lasts;
@@ -94,10 +95,10 @@ final class Endings {
             return Optional.of(endsWithAHit ? "It ends with the Battle" + stop : "It ends with the Battle, or earlier if removed.");
         }
         if (forBattle.size() <= Math.min(FEW, forRound.size())) {
-            return Optional.of("It ends with the Battle Round (" + EntryWords.inOneSentence(forBattle, "or") + ": with the Battle)" + stop);
+            return Optional.of("It ends with the Battle Round (" + InWords.inOneSentence(forBattle, "or") + ": with the Battle)" + stop);
         }
         return Optional.of(forRound.size() <= FEW
-                ? "It ends with the Battle (" + EntryWords.inOneSentence(forRound, "or") + ": with the Battle Round)" + stop
+                ? "It ends with the Battle (" + InWords.inOneSentence(forRound, "or") + ": with the Battle Round)" + stop
                 : "It ends with the Battle Round or with the Battle, depending on the source.");
     }
 

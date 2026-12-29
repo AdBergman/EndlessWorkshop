@@ -1,5 +1,6 @@
 package ewshop.encyclopedia;
 
+import ewshop.core.InWords;
 import ewshop.core.Ref;
 import ewshop.core.Winning;
 import ewshop.core.Winning.Condition;
@@ -14,7 +15,7 @@ record WinningFacts(Winning winning, Names names, GameWords words) {
         return Facts.builder().parts(List.of(Parts.part("Goals", path.conditions().size(),
                 Parts.rows(path.conditions().stream().map(goal -> Parts.row(link(goal.ref()), "", text(goal))).toList()))))
                 .description(Stream.concat(path.text().stream().map(GameWords::plain).map(GameWords::withAStop),
-                        Stream.of("It asks for " + EntryWords.inOneSentence(path.conditions().stream().map(goal -> goal.ref().name()).toList(), "and") + "."))
+                        Stream.of("It asks for " + InWords.inOneSentence(path.conditions().stream().map(goal -> goal.ref().name()).toList(), "and") + "."))
                         .toList()).build();
     }
 

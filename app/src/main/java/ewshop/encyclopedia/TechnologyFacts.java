@@ -1,5 +1,7 @@
 package ewshop.encyclopedia;
 
+import ewshop.core.KindNames;
+import ewshop.core.InWords;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
 
@@ -115,8 +117,8 @@ class TechnologyFacts {
         List<String> opens = technology.unlocks().stream().flatMap(unlock -> unlock.thing().map(Ref::name).or(unlock::name).stream()).distinct().toList();
         List<String> gives = technology.gives().stream().flatMap(gift -> gift.thing().map(Ref::name)
                 .or(() -> gift.heroes().map(heroes -> "1 of " + heroes.amount() + " Heroes")).stream()).toList();
-        Stream<String> about = Stream.of(head, opens.isEmpty() ? "" : "Unlocks " + EntryWords.aFew(opens) + ".",
-                gives.isEmpty() ? "" : "Gives " + EntryWords.aFew(gives) + ".");
+        Stream<String> about = Stream.of(head, opens.isEmpty() ? "" : "Unlocks " + InWords.aFew(opens) + ".",
+                gives.isEmpty() ? "" : "Gives " + InWords.aFew(gives) + ".");
         return Stream.concat(about, GameWords.apart(technology.effects()).stream()).filter(sentence -> !sentence.isEmpty()).toList();
     }
 }

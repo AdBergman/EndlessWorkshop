@@ -38,10 +38,11 @@ final class RichText {
     }
 
     /** @return empty for a missing text, for a draft of the developers, and for one with a hole that only the running game fills */
-    Optional<List<Piece>> read(@Nullable String text) {
-        if (text == null || HOLE.matcher(text).find() || isDraft(text)) {
+    Optional<List<Piece>> read(@Nullable String written) {
+        if (written == null || HOLE.matcher(written).find() || isDraft(written)) {
             return Optional.empty();
         }
+        String text = ByHand.withTitles(written, linkable);
         var pieces = new PieceWriter();
         Matcher mark = MARK.matcher(text);
         int position = 0;

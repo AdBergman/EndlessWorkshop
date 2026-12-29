@@ -12,6 +12,10 @@ export interface ThingAnswer extends ThingWithFiles {
   faction?: Ref;
   /** What the game says about it. */
   text?: Text;
+  /** A sentence with the name that some of the game's texts have for it. */
+  alsoCalled?: string;
+  /** What the game says about it and is not true any more, with its heading. */
+  outOfDate?: { heading: string; text: Text };
   /** All that the game has about it is a text that it marks as not finished. */
   onlyADraft?: true;
   effects?: EffectLine[];

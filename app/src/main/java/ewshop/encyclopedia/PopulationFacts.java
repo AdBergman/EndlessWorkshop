@@ -1,5 +1,6 @@
 package ewshop.encyclopedia;
 
+import ewshop.core.InWords;
 import static java.util.stream.Collectors.joining;
 
 import ewshop.core.Ref;
@@ -47,7 +48,7 @@ class PopulationFacts {
     /** "“on Artisans” and “on Scribes”: only while it works as one." */
     private static String work(Population people) {
         List<String> work = people.work().stream().map(name -> "“on " + name + "”").toList();
-        return work.isEmpty() ? "" : EntryWords.inOneSentence(work, "and") + ": only while it works as one.";
+        return work.isEmpty() ? "" : InWords.inOneSentence(work, "and") + ": only while it works as one.";
     }
 
     private Html step(Step step) {
@@ -65,13 +66,13 @@ class PopulationFacts {
         List<String> each = meals.stream().map(meal -> "with the " + meal.faction().name() + " each "
                 + meal.into().map(what -> "turns into " + what.name())
                 .or(() -> meal.paidIn().map(what -> "costs as much " + what.name() + " instead")).orElse("eats nothing")).toList();
-        return each.isEmpty() ? "" : "Not every faction feeds them: " + EntryWords.inOneSentence(each, "and") + ".";
+        return each.isEmpty() ? "" : "Not every faction feeds them: " + InWords.inOneSentence(each, "and") + ".";
     }
 
     /** "+3 Approval on Scribes. With 5: unlocks Noquensii Playhouse. With 15: +1 Influence on Noquensii Population." */
     private static List<String> description(Population people) {
         Stream<String> steps = people.collection().stream().map(step -> "With " + step.at() + ": " + Stream.of(
-                Optional.of("unlocks " + EntryWords.inOneSentence(step.opens().stream().map(Ref::name).toList(), "and") + ".").filter(_ -> !step.opens().isEmpty()),
+                Optional.of("unlocks " + InWords.inOneSentence(step.opens().stream().map(Ref::name).toList(), "and") + ".").filter(_ -> !step.opens().isEmpty()),
                 Optional.of(GameWords.sentences(step.effects())).filter(does -> !does.isEmpty())).flatMap(Optional::stream).collect(joining(" ")));
         return Stream.of(Stream.of(GameWords.sentences(people.effects())).filter(does -> !does.isEmpty()), steps,
                 meal(people).map(meal -> "Eats " + meal + ".").stream()).flatMap(sentences -> sentences).toList();

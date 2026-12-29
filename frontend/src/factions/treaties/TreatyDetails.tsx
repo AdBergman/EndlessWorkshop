@@ -1,6 +1,7 @@
 import type { TreatiesAnswer, Treaty } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { Facts, ForModders, OpenedList, OpenedSection, ValuesInFiles } from "@/game/Opened";
+import styles from "./TreatyDetails.module.css";
 import { endsInWords, opinionsInWords, pricesInWords, tributeInWords, type PriceLine } from "./words";
 
 interface TreatyDetailsProps {
@@ -69,6 +70,7 @@ export function TreatyDetails({ treaty, answer, sharedChanges }: TreatyDetailsPr
       </div>
       <div>
         {hasMore && prices}
+        {treaty.alsoCalled && <p className={`muted ${styles.alsoCalled}`}>{treaty.alsoCalled}</p>}
         <ForModders thing={treaty} valuesAreApart />
       </div>
     </>

@@ -41,6 +41,7 @@ export function EntryInRow({ thing: ref, list, above }: EntryInRowProps) {
       </div>
       <div className={styles.place}>
         {thing && !above && <p className="muted">{kindLine(thing)}</p>}
+        {thing?.alsoCalled && <p className="muted">{thing.alsoCalled}</p>}
         {thing && <WhatBelongsToIt thing={thing} />}
         <p className={styles.page}>
           <Link {...linkTo(ref)}>Full entry</Link>

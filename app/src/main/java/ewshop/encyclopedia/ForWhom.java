@@ -1,5 +1,6 @@
 package ewshop.encyclopedia;
 
+import ewshop.core.InWords;
 import static java.util.function.Predicate.not;
 
 import ewshop.core.Ref;
@@ -39,6 +40,6 @@ record ForWhom(List<Ref> all) {
 
     /** "the Last Lords and the Tahuks". */
     static String names(List<Ref> factions) {
-        return EntryWords.inOneSentence(factions.stream().map(faction -> "the " + faction.name()).toList(), "and");
+        return InWords.inOneSentence(factions.stream().map(faction -> "the " + faction.name()).toList(), "and");
     }
 }
