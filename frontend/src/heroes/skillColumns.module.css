@@ -25,14 +25,14 @@ tr[aria-current] .name {
   color: var(--orange-soft);
 }
 
-.does > div {
-  max-width: var(--reading);
-}
-
 /* Every name takes one line: most skills work by themselves, and their column for the use is empty. */
 @container list (min-width: 1200px) {
   tr > .skill.skill {
     min-width: 292px;
+  }
+
+  .does > div {
+    max-width: var(--reading);
   }
 
   .used {
