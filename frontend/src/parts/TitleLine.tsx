@@ -9,8 +9,6 @@ interface TitleLineProps {
   title: string;
   /** It says how much was found: thenToCount. */
   isCount?: true;
-  /** Of a page to read, whose chapters have titles of the usual size. */
-  isLarge?: true;
   /** The parts of the page, as small buttons beside the title. */
   tabs?: { label: string; tabs: Tab[] };
   /** What is on, and what belongs to everything below. */
@@ -18,9 +16,9 @@ interface TitleLineProps {
 }
 
 /** The only line between the bar and what a page is about. */
-export function TitleLine({ title, isCount, isLarge, tabs, children }: TitleLineProps) {
+export function TitleLine({ title, isCount, tabs, children }: TitleLineProps) {
   return (
-    <div className={isLarge ? `${styles.line} ${styles.large}` : styles.line}>
+    <div className={tabs ? `${styles.line} ${styles.withTabs}` : styles.line}>
       <h1 {...(isCount && { ...countPlace, "aria-live": "polite", ref: keepsFocus(countPlace.id) })}>{title}</h1>
       {tabs && <Tabs {...tabs} />}
       {children}

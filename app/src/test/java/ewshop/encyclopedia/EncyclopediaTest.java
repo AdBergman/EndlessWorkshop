@@ -95,7 +95,7 @@ class EncyclopediaTest {
         assertThat(pageOf(answer).title()).startsWith(name).endsWith(" | Endless Legend 2");
         assertThat(pageOf(answer).description()).isPresent();
         assertThat(pageOf(answer).address()).contains(address);
-        assertThat(pageOf(answer).content()).containsOnlyOnce("<h1>" + name + "</h1>").contains("Endless Legend 2, version 9.9.1");
+        assertThat(pageOf(answer).content()).containsOnlyOnce("<h1 id=\"title\">" + name + "</h1>").contains("Endless Legend 2, version 9.9.1");
     }
 
     @Test
@@ -173,7 +173,7 @@ class EncyclopediaTest {
         assertThat(page.title()).isEqualTo("Page not found | Endless Legend 2");
         assertThat(page.listed()).isFalse();
         assertThat(page.content()).contains("<h1>There is no page here</h1>", "<p>The address may have a slip in it.</p>",
-                "<form action=\"/codex\" role=\"search\"><input type=\"search\" name=\"q\"", "value=\"" + name + "\"",
+                "<form action=\"/codex\" role=\"search\"><label>Search all sections <input type=\"search\" name=\"q\"", "value=\"" + name + "\"",
                 "<a class=\"button\" href=\"/codex\">Open the Codex</a>");
     }
 

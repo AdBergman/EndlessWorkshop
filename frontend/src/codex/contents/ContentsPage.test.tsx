@@ -57,7 +57,6 @@ describe("the front of the Codex", () => {
     expect(await realm.findByRole("link", { name: "Technologies 5" })).toHaveAttribute("href", "/tech");
     // One action for all and four of single factions.
     expect(realm.getByRole("link", { name: /^Actions .* 5$/ })).toHaveAttribute("href", "/codex?kind=action");
-    expect(screen.getByRole("link", { name: "Copper" })).toHaveAttribute("href", "/codex?view=entry&entry=GameDust");
     expect(screen.queryByRole("navigation", { name: "Kinds" })).not.toBeInTheDocument();
   });
 
@@ -168,6 +167,12 @@ describe("the list of a kind", () => {
     await userEvent.click(screen.getByRole("button", { name: "Anything Goes" }));
     expect(address()).toBe("/codex?kind=trait&open=Trait_Anybody");
     expect(await screen.findByRole("link", { name: /^The page of / })).toHaveAttribute("href", "/codex?view=entry&entry=Trait_Anybody");
+  });
+
+  it("does not open a row that says everything: its name leads to the page of the thing", async () => {
+    await openAt("/codex?kind=trait");
+    expect(await screen.findByRole("link", { name: "Bird Crew" })).toHaveAttribute("href", "/codex?view=entry&entry=Trait_Reed_Crew");
+    expect(screen.queryByRole("button", { name: "Bird Crew" })).not.toBeInTheDocument();
   });
 
   it("searches only in it, in the order of the server, and keeps the filters", async () => {

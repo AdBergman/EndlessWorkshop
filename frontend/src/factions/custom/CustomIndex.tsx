@@ -15,7 +15,7 @@ import { useOpened } from "@/parts/useOpened";
 import { views, type ViewProps } from "../views";
 import { HowItCounts } from "./HowItCounts";
 import { LinkToRow } from "./LinkToRow";
-import { costOf, hasBegun, ownFactionOf, usedInWords } from "./ownFaction";
+import { costOf, hasBegun, leftInWords, ownFactionOf } from "./ownFaction";
 import { PartDetails } from "./PartDetails";
 import { findParts, groupsOf, isShown, takingOf } from "./partsForSale";
 import { PartTable, tableName } from "./PartTable";
@@ -52,7 +52,7 @@ export function CustomIndex({ tabs }: ViewProps) {
   return (
     <>
       <Filtered
-        title={!cost ? views.custom.name : isBegun ? usedInWords(cost) : found.length < parts.length ? amount : `${amount} for ${answer.points} points`}
+        title={!cost ? views.custom.name : isBegun ? leftInWords(cost) : found.length < parts.length ? amount : `${amount}, ${answer.points} points`}
         left={isBegun ? amount : undefined}
         tabs={tabs}
         inLine={

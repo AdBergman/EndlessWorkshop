@@ -32,8 +32,4 @@
     width: 40px;
     height: 40px;
   }
-
-  .head h1 {
-    font-size: var(--part-size);
-  }
 }

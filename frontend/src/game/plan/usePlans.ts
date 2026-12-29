@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAddress } from "@/app/useAddress";
 import { useMyGame } from "@/game/myGame";
 import type { Named } from "@/game/named";
 import type { TechnologiesAnswer, Technology } from "@/game/technologyTypes";
@@ -16,6 +17,8 @@ interface Done {
   after?: Plan;
   canUndo: boolean;
   offersCheapest?: true;
+  /** It leads there, and is said there. */
+  in?: "plan";
 }
 
 const idOf = ({ before, after }: Done) => (after ?? before)?.id;
@@ -34,6 +37,8 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
   const [plans, keep] = useKept("plans", readPlans);
   const [done, setDone] = useState<Done>();
   const [game] = useMyGame();
+  const view = useAddress().params.get("view");
+  const [lastView, setLastView] = useState(view);
 
   /** It opens the next time too, and in the other tabs. */
   const choose = (chosen: Plan) => {
@@ -45,6 +50,12 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
   const last = done && isOfFaction(done) && isStill(done, plans) ? done : undefined;
   /** Without a change of the plan, so the way back stays. */
   const sayOnly = (words: string) => setDone({ canUndo: false, ...last, words, offersCheapest: undefined });
+
+  // In another list it would be about something that nobody sees there.
+  if (view !== lastView) {
+    setLastView(view);
+    if (last?.words && last.in !== view) sayOnly("");
+  }
 
   /**
    * Adds a plan from somewhere else to those of the reader, and opens it. One with the same order is not added again.
@@ -65,7 +76,7 @@ export function usePlans(answer: TechnologiesAnswer, faction: Named | undefined)
       return undefined;
     }
     const words = isNew ? `${plan.name} is now one of your plans.` : `You have this plan already: ${plan.name}.`;
-    setDone({ words: [words, more].filter(Boolean).join(" "), after: plan, canUndo: isNew });
+    setDone({ words: [words, more].filter(Boolean).join(" "), after: plan, canUndo: isNew, in: "plan" });
     return plan;
   };
 

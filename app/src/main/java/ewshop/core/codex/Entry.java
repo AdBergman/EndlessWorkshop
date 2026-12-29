@@ -10,6 +10,7 @@ import ewshop.core.codex.Relation.Reach;
 import ewshop.core.codex.Relation.When;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import lombok.Builder;
 
 /**
@@ -48,6 +49,15 @@ public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, 
                     Optional<List<Asking>> askedForBy, Optional<List<Ref>> takesTheEffectOf,
                     Optional<List<Ref>> namedIn, Optional<List<Same>> sameName) {
 
+    /** It says what it does, and of who has it, what gives it, what it brings and what is called the same only the names. */
+    boolean isOnlyWordsAndNames() {
+        return Stream.of(never, lore, status, active, people, points, council, spreadBy, origin, takenAwayBy, neededBy, notWith, askedForBy, takesTheEffectOf,
+                        namedIn).allMatch(Optional::isEmpty) && !ruleOfBattle && !notInTheStandardGame
+                && effects.stream().flatMap(List::stream).allMatch(line -> line.formula().isEmpty())
+                && broughtBy.stream().flatMap(List::stream).allMatch(cause -> cause.equals(Cause.named(cause.by())))
+                && brings.stream().flatMap(List::stream).allMatch(one -> one.equals(Brought.named(one.ref())));
+    }
+
     /** Only of a kind that a player gets from somewhere. The page has the words for these. */
     public enum Origin {
         /** Nothing in the game's files gives it: either the game sets it itself, or it is not used. */
@@ -72,7 +82,13 @@ public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, 
      */
     public record Cause(Ref by, Optional<String> answer, Optional<String> stance, Optional<When> when, Optional<List<Reach>> reaches,
                         Optional<Lasts> lasts, Optional<Integer> turns, boolean forGood, boolean notAlways, Optional<List<Owner>> who,
-                        Optional<Origin> origin, boolean ruleOfBattle) {}
+                        Optional<Origin> origin, boolean ruleOfBattle) {
+
+        private static Cause named(Ref by) {
+            return new Cause(by, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), false, false,
+                    Optional.empty(), Optional.empty(), false);
+        }
+    }
 
     /**
      * @param words the condition, the same for all of them. Empty for the task or the reward of a quest, and for the reach of an effect: then
@@ -85,7 +101,12 @@ public record Entry(Ref ref, Optional<Ref> faction, Optional<List<Piece>> text, 
      * @param onlySpread it brings the status only to more units, from one that has it already
      */
     public record Brought(Ref ref, Optional<List<EffectLine>> effects, boolean onlyADraft, Optional<List<Reach>> reaches, Optional<Lasts> lasts,
-                          boolean onlySpread) {}
+                          boolean onlySpread) {
+
+        private static Brought named(Ref ref) {
+            return new Brought(ref, Optional.empty(), false, Optional.empty(), Optional.empty(), false);
+        }
+    }
 
     /**
      * What tells it from the thing of the entry. Who has it, and the rest below, stands there only where the words do not.

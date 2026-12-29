@@ -50,13 +50,18 @@ record Html(String code) {
 
     /** Works without a script: it leads to the search of the Codex. */
     static Html search(String words) {
-        return new Html("<form action=\"/codex\" role=\"search\"><input type=\"search\" name=\"q\" aria-label=\"Search everything\" value=\"" + escaped(words)
-                + "\"><button>Search</button></form>");
+        return new Html("<form action=\"/codex\" role=\"search\"><label>Search all sections <input type=\"search\" name=\"q\" value=\""
+                + escaped(words) + "\"></label><button>Search</button></form>");
     }
 
     /** A place on the page that a link can lead to. */
     static Html place(String name, String id, Html... inside) {
         return new Html("<" + name + " id=\"" + escaped(id) + "\">" + all(inside).code + "</" + name + ">");
+    }
+
+    /** The name of the one thing that a page is about, under the id by which the site knows it too. It is larger than another title. */
+    static Html nameOnTop(String name) {
+        return place("h1", "title", text(name));
     }
 
     /** "one, two and three". */

@@ -166,7 +166,7 @@ function Technologies() {
           notice={notice}
         />
       )}
-      <DoneLine plans={plans} />
+      <DoneLine isInTitle plans={plans} />
     </>
   );
 }

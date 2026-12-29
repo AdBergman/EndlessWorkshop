@@ -7,6 +7,11 @@
   margin-top: 0;
 }
 
+/* The cross that closes the row stands where the number of the first part would end. */
+.place:last-child > section > :first-child {
+  padding-right: 16px;
+}
+
 .name {
   margin-bottom: 6px;
 }

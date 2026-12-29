@@ -13,10 +13,10 @@ import {
   costOf,
   goneFrom,
   isLikeTheGames,
+  leftInWords,
   NOTHING_CHOSEN,
   oneOfTheseIsMissing,
   theGames,
-  usedInWords,
   type OwnFaction,
 } from "./ownFaction";
 import { pointsInWords, rangeOf } from "./words";
@@ -183,7 +183,7 @@ export function SumInView({ answer, own }: YourFactionProps) {
         <div className={styles.inView}>
           <div>
             <p>
-              <strong>{usedInWords(costOf(answer, own))}</strong> <ToSortOut answer={answer} own={own} />
+              <strong>{leftInWords(costOf(answer, own))}</strong> <ToSortOut answer={answer} own={own} />
             </p>
             <YourParts answer={answer} own={own} />
           </div>

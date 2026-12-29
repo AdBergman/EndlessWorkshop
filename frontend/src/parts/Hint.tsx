@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { reachedByKeyboard } from "@/app/usePressed";
 import styles from "./Hint.module.css";
 
 const delay = 120;
@@ -55,7 +56,7 @@ export function Hint({ content, children }: { content: ReactNode; children: Reac
       onPointerEnter={(event) => event.pointerType !== "touch" && show(event.currentTarget)}
       onPointerLeave={hide}
       onPointerDown={hide}
-      onFocus={(event) => event.target.matches(":focus-visible") && show(event.currentTarget)}
+      onFocus={(event) => event.target.matches(reachedByKeyboard) && show(event.currentTarget)}
       onBlur={hide}
     >
       {children}

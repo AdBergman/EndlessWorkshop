@@ -25,6 +25,7 @@ import { useMedia } from "@/parts/useMedia";
 import { useOpened } from "@/parts/useOpened";
 import { useShowsKeys } from "@/parts/useShowsKeys";
 import { CodexFrame } from "../CodexFrame";
+import { useEntryLink } from "../entry/useEntryLink";
 import { allRows, byLetter, findWords, withItsNoun, type WordRow } from "./wordList";
 import styles from "./WordsPage.module.css";
 
@@ -56,9 +57,8 @@ export default function WordsPage() {
 
   const rows = found ?? letters.flatMap((letter) => letter.rows);
   const row = rows.find(({ ref }) => ref && ref.key === shown?.ref.key);
-  // Mostly the row has the first sentence, and the rest is worth reading only together with it.
-  const saysAll = !shown?.text || (!!row?.says && textInWords(row.says) === textInWords(shown.text));
   const placeName = question ? `“${question}”` : "Words";
+  const linkTo = useEntryLink(placeName);
   const allLetters = <Letters all={letters.map(({ letter }) => letter)} />;
   const lookFurther = question && (
     <p className={styles.further}>
@@ -80,7 +80,7 @@ export default function WordsPage() {
           <div ref={place} className={styles.words}>
             <DataTable
               label="Words"
-              columns={columns((key) => opened.open(key))}
+              columns={columns((key) => opened.open(key), linkTo)}
               rows={rows}
               groups={
                 found
@@ -97,7 +97,7 @@ export default function WordsPage() {
               opened={
                 Details && (
                   <Opened kind="Word" opened={opened} inPlaces={2}>
-                    {shown && <Details key={shown.ref.key} thing={shown.ref} list={placeName} above={row && { names: [], saysLines: saysAll }} />}
+                    {shown && <Details key={shown.ref.key} thing={shown.ref} list={placeName} above={row && { names: [], rest: row.see ? undefined : row.rest }} />}
                     {gone && <WithoutRow key={gone} thing={gone} />}
                   </Opened>
                 )
@@ -121,12 +121,21 @@ export default function WordsPage() {
   );
 }
 
-const columns = (onOpen: (key: string) => void): Column<WordRow>[] => [
+const columns = (onOpen: (key: string) => void, linkTo: ReturnType<typeof useEntryLink>): Column<WordRow>[] => [
   {
     id: "name",
     title: "Word",
     wraps: 190,
-    cell: ({ name, ref }) => (ref ? <RowButton onClick={() => onOpen(ref.key)}>{name}</RowButton> : <span className="muted">{name}</span>),
+    cell: (row) =>
+      row.see ? (
+        <span className="muted">{row.name}</span>
+      ) : row.saysAll ? (
+        <Link data-opens {...linkTo(row.ref)}>
+          {row.name}
+        </Link>
+      ) : (
+        <RowButton onClick={() => onOpen(row.ref.key)}>{row.name}</RowButton>
+      ),
   },
   {
     id: "says",

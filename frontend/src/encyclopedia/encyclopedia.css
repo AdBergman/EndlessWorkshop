@@ -4,16 +4,21 @@
 @import "../app/bar.css";
 @import "../app/written.css";
 
-/* A link here, and a button where a script opens the search. */
-.site-search {
+/* Links here, and buttons where a script opens the search and the factions. */
+:where(.site-search, .site-mine) {
   min-height: 33px;
+}
+
+.site-search,
+.site-mine {
   border: 1px solid var(--button-line);
   border-radius: 5px;
   background: var(--button);
   text-decoration: none;
 }
 
-.site-search:hover {
+.site-search:hover,
+.site-mine:hover {
   border-color: var(--button-line-strong);
 }
 

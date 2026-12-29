@@ -16,13 +16,14 @@ import styles from "./MyGame.module.css";
 /** The faction and the Era a reader plays, and the panel to choose them. */
 export function MyGame() {
   const [{ faction, era }] = useMyGame();
-  const { button, popup, isOpen, toggle } = usePopup();
+  // The button of a page without a script leads here.
+  const { button, popup, isOpen, toggle } = usePopup(useLocation().hash === "#my-game");
   const words = [faction?.name, era && `Era ${era}`].filter(Boolean).join(", ");
   return (
     <div className={styles.myGame}>
       <button
         ref={button}
-        className={styles.button}
+        className="site-mine"
         aria-label={words ? `My faction: ${words}` : undefined}
         aria-expanded={isOpen}
         aria-controls="my-game"

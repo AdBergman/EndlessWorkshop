@@ -42,7 +42,6 @@ export function ResearchFilters({ tabs, technologies, factions, filters, ask, am
     {
       name: "faction",
       title: "Faction",
-      isInTitle: true,
       options: factions.map((one) => ({ value: one.key, name: one.name, icon: <Emblem faction={one} /> })),
       count: countWith((key) => ({ faction: factions.find((one) => one.key === key) })),
     },
@@ -89,7 +88,7 @@ export function ResearchFilters({ tabs, technologies, factions, filters, ask, am
   const isAll = !q && !faction && !field && !era && !filters.needs && !question;
   return (
     <Filtered
-      title={amount === undefined ? "Technologies" : titleOf(amount, faction, isAll)}
+      title={amount === undefined ? "Technologies" : titleOf(amount, isAll)}
       tabs={tabs}
       filters={all}
       others={[{ name: "q", words: q && `“${q}”` }]}
@@ -115,9 +114,8 @@ export function ResearchFilters({ tabs, technologies, factions, filters, ask, am
 }
 
 /** "All 164 technologies", "87 technologies of the Kin of Sheredyn", "3 technologies". */
-function titleOf(amount: number, faction: MajorFaction | undefined, isAll: boolean): string {
+function titleOf(amount: number, isAll: boolean): string {
   const technologies = `${amount} ${amount === 1 ? "technology" : "technologies"}`;
-  if (faction) return `${technologies} of the ${faction.name}`;
   return isAll ? `All ${technologies}` : technologies;
 }
 

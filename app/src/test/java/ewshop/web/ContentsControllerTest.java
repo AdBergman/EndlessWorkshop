@@ -102,6 +102,26 @@ class ContentsControllerTest {
         assertThat(JsonPath.<List<String>>read(json("/codex/rows?kind=trait"), "$.rows[?(@.ref.key=='Trait_Rope')].from[*].name")).contains("Lantern Guild");
     }
 
+    /** The page does not open such a row, so nothing may be left that only the entry has. */
+    @ParameterizedTest
+    @CsvSource({"/codex/rows?kind=trait, $.rows", "/words, $.words"})
+    void aRowThatSaysAllHasNothingLeftInItsEntry(String address, String rows) throws IOException {
+        List<String> keys = JsonPath.read(json(address), rows + "[?(@.saysAll)].ref.key");
+
+        assertThat(keys).isNotEmpty();
+        for (String key : keys) {
+            assertThat(JsonPath.<Map<String, Object>>read(json("/things/" + key), "$").keySet()).as(key)
+                    .isSubsetOf("ref", "faction", "text", "effects", "whoHas", "broughtBy", "brings", "sameName", "files");
+        }
+    }
+
+    /** A faction of your own can have the last one, and its entry has a link that leads there. */
+    @Test
+    void aRowDoesNotSayAllWhereItsEntryLeadsFurther() throws IOException {
+        List<String> all = JsonPath.read(json("/codex/rows?kind=trait"), "$.rows[?(@.saysAll)].ref.key");
+        assertThat(all).contains("Trait_Reed_Crew").doesNotContain("Trait_Anybody");
+    }
+
     /** The Flash brings it, and the Spark has the Flash. */
     @Test
     void whoHasTheAbilityThatBringsAStatusCountsToo() throws IOException {
@@ -110,12 +130,6 @@ class ContentsControllerTest {
 
     private <T> List<T> ofEffect(String key, String part) throws IOException {
         return JsonPath.read(json("/effects"), "$.effects[?(@.ref.key=='" + key + "')]." + part);
-    }
-
-    /** The texts name Dust more often than anything else that has a word. */
-    @Test
-    void theWordsToStartWithAreThoseThatTheTextsExplainMostOften() throws IOException {
-        assertThat(JsonPath.<List<String>>read(json("/codex"), "$.startWith[*].key")).first().isEqualTo("GameDust");
     }
 
     @Test

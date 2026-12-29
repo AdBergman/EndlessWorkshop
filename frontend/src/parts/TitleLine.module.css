@@ -6,12 +6,9 @@
   padding: 14px var(--pad) 6px;
 }
 
-.line h1 {
-  font: 700 var(--part-size)/1.25 var(--serif);
-}
-
-.large h1 {
-  font-size: var(--title-size);
+/* As wide as the longest title beside tabs, so a tab stands at the same place on every page that it leads to. */
+.withTabs h1 {
+  min-width: 11.15em;
 }
 
 @media (max-width: 640px) {
@@ -20,7 +17,8 @@
     padding-top: 16px;
   }
 
-  .large h1 {
-    font-size: 30px;
+  /* The tabs stand under it. */
+  .withTabs h1 {
+    min-width: 0;
   }
 }
