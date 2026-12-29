@@ -83,7 +83,7 @@ const columns: Column<Cause>[] = [
   },
   {
     id: "ways",
-    title: "Remedy and its cost",
+    title: "Remedy and cost",
     wraps: 300,
     place: "text",
     cell: ({ ways }) => ways?.map((way, index) => <div key={index}>{way}</div>),

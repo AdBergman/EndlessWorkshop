@@ -88,7 +88,7 @@ class RealApprovalTest {
         assertThat(approval.technologies()).allSatisfy(one -> assertThat(one.lines()).extracting(EffectLine::words).isEqualTo(linesOf(one.by())));
     }
 
-    /** Nothing in the file gives a siege or Corruption, and everybody can have them. Another status without a faction needs a look. */
+    /** Nothing in the file gives a siege, Corruption or Religious Unrest, and everybody can have them. Another status without a faction needs a look. */
     @Test
     void forWhomItIsIsKnown() {
         Map<Ref, List<Ref>> onlyFor = Stream.concat(game.cities().improvements().stream(), game.cities().districts().stream().map(District::building))
@@ -98,7 +98,7 @@ class RealApprovalTest {
         Map<Ref, List<Ref>> technologies = game.technologies().technologies().stream().collect(toMap(Technology::ref, Technology::onlyFor));
         assertThat(approval.technologies()).isNotEmpty().allSatisfy(one -> assertThat(one.onlyFor()).isEqualTo(technologies.get(one.by())));
         assertThat(approval.losses()).filteredOn(loss -> loss.by().kind() == Kind.STATUS && loss.onlyFor().isEmpty()).extracting(loss -> loss.by().name())
-                .containsExactlyInAnyOrder("Besieged", "Corruption");
+                .containsExactlyInAnyOrder("Besieged", "Corruption", "Religious Unrest", "Religious Unrest");
         assertThat(causes()).noneMatch(cause -> cause.onlyFor().size() == game.majorFactions().size());
         assertThat(approval.givenByEvents()).containsExactly(new ForATime(10, List.of(5, 10, 15)));
         assertThat(approval.takenByEvents()).containsExactly(new ForATime(10, List.of(-5, -10, -15)));

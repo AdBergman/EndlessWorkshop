@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import { Lines } from "@/game/buildings/Lines";
 import { ranks, type RowLine } from "@/game/buildings/linesOf";
 import styles from "./columns.module.css";
 
@@ -10,32 +10,9 @@ interface RowLinesProps {
   nothing?: string;
 }
 
-/** What a building gives, one fact a line. What it gets from its neighbors stands behind one "Each" and one "Beside a". */
+/** What a building gives. What was asked for is found at the top of every row. */
 export function RowLines({ lines, isAsked, nothing }: RowLinesProps) {
   if (lines.length === 0) return nothing ? <span className="muted">{nothing}</span> : <span className={`muted ${styles.onlyWide}`}>–</span>;
-  // What was asked for is found at the top of every row.
-  const inOrder = isAsked ? lines.toSorted((a, b) => a.rank - b.rank) : lines;
-  const lookOf = ({ rank }: RowLine) => (isAsked && rank > ranks.saves ? "muted" : undefined);
-  const line = (its: RowLine, index: number, words: ReactNode = its.content) => (
-    <div key={index} className={lookOf(its)}>
-      {words}
-    </div>
-  );
-  const own = inOrder.filter(({ beside }) => !beside);
-  const byLabel = Map.groupBy(
-    inOrder.filter(({ beside }) => beside),
-    ({ beside }) => beside!.label,
-  );
-  const fromNeighbors = byLabel.size > 0 && (
-    <dl key="beside" className={styles.beside}>
-      {[...byLabel].map(([label, some]) => (
-        <Fragment key={label}>
-          <dt>{label}</dt>
-          <dd>{some.map((its, index) => line(its, index, its.beside!.content))}</dd>
-        </Fragment>
-      ))}
-    </dl>
-  );
-  const ownLines = own.map((its, index) => line(its, index));
-  return inOrder[0].beside ? [fromNeighbors, ...ownLines] : [...ownLines, fromNeighbors];
+  if (!isAsked) return <Lines lines={lines} />;
+  return <Lines lines={lines.toSorted((a, b) => a.rank - b.rank)} classOf={({ rank }) => (rank > ranks.saves ? "muted" : undefined)} />;
 }

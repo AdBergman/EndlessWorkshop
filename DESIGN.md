@@ -127,6 +127,10 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
   again that stands in the row above it, the name least of all; the middle may then hold only the game's own words about it.
 - **How it works:** what is the same for all rows stands closed under the table and costs no line above it. The opened row leads there,
   and so does the search.
+- **A label for several lines** stands once in its cell, muted before them ("Each", "Beside a"), or over them where the column is narrow
+  (`Lines`).
+- **Subpages on a phone:** where their buttons and "Filters" do not fit into one line, they are one button with the name of the open one
+  (`isMenuOnPhone`). Two that fit stay side by side.
 - **Compare:** two large pictures with the numbers between them, the prices last, the better one in orange.
 
 ## Never

@@ -43,25 +43,6 @@ td.industry {
   text-align: right;
 }
 
-/* "Each" and "Beside a" stand once before their lines. */
-.beside {
-  display: grid;
-  /* The names stand at one line in all rows. */
-  grid-template-columns: minmax(62px, max-content) 1fr;
-  gap: 0 8px;
-}
-
-.beside dt {
-  color: var(--muted);
-}
-
-/* Beside it a name and its yield would not fit into one line. */
-@container list (min-width: 851px) and (max-width: 1300px) {
-  .beside {
-    display: block;
-  }
-}
-
 /* Under the name nobody sees the title of its column. */
 [data-folded="with"]::before {
   content: "Unlocked by: ";

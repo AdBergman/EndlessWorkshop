@@ -53,15 +53,13 @@ final class ApprovalCauseReader {
 
     /**
      * Nothing in the file gives these. Whose they are, only the words of the game say: "Sacrifice for the Realm will turn Minor Faction
-     * Population into Last Lords Population", "This City is knighting its non-Last Lord Populations", "An action available on the City Panel
-     * of Tahuk Cities", and "Called represent aggrieved Tahuks, [...] having too many Called can cause Religious Unrest".
+     * Population into Last Lords Population", "This City is knighting its non-Last Lord Populations" and "An action available on the City
+     * Panel of Tahuk Cities". Religious Unrest is not among them: it comes with Called Population, which the Tahuks can send to other empires.
      */
     private static final Map<String, String> OF_ONE_FACTION = Map.of(
             "Status_City_ForeignPopulationConsumption", "Faction_LastLord",
             "Status_City_ForeignPopulationKnighting", "Faction_LastLord",
-            "Status_Settlement_MonsoonFestival", "Faction_Mukag",
-            "Status_Settlement_ReligiousUnrest", "Faction_Mukag",
-            "Status_Settlement_ReligiousUnrest_High", "Faction_Mukag");
+            "Status_Settlement_MonsoonFestival", "Faction_Mukag");
 
     /** Of a status that comes in steps, one takes the place of another. */
     private static final String OTHER_STEPS =
