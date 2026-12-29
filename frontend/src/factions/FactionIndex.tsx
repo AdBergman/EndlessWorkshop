@@ -6,10 +6,11 @@ import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo, viewSeo } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
 import { load } from "@/game/load";
+import { useMedia } from "@/parts/useMedia";
 import { OpenComparison } from "./compare/OpenComparison";
 import { MajorIndex } from "./MajorIndex";
 import { MinorIndex } from "./minor/MinorIndex";
-import { tabsAt, views } from "./views";
+import { narrow, tabsAt, views } from "./views";
 import styles from "./FactionIndex.module.css";
 
 /* These two are loaded when somebody opens their tab. They ask for their data at the same time, so that the one does not wait for the other. */
@@ -40,7 +41,7 @@ export function FactionIndex({ notice, isMinor }: FactionIndexProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when it comes
   }, []);
   const view = asked === "minor" || asked === "treaties" || asked === "custom" ? asked : "major";
-  const tabs = tabsAt(view);
+  const tabs = tabsAt(view, useMedia(narrow));
   return (
     <main className={`page ${styles.lists}`}>
       {/* The server has sent something for the other lists, and for a faction that could not be loaded. */}

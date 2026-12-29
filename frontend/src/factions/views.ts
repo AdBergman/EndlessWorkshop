@@ -13,8 +13,15 @@ export interface ViewProps {
   tabs: { label: string; tabs: Tab[] };
 }
 
+/** Windows in which the names of the tabs leave no room for the filters of a custom faction. */
+export const narrow = "(max-width: 1200px)";
+
 /** The tabs of all four lists, with the one that is open. On the page of a faction none is. */
-export const tabsAt = (view?: keyof typeof views): ViewProps["tabs"] => ({
+export const tabsAt = (view?: keyof typeof views, isNarrow = false): ViewProps["tabs"] => ({
   label: "Views of the factions",
-  tabs: Object.values(views).map((one) => ({ ...one, current: view !== undefined && one === views[view] })),
+  tabs: Object.values(views).map((one) => ({
+    ...one,
+    name: isNarrow && "short" in one ? one.short : one.name,
+    current: view !== undefined && one === views[view],
+  })),
 });
