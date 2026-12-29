@@ -1,4 +1,4 @@
-/* The rows ask their own width, not that of the window: on a road there is less room. Narrowest first. */
+/* The rows ask their own width, not that of the window: in a list there is less room. Narrowest first. */
 .row {
   display: grid;
   gap: 4px 20px;
@@ -9,7 +9,8 @@
   border-top: 1px solid var(--rule);
 }
 
-.row > * {
+.row > *,
+.line > * {
   min-width: 0;
 }
 
@@ -19,52 +20,38 @@
   font: 700 var(--text-size)/1.45 var(--serif);
 }
 
+.line {
+  display: grid;
+  gap: 4px 20px;
+}
+
+.line + .line {
+  margin-top: 8px;
+}
+
+.territory {
+  display: block;
+}
+
 .rewards {
   --sentence: -webkit-box;
-}
-
-.different {
-  list-style: none;
-}
-
-.task {
-  color: var(--muted);
-}
-
-.different li + li {
-  margin-top: 6px;
-  padding-top: 6px;
-  border-top: 1px solid var(--rule);
 }
 
 @container (min-width: 420px) {
   .withWord {
     grid-template-columns: 112px minmax(0, 1fr);
   }
-
-  .withWord .word {
-    grid-row: 1 / 3;
-  }
-
-  .withWord .rewards {
-    grid-column: 2;
-  }
 }
 
 @container (min-width: 640px) {
-  .row {
-    grid-template-columns: 112px minmax(0, 1.1fr) minmax(0, 1fr);
+  .line {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   }
 
-  .withWord .word {
-    grid-row: 1;
-  }
+  /* Without an answer the task has its column too, and what it brings stands below that of the others. */
+  .row:not(.withWord) .line {
+    --answer: 132px;
 
-  .withWord .rewards {
-    grid-column: 3;
-  }
-
-  .row:not(.withWord) .objective {
-    grid-column: 1 / 3;
+    grid-template-columns: calc(var(--answer) + (100% - var(--answer) - 20px) / 2.25) minmax(0, 1fr);
   }
 }

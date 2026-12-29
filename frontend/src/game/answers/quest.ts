@@ -68,7 +68,6 @@ export const quest: QuestAnswer = {
           "numbers": [ ],
           "price": [ ],
           "onlyIf": [ ],
-          "where": [ ],
           "leadsTo": {
             "quest": {
               "kind": "quest",
@@ -117,7 +116,6 @@ export const quest: QuestAnswer = {
           "onlyIf": [
             "nobody sleeps"
           ],
-          "where": [ ],
           "leadsTo": {
             "quest": {
               "kind": "quest",

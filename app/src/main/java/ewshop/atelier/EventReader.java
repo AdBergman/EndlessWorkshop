@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -43,6 +44,9 @@ final class EventReader {
     /** Where most Doomwraith events work. The file has no better words for it, and the player sees which of his settlements it is. */
     private static final String SETTLEMENT = "the settlement of the event";
     private static final String UNDER_ITS_INFLUENCE = "your City or Camp under Doomwraith Influence";
+
+    /** What the event picked, without "of yours". */
+    private static final Pattern PICKED = Pattern.compile("\\bthe ((?!the )\\w+(?: (?!the )\\w+)*?)(?: of yours)? the event picked");
 
     private final Catalogue catalogue;
     private final SpokenTexts texts;
@@ -103,14 +107,25 @@ final class EventReader {
         Set<String> known = asked.stream().map(Condition::plain).collect(toSet());
         List<Condition> conditions = Conditions.of(answer.onlyIf()).stream().filter(condition -> !known.contains(condition.plain())).toList();
         List<Found> effects = Found.in(path, answer.effects(), "$.answers[" + index + "].effects", links.getOrDefault(path, Map.of()));
-        Outcomes gives = outcomes.read(effects, asked).map(outcome -> moment == Moment.DOOMWRAITH ? underItsInfluence(outcome) : outcome);
+        Outcomes gives = outcomes.read(effects, asked).map(outcome -> inFewWords(outcome, moment));
         return new Choice(texts.plain(answer.title()).orElseThrow(() -> new IllegalStateException("has an answer without a word")),
-                texts.plain(answer.description()), others(conditions), onlyFor(conditions), notFor(conditions), gives,
+                texts.plain(answer.description()), others(conditions).stream().map(EventReader::inFewWords).toList(),
+                onlyFor(conditions), notFor(conditions), gives,
                 gives.giveSomethingThatStays(), gives.takeSomething());
     }
 
-    private static Outcome underItsInfluence(Outcome outcome) {
-        return outcome.toBuilder().where(outcome.where().map(where -> where.replace(SETTLEMENT, UNDER_ITS_INFLUENCE))).build();
+    private static Outcome inFewWords(Outcome outcome, Moment moment) {
+        return outcome.toBuilder().where(outcome.where()
+                .map(where -> moment == Moment.DOOMWRAITH ? where.replace(SETTLEMENT, UNDER_ITS_INFLUENCE) : where)
+                .map(EventReader::inFewWords)).build();
+    }
+
+    /** The event itself tells of them, so "the army of yours the event picked" is "that army". */
+    private static String inFewWords(String words) {
+        return PICKED.matcher(words.replace("the Hero whose partner the event picked", "that Hero's partner")
+                .replace("the army of the Hero the event picked", "that Hero's army")
+                .replace("each army of yours the event picked", "each of those armies")
+                .replace("the second army of yours the event picked", "the second army")).replaceAll("that $1");
     }
 
     private List<Ref> onlyFor(List<Condition> conditions) {

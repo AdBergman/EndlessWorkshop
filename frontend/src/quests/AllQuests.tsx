@@ -12,10 +12,11 @@ import { Explained, Part } from "@/parts/HowItWorks";
 import { thenToCount } from "@/parts/thenToCount";
 import { phone, useMedia } from "@/parts/useMedia";
 import { CanGet, isAmong } from "./canGet";
+import { linesOf } from "./gives";
 import { count, factionWith, groups, groupWith, questsOf, stepInWords, type GroupOfQuests } from "./groups";
 import { useIsBeside } from "./listState";
 import { QuestTable, type NameRow } from "./QuestTable";
-import { Objective, Row } from "./Row";
+import { Objective, Objectives, Row } from "./Row";
 import { StepLink } from "./StepLink";
 import { StoryLink } from "./StoryLink";
 import { otherTasksInWords } from "./tasks";
@@ -150,31 +151,31 @@ function inShort(answers: QuestAnswerOption[]) {
 
 const nothing: Outcomes = { shown: [], notShown: [] };
 
-/** One line for each task of each answer. */
+/** One row for each task of each answer. */
 const Lines = ({ quest: { answers }, ofVillages }: { quest: QuestRow; ofVillages: boolean }) => (
   <ul className={styles.lines}>
     {answers.flatMap(({ word, tasks, gives }, answer) =>
       tasks.map((task, index) => {
-        const highest = otherTasksInWords([task]);
         const { shown, notShown } = gives ?? task.gives ?? nothing;
         const others = ofVillages ? shown.filter(({ sort }) => sort !== "pacification") : shown;
         const pacifies = others.length < shown.length;
+        const [line] = linesOf({ tasks: [task], gives: { shown: others, notShown } });
+        const objective = (
+          <>
+            <Objectives lines={[line]} index={0} isAnswer={word !== undefined} />
+            {task.failsWhen.map((sentence) => (
+              <small key={sentence} className={styles.more}>
+                {sentence}.
+              </small>
+            ))}
+            {ofVillages && !pacifies && <small className={styles.more}>With this task no Pacification.</small>}
+          </>
+        );
         return (
           <Row
             key={`${answer} ${index}`}
             word={word}
-            objective={
-              <>
-                <Objective task={task} isAnswer={word !== undefined} /> {highest && <small>{highest}</small>}
-                {task.failsWhen.map((sentence) => (
-                  <small key={sentence} className={styles.more}>
-                    {sentence}.
-                  </small>
-                ))}
-                {ofVillages && !pacifies && <small className={styles.more}>With this task no Pacification.</small>}
-              </>
-            }
-            gives={[{ shown: others, notShown }]}
+            lines={[{ ...line, objective, ends: undefined }]}
             nothing={pacifies ? "Only the Pacification" : "No reward"}
           />
         );

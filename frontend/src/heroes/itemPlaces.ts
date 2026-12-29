@@ -30,10 +30,13 @@ export function placesOf({ loot, sources }: Item, places: LootPlace[], faction: 
     ...some("questCuriosity").map(({ names }) => ({ before: `Curiosity of a quest: ${names.join(", ")}` })),
     ...(some("fortress").length > 0 ? [{ before: `Fortress${levels.length > 0 ? `, danger ${oneOf(levels.map(String))}` : ""}` }] : []),
     ...(some("battle").length > 0 ? [{ before: "After battles" }] : []),
-    ...forUs.filter(({ way }) => way !== "heroGear" && way !== "heroSkill" && way !== "worldHero").map((source) => sourceInRow(source, faction)),
+    ...forUs
+      .filter(({ way }) => way !== "heroGear" && way !== "heroSkill" && way !== "worldHero")
+      .toSorted((a, b) => Number(!!a.oneOfSeveral) - Number(!!b.oneOfSeveral))
+      .map((source) => sourceInRow(source, faction)),
     ...(heroes.length > 1 ? [{ before: `${heroes.length} heroes come with it` }] : heroes.map((hero) => ({ ...named(hero), after: " comes with it" }))),
     ...worldHeroesOf(forUs).map((source) => sourceInRow(source, faction)),
-    ...(skills.length > 1 ? [{ before: `${skills.length} hero skills` }] : skills.map((skill) => sourceInRow(skill, faction))),
+    ...(skills.length > 1 ? [{ before: `${skills.length} hero skills can give it` }] : skills.map((skill) => sourceInRow(skill, faction))),
   ];
   // Some quests stand twice in the game's file, one for each story of a faction.
   return [...new Map(all.map((place) => [inWords(place), place])).values()];
@@ -58,13 +61,23 @@ export const worldHeroesOf = (sources: Source[]) =>
 
 const named = ({ from, name }: Source): Place => (from ? { thing: from } : { before: name });
 
-/** "Quest: The Long Way, can give it, if you answer Trust", and without a chosen faction "Quest of the Last Lords: The Long Way". */
+/**
+ * "Quest: The Long Way, can give it, if you answer Trust", and without a chosen faction "Quest of the Last Lords: The Long Way". What gives one
+ * of several things is no sure way, and says so: "One of 38 from the quest The Long Way".
+ */
 function sourceInRow(source: Source, faction: Ref | undefined): Place {
   const [owner, ...others] = source.onlyFor;
-  const whose = owner && others.length === 0 && !faction ? ` of the ${owner.name}` : "";
+  const whose = owner && others.length === 0 && !faction && owner.name;
   const { before = "", thing } = named(source);
-  const after = [source.oneOfSeveral && "can give it", source.answer && answerInWords(source)].filter(Boolean).map((words) => `, ${words}`);
-  return { before: `${wayOf(source)}${whose}${thing || before ? ": " : ""}${before}`, thing, after: after.join("") };
+  const answer = source.answer ? `, ${answerInWords(source)}` : "";
+  if (source.oneOf) {
+    return { before: `One of ${source.oneOf} from the ${wayOf(source).toLowerCase()} ${before}`, thing, after: `${whose ? ` (${whose})` : ""}${answer}` };
+  }
+  return {
+    before: `${wayOf(source)}${whose ? ` of the ${whose}` : ""}${thing || before ? ": " : ""}${before}`,
+    thing,
+    after: `${source.oneOfSeveral ? ", can give it" : ""}${answer}`,
+  };
 }
 
 export interface Battle {

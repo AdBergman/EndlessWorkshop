@@ -59,7 +59,6 @@ export const quests: QuestsAnswer = {
               "numbers": [ ],
               "price": [ ],
               "onlyIf": [ ],
-              "where": [ ],
               "last": true,
               "failsWhen": [ ]
             }
@@ -132,7 +131,6 @@ export const quests: QuestsAnswer = {
               "numbers": [ ],
               "price": [ ],
               "onlyIf": [ ],
-              "where": [ ],
               "last": true,
               "failsWhen": [ ]
             }
@@ -290,7 +288,6 @@ export const quests: QuestsAnswer = {
               "numbers": [ ],
               "price": [ ],
               "onlyIf": [ ],
-              "where": [ ],
               "last": true,
               "failsWhen": [ ]
             }
@@ -407,7 +404,6 @@ export const quests: QuestsAnswer = {
               "numbers": [ ],
               "price": [ ],
               "onlyIf": [ ],
-              "where": [ ],
               "last": true,
               "failsWhen": [ ]
             }

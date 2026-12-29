@@ -63,22 +63,33 @@ export function factionsOf(heroes: Hero[]): Ref[] {
 }
 
 /** Every filter of the heroes in the address, empty. */
-export const noFilters: AddressChanges = { q: null, faction: null, class: null, council: null, way: null, helps: null, with: null };
+export const noFilters: AddressChanges = { q: null, faction: null, class: null, council: null, way: null, helps: null, where: null, with: null };
 
 /** The yield that the player is short of. */
 export const helpsFrom = (params: URLSearchParams): YieldKind | undefined => yieldsToChoose.find((kind) => kind === params.get("helps"));
 
-const linesOf = ({ councilor, tellingTraits }: KnownHero) => [...(councilor?.effects ?? []), ...tellingTraits.flatMap(({ effects }) => effects)];
+/** Where a hero helps: who looks for a councilor has no use for one who only helps a Haven. */
+export const places = ["council", "haven", "battle"] as const;
+type Place = (typeof places)[number];
+
+/** All that a hero does, or only what it does in one place. */
+function linesOf({ councilor, tellingTraits }: KnownHero, place?: Place): EffectLine[] {
+  const inCouncil = councilor?.effects ?? [];
+  const ofTraits = tellingTraits.flatMap(({ effects }) => effects);
+  if (!place) return [...inCouncil, ...ofTraits];
+  return place === "council" ? inCouncil : ofTraits.filter((line) => onHaven.test(lineInWords(line)) === (place === "haven"));
+}
 
 /** What passes the filters. A faction is none of them: it only makes the groups. */
 export function findHeroes(heroes: KnownHero[], params: URLSearchParams, faction: Ref | undefined): SearchResult<KnownHero> {
   const [heroClass, council, way, shared] = ["class", "council", "way", "with"].map((name) => params.get(name));
   const helps = helpsFrom(params);
+  const place = places.find((one) => one === params.get("where"));
   const passing = heroes.filter(
     (hero) =>
       (!heroClass || hero.heroClass === heroClass) &&
       (!council || hero.councilor?.seat === council) &&
-      (!helps || linesOf(hero).some((line) => isHelping(line, helps))) &&
+      ((!helps && !place) || linesOf(hero, place).some((line) => !helps || isHelping(line, helps))) &&
       (!way || hero.sources.some((source) => source.way === way)) &&
       (!shared || partsOf(hero).some(({ key }) => key === shared)),
   );

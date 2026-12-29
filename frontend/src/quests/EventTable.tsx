@@ -2,14 +2,15 @@ import { Fragment, type ReactNode } from "react";
 import type { EventChoice, EventRow } from "@/game/eventTypes";
 import type { Outcome } from "@/game/questTypes";
 import type { Ref } from "@/game/types";
+import { allOf } from "@/game/words";
 import type { RowGroup } from "@/parts/DataTable";
 import { phone, useMedia } from "@/parts/useMedia";
 import { CanGet, isAmong } from "./canGet";
 import { canGet, forWhom, momentInWords } from "./events";
+import { lossesFirst } from "./gives";
 import { OutcomeLine } from "./Outcomes";
 import { QuestTable, type NameRow } from "./QuestTable";
 import { StepLink } from "./StepLink";
-import { lossesFirst } from "./words";
 import styles from "./EventTable.module.css";
 
 export interface ToldEvent {
@@ -52,16 +53,16 @@ const rowOf = ({ event, faction, saysMoment, above }: ToldEvent, isPhone: boolea
   ),
   says: [saysMoment && momentInWords(event), forWhom(event, faction)],
   what: (
-    <>
+    <div className={styles.event}>
       {above}
       {isPhone ? <InShort event={event} faction={faction} /> : <Choices event={event} faction={faction} />}
-    </>
+    </div>
   ),
 });
 
-/** Who does not get an answer, or that not everybody does. */
+/** Who does not get an answer, or when it is there. */
 const exceptionIn = (answer: EventChoice, faction?: Ref) =>
-  [forWhom(answer, faction), answer.onlyIf.length > 0 && "not always offered"].filter(Boolean).join(", ");
+  [forWhom(answer, faction), answer.onlyIf.length > 0 && `not always offered: only if ${allOf(answer.onlyIf)}`].filter(Boolean).join(", ");
 
 function Choices({ event, faction }: Pick<ToldEvent, "event" | "faction">) {
   return (
@@ -72,8 +73,8 @@ function Choices({ event, faction }: Pick<ToldEvent, "event" | "faction">) {
             <strong>{answer.word}</strong> <small>{exceptionIn(answer, faction)}</small>
           </p>
           <CanGet value={faction ? isAmong([faction]) : (one) => canGet(event, one) && canGet(answer, one)}>
-            {lossesFirst(answer.gives.shown).map((outcome, index) => (
-              <OutcomeLine key={index} outcome={outcome} />
+            {lossesFirst(answer.gives.shown.map((outcome) => ({ outcome }))).map((reward, index) => (
+              <OutcomeLine key={index} {...reward} />
             ))}
           </CanGet>
         </li>

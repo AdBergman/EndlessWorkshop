@@ -69,6 +69,14 @@ final class QuestFlows {
                     ? links.get("$.choices[%d].steps[%d].fail".formatted(answer, version)) : null;
         }
 
+        /** Of how many things it gives one, if this is among them. */
+        Optional<Integer> oneOf(String key) {
+            return flow.choices().stream().flatMap(choice -> choice.steps().stream())
+                    .flatMap(step -> Stream.of(step.rewards(), step.conditionalRewards(), step.hiddenRewards())).flatMap(List::stream)
+                    .filter(effect -> Boolean.TRUE.equals(effect.oneOf())).map(effect -> effect.records().stream().map(Effect.Named::key).toList())
+                    .filter(keys -> keys.contains(key)).map(List::size).findFirst();
+        }
+
         /** The flow is large, and there is only one with this path. */
         @Override
         public boolean equals(Object other) {

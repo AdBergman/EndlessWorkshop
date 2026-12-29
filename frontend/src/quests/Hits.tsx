@@ -5,11 +5,10 @@ import { Notes } from "@/parts/HowItWorks";
 import { useMarks } from "@/parts/useMarks";
 import { CanGet, isAmong } from "./canGet";
 import { EventTable } from "./EventTable";
-import { givesOf, variantsOf } from "./gives";
+import { givesOf, linesOf } from "./gives";
 import { QuestTable, type NameRow } from "./QuestTable";
-import { Objective, Row } from "./Row";
+import { Objectives, Row } from "./Row";
 import { StepLink } from "./StepLink";
-import { otherTasksInWords } from "./tasks";
 import { kindInWords, placeInWords } from "./words";
 import table from "./QuestTable.module.css";
 import styles from "./Hits.module.css";
@@ -76,6 +75,7 @@ function questRow({ row, spot }: { row: QuestRow; spot: QuestSpot }): NameRow {
   const isInLot = answers.flatMap(givesOf).some(({ shown, notShown }) =>
     [...shown, ...notShown].some(({ oneOf, things }) => oneOf && things.some(({ name }) => name === spot.line)),
   );
+  const goesOn = !!place && answers.some(({ tasks }) => tasks.some(({ last }) => !last));
   return {
     key: ref.key,
     name: (
@@ -91,21 +91,20 @@ function questRow({ row, spot }: { row: QuestRow; spot: QuestSpot }): NameRow {
         <CanGet value={isAmong(factions)}>
           <ul className={table.lines}>
             {answers.map((answer, index) => {
-              const { word, gives } = answer;
-              // The task with the words goes first, and of the rewards only its own count.
-              const task = index === spot.answer && spot.task !== undefined ? answer.tasks[spot.task] : undefined;
-              const tasks = task ? [task, ...answer.tasks.filter((other) => other !== task)] : answer.tasks;
-              const others = tasks.length > 0 && otherTasksInWords(tasks);
+              const { word, tasks } = answer;
+              // The task with the words goes first.
+              const task = index === spot.answer && spot.task !== undefined ? tasks[spot.task] : undefined;
+              const lines = linesOf(task ? { ...answer, tasks: [task, ...tasks.filter((other) => other !== task)] } : answer);
               return (
                 <Row
                   key={index}
                   word={word}
-                  objective={
-                    <>
-                      <Objective task={tasks.at(0)} isAnswer={word !== undefined} /> {others && <small>{others}</small>}
-                    </>
-                  }
-                  gives={task?.gives && !gives ? [task.gives] : variantsOf(answer)}
+                  lines={lines.map((line, index) => ({
+                    ...line,
+                    objective: <Objectives lines={lines} index={index} isAnswer={word !== undefined} />,
+                    // The end of a whole story is no surprise, and elsewhere nothing ends.
+                    ends: goesOn ? line.ends : undefined,
+                  }))}
                   nothing="No reward"
                 />
               );

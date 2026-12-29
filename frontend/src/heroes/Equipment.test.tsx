@@ -309,6 +309,17 @@ describe("the details of an item", () => {
     expect(screen.getByRole("table", { name: "Heroes" })).toBeInTheDocument();
   });
 
+  it("says of a quest that gives one of many how many there are, in the row and in the details", async () => {
+    equipment = structuredClone(inventedItems);
+    const rod = equipment.items.find(({ ref }) => ref.name === "Reed Rod")!;
+    // The row does not say that only some versions of the quest have it, so the details name the quest again.
+    rod.sources = rod.sources.map((source) => ({ ...source, oneOfSeveral: true, oneOf: 38, sometimes: true }));
+    await openAt(`${tab}&open=${rod.ref.key}`);
+
+    expect(rowOf("Reed Rod")["Where from"]).toBe("One of 38 from the quest Low Water (Reed Folk)");
+    expect(fact("Where from")).toContain("Quest: Low Water, one of 38 items");
+  });
+
   it("names the hero who comes with it, and leads to the skill that makes it", async () => {
     const router = await openAt(`${tab}&open=Equipment_Snuffer`);
     expect(fact("Where from")).toContain("Ember comes with it");

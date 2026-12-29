@@ -41,6 +41,7 @@ class TechnologiesTest {
 
     private static Source way(Way way, String... onlyFor) {
         return new Source(way, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
-                Optional.empty(), false, false, Stream.of(onlyFor).map(faction -> new Ref(Kind.MAJOR_FACTION, faction, faction)).toList());
+                Optional.empty(), false, false, Optional.empty(),
+                Stream.of(onlyFor).map(faction -> new Ref(Kind.MAJOR_FACTION, faction, faction)).toList());
     }
 }

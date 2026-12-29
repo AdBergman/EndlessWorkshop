@@ -79,11 +79,11 @@ function Enemies({ battle: { against, names } }: { battle: Battle }) {
 
 /** The kind of way, its name, and what has to be known of it. */
 function wayInWords(source: Source, faction: Ref | undefined, factions: Ref[] | undefined): [string, string | undefined, ...string[]] {
-  const { way, from, name, era, onlyFor, sometimes, oneOfSeveral } = source;
+  const { way, from, name, era, onlyFor, sometimes, oneOfSeveral, oneOf } = source;
   const details = [
     era && `Era ${era}`,
     // Never of a quest: an earlier answer can lead past the step that gives it, and the game's data does not say so.
-    oneOfSeveral ? "can give it" : way === "technology" && !sometimes && "gives it",
+    oneOf ? `one of ${oneOf} items` : oneOfSeveral ? "can give it" : way === "technology" && !sometimes && "gives it",
     answerInWords(source),
     sometimes && "not in every version of it",
     // A chosen faction knows that it is meant.
