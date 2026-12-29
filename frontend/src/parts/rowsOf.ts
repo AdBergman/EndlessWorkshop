@@ -29,6 +29,11 @@ function linesOf(node: Node): string[] {
   for (const child of node.childNodes) {
     // The key of the row has been said.
     if (child instanceof Element && child.matches("[data-folded=key]")) continue;
+    // A line that stands for several has each of them in words.
+    if (child instanceof HTMLElement && child.dataset.each) {
+      lines.push(child.dataset.each, "");
+      continue;
+    }
     if (child instanceof Element && child.matches("dd")) {
       // Its term stands once, before the first of its lines: "Beside a Farm +3 Food; Works +3 Industry".
       const [first = "", ...others] = linesOf(child).filter((words) => words.trim());

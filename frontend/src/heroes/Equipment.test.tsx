@@ -309,7 +309,7 @@ describe("the details of an item", () => {
         // Two places of the answer with the same items.
         "After a battle with Lantern Guild, Marsh Choir, Rats or Owls, one of 2 items" +
         "4 heroes come with it" +
-        "Quest: Dry Feet, if you answer Trust" +
+        "Quest: Dry Feet, if you choose Trust" +
         "Technology: Tailors, Era 2, gives it" +
         "Quest: High Water, not in every version of it, only for the Reed Folk" +
         "The game's data does not say how likely each is.",

@@ -563,9 +563,9 @@ describe("what only one faction has", () => {
     await openAt("/factions/Faction_Reed");
     expect(itemsOf("Research")).toEqual([
       "Paddle Era 2Exclusive with SailUnlocks Mill",
-      "LeftQuest The Fork, if you answer Go left: only one of the twoUnlocks Mill",
-      "RightQuest The Fork, if you answer Go right: only one of the twoUnlocks Mill",
-      "MapQuest The Shop, if you answer PayUnlocks Mill",
+      "LeftQuest The Fork, if you choose Go left: only one of the twoUnlocks Mill",
+      "RightQuest The Fork, if you choose Go right: only one of the twoUnlocks Mill",
+      "MapQuest The Shop, if you choose PayUnlocks Mill",
     ]);
   });
 
@@ -590,7 +590,7 @@ describe("what only one faction has", () => {
       "Rope Era 1One other faction has another form of it+1 Knot",
       "Weaving Era 2Unlocks Heron, Loom, Weave for hire+3 Slippers",
       "Dyeing Era 2Most others have the same, in Era 1Gives 40 Dust",
-      "EchoQuest The Well, Quest The Cave, if you answer Shout, then it can be researchedNot known",
+      "EchoQuest The Well, Quest The Cave, if you choose Shout, then it can be researchedNot known",
     ]);
     // Everything else about them stands there, already for this faction.
     expect(page().getByRole("link", { name: /^Prices and requirements/ })).toHaveAttribute("href", "/tech?faction=Faction_Reed&own=1");

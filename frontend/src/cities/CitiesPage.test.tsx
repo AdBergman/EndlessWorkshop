@@ -178,7 +178,7 @@ describe("the list of improvements", () => {
     });
     answer = more({ ...shrine, sources: [by("Sleep"), by("Read"), by("Read")] });
     await openAt("/cities");
-    expect(cell("Moth Shrine", "Unlocked by")).toBe("Quest Lights Out, if you answer Sleep; Quest Lights Out, if you answer Read");
+    expect(cell("Moth Shrine", "Unlocked by")).toBe("Quest Lights Out, if you choose Sleep; Quest Lights Out, if you choose Read");
   });
 
   it("shows a faction only its own version, and says what needs others", async () => {
