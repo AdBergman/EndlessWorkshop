@@ -1,5 +1,6 @@
 import type { Cost } from "@/game/types";
 import type { Unit } from "@/game/unitTypes";
+import { withA } from "@/game/words";
 import { pictures } from "./pictures";
 
 /** A unit with its earlier forms: its Era and its whole price depend on them. */
@@ -44,6 +45,12 @@ export const firstEraOf = (...units: PathUnit[]) => Math.max(...units.flatMap((u
 
 /** A base form is recruited, a later one is specialized. */
 export const isRecruited = (unit: Unit) => unit.costs.some((cost) => cost.purpose === "recruit");
+
+/** What its price is for, where that is no unit: "to upgrade a Legionary". Undefined for one that is recruited. */
+export function upgradeInWords(unit: PathUnit): string | undefined {
+  const before = unit.path.at(-2);
+  return before && !isRecruited(unit) ? `to upgrade ${withA(before.ref.name)}` : undefined;
+}
 
 /** What one step costs in an Era: of each currency the entry that holds then. */
 export function priceAt(unit: Unit, era: number): Cost[] {

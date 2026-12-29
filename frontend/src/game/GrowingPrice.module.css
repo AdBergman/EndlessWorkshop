@@ -3,3 +3,15 @@
   font-size: var(--note-size);
   line-height: 16px;
 }
+
+/* A line breaks between two of them first. */
+.parts > span {
+  display: inline-block;
+}
+
+/* One currency under the other. */
+@media (min-width: 851px) {
+  .lines > span {
+    display: block;
+  }
+}

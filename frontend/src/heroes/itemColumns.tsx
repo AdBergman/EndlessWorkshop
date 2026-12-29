@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import type { EquipmentAnswer } from "@/game/equipmentTypes";
 import type { HeroAttribute } from "@/game/heroTypes";
 import { NotKnown } from "@/game/NotKnown";
+import { dust } from "@/game/price";
 import type { FoundIn } from "@/game/sentences";
+import { ShortPrice } from "@/game/ShortPrice";
 import { ThingLink } from "@/game/ThingLink";
 import type { Ability, Ref } from "@/game/types";
 import type { Column } from "@/parts/DataTable";
@@ -98,10 +100,11 @@ export function itemColumns(needs: ColumnNeeds): Column<KnownItem>[] {
       numeric: true,
       wraps: 76,
       place: "top",
+      className: columnStyles.sale,
       sortValue: ({ sale }) => sale?.dust,
       cell: ({ sale }) => {
         if (!sale) return <span className="muted">Cannot be sold</span>;
-        return sale.dust === null ? <NotKnown /> : `${sale.dust.toLocaleString("en")}\u00a0Dust`;
+        return sale.dust === null ? <NotKnown /> : <ShortPrice costs={[{ currency: dust, amount: sale.dust }]} neverNamed />;
       },
     },
   ];

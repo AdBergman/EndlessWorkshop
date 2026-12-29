@@ -161,6 +161,9 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
 - **What kind of effect it is** stands in front of it in the same line: "Economic: +15 Industry on Capital", "Haven: +2 Science per Hero Level".
   A line that only names a kind makes every row higher. Several short facts of one kind share a line: "Mercenary, Hero Draft".
 - **Numbers on a phone** have their name beside them where nobody knows them by their size: "Might 4" (`isNamed`).
+- **Price:** the column is "Price" on every page, at the right: number and sign, not bold, all currencies in the one column, "from 24" where it
+  rises. The sign says its name to the mouse, the keyboard and a screen reader, on a phone beside it; the opened row says it in words (`ShortPrice`).
+- **Lists of one thing** (what a plan gives) are the small buttons of the subpages with the number in brackets: "Improvements (2)".
 - **Subpages on a phone:** "Filters" stands first there too. Where the subpages do not fit beside it, they are one button with the name of
   the open one (`isMenuOnPhone`). Two that fit stay side by side. The title and what limits it follow under them.
 - **Compare:** two large pictures with the numbers between them, the prices last, the better one in orange.

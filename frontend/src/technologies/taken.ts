@@ -32,7 +32,7 @@ export const takenRows = (technologies: Technology[], { factions, plan }: TakenN
       unlocks.flatMap(({ thing }) => thing?.key ?? []).join(" "),
       inOneCell([...effects.map(plainText), ...gives.map((gift) => Object.values(giftInWords(gift)).join(" "))]),
       ...[namesOf(requires), namesOf(excludes), source?.from?.name ?? source?.name],
-      ...(plan ? [plan.isStarting(ref) ? "Start" : plan.stepOf(ref)?.place] : []),
+      ...(plan ? [plan.isStarting(ref) ? "Known" : plan.stepOf(ref)?.place] : []),
     ];
   }),
 ];

@@ -11,17 +11,19 @@ interface PlanEraHeadingProps {
   after?: number;
   /** What is researched while it is the last open one. */
   steps: Step[];
+  /** It is the only one, so the line over the table says it. */
+  isWhole: boolean;
   children?: ReactNode;
 }
 
 /** Where an Era begins in a plan, and what its part of the plan costs. */
-export const PlanEraHeading = ({ era, after, steps, children }: PlanEraHeadingProps) => (
+export const PlanEraHeading = ({ era, after, steps, isWhole, children }: PlanEraHeadingProps) => (
   <GroupHeading
     title={after === undefined ? `Era ${era}` : `Era ${era} begins`}
     note={
       <span className={styles.facts}>
         {after !== undefined && <span className={styles.after}>after {science(after)} </span>}
-        {steps.some(({ place }) => place) && <span className={styles.cost}>{costOf(steps)} </span>}
+        {!isWhole && steps.some(({ place }) => place) && <span className={styles.cost}>{costOf(steps)} </span>}
       </span>
     }
   >
@@ -29,20 +31,11 @@ export const PlanEraHeading = ({ era, after, steps, children }: PlanEraHeadingPr
   </GroupHeading>
 );
 
-/**
- * "8 technologies for 3,114 Science, 2 too early". A sum without all of its prices would be wrong, so then only how many they are.
- * Those of a later Era stand here too, and are not of this one: their rows say what they wait for.
- */
+/** "8 technologies for 3,114 Science". A sum without all of its prices would be wrong, so then only how many they are. */
 function costOf(steps: Step[]): string {
   const counted = steps.filter(({ place }) => place);
   const prices = counted.flatMap(({ price }) => price ?? []);
   const isWhole = prices.length === counted.length;
-  const early = counted.filter(({ warnings }) => warnings.some(({ kind }) => kind === "early")).length;
-  return [
-    technologies(counted.length),
-    isWhole && ` for ${science(prices.reduce((sum, price) => sum + price, 0))}`,
-    early > 0 && `, ${early > 1 && early === counted.length ? "all" : early} too early`,
-  ]
-    .filter(Boolean)
-    .join("");
+  const amount = technologies(counted.length);
+  return isWhole ? `${amount} for ${science(prices.reduce((sum, price) => sum + price, 0))}` : amount;
 }

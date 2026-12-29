@@ -8,16 +8,9 @@ export const technologies = (amount: number) => `${amount} ${amount === 1 ? "tec
 /** "1,945 Science", or "at least 876 Science" while technologies are missing: those cost Science too. */
 export const sumInWords = ({ science: sum, short }: Pick<Total, "science" | "short">) => `${short ? "at least " : ""}${science(sum)}`;
 
-/** What a plan costs, and what is missing for that: "at least 876 Science, 6 more technologies needed for Era 2". */
-export function totalInWords(total: Omit<Total, "technologies">): string {
-  const { withoutPrice, short } = total;
-  const parts = [
-    sumInWords(total),
-    withoutPrice > 0 && `${technologies(withoutPrice)} without a known price`,
-    short && `${short.missing} more ${short.missing === 1 ? "technology" : "technologies"} needed for Era ${short.era}`,
-  ];
-  return parts.filter(Boolean).join(", ");
-}
+/** What a plan costs. What is missing for that says the row of the first technology that comes too early. */
+export const totalInWords = (total: Omit<Total, "technologies">) =>
+  total.withoutPrice > 0 ? `${sumInWords(total)}, ${technologies(total.withoutPrice)} without a known price` : sumInWords(total);
 
 /** "1,945 Science, 254 less". */
 export function changeInWords(before: Total, after: Total): string {
@@ -55,6 +48,6 @@ export function warningInWords(warning: Warning, step: Step, factionName: string
     case "needs":
       return `Requires ${warning.other.name} first`;
     case "early":
-      return `Era ${warning.era} unlocks at ${warning.opensAt}, here you have ${warning.has}`;
+      return `Era ${warning.era} unlocks at ${technologies(warning.opensAt)}, here you have ${warning.has}`;
   }
 }

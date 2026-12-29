@@ -6,5 +6,5 @@ import type { Ref } from "./types";
 /** What one pays with, beside its name. Nothing where the site has no picture. */
 export function CurrencyIcon({ of }: { of: Ref }) {
   const icon = textIcon(iconOfThing(of) ?? "");
-  return icon && <Icon {...icon} className={icon.isColoured ? `${styles.icon} ${styles.drawing}` : styles.icon} />;
+  return icon && <Icon {...icon} className={of.key.startsWith("Resource_") ? `${styles.icon} ${styles.drawing}` : styles.icon} />;
 }

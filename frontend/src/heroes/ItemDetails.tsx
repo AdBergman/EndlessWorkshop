@@ -41,7 +41,7 @@ export function ItemDetails({ item, raw, items, heroes, attributes, loot, factio
     // Else they stand in the row above.
     ["Type", isAlone && `${rarityOf(item)} ${typeOf(item).toLowerCase()}`],
     ["Bonus", isAlone && numbers],
-    ["Sell price", isAlone && priceInWords(sale)],
+    ["Sell price", priceInWords(sale)],
     [
       "Source",
       !(rowSays.has("from") && isAllInRow(item, loot, faction)) && <WhereFrom item={item} items={items} loot={loot} faction={faction} />,

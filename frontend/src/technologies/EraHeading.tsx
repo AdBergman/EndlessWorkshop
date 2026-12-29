@@ -6,7 +6,7 @@ import { ThingLink } from "@/game/ThingLink";
 import { GroupHeading } from "@/parts/GroupHeading";
 import { phone, useMedia } from "@/parts/useMedia";
 import styles from "./EraHeading.module.css";
-import { Science } from "./Science";
+import { InScience } from "./InScience";
 
 interface EraHeadingProps {
   era: number;
@@ -14,9 +14,7 @@ interface EraHeadingProps {
   amount: number;
   /** Undefined for the first Era: it is there from the start. */
   start?: EraStart;
-  /** What most of its technologies cost at least. */
-  price?: number;
-  /** For a reader who has said how many technologies they have. Undefined while the Era is not open for them. */
+  /** What most of its technologies cost a reader who has said how many they have. Undefined while the Era is not open for them. */
   nextPrice?: number;
   /** So many more that reader needs before it opens. */
   missing?: number;
@@ -24,23 +22,26 @@ interface EraHeadingProps {
   planned?: number;
   /** For the first Era that the plan does not open: so many more it would need. */
   short?: number;
+  /** One of them says for all what the prices do. */
+  saysPrices?: boolean;
   children?: ReactNode;
 }
 
 /** What all technologies of an Era share, said once. "How research works" says how to read it. */
-export function EraHeading({ era, amount, start, price, nextPrice, missing, planned = 0, short, children }: EraHeadingProps) {
+export function EraHeading({ era, amount, start, nextPrice, missing, planned = 0, short, saysPrices, children }: EraHeadingProps) {
   const onPhone = useMedia(phone);
   const facts: ReactNode[] = [
-    !onPhone && technologies(amount),
+    // Two of these are all that a phone has room for.
+    !(onPhone && start) && technologies(amount),
     ...(nextPrice !== undefined
-      ? [<>next price <Science amount={nextPrice} /></>]
+      ? [<>next price <InScience amount={nextPrice} /></>]
       : [
-          price !== undefined && <>from <Science amount={price} /></>,
-          start && (onPhone ? `after ${start.technologies}` : `unlocks after ${technologies(start.technologies)}`),
+          start && `${onPhone ? "" : "unlocks "}after ${technologies(start.technologies)}`,
           missing && `${missing} more needed`,
         ]),
     planned > 0 && `${planned} in the plan`,
     short && `${missing ? "plan: " : ""}${short} more needed`,
+    saysPrices && !onPhone && "Each technology you research makes the next one dearer.",
   ];
   return (
     <GroupHeading

@@ -15,7 +15,7 @@ import type { UnitsAnswer } from "@/game/unitTypes";
 import type { Column } from "@/parts/DataTable";
 import { InMyPlan } from "./InMyPlan";
 import { Needs } from "./Needs";
-import { Science } from "./Science";
+import { InScience } from "./InScience";
 import { isSaver, whatHelps, type Question } from "./whatHelps";
 import styles from "./columns.module.css";
 
@@ -56,7 +56,7 @@ export const givesColumn = <Row,>(of: (row: Row) => Technology | undefined, { fa
   place: "text",
   cell: (row) => {
     const technology = of(row);
-    return technology && <OwnLines technology={technology} faction={faction} isInGives />;
+    return technology && <OwnLines technology={technology} faction={faction} />;
   },
 });
 
@@ -96,8 +96,9 @@ interface ColumnNeeds extends NameNeeds, CellNeeds {
   question?: Question;
   /** Undefined without a faction. */
   plan?: OpenPlan;
-  /** The price of a technology: the lowest, or that of the reader. */
+  /** The price of a technology: the lowest of all, or in an open Era that of the reader's next one. */
   priceOf: (technology: Technology) => number | undefined;
+  isNextPrice: (technology: Technology) => boolean;
   /** What to know about these prices. */
   aboutPrices: string;
   /** Takes the sorting away. Undefined where there is none, and the rows stand under their Eras. */
@@ -105,7 +106,7 @@ interface ColumnNeeds extends NameNeeds, CellNeeds {
 }
 
 export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
-  const { factions, faction, question, plan, priceOf, aboutPrices, onByEra, onOpen } = needs;
+  const { factions, faction, question, plan, priceOf, isNextPrice, aboutPrices, onByEra, onOpen } = needs;
   const itself = (technology: Technology) => technology;
   const isLast = (technology: Technology) => question !== undefined && isSaver(whatHelps(technology, question));
   return [
@@ -154,14 +155,14 @@ export function technologyColumns(needs: ColumnNeeds): Column<Technology>[] {
     },
     ...(question ? answerColumns(question, needs) : [unlocksColumn(itself, needs), givesColumn(itself, needs)]),
     {
-      id: "science",
-      title: "Science",
+      id: "price",
+      title: "Price",
       hint: aboutPrices,
       numeric: true,
       lowestFirst: true,
       place: "top",
       sortValue: priceOf,
-      cell: (technology) => <Price technology={technology} amount={priceOf(technology)} />,
+      cell: (technology) => <Price technology={technology} amount={priceOf(technology)} isNext={isNextPrice(technology)} />,
     },
     {
       id: "needs",
@@ -195,8 +196,9 @@ function ForWhom({ onlyFor, factions }: { onlyFor: Ref[]; factions: Ref[] }): Re
   );
 }
 
-function Price({ technology, amount }: { technology: Technology; amount?: number }) {
-  if (amount !== undefined) return <Science amount={amount} />;
+/** "from 24 [sign]": each technology makes the next one dearer. */
+function Price({ technology, amount, isNext }: { technology: Technology; amount?: number; isNext: boolean }) {
+  if (amount !== undefined) return <InScience amount={amount} before={isNext ? undefined : "from "} />;
   // What a quest gives finished costs nothing, and its column says that the quest gives it.
   return technology.priceList === undefined && !technology.era ? null : <span className="muted">Not known</span>;
 }

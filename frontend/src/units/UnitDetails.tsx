@@ -15,6 +15,7 @@ import type { Ability, Active, Ref } from "@/game/types";
 import { figures } from "@/game/units/figures";
 import { eraOf, isRecruited, priceAt, priceEra, recruitingByEra, wholePrice, type PathUnit } from "@/game/units/paths";
 import type { Fight, Unit, UnitClass } from "@/game/unitTypes";
+import { article } from "@/game/words";
 import { WithStatusWords } from "@/game/WithStatusWords";
 import { Icon } from "@/parts/Icon";
 import { abilitiesOf, relatedTo } from "./unitList";
@@ -156,7 +157,9 @@ function UnitFacts({ unit, units, fight, era: wantedEra, onOpen, sharing, saysCl
           "Price",
           <>
             <Price unit={unit} />
-            {before && !isRecruited(unit) && <div>as an upgrade of the {name(before)}</div>}
+            {before && !isRecruited(unit) && <div>
+                to upgrade {article(before.ref.name)} {name(before)}
+              </div>}
           </>,
         ],
         [

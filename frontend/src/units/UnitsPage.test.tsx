@@ -267,11 +267,18 @@ describe("the units page", () => {
     expect(table().getByRole("columnheader", { name: "Price" })).toBeInTheDocument();
   });
 
+  it("names the signs of a price to the keyboard, and says of which unit it is an upgrade", async () => {
+    await openAt("/units?era=3");
+    const price = button("Beacon").closest("tr")!.querySelector<HTMLElement>("td [tabindex='0']")!;
+    await act(async () => price.focus());
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("350 Copper and 5 Lamp Oil to upgrade a Spark");
+  });
+
   it("shows the prices of the chosen Era, and of a path all steps together", async () => {
     const router = await openAt("/units?era=3&open=Unit_Beacon");
     expect(rowOf("Spark")).toContain("170 Labour");
-    expect(rowOf("Beacon")).toContain("350 Copper5 Lamp Oil");
-    expect(fact("Price")).toBe("350 Copper and 5 Lamp Oilas an upgrade of the Spark");
+    expect(rowOf("Beacon")).toContain("350 Copper, 5 Lamp Oil");
+    expect(fact("Price")).toBe("350 Copper and 5 Lamp Oilto upgrade a Spark");
     expect(fact("All steps")).toBe("170 Labour, 350 Copper and 5 Lamp Oilfrom the Spark on, recruited in Era 3");
     await act(async () => router.navigate("/units?open=Unit_Spark"));
     expect(within(details().getByRole("table", { name: "Price by Era" })).getAllByRole("row").map(wordsOf)).toEqual([
@@ -725,12 +732,12 @@ describe("the units page", () => {
     // Without an Era in the address it is the first in which both can be had.
     expect(numberOf("Prices in Era", 3)).toHaveAttribute("aria-pressed", "true");
     // 150 Labour are neither more nor less than 350 Copper.
-    expect(prices("Price")).toEqual(["150 Labour", "350 Copper5 Lamp Oil"]);
-    expect(prices("All steps")).toEqual(["150 Labour better ", "170 Labour350 Copper5 Lamp Oil"]);
+    expect(prices("Price")).toEqual(["150 Labour", "350 Copper, 5 Lamp Oil"]);
+    expect(prices("All steps")).toEqual(["150 Labour better ", "170 Labour, 350 Copper, 5 Lamp Oil"]);
 
     await click(numberOf("Prices in Era", 1));
     expect(router.state.location.search).toBe("?compare=Unit_Heron%2CUnit_Beacon&at=1");
-    expect(prices("Price")).toEqual(["150 Labourfrom Era 3", "350 Copper5 Lamp Oilfrom Era 3"]);
+    expect(prices("Price")).toEqual(["150 Labourfrom Era 3", "350 Copper, 5 Lamp Oilfrom Era 3"]);
 
     await click(compared().getByRole("button", { name: "Close" }));
     expect(router.state.location.search).toBe("");

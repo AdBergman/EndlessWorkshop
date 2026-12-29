@@ -57,10 +57,11 @@ export function districtColumns({ helps, player, ...needs }: ColumnNeeds): Colum
     {
       id: "price",
       title: "Price",
+      numeric: true,
       lowestFirst: true,
       wraps: 125,
       place: "text",
-      className: styles.price,
+      className: `${styles.price} ${styles.growing}`,
       sortValue: ({ entry }) => entry?.building.costs.map((cost) => firstPrice(cost).price)[0],
       cell: ({ entry }) => (entry?.building.costs.length === 0 ? noPrice : entry && <GrowingPrice costs={entry.building.costs} />),
     },

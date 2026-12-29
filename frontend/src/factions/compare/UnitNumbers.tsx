@@ -1,10 +1,10 @@
 import { useMemo } from "react";
-import { Costs } from "@/game/Costs";
 import { textIcon } from "@/game/icons";
 import { NoFixedEra } from "@/game/NoFixedEra";
+import { ShortPrice } from "@/game/ShortPrice";
 import { ThingLink } from "@/game/ThingLink";
 import { figures } from "@/game/units/figures";
-import { eraOf, inLines, priceAt, priceEra, stepInLine, withPaths } from "@/game/units/paths";
+import { eraOf, inLines, priceAt, priceEra, stepInLine, upgradeInWords, withPaths } from "@/game/units/paths";
 import type { Unit } from "@/game/unitTypes";
 import { unknown } from "@/game/unitWords";
 import { Icon } from "@/parts/Icon";
@@ -47,7 +47,7 @@ export function UnitNumbers({ of, units }: { of: string; units: Unit[] }) {
                   </td>
                 ))}
                 <td>{era === 0 ? "Start" : (era ?? <NoFixedEra />)}</td>
-                <td>{costs.length > 0 ? <Costs costs={costs} isShort /> : unknown}</td>
+                <td>{costs.length > 0 ? <ShortPrice costs={costs} purpose={upgradeInWords(unit)} /> : unknown}</td>
               </tr>
             );
           })}

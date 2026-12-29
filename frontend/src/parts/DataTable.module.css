@@ -333,6 +333,24 @@
   .table .shared {
     white-space: normal;
   }
+
+  /* Under its title, which the arrow of the sorting stays beside. */
+  .box thead button:has(.gained) {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-items: end;
+    line-height: 1.2;
+  }
+
+  .box thead button:has(.gained)::after {
+    grid-area: 1 / 2;
+  }
+
+  .box .gained {
+    display: block;
+    grid-area: 2 / 1;
+  }
 }
 
 /* ---- as blocks: on a phone every row takes two or three lines, and so does the head ---- */

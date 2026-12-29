@@ -18,6 +18,10 @@ const or = new Intl.ListFormat("en-GB", { type: "disjunction" });
 /** "Trust or Sanction". */
 export const anyOf = (words: string[]) => or.format(words);
 
+export const article = (name: string) => (/^[aeiou]/i.test(name) ? "an" : "a");
+/** "a Legionary", "an Archer". */
+export const withA = (name: string) => `${article(name)} ${name}`;
+
 export const turns = (amount: string | number) => `${amount} ${Number(amount) === 1 ? "turn" : "turns"}`;
 
 /** "500 Influence", "Free", or for a price that rises "75 Influence, +50 for each Divine Population". */

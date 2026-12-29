@@ -123,4 +123,9 @@ tr > .abilities {
     display: block;
     margin-left: 0;
   }
+
+  /* "31.25–43.75" takes two lines, or the price would be off the screen. */
+  tr > .fractions {
+    white-space: normal;
+  }
 }

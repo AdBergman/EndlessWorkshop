@@ -285,9 +285,8 @@ describe("the details of an item", () => {
     await openAt(`${tab}&open=Equipment_Snuffer`);
     expect(details().getByText("Most Lamplighters start with it.")).toBeInTheDocument();
     expect(fact("Class")).toBe("Lamplighters only");
-    // They stand in the row above.
+    // It stands in the row above.
     expect(details().queryByText("Bonus")).not.toBeInTheDocument();
-    expect(details().queryByText("Sell price")).not.toBeInTheDocument();
   });
 
   it("has the values of the game's files once, under what it does", async () => {

@@ -94,7 +94,7 @@ describe("the price at a place", () => {
     const from = rulesOf({ technologies: some, priceLists: [prices], eras: [{ era: 2, technologies: 8, brings: [] }] }, moles);
     const { steps, total } = workOut(plan("Pump", "Drain", "Sieve"), from);
     expect(steps.map(({ price, sum }) => [price, sum])).toEqual([[245, 245], [291, 536], [340, 876]]);
-    expect(totalInWords(total)).toBe("at least 876 Science, 6 more technologies needed for Era 2");
+    expect(totalInWords(total)).toBe("at least 876 Science");
   });
 
   it("counts them for everything after it, and more of them when a later Era comes too early as well", () => {

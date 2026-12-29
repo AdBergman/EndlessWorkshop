@@ -172,6 +172,18 @@ function whatIsMissing(technology: Technology, has: number, seen: Set<string>, p
   return [...needs, { kind: "early", era: start.era, opensAt: start.technologies, has }];
 }
 
+type TooEarly = Extract<Warning, { kind: "early" }>;
+
+/** Those that wait for the same Era need the same: only the first of them has to say what. */
+export const isFirstToWait = ({ era }: TooEarly, step: Step, steps: Step[]) =>
+  steps.find(({ warnings }) => warnings.some((warning) => warning.kind === "early" && warning.era === era)) === step;
+
+/** The first place at which its Era is open. Undefined: the plan has too few technologies for that. */
+export function placeInTime({ opensAt }: TooEarly, { known, total }: WorkedOut): number | undefined {
+  const place = opensAt - known + 1;
+  return place <= total.technologies ? place : undefined;
+}
+
 /**
  * What came before its Era in an order that was played, where it is no mistake: the game can hand something over. Everything before it is
  * counted, also what is gone today, so that nothing is said to be early only because we know too little.
