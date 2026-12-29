@@ -3,8 +3,8 @@ import type { EffectLine, Heading, Ref, Text, ThingWithFiles } from "./types";
 
 /** GET /api/game/quests: the way in. */
 export interface QuestsAnswer {
-  /** By the name of the faction. The numbers leave out the roads after a failure. */
-  stories: { faction: Ref; chapters: number; quests: number; choices: number }[];
+  /** By the name of the faction. The numbers leave out the roads after a failure. `begins`: the answers of the first step. */
+  stories: { faction: Ref; chapters: number; quests: number; choices: number; begins: QuestAnswerOption[] }[];
   /** What belongs to no story: from an awakening, a Curiosity, a Hero of the world or a village. By name. */
   others: QuestRow[];
 }
@@ -210,7 +210,7 @@ export interface Outcome {
   wornOnlyBy?: Record<string, string>;
   /**
    * Whom or what it reaches, in words. Absent: the whole empire. An army only appears there: `army` is the player's own also when this is
-   * "the empire the quest picks".
+   * "the empire chosen by the quest".
    */
   where?: string;
   turns?: number;

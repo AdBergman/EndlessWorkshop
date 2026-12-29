@@ -183,14 +183,8 @@ export const beforeTheirEra = (steps: Step[], { known }: PlanRules): { era: numb
     ),
   );
 
-/** What makes research cheaper: a technology by its own line, and a building that another one opens. */
-const discounts = ["Technology_Science_00", "DistrictImprovement_Science_07"];
-
-/** The names of those that are planned. The prices of a plan are those of the lists, so a discount is named and not calculated. */
-export const discountsOf = (steps: Step[]): string[] =>
-  steps
-    .flatMap(({ technology }) => (technology ? [technology.ref, ...technology.unlocks.flatMap((unlock) => unlock.thing ?? [])] : []))
-    .flatMap(({ key, name }) => (discounts.includes(key) ? name : []));
+/** What makes research cheaper in a plan. Its prices are those of the lists, so a discount is named and not calculated. */
+export const discountsOf = (steps: Step[]): string[] => steps.flatMap(({ technology }) => technology?.makesResearchCheaper.map(({ name }) => name) ?? []);
 
 export interface Total {
   technologies: number;

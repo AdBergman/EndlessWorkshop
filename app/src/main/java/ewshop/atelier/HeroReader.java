@@ -21,6 +21,7 @@ import ewshop.core.Ref;
 import ewshop.core.Source;
 import ewshop.core.Thing;
 import ewshop.core.Things;
+import ewshop.core.UnitClass;
 import ewshop.core.Yield;
 import java.math.BigDecimal;
 import java.util.Comparator;
@@ -144,6 +145,7 @@ final class HeroReader {
         List<HeroSkill> learned = skills.skills(used, things);
         return new Heroes(heroes,
                 classes.stream().map(one -> new HeroClass(one.title, texts.read(one.description))).toList(),
+                things.behind(heroes.stream().map(Hero::unitClass)).stream().map(UnitClass::of).toList(),
                 attributes(things),
                 traits.stream().map(one -> new Trait(one.ref(), one.effects(), counted.contains(one.ref().key()))).toList(),
                 things.behind(heroes.stream().map(Hero::councilorEffect)).stream().flatMap(one -> councilorEffect(one).stream()).toList(),

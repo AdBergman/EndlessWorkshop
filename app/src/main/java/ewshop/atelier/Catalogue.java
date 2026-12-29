@@ -1,16 +1,14 @@
 package ewshop.atelier;
 
-import static java.util.stream.Collectors.toMap;
-
 import ewshop.core.Kind;
 import ewshop.core.Ref;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
 import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 
@@ -107,21 +105,25 @@ final class Catalogue {
     private record Part(String part, String whole) {}
 
     private final Map<String, Entry> byPath = new LinkedHashMap<>();
-    private final Map<String, Ref> byKey;
+    private final Map<String, Ref> byKey = new HashMap<>();
 
     Catalogue(Export export, RichText names) {
         export.needs("visibility", "displayText", "recordKind", "questFlow", "narrativeEvent", "eraEffect", "abilityParts", "sources",
                 "battleEffects", "councilorSources", "questStartReasons", "skillUse");
         for (String sql : List.of(NAMED, TERMS, FORTIFICATION)) {
             export.sql(sql).query(Named.class).stream().forEach(named -> kindOf(named).ifPresent(kind ->
-                    names.plain(named.title).ifPresent(name -> add(named, new Ref(kind, named.key, name)))));
+                    names.plain(named.title).ifPresent(name -> add(named, new Ref(kind, named.key, name), export.bad()))));
         }
         export.sql(PARTS).query(Part.class).stream().filter(this::isPartOfAnAbility)
                 .forEach(part -> byPath.computeIfPresent(part.part, (_, entry) -> notListed(entry)));
-        byKey = byPath.values().stream().map(Entry::ref).collect(toMap(Ref::key, Function.identity(), (first, _) -> first));
     }
 
-    private void add(Named named, Ref ref) {
+    /** The address of a page is its key, so there is one page for each. */
+    private void add(Named named, Ref ref, BadRecords bad) {
+        if (byKey.putIfAbsent(ref.key(), ref) != null) {
+            bad.report(named.path + " has the key of another page, " + byKey.get(ref.key()));
+            return;
+        }
         byPath.put(named.path, new Entry(named.path, ref, named.listed, named.description, named.lore));
     }
 

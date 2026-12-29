@@ -1,14 +1,14 @@
 import type { Kind, ListKind, Ref } from "@/game/types";
 import { changed } from "./useAddress";
 
-/** Kinds with a place on the page Winning. The place of "Bringer of Peace" is "deed-" and its key. */
+/** Kinds with a place on the page Victory. The place of "Bringer of Peace" is "deed-" and its key. */
 const placesOnWinning: Partial<Record<Kind, string>> = {
   deed: "deed",
   victoryCondition: "condition",
   victoryPath: "path",
 };
 
-/** The game explains the two ways to win without a path. Winning says the same and more. */
+/** The game explains the two ways to win without a path. Victory says the same and more. */
 const termsOnWinning = ["GameVictorySupremacy", "GameVictoryScore"];
 
 /** All the units that a technology opens. */

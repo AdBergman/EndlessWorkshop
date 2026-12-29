@@ -3,17 +3,3 @@
   display: inline-block;
   max-width: calc(100vw - 84px);
 }
-
-.without {
-  color: var(--muted);
-}
-
-/* Beside the button of the filters, where it takes no line of its own. */
-@media (max-width: 640px) {
-  .without {
-    order: 1;
-    flex: 1 1 200px;
-    font-size: var(--note-size);
-    line-height: 1.3;
-  }
-}

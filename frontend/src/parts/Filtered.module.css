@@ -20,6 +20,16 @@
   color: var(--orange-soft);
 }
 
+/* It stays on from page to page, so it is quieter than the title. */
+.on .faction {
+  font: 400 var(--text-size)/1.25 var(--sans);
+}
+
+.on .faction > i {
+  width: 20px;
+  height: 20px;
+}
+
 .on span {
   color: var(--muted);
   font: 400 var(--part-size)/1 var(--sans);

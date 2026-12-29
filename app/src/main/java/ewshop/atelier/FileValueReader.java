@@ -62,8 +62,8 @@ final class FileValueReader {
     private static final List<String> A_PROPERTY = List.of("8", "9");
     private static final Pattern NUMBERS = Pattern.compile("\\d+(?:[.,]\\d+)*%?");
 
-    private record Change(String effect, int place, String property, @Nullable Integer operation, @Nullable String steps, @Nullable String thousandths,
-                          @Nullable String properties) {}
+    private record Change(String effect, int place, @Nullable String property, @Nullable Integer operation, @Nullable String steps,
+                          @Nullable String thousandths, @Nullable String properties) {}
 
     private record PriceChange(String path, String key, boolean multiplies, String number) {}
 

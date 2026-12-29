@@ -97,7 +97,7 @@ function LoadedEntry({ path, place, onList, children }: LoadedEntryProps) {
 function opensElsewhere({ ref, page, notInTheStandardGame }: ThingAnswer): string | undefined {
   if (page) return addressOf(page);
   const address = addressOf(ref);
-  // Winning sends the ways to win here that the standard game does not have.
+  // Victory sends the ways to win here that the standard game does not have.
   return address === entryAddress(ref) || notInTheStandardGame ? undefined : address;
 }
 

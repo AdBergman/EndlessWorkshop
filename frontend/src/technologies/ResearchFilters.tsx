@@ -113,7 +113,7 @@ export function ResearchFilters({ tabs, technologies, factions, filters, ask, am
   );
 }
 
-/** "All 164 technologies", "87 technologies of the Kin of Sheredyn", "3 technologies". */
+/** "All 164 technologies", "3 technologies". */
 function titleOf(amount: number, isAll: boolean): string {
   const technologies = `${amount} ${amount === 1 ? "technology" : "technologies"}`;
   return isAll ? `All ${technologies}` : technologies;

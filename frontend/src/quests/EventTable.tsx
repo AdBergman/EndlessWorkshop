@@ -16,7 +16,7 @@ export interface ToldEvent {
   event: EventRow;
   /** Who plays. What is only for others, or not for others, is not said then. */
   faction?: Ref;
-  /** Whom most events leave out. That stands above the table. */
+  /** Whom most events of its group leave out. That stands above them. */
   without?: Ref[];
   /** Nothing over the row says when it comes. */
   saysMoment?: boolean;
@@ -54,10 +54,10 @@ const rowOf = ({ event, faction, without = [], saysMoment, above }: ToldEvent, i
   ),
   says: [saysMoment && momentInWords(event), faction ? forWhom(event, faction) : forWhomBesides(event, without)],
   what: (
-    <div className={styles.event}>
+    <>
       {above}
       {isPhone ? <InShort event={event} faction={faction} /> : <Choices event={event} faction={faction} />}
-    </div>
+    </>
   ),
 });
 

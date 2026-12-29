@@ -114,7 +114,7 @@ export function SearchDialog({ onClose }: { onClose: () => void }) {
       />
       <p role="status" className={styles.status}>
         {error ? <Failed error={error} /> : isFirstOnItsWay && <Searching />}
-        {answer && (rows.length > 0 ? <Keys /> : `Nothing found for “${answer.q}”.`)}
+        {answer && rows.length === 0 && `Nothing found for “${answer.q}”.`}
       </p>
       {answer && rows.length > 0 && (
         <div ref={list} id={listId} role="listbox" aria-label="Found" aria-busy={answer.q !== question} className={styles.list}>
@@ -182,10 +182,6 @@ function Searching() {
     return () => window.clearTimeout(timer);
   }, []);
   return isSlow && "Searching…";
-}
-
-function Keys() {
-  return <span className={styles.keys}>The arrows choose, Enter opens, Esc closes.</span>;
 }
 
 function Failed({ error }: { error: unknown }) {

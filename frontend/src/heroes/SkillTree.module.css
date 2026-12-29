@@ -7,7 +7,7 @@
 }
 
 /* Every line has some. With an orange line they would outshine the names. */
-.tree :is(a, :global(.link)) {
+.tree :global(.link) {
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
 }
 

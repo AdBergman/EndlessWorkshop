@@ -48,7 +48,7 @@ export interface FilteredProps {
   /** What asks for something else than a choice, after them. */
   more?: ReactNode;
   /** What is on besides the choices, under its name in the address. Off without words. */
-  others?: { name: string; words?: string | false }[];
+  others?: { name: string; words?: string | false; icon?: ReactNode }[];
   /** Where the filters stand, when that is not the address: useStep. */
   step?: Pick<OpenedAt, "params" | "filterBy">;
   /** For a page where a filter changes more than itself. */
@@ -77,9 +77,9 @@ export function Filtered(props: FilteredProps) {
 
   const chosen = filters.map(({ name, options, isInTitle }) => {
     const option = options.find(({ value }) => value === params.get(name));
-    return { name, words: !isInTitle && option && (option.words ?? option.name) };
+    return { name, words: !isInTitle && option && (option.words ?? option.name), icon: option?.icon };
   });
-  const on = [...chosen, ...others].flatMap(({ name, words }) => (words ? { name, words } : []));
+  const on = [...chosen, ...others].flatMap(({ name, words, icon }) => (words ? { name, words, icon: name === "faction" && icon } : []));
   const all = isOpen && (
     <>
       {search}
@@ -107,9 +107,14 @@ export function Filtered(props: FilteredProps) {
         {on.length > 0 && (
           <ul aria-label="Filters that are on" className={styles.on}>
             {left && <li className={styles.left}>{left}</li>}
-            {on.map(({ name, words }) => (
+            {on.map(({ name, words, icon }) => (
               <li key={name}>
-                <button aria-label={`Remove the filter ${words}`} onClick={() => thenToCount(() => change({ [name]: null }))}>
+                <button
+                  className={name === "faction" ? styles.faction : undefined}
+                  aria-label={`Remove the filter ${words}`}
+                  onClick={() => thenToCount(() => change({ [name]: null }))}
+                >
+                  {icon}
                   {words} <span>×</span>
                 </button>
               </li>

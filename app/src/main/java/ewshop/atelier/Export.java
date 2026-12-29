@@ -25,8 +25,8 @@ record Export(JdbcClient database, BadRecords bad) {
             SELECT path, 'record' AS field FROM records WHERE NOT json_valid(json) AND category NOT LIKE '%VisualAffinity%'
             """;
 
-    JdbcClient.StatementSpec sql(String sql) {
-        return database.sql(sql);
+    Query sql(String sql) {
+        return new Query(database.sql(sql), bad);
     }
 
     /**
@@ -35,20 +35,20 @@ record Export(JdbcClient database, BadRecords bad) {
      */
     void hideWhatIsNoJson() {
         if (reportBroken("SELECT path, field FROM derived_fields WHERE NOT json_valid(value)")) {
-            sql("CREATE TEMP VIEW derived_fields AS SELECT path, category, key, field, CASE WHEN json_valid(value) THEN value END AS value "
+            database.sql("CREATE TEMP VIEW derived_fields AS SELECT path, category, key, field, CASE WHEN json_valid(value) THEN value END AS value "
                     + "FROM main.derived_fields").update();
-            sql(sql("SELECT replace(sql, 'CREATE VIEW', 'CREATE TEMP VIEW') FROM main.sqlite_master WHERE name = 'names'").query(String.class)
-                    .single()).update();
+            database.sql(database.sql("SELECT replace(sql, 'CREATE VIEW', 'CREATE TEMP VIEW') FROM main.sqlite_master WHERE name = 'names'")
+                    .query(String.class).single()).update();
         }
         if (reportBroken(BROKEN_RECORDS)) { // else the file's own table, which is faster
-            sql("CREATE TEMP VIEW records AS SELECT path, category, key, asset_type, CASE WHEN json_valid(json) THEN json END AS json "
+            database.sql("CREATE TEMP VIEW records AS SELECT path, category, key, asset_type, CASE WHEN json_valid(json) THEN json END AS json "
                     + "FROM main.records").update();
         }
     }
 
     /** @return whether there are any */
     private boolean reportBroken(String whatIsNoJson) {
-        List<Broken> broken = sql(whatIsNoJson).query(Broken.class).list();
+        List<Broken> broken = database.sql(whatIsNoJson).query(Broken.class).list();
         broken.forEach(one -> bad.leaveOutIfBad(one.path, one.field, () -> {
             throw new IllegalStateException("is no JSON");
         }));
@@ -61,6 +61,12 @@ record Export(JdbcClient database, BadRecords bad) {
         for (String field : fields) {
             reportIf(!there.contains(field), field);
         }
+    }
+
+    /** Whether any quest or event has these words. */
+    boolean says(String words) {
+        return sql("SELECT 1 FROM derived_fields WHERE field IN ('questFlow', 'narrativeEvent') AND instr(value, :words) LIMIT 1")
+                .param("words", words.replace("\"", "\\\"")).query(Integer.class).optional().isPresent();
     }
 
     /** If Atelier renames a field, every page loses something. The site shows what is left, and says loudly what is gone. */

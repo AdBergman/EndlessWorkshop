@@ -48,7 +48,7 @@ async function openAt(address: string) {
 
 const box = () => screen.getByRole("searchbox");
 const hits = () => [...document.querySelectorAll("main tbody [data-opens]")].map(({ textContent }) => textContent);
-const kindsAtTheSide = () => within(screen.getByRole("navigation", { name: "Kinds" }));
+const kindsAtTheSide = () => within(screen.getByRole("navigation", { name: "Categories" }));
 
 describe("the front of the Codex", () => {
   it("is at the plain address, and leads to every list with the number of its rows, also where several kinds are one list", async () => {
@@ -57,14 +57,14 @@ describe("the front of the Codex", () => {
     expect(await realm.findByRole("link", { name: "Technologies 5" })).toHaveAttribute("href", "/tech");
     // One action for all and four of single factions.
     expect(realm.getByRole("link", { name: /^Actions 5$/ })).toHaveAttribute("href", "/codex?kind=action");
-    expect(screen.queryByRole("navigation", { name: "Kinds" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Categories" })).not.toBeInTheDocument();
   });
 
   it("has every kind of the game somewhere", async () => {
     const { contents } = await import("./contents");
     const { listOfKind } = await import("../lists");
     const there = contents.flatMap(({ rows }) => rows.flatMap(({ kinds = [] }) => kinds));
-    // These stand on the page of what they belong to: a hero has the tree, a resource the extractor, and Winning the conditions.
+    // These stand on the page of what they belong to: a hero has the tree, a resource the extractor, and Victory the conditions.
     const withAnother = ["heroSkillTree", "extractor", "victoryCondition"];
     expect(codex.kinds.map(({ kind }) => kind).filter((kind) => !there.includes(kind) && !withAnother.includes(kind))).toEqual([]);
     for (const { kinds = [], address } of contents.flatMap(({ rows }) => rows)) {
@@ -115,10 +115,10 @@ describe("the search of the Codex", () => {
     await openAt("/codex?q=win+by+influence");
     expect(await screen.findByText(`${search.all + 1} results`)).toBeInTheDocument();
     expect(hits()).toHaveLength(search.all + 1);
-    expect(hits()[0]).toBe("Winning");
+    expect(hits()[0]).toBe("Victory");
     await userEvent.click(kindsAtTheSide().getByRole("link", { name: "Quests 3" }));
     expect(await screen.findByText(`${search.all} results`)).toBeInTheDocument();
-    expect(hits()).not.toContain("Winning");
+    expect(hits()).not.toContain("Victory");
     expect(kindsAtTheSide().getByRole("link", { name: `Everything ${search.all + 1}` })).toBeInTheDocument();
   });
 

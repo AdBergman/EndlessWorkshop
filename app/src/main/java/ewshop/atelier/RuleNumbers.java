@@ -40,6 +40,10 @@ final class RuleNumbers {
      * @param receivers whose number changes; null for the one that has the effect
      */
     record Change(String property, int operation, String steps, @Nullable String thousandths, @Nullable String receivers, @Nullable String onlyIf) {
+        Change {
+            numbers(thousandths); // a row with a word among them cannot be read at all
+        }
+
         boolean is(Operation operation) {
             return this.operation == operation.code;
         }
@@ -50,6 +54,10 @@ final class RuleNumbers {
         }
 
         List<BigDecimal> numbers() {
+            return numbers(thousandths);
+        }
+
+        private static List<BigDecimal> numbers(@Nullable String thousandths) {
             return Stream.ofNullable(thousandths).flatMap(all -> Stream.of(all.split(","))).map(one -> new BigDecimal(one).movePointLeft(3)).toList();
         }
 

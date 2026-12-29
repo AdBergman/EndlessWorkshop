@@ -81,7 +81,9 @@ describe("the technologies page", () => {
       "Talking to Owls",
     ]);
     expect(title()).toBe("4 technologies");
-    expect(button("Remove the filter Lantern Guild")).toBeInTheDocument();
+    await click(button("Remove the filter Lantern Guild"));
+    expect(title()).toMatch(/^All \d+ technologies$/);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
   });
 
   it("says in the row what a technology opens and gives, and what stands in its way", async () => {

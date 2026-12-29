@@ -92,9 +92,9 @@ class EntryPageTest {
     void whatTheGameDoesNotSayIsSaidToBeUnknown() {
         assertThat(words("Status_Forgotten")).contains("Duration: Not known.",
                 "Source Nothing in the game&#39;s files gives it. Either the game sets it itself, or it is not used.");
-        assertThat(words("Ability_Lost")).contains("The game says nothing about it.",
+        assertThat(words("Ability_Lost")).contains("No description",
                 "Owners Not known. Something in the game&#39;s files names it, and they do not say how a player comes by it.");
-        assertThat(words("Status_Dazzled_2")).contains("Not known: the game&#39;s own text is a draft.").doesNotContain("40 lamps", "says nothing about it");
+        assertThat(words("Status_Dazzled_2")).contains("Not known: the game&#39;s own text is a draft.").doesNotContain("40 lamps", "No description");
         assertThat(words("Ability_Lost")).contains("Dazzled, badly on the target, until the Battle ends Not known: the game&#39;s own text is a draft.");
         Entry shift = entry("Status_Night_Shift").toBuilder().broughtBy(Optional.empty()).build();
         assertThat(pages.of(shift).code()).contains("<h2>Source</h2><p>Some Monsoons give it to the armies of Minor Factions.</p>");

@@ -1,6 +1,5 @@
 package ewshop.atelier;
 
-import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -85,7 +84,7 @@ final class FactionActionReader {
         bad = export.bad();
         definitions = export.field("factionAction", Definition.class);
         links = export.links("factionAction");
-        projectTexts = export.sql(PROJECT_TEXTS).query(ProjectText.class).stream().collect(toMap(ProjectText::path, ProjectText::text));
+        projectTexts = export.sql(PROJECT_TEXTS).query(ProjectText.class).toMap(ProjectText::path, ProjectText::text);
         definitions.forEach((path, action) -> bad.leaveOutIfBad(path, "states of a faction action",
                 () -> inStates(path, action.factionStates, links.getOrDefault(path, Map.of()))).ifPresent(found -> states.put(path, found)));
         bad.reportIfNone("faction action that is a project", definitions.values().stream().filter(one -> one.project != null));

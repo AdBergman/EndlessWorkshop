@@ -1,5 +1,6 @@
 /* A table that is short of room has less air between its columns. A page that keeps something else
-   in view over its table says in --above how high that is. */
+   in view over its table says in --above how high that is. One whose rows are mostly a single line says
+   less than 10px in --row-air, on the row. */
 .box {
   --air: 8px;
   /* What stays in view above the rows: the head, and under it the heading of a group. */
@@ -211,7 +212,7 @@
 
 /* Rows of several lines: the values stand at the top of each. A row can have another line over it. */
 .table:has(.text) tbody tr:not(.details, .group) > * {
-  padding-block: 10px;
+  padding-block: var(--row-air, 10px);
   line-height: 1.45;
   vertical-align: top;
 }
@@ -453,6 +454,11 @@
 
 .blocks tbody .value {
   font-size: var(--note-size);
+}
+
+.blocks tbody .named::before {
+  content: attr(data-title) " ";
+  color: var(--muted);
 }
 
 .blocks .value:not(.wraps, .unknown) {

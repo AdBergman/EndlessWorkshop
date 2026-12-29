@@ -17,7 +17,7 @@ import { Titles } from "./Row";
 import rows from "./Row.module.css";
 import type { Shared } from "./shared";
 import { StepLink } from "./StepLink";
-import { atOnceInWords, groupsOf, ladderInWords, objectiveOf, oftenInWords, taskInWords, withoutCondition, type TaskGroup } from "./tasks";
+import { atOnceInWords, countedIn, groupsOf, ladderInWords, objectiveOf, oftenInWords, taskInWords, withoutCondition, type TaskGroup } from "./tasks";
 import { inSentence, numberOf, sameOfAll, stopInWords, valueInEra } from "./words";
 import styles from "./StepTable.module.css";
 
@@ -231,7 +231,7 @@ function Task({ task, before, isStorySaid, faction, isAnswer }: TaskProps) {
           {explains(task) && (
             <>
               <br />
-              The more you already have when the quest begins, the higher the number.
+              Rises with the {countedIn(task)} you have when the quest begins.
             </>
           )}
         </p>

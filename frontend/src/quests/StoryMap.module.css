@@ -88,10 +88,6 @@
   margin-bottom: 8px;
 }
 
-:is(.step, .endings, .endings li) > p {
-  color: var(--muted);
-}
-
 .step > ul {
   container-type: inline-size;
   list-style: none;
@@ -104,23 +100,36 @@
   }
 }
 
-/* The first row after a choice has nothing at its left but the words "After Search", so it stands beside them. */
+/* A row that asks nothing has nothing at its left but the words "After Search", so it stands beside them. */
 @container steps (min-width: 684px) {
-  .steps > li:has(> .after + .step > ul:first-child > .always) {
+  .steps > li:has(> .after + .step > ul:first-child > li:first-child > div:first-child) {
     display: grid;
-  }
 
-  .steps > li:has(> .after + .step > ul:first-child > .always) > * {
-    grid-column: 1;
-    min-width: 0;
-  }
+    > * {
+      grid-column: 1;
+      min-width: 0;
+    }
 
-  .steps > li:has(> .after + .step > ul:first-child > .always) > :is(.after, .step) {
-    grid-row: 1;
-  }
+    > :is(.after, .step) {
+      grid-row: 1;
+    }
 
-  .after + .step:has(> ul:first-child > .always) {
-    margin-top: 17px;
+    > .after {
+      display: grid;
+      grid-template-columns: var(--gutter) 122px;
+      align-content: start;
+      font-size: var(--text-size);
+      line-height: 1.45;
+    }
+
+    > .after small {
+      grid-column: 2;
+      margin-left: 0;
+    }
+
+    > .step {
+      margin-top: 18px;
+    }
   }
 }
 
@@ -153,6 +162,10 @@
 
 .endings ul {
   list-style: none;
+}
+
+:is(.endings, .endings li) > p {
+  color: var(--muted);
 }
 
 /* Where roads meet, and where they end. */

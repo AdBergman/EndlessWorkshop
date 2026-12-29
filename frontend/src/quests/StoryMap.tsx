@@ -105,7 +105,7 @@ function Answers({ step, goesOn, meets }: { step: QuestStep; goesOn: boolean; me
   const nothing = bringsNothing(always) ? "No reward" : "No other reward";
   return (
     <ul>
-      {!bringsNothing(always) && <Row className={styles.always} lines={[{ ...always, before: "With any choice" }]} />}
+      {!bringsNothing(always) && <Row lines={[{ ...always, objective: "With any choice" }]} />}
       {answers.map(({ word }, index) => {
         const road = roads.find(({ after }) => after.some((one) => one === word));
         return (
@@ -184,7 +184,7 @@ export function Endings({ road, roads }: { road: QuestRoad; roads: QuestRoad[] }
 /** Said where one chooses: later it is too late. */
 export const EarlyEnds = ({ road }: { road: QuestRoad }) =>
   earlyEndsOf(road).map((end) => (
-    <p key={end} className={`muted ${styles.endings}`}>
+    <p key={end} className={styles.endings}>
       The story can end early {end}.
     </p>
   ));

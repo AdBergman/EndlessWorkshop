@@ -268,7 +268,8 @@ final class TaskReader {
 
     /** What comes from an event that the quest sets off has the words of events. The player only sees the quest. */
     private static Outcome inTheWordsOfAQuest(Outcome outcome) {
-        return outcome.toBuilder().where(outcome.where().map(where -> where.replace("the event picked", "the quest picks"))).build();
+        return outcome.toBuilder()
+                .where(outcome.where().map(where -> Conditions.withChosenThings(where.replace("the event picked", "the quest picks")))).build();
     }
 
     private static boolean holdsAlways(Completion completion) {

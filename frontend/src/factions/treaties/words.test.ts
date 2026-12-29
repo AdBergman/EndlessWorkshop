@@ -96,8 +96,8 @@ describe("who can have a treaty", () => {
     expect(words(true, asks("proposer", true, owl, reed), asks("other", true, owl, reed))).toEqual(["Not with the Owl Court or the Reed Folk"]);
     expect(words(false, asks("proposer", true, owl), asks("proposer", true, reed))).toEqual(["Not for the Owl Court or the Reed Folk"]);
     expect(words(false, asks("proposer", true, owl), asks("other", false, reed))).toEqual(["Not for the Owl Court", "Only with the Reed Folk"]);
-    expect(words(false, asks("proposer", false, owl), asks("other", true, owl))).toEqual(["You are the Owl Court, the other is not"]);
-    expect(words(true, asks("proposer", false, owl), asks("other", true, owl))).toEqual(["One of you is the Owl Court, the other is not"]);
+    expect(words(false, asks("proposer", false, owl), asks("other", true, owl))).toEqual(["Only for the Owl Court, with another faction"]);
+    expect(words(true, asks("proposer", false, owl), asks("other", true, owl))).toEqual(["Owl Court with another faction"]);
     expect(words(true, asks("other", true, owl))).toEqual(["One of you is not the Owl Court"]);
     expect(words(false, asks("proposer", false))).toEqual([]);
   });
@@ -132,7 +132,7 @@ describe("a condition", () => {
   it("asks only the one who proposes for a technology", () => {
     expect(conditionInWords({ ...asks("proposer", false), thing: horn, text: "you have researched Horn" })).toEqual([
       { text: "Horn", link: horn },
-      { text: " researched by the one who proposes" },
+      { text: " (proposer)" },
     ]);
   });
 

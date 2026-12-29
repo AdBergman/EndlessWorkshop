@@ -209,7 +209,7 @@ record SiteTexts(GameData game, Codex codex, Addresses addresses, Names names, G
         var goals = new WinningFacts(game.winning(), names, words);
         Html others = Parts.rows(game.winning().otherWays().stream().map(way -> Parts.row(Html.text(way.name()), "", way.text().map(words::text).orElse(Html.NOTHING)))
                 .toList());
-        return Html.all(head(Html.link(Section.CODEX.address, "Codex"), "Winning"), Html.all(game.winning().paths().stream().map(path -> pathOf(path, goals)).toList()),
+        return Html.all(head(Html.link(Section.CODEX.address, "Codex"), "Victory"), Html.all(game.winning().paths().stream().map(path -> pathOf(path, goals)).toList()),
                 Parts.part("Other victories", 0, others, anyAsksForInfluence() ? Html.NOTHING
                         : Html.tag("p", Html.text("There is no victory by Influence."))), Parts.part("Deeds", game.winning().deeds().size(), Parts.rows(game.winning().deeds().stream()
                         .map(deed -> Parts.row(Html.text(deed.ref().name()), "", deed.text() == null ? Html.NOTHING : words.text(deed.text()))).toList())));

@@ -152,7 +152,7 @@ describe("an entry of the Codex", () => {
     expect(under(/^Same name/)).toHaveTextContent(
       "AbilityNobody blinks." +
         "AbilityThe game says the same about it.Owners: Ember" +
-        "Status on a Unit, in battleThe game says nothing about it.Owners: Not known." +
+        "Status on a Unit, in battleNo descriptionOwners: Not known." +
         "AbilityNot known: the game's own text is a draft.",
     );
   });
@@ -161,7 +161,7 @@ describe("an entry of the Codex", () => {
     has({ ref: thingStatus.ref, status: { on: "empire", good: true, turns: 3 }, origin: "nothing" });
     await openAt(entryOf(thingStatus.ref));
     expect(await screen.findByText("Status on an Empire, for 3 turns")).toBeInTheDocument();
-    expect(screen.getByText("The game says nothing about it.")).toBeInTheDocument();
+    expect(screen.getByText("No description")).toBeInTheDocument();
     expect(under(/^Source/)).toHaveTextContent("Not known. Nothing in the game's files gives it");
   });
 
@@ -169,7 +169,7 @@ describe("an entry of the Codex", () => {
     has({ ref: thingStatus.ref, onlyADraft: true, brings: [{ ref: flash.ref, onlyADraft: true }] });
     await openAt(entryOf(thingStatus.ref));
     expect(await screen.findAllByText("Not known: the game's own text is a draft.")).toHaveLength(2);
-    expect(screen.queryByText("The game says nothing about it.")).not.toBeInTheDocument();
+    expect(screen.queryByText("No description")).not.toBeInTheDocument();
   });
 
   it("says a name once, says how many have it, and brings the rest with a press", async () => {
@@ -254,6 +254,16 @@ describe("an entry of the Codex", () => {
     expect(under(/^Mentioned in/)).toHaveTextContent("UnitsBeaconTreatiesLamp Loan");
   });
 
+  it("folds a long list of what mentions it behind the first names", async () => {
+    const names = ["Beacon", "Heron", "Lamp", "Loom", "Raft", "Rope"];
+    has({ ...thingTerm, namedIn: names.map((name) => ({ kind: name < "L" ? "unit" : "technology", key: name, name })) });
+    await openAt(entryOf(thingTerm.ref));
+    await screen.findByRole("heading", { level: 1 });
+    const part = under(/^Mentioned in/);
+    expect(part).toHaveTextContent("Mentioned in 6Beacon, Heron and Lamp3 moreTechnologiesLoom, Raft and Rope");
+    expect(within(part).getByText("3 more").closest("details")).not.toHaveAttribute("open");
+  });
+
   it("says what depends on it, by the condition", async () => {
     has(thingAskedFor);
     await openAt(entryOf(thingAskedFor.ref));
@@ -301,6 +311,7 @@ describe("an entry of the Codex", () => {
       "Light subtract 0.5 × min((OwlCount - 1), LampCount)",
       "Naps at least LampCount",
     ]);
+    expect(fold).toHaveTextContent("Only this record's own numbers.");
     expect(fold).toHaveTextContent("InteractionsIf the target has the status Dazzled, badlyAbilitiesUnkind Word");
   });
 

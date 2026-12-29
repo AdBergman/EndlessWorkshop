@@ -3,12 +3,6 @@
   list-style: none;
 }
 
-/* Whom an effect reaches decides as much as the effect. */
-.ofEvent {
-  --besides: var(--text-size);
-  --besides-ink: var(--ink);
-}
-
 .rewards li + li {
   margin-top: 6px;
 }

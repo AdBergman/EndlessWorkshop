@@ -7,3 +7,17 @@
 .closed > .needs p:first-child {
   color: var(--ink);
 }
+
+/* The heading of the group has said it. */
+.dash::before {
+  content: "–" / "";
+  color: var(--muted);
+}
+
+/* On a phone the other price takes its place. */
+@media (max-width: 850px) {
+  td.price:has(> :global(.heard)) {
+    width: 0;
+    padding: 0;
+  }
+}

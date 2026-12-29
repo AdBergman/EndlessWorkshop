@@ -375,6 +375,7 @@ describe("the list of Districts", () => {
     await openAt("/cities?view=districts");
     expect(cell("Lamp Post", "Adjacency")).toBe("Each Bog +1 Food; First Lamp Post −2 Food; Town Hall +5 Dust");
     expect(within(table()).getAllByText("First")).toHaveLength(1);
+    expect(screen.getByText("Adjacency: “First” counts one, “Each” counts all.")).toBeInTheDocument();
   });
 
   it("shows a faction its own Era, and its own way to unlock", async () => {
@@ -922,10 +923,10 @@ describe("Approval, a page to read", () => {
     await openAt(at);
     const [lowest, ...others] = rowsIn("Levels");
     expect(lowest.slice(0, 2)).toEqual(["Grumpy", "0 to below 20"]);
-    expect(lowest[2]).toMatch(/^−10% Food, IndustryRebel Armies appear regularly/);
+    expect(lowest[2]).toBe("−10% Food, IndustryRebel Armies appear (interval not known) and use up Population");
     expect(lowest[3]).toBe(
-      "−5% DustAfter 6 turns there at Normal speed all Councilors lose their seats, all Decrees end, and every City has −30% Food, Science" +
-        " for 3 turns. After that +45 Approval for 8 turns.",
+      "−5% DustAfter 6 turns at Normal speed: all Councilors lose their seats, all Decrees end, every City has −30% Food, Science" +
+        " for 3 turns, then +45 Approval for 8 turns",
     );
     expect(others).toEqual([
       ["Yawning", "20 to below 70", "No change", "No change"],

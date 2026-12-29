@@ -85,11 +85,6 @@
   margin-top: 8px;
 }
 
-/* As quiet as in the tables around it. */
-.folds li a {
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-}
-
 .folds summary {
   cursor: pointer;
 }

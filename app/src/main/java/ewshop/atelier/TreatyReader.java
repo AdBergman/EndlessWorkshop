@@ -1,6 +1,5 @@
 package ewshop.atelier;
 
-import static java.util.stream.Collectors.toMap;
 
 import ewshop.core.Kind;
 import ewshop.core.Ref;
@@ -112,7 +111,7 @@ final class TreatyReader {
         this.factions = factions;
         this.effects = effects;
         bad = export.bad();
-        facts = export.sql(FACTS).query(Facts.class).stream().collect(toMap(Facts::path, one -> one));
+        facts = export.sql(FACTS).query(Facts.class).toMap(Facts::path, one -> one);
         prices = export.field("treatyPrice", Prices.class);
         priceLinks = export.links("treatyPrice");
         terms = export.field("treatyTerms", Terms.class);
@@ -126,13 +125,13 @@ final class TreatyReader {
         bad.reportIfNone("highest price of a treaty", prices.values().stream().flatMap(price -> Stream.of(price.use, price.cancel)
                 .filter(amount -> amount != null && amount.most != null)));
         forbidden = export.field("forbiddenRelations", Forbidden.class);
-        opinions = export.sql(OPINIONS).query(Opinion.class).stream().collect(toMap(Opinion::path, one -> one));
+        opinions = export.sql(OPINIONS).query(Opinion.class).toMap(Opinion::path, one -> one);
         truce = export.sql(TRUCE).query(Integer.class).stream().filter(turns -> turns != null).findFirst();
         bad.reportIfNone("treaty that brings a truce of so many turns",
                 facts.values().stream().filter(this::bringsATruce).flatMap(_ -> truce.stream()));
         opinionChanges = new OpinionChanges(export);
-        tribute = export.sql(TRIBUTE).query(Paid.class).stream()
-                .map(paid -> new Treaty.Tribute(catalogue.withKey("GameDust"), paid.base, paid.perPoint, paid.tidefallsPlus, paid.most)).findFirst();
+        tribute = export.sql(TRIBUTE).query(Paid.class).optional().flatMap(paid -> bad.leaveOutIfBad("Tribute", "price of a surrender",
+                () -> new Treaty.Tribute(catalogue.withKey("GameDust"), paid.base, paid.perPoint, paid.tidefallsPlus, paid.most)));
         bad.reportIfNone("price of a surrender", tribute.stream());
         discounts = export.sql(DISCOUNTS).query(Cheaper.class).list();
         bad.reportIfNone("discount on treaties", discounts.stream());
@@ -148,7 +147,8 @@ final class TreatyReader {
         bad.reportIfNone("faction that pays another price for a treaty",
                 read.stream().flatMap(treaty -> treaty.toPropose().changes().stream()).filter(change -> !change.factions().isEmpty()));
         bad.reportIfNone("public opinion that an empire can have", opinions.values().stream());
-        return new Treaties(read, discounts.stream().flatMap(one -> discount(one, read).stream()).toList(),
+        return new Treaties(read, discounts.stream().flatMap(one -> bad.leaveOutIfBad(one.giver, "discount on treaties",
+                () -> discount(one, read)).stream()).flatMap(Optional::stream).toList(),
                 opinions.values().stream().mapToInt(Opinion::lowest).min().orElse(0),
                 opinions.values().stream().mapToInt(Opinion::highest).max().orElse(0));
     }

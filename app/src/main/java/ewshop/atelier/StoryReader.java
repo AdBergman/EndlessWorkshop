@@ -109,7 +109,7 @@ final class StoryReader {
     }
 
     private Optional<String> affinityOf(List<String> traits) {
-        return traits.stream().filter(begins::containsKey).findFirst();
+        return traits.stream().filter(begins::containsKey).filter(beginLinks::containsKey).findFirst();
     }
 
     private List<Start> starts(String affinity) {

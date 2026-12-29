@@ -55,6 +55,28 @@ export function NamesByKind({ things, most = 6, of }: NamesByKindProps) {
   );
 }
 
+/** The first names in one line, whatever their kind, and the others by kind in a fold. For a list that would be longer than what it belongs to. */
+export function FirstNames({ things, most }: Pick<NamesByKindProps, "things" | "most">) {
+  const names = byName(things);
+  // A fold for a single name would take more room than the name.
+  if (names.length <= inFirstLine + 1) return <NamesByKind things={things} most={most} />;
+  const first = names.slice(0, inFirstLine);
+  const others = things.filter(({ ref }) => !first.some(({ keys }) => keys.has(ref.key)));
+  return (
+    <>
+      <p>
+        <InOneLine names={first} most={inFirstLine} />
+      </p>
+      <details className={styles.others}>
+        <summary>{others.length} more</summary>
+        <NamesByKind things={others} most={most} />
+      </details>
+    </>
+  );
+}
+
+const inFirstLine = 3;
+
 /** Names as links with "and" before the last. */
 export const NamesInLine = ({ things, most = 6 }: Omit<NamesByKindProps, "of">) => <InOneLine names={byName(things)} most={most} />;
 

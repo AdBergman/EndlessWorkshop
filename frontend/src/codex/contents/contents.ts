@@ -53,12 +53,12 @@ export const contents: { name: string; rows: ContentsRow[] }[] = [
     name: "Realm",
     rows: [
       row("Technologies", ["technology"], { address: "/tech" }),
-      row("Era effects", ["eraEffect"]),
+      row("Era effects", ["eraEffect"], { note: "Bonuses and Units of an Era" }),
       row("Districts", ["district"], { address: "/cities?view=districts" }),
       row("Improvements", ["improvement"], { address: "/cities" }),
       row("Resources", ["resource"], { address: "/cities?view=resources" }),
       row("Resource deposits", ["resourceDeposit"]),
-      row("Price changes", ["costModifier"]),
+      row("Price changes", ["costModifier"], { note: "Discounts and surcharges" }),
       row("Actions", ["action", "constructionAction", "factionAction"]),
       row("Anomalies, terrains, wonders", ["pointOfInterest", "terrain", "naturalWonder"]),
     ],
@@ -67,7 +67,7 @@ export const contents: { name: string; rows: ContentsRow[] }[] = [
     name: "The game",
     rows: [
       row("Words", ["term"], { address: "/codex?view=words", note: "Glossary of the game" }),
-      row("Victory paths", ["victoryPath"], { address: "/codex?view=winning" }),
+      row("Victory", ["victoryPath"], { address: "/codex?view=winning" }),
       row("Deeds", ["deed"], { address: "/codex?view=winning#deeds", note: "Rewards for the first empire" }),
       {
         name: "Difficulty and speed",

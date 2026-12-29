@@ -28,15 +28,13 @@ interface HeroFiltersProps {
   /** Undefined while the heroes are on the way. */
   result?: SearchResult<KnownHero>;
   tabs: ListTab[];
-  /** The chosen faction, and how many of the found heroes are its own. */
-  own?: { name: string; amount: number };
   /** What belongs to the whole table. */
   whole: ReactNode;
   children: ReactNode;
 }
 
 /** The page with its title and its filters. Every filter stands in the address and nowhere else. */
-export function HeroFilters({ answer, heroes, factions, faction, result, tabs, own, whole, children }: HeroFiltersProps) {
+export function HeroFilters({ answer, heroes, factions, faction, result, tabs, whole, children }: HeroFiltersProps) {
   const { params, filterBy } = useAddress();
   const filter = (name: string, title: string, options: FilterOption[], more?: Partial<Filter>): Filter => {
     const count = (option: string) => {
@@ -47,15 +45,13 @@ export function HeroFilters({ answer, heroes, factions, faction, result, tabs, o
     return { name, title, options, count, ...more };
   };
   const named = (name: string) => ({ value: name, name });
-  // It hides nobody, so its words say what it brings to the top.
-  const ofChosen = own && `${own.amount} of the ${own.name}`;
   const filters = [
     filter("class", "Class", answer.classes.map(({ name }) => ({ ...named(name), icon: iconWith(heroClassIcon(name)) }))),
     filter("council", "Councilor", kindsOfCouncilor(answer).map(named)),
     filter("helps", "Yield", yieldsToChoose.map(yieldOption)),
     filter("where", "Place", places.map((place) => ({ value: place, name: namesOfPlaces[place] }))),
     filter("way", "Source", ways.map((way) => ({ value: way, name: wayOf({ way }) }))),
-    filter("faction", "Faction", factions.map((one) => ({ value: one.key, name: one.name, words: ofChosen, icon: <Emblem faction={one} /> })), {
+    filter("faction", "Faction", factions.map((one) => ({ value: one.key, name: one.name, icon: <Emblem faction={one} /> })), {
       note: "Own Heroes first, then the others available",
       count: (option) => result?.found.filter((hero) => hero.faction?.key === option).length ?? 0,
     }),

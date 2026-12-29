@@ -3,7 +3,6 @@ package ewshop.atelier;
 import static java.util.Comparator.comparing;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toList;
-import static java.util.stream.Collectors.toMap;
 
 import ewshop.core.EffectLine;
 import ewshop.core.Gift;
@@ -99,8 +98,8 @@ final class TidefallReader {
     }
 
     @Nullable Reckoning reckoning(Things things) {
-        Map<Boolean, List<EffectLine>> opinions = export.sql(OPINIONS).query(Opinion.class).stream().collect(toMap(Opinion::samePath,
-                opinion -> catalogue.at(opinion.status).flatMap(status -> things.find(status.key())).map(Thing::effects).orElse(List.of())));
+        Map<Boolean, List<EffectLine>> opinions = export.sql(OPINIONS).query(Opinion.class).toMap(Opinion::samePath,
+                opinion -> catalogue.at(opinion.status).flatMap(status -> things.find(status.key())).map(Thing::effects).orElse(List.of()));
         List<EffectLine> samePath = opinions.getOrDefault(true, List.of());
         List<EffectLine> anotherPath = opinions.getOrDefault(false, List.of());
         List<Reckoning> asking = export.sql(RECKONING).query(Asking.class).stream().flatMap(event -> texts.plain(event.name).stream()

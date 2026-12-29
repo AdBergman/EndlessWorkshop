@@ -122,6 +122,7 @@ function Compared({ compared, units, veterancy, ...known }: UnitComparisonProps 
         {levels.map((level) => (
           <p key={level}>{gainedInWords(level, gainedAt(level, veterancy))}</p>
         ))}
+        {compared.some(({ path }) => path.length > 1) && <p>All steps: recruiting it and each upgrade up to this one.</p>}
         <p>Class, terrain and retaliation are not included.</p>
       </Numbers>
       <Fold title="How a fight works">

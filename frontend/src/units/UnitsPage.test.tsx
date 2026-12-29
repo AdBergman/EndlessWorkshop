@@ -629,6 +629,16 @@ describe("the units page", () => {
     expect(screen.queryByText(/null|undefined|NaN|In a forest|added up:|Send|Higher than|Against the computer|Class against/)).not.toBeInTheDocument();
   });
 
+  it("says what a critical hit does, and what all steps are, where they are compared", async () => {
+    const [spark, ...others] = answer.units.filter((unit) => unit.combat);
+    const sharp = { ...spark, combat: { ...spark.combat!, damageMax: 60, criticalChance: 0.1 } };
+    answers.mockImplementation(() => Response.json({ ...answer, criticalDamagePercent: 150, units: [sharp, ...others] }));
+    await openAt(`/units?compare=${sharp.ref.key},${others[0].ref.key}`);
+    const row = within(compared().getByRole("row", { name: /Critical/ }));
+    expect(wordsOf(row.getAllByRole("cell")[0])).toMatch(/^10%.* ?90 Damage$/);
+    expect(compared().getByText("All steps: recruiting it and each upgrade up to this one.")).toBeInTheDocument();
+  });
+
   it("says in the comparison how a fight works, under the numbers", async () => {
     await openAt("/units?compare=Unit_Spark,Unit_Beacon");
     await click(compared().getByRole("button", { name: "How a fight works" }));

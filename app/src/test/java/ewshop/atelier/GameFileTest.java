@@ -16,6 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
@@ -36,6 +37,15 @@ class GameFileTest {
         Path other = Files.writeString(folder.resolve("other.sqlite"), "This is not a database, but it is long enough to look like one.");
 
         assertThatThrownBy(() -> GameFile.read(other)).hasMessageContaining("not a game data file");
+    }
+
+    /** Every page would be empty. */
+    @ParameterizedTest
+    @ValueSource(strings = {"texts", "tokens", "edges"})
+    void aFileWithoutATableStopsTheStart(String table) {
+        change("DROP TABLE " + table);
+
+        assertThatThrownBy(() -> GameFile.read(file)).hasMessageContaining("not a game data file");
     }
 
     @ParameterizedTest(name = "{0}")
@@ -124,11 +134,11 @@ class GameFileTest {
 
     @ParameterizedTest(name = "{1}")
     @CsvSource(delimiter = '|', value = {
-            "$.factionTraits[0].operator | some | does not know: some",
-            "$.effects                   | Fog  | Era_Loud",
-            "$.era                       | 7    | Era 7"})
+            "$.factionTraits[0].operator | \"some\" | does not know: some",
+            "$.effects                   | \"Fog\"  | Era_Loud",
+            "$.era                       | 7      | Era 7"})
     void anEffectOfAnEraThatTheSiteDoesNotUnderstandIsReportedAndNotGivenToEverybody(String place, String value, String reported) {
-        change("UPDATE derived_fields SET value = json_set(value, ?, ?) WHERE key = 'Era_Loud' AND field = 'eraEffect'", place, value);
+        change("UPDATE derived_fields SET value = json_set(value, ?, json(?)) WHERE key = 'Era_Loud' AND field = 'eraEffect'", place, value);
 
         GameData game = GameFile.read(file);
 
@@ -237,6 +247,91 @@ class GameFileTest {
         GameData game = GameFile.read(file);
 
         assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("in the field " + field));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Faction_Owl", "District_Torch", "Story_Reed_1", "Tech_Lens", "Unit_Heron", "Population_Toads", "Dust"})
+    void aThingWithoutTextsDoesNotStopTheStart(String key) {
+        change("DELETE FROM derived_fields WHERE field = 'displayText' AND key LIKE '%' || ?", key);
+
+        assertThat(GameFile.read(file).units().units()).isNotEmpty();
+    }
+
+    /** The festival is only for one faction, and without its name it would look like one for everybody. */
+    @Test
+    void aCauseOfApprovalForAFactionWithoutTextsIsLeftOut() {
+        change("INSERT INTO tokens (token, print, word, forms) VALUES ('PublicOrderColored', 'word', 'Approval', '[\"Approval\"]')");
+        change("UPDATE derived_fields SET value = '[{\"kind\": \"propertyEffect\", \"key\": \"Joy\", \"state\": \"rendered\","
+                + " \"text\": \"+3 [PublicOrderColored] Approval\"}]' WHERE field = 'tooltipLines'");
+        assertThat(GameFile.read(file).approval().gains()).extracting(gain -> gain.by().key()).contains("Council_Oil");
+        change("UPDATE derived_fields SET path = replace(path, 'Council_Oil', 'Status_Settlement_MonsoonFestival')");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.approval().gains()).isNotEmpty().extracting(gain -> gain.by().key()).doesNotContain("Status_Settlement_MonsoonFestival");
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("Status_Settlement_MonsoonFestival", "no page for Faction_Mukag"));
+    }
+
+    /** SQLite answers nothing of a question that meets a word where a list belongs. */
+    @Test
+    void aWordWhereAListBelongsIsReportedAndDoesNotStopTheStart() {
+        change("UPDATE derived_fields SET value = json_set(value, '$[0].effects', 'in words') WHERE field = 'gives' AND key = 'Improvement_Perch'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.units().units()).isNotEmpty();
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("nothing to read for", "malformed JSON"));
+    }
+
+    /** SQLite would read the word as 0, and 2.5 as 2. */
+    @ParameterizedTest
+    @ValueSource(strings = {"\"in words\"", "2.5"})
+    void aRowWithoutAWholeNumberIsLeftOut(String wrong) {
+        change("UPDATE derived_fields SET value = json_set(value, '$.from', json(?)) WHERE key = 'Low' AND field = 'valueRange'", wrong);
+
+        assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("steps of Approval", "starts is no whole number: ");
+    }
+
+    /** The next balance patch may bring one. */
+    @Test
+    void aHalfWhereAPageSaysWholeNumbersIsLeftOut() {
+        change("UPDATE records SET json = json_replace(json, '$.Effects[0].PropertyEffects[0].ConstantStack[0].RawValue', 35500)"
+                + " WHERE path = 'EmpireTypeDescriptors/Tag_Empire_Major.json'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.approval().start()).isNull();
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("35.5"));
+    }
+
+    @Test
+    void ofTwoThingsWithTheSameKeyTheSecondIsLeftOut() {
+        change("INSERT INTO derived_fields (path, field, value) SELECT 'Other' || path, field, value FROM derived_fields WHERE key = 'Tech_Owl'");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.technologies().technologies()).filteredOn(technology -> technology.ref().key().equals("Tech_Owl")).hasSize(1);
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("Tech_Owl", "the key of another page"));
+    }
+
+    @Test
+    void withoutItsVersionTheFileIsStillShown() {
+        change("DELETE FROM manifest");
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.version().game()).isEqualTo("not known");
+        assertThat(game.leftOut()).hasSize(2);
+    }
+
+    /** Thousands of conditions are read by the words that Atelier has for them. */
+    @ParameterizedTest
+    @ValueSource(strings = {"with a mark the game does not name", "a trait the game does not name", "is done already", "which nothing in the game gives",
+            "the event picked", "you have less than 120 cities", "the owner is your empire"})
+    void aSentenceInOtherWordsIsReported(String sentence) {
+        change("UPDATE derived_fields SET value = replace(value, ?, 'in other words')", sentence);
+
+        assertThat(GameFile.read(file).leftOut()).anySatisfy(what -> assertThat(what).contains(sentence, "other words"));
     }
 
     /** SQLite stops a whole query at such a value. One record of each field is broken here, all in one file. */

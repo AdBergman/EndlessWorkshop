@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Emblem } from "@/game/Emblem";
 import type { HeroAttribute, HeroesAnswer } from "@/game/heroTypes";
 import { heroClassIcon } from "@/game/icons";
@@ -37,6 +36,7 @@ export function heroColumns(needs: ColumnNeeds): Column<KnownHero>[] {
     {
       id: "name",
       title: "Hero",
+      className: styles.hero,
       wraps: 160,
       beside: onByFaction && (
         <button className={`link ${styles.byGroup}`} onClick={onByFaction}>
@@ -60,10 +60,9 @@ export function heroColumns(needs: ColumnNeeds): Column<KnownHero>[] {
       place: "top",
       sortValue: (hero) => hero.heroClass,
       cell: (hero) => (
-        <>
-          {hero.heroClass}
-          <small className={styles.unitClass}>{hero.unitClass.name}</small>
-        </>
+        <div className={styles.class}>
+          {hero.heroClass} <small className={styles.unitClass}>{hero.unitClass.name}</small>
+        </div>
       ),
     },
     ...attributes.map((attribute) => ({
@@ -83,6 +82,7 @@ export function heroColumns(needs: ColumnNeeds): Column<KnownHero>[] {
     {
       id: "traits",
       title: "Traits",
+      className: styles.traits,
       wraps: 130,
       place: "text",
       cell: ({ tellingTraits }) =>
@@ -95,7 +95,7 @@ export function heroColumns(needs: ColumnNeeds): Column<KnownHero>[] {
       title: "Source",
       wraps: 110,
       place: "text",
-      cell: (hero) => inLines(waysInWords(hero, faction)),
+      cell: (hero) => <div className={styles.ways}>{waysInWords(hero, faction).join(", ")}</div>,
     },
   ];
 }
@@ -104,9 +104,6 @@ export function iconOf({ heroClass }: KnownHero) {
   const src = heroClassIcon(heroClass);
   return src ? { src } : undefined;
 }
-
-/** One under the other. */
-export const inLines = (words: string[]): ReactNode => words.map((one) => <div key={one}>{one}</div>);
 
 function Whose({ faction }: { faction: Ref | undefined }) {
   if (!faction) return "No faction";
@@ -125,8 +122,12 @@ const attributeColumn = ({ number, ref }: HeroAttribute, usual: number): Column<
   id: number,
   title: ref.name,
   short: shortName(ref.name),
+  // Four long titles over four digits would take the room of the effects.
+  shortBelow: 1500,
   numeric: true,
   place: "value",
+  isNamed: true,
+  share: ref.name.length + 4,
   sortValue: (hero) => hero.withGear[number],
   cell: ({ withGear }) => {
     const amount = withGear[number];

@@ -2,7 +2,8 @@
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   gap: 8px 24px;
-  max-width: 800px;
+  max-width: 860px;
+  margin-top: 34px;
 }
 
 .facts dt {

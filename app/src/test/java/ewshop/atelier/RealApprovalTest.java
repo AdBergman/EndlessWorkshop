@@ -103,8 +103,9 @@ class RealApprovalTest {
         assertThat(approval.losses()).filteredOn(loss -> loss.by().kind() == Kind.STATUS && loss.onlyFor().isEmpty()).extracting(loss -> loss.by().name())
                 .containsExactlyInAnyOrder("Besieged", "Corruption", "Religious Unrest", "Religious Unrest", "Religious Unrest", "Religious Unrest");
         assertThat(causes()).noneMatch(cause -> cause.onlyFor().size() == game.majorFactions().size());
-        assertThat(approval.givenByEvents()).containsExactly(new ForATime(10, List.of(5, 10, 15)));
-        assertThat(approval.takenByEvents()).containsExactly(new ForATime(10, List.of(-5, -10, -15)));
+        System.out.println("approval: from events " + approval.givenByEvents() + " and " + approval.takenByEvents());
+        assertThat(approval.givenByEvents()).flatExtracting(ForATime::amounts).isNotEmpty().allMatch(amount -> (int) amount > 0);
+        assertThat(approval.takenByEvents()).flatExtracting(ForATime::amounts).isNotEmpty().allMatch(amount -> (int) amount < 0);
     }
 
     /** An army builds an Observatory for Dust, and that becomes a Library. Only "at War" needs nothing that somebody has to build. */

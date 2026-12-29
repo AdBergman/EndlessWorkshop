@@ -20,10 +20,12 @@ import styles from "./Outcomes.module.css";
 /** The name of what does it, and what kind of thing that is: the least of what an answer brings. */
 const Quiet = ({ children }: { children: ReactNode }) => <span className="muted">{children}</span>;
 
-/** What an outcome does or who comes, and small beside it whose name that has, where and for how long. */
+/** What an outcome does or who comes, and after it whose name that has, where and for how long. */
 interface Told {
   what: ReactNode;
-  small?: ReactNode[];
+  /** `what` is a sentence or lines of its own, and the rest stands below. */
+  isLines?: boolean;
+  besides?: ReactNode[];
   /** What the empire no longer has, on lines of its own below. */
   gone?: ReactNode;
 }
@@ -48,8 +50,10 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
       )
     );
   /** What it does stands before its name: a name alone tells nothing. */
-  const withLines = (...small: ReactNode[]): Told =>
-    lines ? { what: lines, small: [name ? <><Quiet>{name}</Quiet>{mood && ` ${mood}`}</> : mood, ...small] } : { what: name, small };
+  const withLines = (...besides: ReactNode[]): Told =>
+    lines
+      ? { what: lines, isLines: true, besides: [name ? <><Quiet>{name}</Quiet>{mood && ` ${mood}`}</> : mood, ...besides] }
+      : { what: name, besides };
   const mood = moodOf(outcome);
   const much = amount && amountInWords(amount, era);
   const inPlace = where && `in ${where}`;
@@ -67,7 +71,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
             {name}
           </>
         ),
-        small: [amount && inThisEra(amount, era), inPlace],
+        besides: [amount && inThisEra(amount, era), inPlace],
       };
     case "population":
       return {
@@ -77,18 +81,18 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
             {!/ Population$/.test(things[0]?.name ?? "") && " Population"}
           </>
         ),
-        small: [!name && "which one: Not known", inPlace],
+        besides: [!name && "which one: Not known", inPlace],
       };
     case "status":
       return withLines(lasts(outcome), onIt);
     case "statusEnds":
     case "unitAbilityEnds":
-      return { what: <>{name ?? "A status"} ends</>, small: [onIt], gone: lines && <>No longer: {lines}</> };
+      return { what: <>{name ?? "A status"} ends</>, besides: [onIt], gone: lines && <>No longer: {lines}</> };
     case "trait":
       return withLines(<Quiet>Trait</Quiet>, "permanent", outcome.counts && <>victory path: {nameOf(outcome.counts)}</>);
     case "empireEffect":
     case "priceChange":
-      return { what: lines, small: [mood, onIt] };
+      return { what: lines, isLines: true, besides: [mood, onIt] };
     case "equipment":
       if (outcome.oneOf) return { what: `One of ${things.length} pieces of equipment` };
       return withLines(<Quiet>Equipment</Quiet>, wearersOf(outcome, things[0]));
@@ -98,7 +102,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
       // The lines of a Unit are its Health and Damage. They stand on its own page.
       return things[0]?.kind === "unit" ? { what: <>{name} can be built</> } : withLines(kindsOpened[things[0]?.kind]);
     case "councilSeat":
-      return { what: name, small: ["unlocked in the Council"] };
+      return { what: name, besides: ["unlocked in the Council"] };
     case "stance":
       return { what: <>Your stance becomes {name}</> };
     case "leader":
@@ -109,30 +113,30 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
       const isOne = many === 1 && things.length + (outcome.more ?? 0) <= 1;
       return {
         what: many > 1 ? <>{many} armies join you, each with {units}</> : <>{units} {isOne ? "joins" : "join"} you</>,
-        small: [level && levelInWords(level, era), where && `${level ? "" : "and "}${isOne ? "appears" : "appear"} at ${where}`],
+        besides: [level && levelInWords(level, era), where && `${level ? "" : "and "}${isOne ? "appears" : "appear"} at ${where}`],
       };
     }
     case "enemyArmy":
-      return { what: <>An enemy army appears: {unitsOf(outcome, nameOf)}</>, small: [level && levelInWords(level, era), where && `at ${where}`] };
+      return { what: <>An enemy army appears: {unitsOf(outcome, nameOf)}</>, besides: [level && levelInWords(level, era), where && `at ${where}`] };
     case "otherArmy":
       return {
         what: <>An army appears: {unitsOf(outcome, nameOf)}</>,
-        small: [level && levelInWords(level, era), where && `at ${where}`, "whose side it takes: Not known"],
+        besides: [level && levelInWords(level, era), where && `at ${where}`, "whose side it takes: Not known"],
       };
     case "unitJoins":
-      return { what: "1 Unit joins", small: [where] };
+      return { what: "1 Unit joins", besides: [where] };
     case "unitAbility":
       return withLines(where ? `for ${where} Units` : "for all your Units");
     case "heroJoins":
-      return { what: <>{name ?? where ?? "A Hero"} joins you</>, small: [<Quiet>Hero</Quiet>, level && levelInWords(level, era)] };
+      return { what: <>{name ?? where ?? "A Hero"} joins you</>, besides: [(name ?? where) && "as a Hero", level && levelInWords(level, era)] };
     case "heroLevel":
-      return { what: `${much} Hero level`, small: [forIt ?? "for all your Heroes", "with its Hero Point"] };
+      return { what: `${much} Hero level`, besides: [forIt ?? "for all your Heroes", "with its Hero Point"] };
     case "heroTrait":
       return withLines(`Trait of ${where ?? "a Hero"}`);
     case "experience":
-      return { what: `${much} Experience`, small: [forIt] };
+      return { what: `${much} Experience`, besides: [forIt] };
     case "notableJoins":
-      return { what: lines ?? name, small: [lines && name && <Quiet>{name}</Quiet>, <Quiet>Notable</Quiet>, lines && "while in the Council"] };
+      return withLines(<Quiet>Notable</Quiet>, lines && "while in the Council");
     case "notableLost":
       return {
         what: <>You lose {name || startsWithAName(where) ? "the Notable " : ""}{name ?? where ?? "a Notable"} permanently</>,
@@ -144,9 +148,9 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
       return { what: `1 Unit ${where ? `of ${where} ` : ""}dies` };
     case "health":
       // What is healed is not Health on top, as "+100" would say.
-      return { what: outcome.gain && amount ? `${amountInWords(amount, era, plain)} Health refilled` : `${much} Health`, small: [forIt] };
+      return { what: outcome.gain && amount ? `${amountInWords(amount, era, plain)} Health refilled` : `${much} Health`, besides: [forIt] };
     case "settlement":
-      return { what: "A new Camp or City", small: [where && `at ${where}`] };
+      return { what: "A new Camp or City", besides: [where && `at ${where}`] };
     case "tileSterile":
       return { what: `${capitalized(where ?? "a tile")} becomes sterile` };
     case "pacification":
@@ -218,8 +222,8 @@ export function OutcomeLine({ outcome, when, isHidden, notWith = [], before, fac
   const { sort, things, opens, moreLines, atStart, noUseFor = [] } = outcome;
   const canGet = use(CanGet);
   const withoutUse = noUseFor.filter((faction) => canGet(faction) && isFor(outcome, faction));
-  const small = [
-    ...(told.small ?? []),
+  const besides = [
+    ...(told.besides ?? []),
     opens.length > 0 && <>unlocks {allNames(opens, nameOf)}</>,
     atStart && "as soon as the quest begins",
     withoutUse.length > 0 && `does nothing for the ${allOf(withoutUse.map(({ name }) => name))}`,
@@ -230,26 +234,33 @@ export function OutcomeLine({ outcome, when, isHidden, notWith = [], before, fac
     notWith.some(({ slip }) => slip) && "probably a bug in the game",
   ].filter(Boolean);
   const condition = [before, when, conditionOf(outcome)].filter(Boolean).join(", ").replace(/, (If|Not|Only) /g, (word) => word.toLowerCase());
-  const besides = small.map((part, index) => (
-    <Fragment key={index}>
-      {index > 0 && ", "}
-      {part}
-    </Fragment>
-  ));
+  const Besides = told.isLines ? "div" : "span";
   return (
     <div className={styles.outcome}>
-      {condition && <span className="muted">{condition}: </span>}
-      <span className={styles.what}>{told.what}</span> {besides.length > 0 && <small>{besides}</small>}
-      {told.gone && <div className="muted">{told.gone}</div>}
+      {condition && `${condition}: `}
+      <span className={styles.what}>{told.what}</span>
+      {told.isLines || goesOn(besides.at(0)) ? " " : ", "}
+      <Besides>
+        {besides.map((part, index) => (
+          <Fragment key={index}>
+            {index > 0 && ", "}
+            {part}
+          </Fragment>
+        ))}
+      </Besides>
+      {told.gone && <div>{told.gone}</div>}
     </div>
   );
 }
 
+/** "Archer joins you at your capital", but "Archer joins you, level 3". */
+const goesOn = (words: ReactNode) => !words || (typeof words === "string" && /^(?:and|as|at|for|in|on|unlocked) |^\(/.test(words));
+
 /** What happens as well, and the game does not show it. */
 export const Hidden = ({ rewards, before, ...props }: { rewards: Reward[] } & Pick<OutcomeLineProps, "before" | "faction" | "isPlain">) =>
   rewards.length > 0 && (
-    <div className={`muted ${styles.hidden}`}>
-      {before ? `${before}, not` : "Not"} shown in the game:
+    <div className={styles.hidden}>
+      <Quiet>{before ? `${before}, not` : "Not"} shown in the game:</Quiet>
       {rewards.map((reward, index) => (
         <OutcomeLine key={index} {...reward} {...props} />
       ))}

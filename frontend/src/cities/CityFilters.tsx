@@ -95,7 +95,7 @@ export function CityFilters({ one, many, tabs, factions, filters, has, example, 
       others={[
         { name: "q", words: q && `“${q}”` },
         // It hides nothing here, but what is counted is only for them.
-        { name: "faction", words: !knows("faction") && faction && faction.name },
+        { name: "faction", words: !knows("faction") && faction && faction.name, icon: faction && <Emblem faction={faction} /> },
       ]}
       search={
         <>

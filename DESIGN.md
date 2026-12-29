@@ -115,10 +115,12 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
 - **Message:** a button that was pressed shows what it did, and a second press takes it back. Only what nobody would see otherwise, such as
   a row that is gone, has a small message with Undo at the right end of the table's head. It goes after 8 seconds, but not while the
   pointer or the keyboard is on it. Ctrl+Z works all the same.
+- **Links:** a name that leads somewhere has a quiet line in its own colour, on every page: many of them stand together. Only what does something
+  for the whole page ("Copy the table") has an orange one. No page sets this itself; `theme.css` does.
 - **Title line:** title, count, subpages as the same small buttons, "Filters", then switches for the whole table; quiet text links at
   the right for keys, copy and CSV.
   A title beside subpages has one width everywhere (`TitleLine`), so their buttons stand still from page to page. It is therefore short: the
-  faction stands after the buttons, like every other filter.
+  faction stands after the buttons, at 16 px with its emblem and an x. Only Units, without subpages, says it in the title.
   The title of a list carries its count ("282 traits", "37 of 282 traits"), and no number stands beside the filters. The search field beside
   it does not move while somebody types: the title keeps the room of its longest count (`widest`), on a phone the lines.
 - **Nothing at an address:** "Page not found" or "Entry not found", one line, and "Search for ..." with the words of the address where that
@@ -135,6 +137,9 @@ The site speaks as a 4X player does, and Units is the measure here too: Health, 
   (`Lines`).
 - **A cell in a narrow column** says two or three words ("Army with a Hero", "Not known"). The rest of the sentence stands muted under what the thing
   gives, or only in the opened row. No row is taller than its effects because of another column.
+- **What kind of effect it is** stands in front of it in the same line: "Economic: +15 Industry on Capital", "Haven: +2 Science per Hero Level".
+  A line that only names a kind makes every row higher. Several short facts of one kind share a line: "Mercenary, Hero Draft".
+- **Numbers on a phone** have their name beside them where nobody knows them by their size: "Might 4" (`isNamed`).
 - **Subpages on a phone:** where their buttons and "Filters" do not fit into one line, they are one button with the name of the open one
   (`isMenuOnPhone`). Two that fit stay side by side.
 - **Compare:** two large pictures with the numbers between them, the prices last, the better one in orange.

@@ -1,5 +1,6 @@
 package ewshop.atelier;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -26,6 +27,8 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
     /** What the game chooses by itself, and does not show beforehand. */
     private static final Pattern A_PICK = Pattern.compile("the (quest picks|event picked)");
 
+    private static final Pattern OF_YOURS = Pattern.compile("\\bthe (\\w+) of yours the quest picks");
+
     private static final Pattern A_TASK = Pattern.compile("\"(Have |Do not have )(.*)\" is (done already|not done yet)");
     private static final String AT_LEAST = "at least ";
     private static final Pattern LESS = Pattern.compile("\\b(less than|at most)\\b", Pattern.CASE_INSENSITIVE);
@@ -38,6 +41,11 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
 
     /** The moment of an event is about an empire, and it always has to be the player's own. */
     private static final Set<String> ABOUT_THE_READER = Set.of("the empire is your empire", "the owner is your empire");
+
+    /** What the rules here look for. */
+    private static final List<String> SENTENCES = Stream.of(List.of(ONLY_IF, MARK, NAMELESS_TRAIT, "the quest picks", "the event picked", "\"Have ",
+            "\"Do not have ", "\" is done already", "\" is not done yet", "less than", "at most", WITHOUT_USE), ALWAYS_SO, ABOUT_THE_READER)
+            .flatMap(Collection::stream).toList();
 
     /**
      * @param plain      without a beginning, such as "you have a Hero"
@@ -78,7 +86,7 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
         String inPlainWords() {
             Matcher task = A_TASK.matcher(plain);
             if (!task.matches()) {
-                return plain.replace(" " + MARK, "");
+                return withChosenThings(plain.replace(" " + MARK, ""));
             }
             String what = task.group(2).replaceFirst(" in Empire$", "").replaceFirst("\\bNumber of ", "").replaceFirst("^(?=\\d)", AT_LEAST);
             if (task.group(3).equals("done already")) {
@@ -130,8 +138,19 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
         }
     }
 
+    /** These sentences are Atelier's. If it says one in other words, many conditions are read wrongly, and nothing else would tell. */
+    static void reportLostSentences(Export export) {
+        SENTENCES.stream().filter(sentence -> !export.says(sentence)).forEach(sentence -> export.bad().report(
+                "The game data file says nowhere in a quest or an event: " + sentence.strip() + ". Has Atelier other words for it?"));
+    }
+
     Conditions flatMap(Function<Condition, Stream<Condition>> change) {
         return new Conditions(plain, never, conditions.stream().flatMap(change).toList());
+    }
+
+    /** "The city of yours the quest picks" is "your city chosen by the quest". */
+    static String withChosenThings(String words) {
+        return OF_YOURS.matcher(words).replaceAll("your $1 the quest picks").replace("the quest picks", "chosen by the quest");
     }
 
     /** What only comes in the tutorial never comes in a game, and the site is about the game. */

@@ -7,6 +7,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What a tooltip promises and no battle ever does. The file marks an effect of an ability with "never" where the game's own test for it cannot
@@ -31,7 +33,7 @@ final class NeverInBattle {
             "extraAction", Set.of("%UnitAbility_Movement_AddAction", "%UnitAbility_Others_OncePerBattle"),
             "refreshSkill", Set.of("%UnitAbility_Others_RefreshSkill"));
 
-    private record Effect(String ability, String kind, boolean happens) {}
+    private record Effect(String ability, @Nullable String kind, boolean happens) {}
 
     private final Map<String, List<Effect>> effects;
 
@@ -50,7 +52,7 @@ final class NeverInBattle {
 
     Line[] leaveOut(String ability, Line[] tooltip) {
         List<String> never = effects.get(ability).stream().filter(effect -> !effect.happens)
-                .flatMap(effect -> LINES.getOrDefault(effect.kind, Set.of()).stream()).toList();
+                .flatMap(effect -> Stream.ofNullable(effect.kind)).flatMap(kind -> LINES.getOrDefault(kind, Set.of()).stream()).toList();
         return Arrays.stream(tooltip).filter(line -> !never.contains(line.key())).toArray(Line[]::new);
     }
 }

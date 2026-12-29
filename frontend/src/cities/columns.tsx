@@ -167,7 +167,8 @@ export function columnsOf({ factions, player, helps, plan, onOpen }: ColumnNeeds
     // The details say it too.
     leavesBelow: 861,
     className: styles.limit,
-    cell: ({ entry }) => entry && limitSaid(entry.building),
+    // Most rows have this one, so the others stand out.
+    cell: ({ entry }) => entry && <span className={entry.building.limit === "onePerCity" ? "muted" : undefined}>{limitSaid(entry.building)}</span>,
   };
   return { name, gives, industry, resources, comesWith, era, limit };
 }
