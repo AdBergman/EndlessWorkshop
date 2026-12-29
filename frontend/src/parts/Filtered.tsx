@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useAddress, type AddressChanges, type OpenedAt } from "@/app/useAddress";
 import styles from "./Filtered.module.css";
-import type { Tab } from "./Tabs";
+import type { TabsProps } from "./Tabs";
 import { thenToCount } from "./thenToCount";
 import { TitleLine } from "./TitleLine";
 import { useKept } from "./useKept";
@@ -36,7 +36,7 @@ export interface FilteredProps {
   widest?: string;
   /** How much is left, where the title says something else. */
   left?: string;
-  tabs?: { label: string; tabs: Tab[] };
+  tabs?: TabsProps;
   /** The other lists of a section, where they are the way about: at the left under the filters, and open at first. */
   nav?: { name: string; content: ReactNode };
   /** What has to be seen without opening anything, beside the title. */

@@ -5,14 +5,14 @@ import { sourceInWords } from "@/game/sources";
 import type { CsvValue } from "@/parts/csv";
 import { eraOf, sourcesFor, traitsFor, type Dated } from "./cityList";
 import type { Row } from "./columns";
-import { oncePer } from "./words";
+import { limitSaid } from "./words";
 
 /**
  * The rows of a table as a spreadsheet wants them: one value in each cell, and the keys of the game. What a single faction has in the place
  * of a building has a row of its own.
  */
 export const takenRows = (rows: Row[], title: string, { faction }: Player): CsvValue[][] => [
-  ["Key", title, "Only for", "Gives", "From its neighbours", "Numbers", "Price", "Comes with", "Era", "Once per"],
+  ["Key", title, "Faction", title === "District" ? "Base yield" : "Effect", "Adjacency", "Numbers", "Price", "Unlocked by", "Era", "Limit"],
   ...rows.flatMap(({ entry, booster }) => {
     if (booster) return [[booster.ref.key, booster.ref.name, undefined, booster.booster.map(plainText).join("; ")]];
     const all: Dated[] = [entry!, ...entry!.versions.map((building) => ({ building }))];
@@ -26,7 +26,7 @@ export const takenRows = (rows: Row[], title: string, { faction }: Player): CsvV
         costs.map((cost) => `${amountInWords(cost)} ${cost.currency.name}`).join("; "),
         [...new Set(sourcesFor(building, faction).map(sourceInWords))].join("; "),
         eraOf({ building, district }, faction),
-        oncePer(building),
+        limitSaid(building),
       ];
     });
   }),

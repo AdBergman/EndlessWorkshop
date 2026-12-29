@@ -53,3 +53,53 @@
     min-height: 41px;
   }
 }
+
+/* One button in their place. It says where one is, as the current tab does. */
+.menu {
+  position: relative;
+}
+
+.menu > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 41px;
+  border-color: var(--here-line);
+  background: var(--here);
+  color: var(--orange);
+  font-weight: 600;
+}
+
+.menu > button::after {
+  content: "";
+  border: 4.5px solid transparent;
+  border-top-color: currentColor;
+  border-bottom-width: 0;
+}
+
+.menu > button[aria-expanded="true"]::after {
+  rotate: 180deg;
+}
+
+.menu > .tabs:not([hidden]) {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 5px);
+  left: 0;
+  display: grid;
+  width: max-content;
+  min-width: 220px;
+  padding: 8px;
+  border: 1px solid var(--button-line-strong);
+  border-radius: 6px;
+  background: var(--raised);
+  box-shadow: 0 16px 36px rgb(0 0 0 / 0.6);
+}
+
+.menu > .tabs[hidden] {
+  display: none;
+}
+
+.menu .tabs a {
+  min-height: 44px;
+}

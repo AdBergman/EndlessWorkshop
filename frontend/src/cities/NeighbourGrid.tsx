@@ -21,7 +21,7 @@ interface TableProps {
 }
 
 /** The label of the grid. */
-export const neighboursLabel = "What Districts get from what stands beside them";
+export const neighboursLabel = "Adjacency";
 
 /** Down the side what a player builds, across the top what stands beside it. */
 export function NeighbourGrid({ grid, openKey, opened, onOpen, empty }: TableProps & { grid: Grid }) {
@@ -29,7 +29,7 @@ export function NeighbourGrid({ grid, openKey, opened, onOpen, empty }: TablePro
   const all: Column<District>[] = [
     {
       id: "name",
-      title: "What I build",
+      title: "District",
       className: styles.building,
       cell: ({ building }) => <NameAndDot thing={building} dot onOpen={onOpen} />,
     },
@@ -61,7 +61,8 @@ export function OneDistrict({ district, sides, openKey, opened, onOpen, empty }:
   const columns: Column<Side>[] = [
     {
       id: "beside",
-      title: "Beside it",
+      title: "Neighbor",
+      className: styles.neighbor,
       cell: ({ beside }) => {
         const [one, ...others] = beside.districts;
         // Two that count as one lead nowhere.
@@ -72,10 +73,10 @@ export function OneDistrict({ district, sides, openKey, opened, onOpen, empty }:
         );
       },
     },
-    { id: "gets", title: "It gets", place: "value", cell: ({ gets }) => <Changes lines={gets} saysEach /> },
+    { id: "gets", title: "Adjacency", place: "value", cell: ({ gets }) => <Changes lines={gets} saysEach /> },
     {
       id: "gives",
-      title: "It gives",
+      title: "Effect on neighbor",
       place: "value",
       wraps: 60,
       cell: ({ gives }) => gives.map(({ line, fromLevel }, index) => <Changes key={index} lines={[line]} fromLevel={fromLevel} saysEach />),
@@ -83,13 +84,13 @@ export function OneDistrict({ district, sides, openKey, opened, onOpen, empty }:
   ];
   return (
     <DataTable
-      label={`${district?.building.ref.name ?? "A District"} and what stands beside it`}
+      label={`Adjacency of ${district?.building.ref.name ?? "a District"}`}
       columns={columns}
       rows={sides}
       rowKey={({ beside }) => beside.id}
       openKey={sides.find(({ beside: { districts } }) => districts.length === 1 && districts[0].key === openKey)?.beside.id}
       opened={opened}
-      empty={district ? "It gets nothing from what stands beside it, and gives nothing to it." : empty}
+      empty={district ? "No adjacency" : empty}
     />
   );
 }

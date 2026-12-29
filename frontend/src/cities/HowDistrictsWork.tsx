@@ -6,7 +6,7 @@ import { firstPriceInWords } from "@/game/price";
 import { Explained, FirstSentence, Part } from "@/parts/HowItWorks";
 import { asDistrictEntry, eraOf } from "./cityList";
 import { usualNeeds, weightsFor } from "./districtRules";
-import { allOf, needInWords, noneOf } from "./words";
+import { allOf, countedInWords, needInWords } from "./words";
 
 interface HowDistrictsWorkProps {
   answer: CitiesAnswer;
@@ -36,8 +36,8 @@ export function HowDistrictsWork({ answer: { districts, levelWeights, notForLeve
   const more = [
     required &&
       `${required.ref.name}: ${era ? `from Era ${era}` : "no fixed Era"}, ${allOf(required.costs.map(firstPriceInWords)) || "no price"}.`,
-    ...(faction ? [] : others.map((need) => `Level 2 with ${needInWords(need)} for ${theFactions(need.onlyFor)}.`)),
-    !faction && third && `Level 3 with ${[third.amount, forWhom(third.onlyFor, factions)].filter(Boolean).join(", ")}.`,
+    ...(faction ? [] : others.map((need) => `Level 2 requires ${needInWords(need)} for ${theFactions(need.onlyFor)}.`)),
+    !faction && third && `Level 3 requires ${[third.amount, forWhom(third.onlyFor, factions)].filter(Boolean).join(", ")}.`,
     thirdOfOthers && `Level 3 is ${forWhom(thirdOfOthers.onlyFor, factions)}.`,
     ...weights,
     without.length > 0 && `${allOf(without)} ${without.length === 1 ? "does" : "do"} not count.`,
@@ -45,7 +45,7 @@ export function HowDistrictsWork({ answer: { districts, levelWeights, notForLeve
   return (
     <Explained id="districts" title="How Districts work">
       <FirstSentence>
-        Level 2 with{" "}
+        Level 2 requires{" "}
         {required ? (
           <button className="link" onClick={() => onOpen(required.ref)}>
             {needInWords(usual)}
@@ -53,7 +53,7 @@ export function HowDistrictsWork({ answer: { districts, levelWeights, notForLeve
         ) : (
           needInWords(usual)
         )}{" "}
-        beside it{faction && third && `, level 3 with ${third.amount}`}.
+        beside it{faction && third && `, level 3 requires ${third.amount}`}.
       </FirstSentence>
       <Part title="Levels">
         {more.map((words) => (
@@ -61,7 +61,7 @@ export function HowDistrictsWork({ answer: { districts, levelWeights, notForLeve
         ))}
       </Part>
       <Part title="Prices">
-        <p>Prices count the Districts of the same City, but {noneOf(notInPrices.map((one) => one.name))}.</p>
+        <p>Prices count {countedInWords(notInPrices)}.</p>
       </Part>
     </Explained>
   );

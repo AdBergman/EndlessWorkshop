@@ -54,13 +54,30 @@ thead .beside {
   }
 }
 
+/* On a phone the names speak for themselves, and the other two titles stand in one line. */
+thead .neighbor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The District that a phone shows. */
 .one {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-block: 4px 12px;
+  flex: 1;
+  min-width: 170px;
+  max-width: 320px;
 }
 
 .one select {
-  flex: 1;
+  width: 100%;
+  min-height: 41px;
+}
+
+@media (max-width: 640px) {
+  .one {
+    order: -1;
+    margin-block: -6px;
+  }
 }

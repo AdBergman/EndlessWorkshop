@@ -42,16 +42,16 @@ export function Resources(props: ResourcesProps) {
   const asked = sortingFrom(params.get("sort"));
   const sorting = columns.some(({ id, sortValue }) => id === asked?.column && sortValue) ? asked : undefined;
   const groups = [
-    { id: "luxury", title: "Luxury" },
-    { id: "strategic", title: "Strategic" },
+    { id: "luxury", title: "Luxury", note: "Resource Boosters" },
+    { id: "strategic", title: "Strategic", note: "Unit and building costs" },
   ]
-    .map(({ id, title }) => {
+    .map(({ id, title, note }) => {
       const rows = sorted(
         result.found.filter((resource) => resource.group === id),
         columns,
         sorting,
       );
-      return { id, heading: <GroupHeading title={title} amount={rows.length} />, rows };
+      return { id, heading: <GroupHeading title={title} amount={rows.length} note={note} />, rows };
     })
     .filter(({ rows }) => rows.length > 0);
   const boosterRule = answer && boosterInWords(answer.resourceRules);
@@ -87,7 +87,7 @@ export function Resources(props: ResourcesProps) {
       {answer && (
         <Explained id="resources" title="How resources work">
           <Part title="Marketplace">
-            <p>The price falls as the stock grows and rises with each one bought.</p>
+            <p>The base price is for a Marketplace without stock. The price falls as the stock grows and rises with each one bought.</p>
             {trading && <p>{trading}</p>}
           </Part>
           {boosterRule && (
@@ -125,7 +125,7 @@ function resourceColumns({ player, helps, buildings, units, onOpen }: ColumnNeed
     {
       // Only Luxury resources make a Booster, and only the others pay for anything. Two columns would each be empty for one group.
       id: "use",
-      title: "Booster, or what it pays for",
+      title: "Use",
       wraps: 195,
       place: "text",
       className: styles.use,
@@ -137,7 +137,7 @@ function resourceColumns({ player, helps, buildings, units, onOpen }: ColumnNeed
               <RowLines
                 lines={linesOf(boosterOf(resource), player, helps)}
                 isAsked={helps !== undefined}
-                nothing={faction ? `Nothing for the ${faction.name}` : "Nothing"}
+                nothing={faction && `Nothing for the ${faction.name}`}
               />
             )}
             {paid.length > 0 && <div className={styles.pays}>{paid.join(", ")}</div>}
@@ -147,7 +147,7 @@ function resourceColumns({ player, helps, buildings, units, onOpen }: ColumnNeed
     },
     {
       id: "extractor",
-      title: "Its Extractor costs",
+      title: "Extractor",
       wraps: 150,
       place: "text",
       className: styles.extractor,
@@ -156,7 +156,7 @@ function resourceColumns({ player, helps, buildings, units, onOpen }: ColumnNeed
     },
     {
       id: "market",
-      title: "First price",
+      title: "Base price",
       numeric: true,
       lowestFirst: true,
       place: "value",

@@ -2,7 +2,7 @@ import type { Building, CitiesAnswer } from "@/game/cityTypes";
 import { firstPrice } from "@/game/price";
 import type { Cost } from "@/game/types";
 import { firstPrices } from "./districtRules";
-import { noneOf } from "./words";
+import { countedInWords } from "./words";
 
 /** The word for a District of any kind among the parts of a price. */
 const anyDistrict = "District";
@@ -23,10 +23,10 @@ export function PriceRules({ building, notInPrices, isInRow }: PriceRulesProps) 
       {isInRow ? <FirstThree cost={cost} building={building} /> : <PriceParts cost={cost} building={building} />}
       {cost.rule && (
         <details>
-          <summary>The whole rule</summary>
+          <summary>Formula</summary>
           <p>{cost.rule}</p>
           {cost.grows?.by.some((part) => part.per === anyDistrict) && (
-            <p>Counted are the Districts of the same City, but {noneOf(notInPrices.map((one) => one.name))}.</p>
+            <p>It counts {countedInWords(notInPrices)}.</p>
           )}
         </details>
       )}
@@ -51,7 +51,7 @@ function PriceParts({ cost, building }: PriceProps) {
       </div>
       {grows?.by.map((part) => (
         <div key={part.per}>
-          +{part.amount} for each {part.per} in the City
+          +{part.amount} per {part.per} in the City
         </div>
       ))}
       <FirstThree cost={cost} building={building} />
@@ -66,9 +66,9 @@ function FirstThree({ cost, building }: PriceProps) {
   const other = by.length > 1 ? by.find((part) => part.per === anyDistrict) : undefined;
   return (
     <div>
-      The first three: {prices.map((each) => each.toLocaleString("en")).join(", ")}
+      First three: {prices.map((each) => each.toLocaleString("en")).join(", ")}
       {building.costs.length > 1 && ` ${cost.currency.name}`}
-      {other && `, and ${other.amount} more for each other District`}
+      {other && `. +${other.amount} per other District`}
     </div>
   );
 }

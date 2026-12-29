@@ -43,19 +43,20 @@ export function Neighbours(props: NeighboursProps) {
       result={answer && { ...result, found: grid.rows }}
       total={all.length}
       countWith={(others) => gridOf(findDistricts(all, others, playerOf(others.faction, all)).found, others.faction).rows.length}
-      whole={!isOneByOne && <TakeAlong name="neighbours" table={neighboursLabel} />}
+      inLine={
+        isOneByOne && (
+          <div className={styles.one}>
+            <Choice
+              label="District"
+              options={found.map(({ building: { ref } }) => ({ value: ref.key, name: ref.name }))}
+              value={one?.building.ref.key ?? ""}
+              onChange={(key) => adjust({ district: key })}
+            />
+          </div>
+        )
+      }
+      whole={!isOneByOne && <TakeAlong name="adjacency" table={neighboursLabel} />}
     >
-      {isOneByOne && (
-        <div className={styles.one}>
-          <span aria-hidden="true">What I build</span>
-          <Choice
-            label="What I build"
-            options={found.map(({ building: { ref } }) => ({ value: ref.key, name: ref.name }))}
-            value={one?.building.ref.key ?? ""}
-            onChange={(key) => adjust({ district: key })}
-          />
-        </div>
-      )}
       {isOneByOne ? (
         <OneDistrict district={one} sides={one ? grid.sidesOf(one) : []} openKey={openKey} opened={opened} onOpen={onOpen} empty={empty} />
       ) : (
@@ -64,16 +65,13 @@ export function Neighbours(props: NeighboursProps) {
           openKey={openKey}
           opened={opened}
           onOpen={onOpen}
-          empty={answer ? "No neighbour changes what these Districts give." : "Loading cities"}
+          empty={answer ? "No adjacency between these Districts" : "Loading cities"}
         />
       )}
       <Notes>
-        {!isOneByOne && <p>A row says what a District gets from what stands beside it, a column what a District does to those around it.</p>}
-        <p>
-          {isOneByOne ? "Each" : <strong>In bold</strong>}: every one of them counts. {isOneByOne ? "Without this word" : "Else"} one is enough, and a
-          second changes nothing.
-        </p>
-        {!isOneByOne && untouched.length > 0 && <p>No neighbour gives anything to {allOf(untouched.map(({ building }) => building.ref.name))}.</p>}
+        {!isOneByOne && <p>A row has the yields of a District from its neighbors, a column the effect of one neighbor.</p>}
+        <p>{isOneByOne ? "Each: all of them count" : <><strong>Bold</strong>: each one counts</>}. Otherwise only the first.</p>
+        {!isOneByOne && untouched.length > 0 && <p>No adjacency: {allOf(untouched.map(({ building }) => building.ref.name))}.</p>}
         {isOneByOne && one && <LevelsForOthers steps={levelsForOthers(one, found, faction)} />}
       </Notes>
     </CityFilters>

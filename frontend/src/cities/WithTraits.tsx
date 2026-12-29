@@ -5,6 +5,7 @@ import type { MajorFaction } from "@/game/types";
 import { OpenedSection } from "@/parts/Opened";
 import { StandsAlone } from "@/parts/standsAlone";
 import { traitsFor } from "./cityList";
+import { traitsOfInWords } from "./words";
 
 /** What the traits of a faction change about a District. Of a chosen faction only what the row does not say, and of nobody chosen all of them. */
 export function WithTraits({ district, faction }: { district: District; faction?: MajorFaction }) {
@@ -14,7 +15,7 @@ export function WithTraits({ district, faction }: { district: District; faction?
     const more = isAlone ? [...lines, ...general] : general;
     return (
       more.length > 0 && (
-        <OpenedSection title={`With the ${faction.name}`}>
+        <OpenedSection title={traitsOfInWords(faction)}>
           <EffectLines effects={more} />
         </OpenedSection>
       )
@@ -22,10 +23,10 @@ export function WithTraits({ district, faction }: { district: District; faction?
   }
   return (
     district.traits.length > 0 && (
-      <OpenedSection title="With the traits of a faction">
+      <OpenedSection title="Faction traits">
         {district.traits.map(({ faction: who, lines, general }) => (
           <div key={who.key}>
-            <span className="muted">For the {who.name}:</span>
+            <span className="muted">{who.name}:</span>
             <EffectLines effects={[...lines, ...general]} />
           </div>
         ))}
