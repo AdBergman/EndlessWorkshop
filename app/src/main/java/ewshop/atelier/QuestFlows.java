@@ -3,7 +3,6 @@ package ewshop.atelier;
 import static java.util.stream.Collectors.toCollection;
 
 import ewshop.atelier.QuestFlow.Choice;
-import ewshop.atelier.QuestFlow.Version;
 import ewshop.core.Ref;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -47,8 +46,7 @@ final class QuestFlows {
 
         /** The numbers of the versions that can come after an answer. */
         List<Integer> versions(int answer) {
-            List<Version> all = flow.choices().get(answer).steps();
-            return IntStream.range(0, all.size()).filter(index -> all.get(index).canCome()).boxed().toList();
+            return flow.choices().get(answer).versions();
         }
 
         /** The path of what comes after this version of an answer; null when the story ends. An event can bring it, too. */

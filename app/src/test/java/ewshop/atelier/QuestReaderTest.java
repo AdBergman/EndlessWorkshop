@@ -209,7 +209,8 @@ class QuestReaderTest {
     @Test
     void theHighestNumberMayHaveToHoldLongerThanTheOthers() {
         TestGameFile.change(file, "UPDATE derived_fields SET value = "
-                + "json_remove(value, '$.choices[0].steps[0].completion[0].sentence.parameters[1]') WHERE field = 'questFlow' AND key = 'Story_Reed_1'");
+                + "json_remove(value, '$.choices[0].steps[0].completion[0].sentence.parameters[1]') "
+                + "WHERE field = 'questFlow' AND key = 'Story_Reed_1'");
 
         List<Task> tasks = tasks(GameFile.read(file), "Story_Reed_1");
 
@@ -358,6 +359,16 @@ class QuestReaderTest {
         change("Story_Reed_3_Open", "\"weight\":90", "\"weight\":50");
 
         assertThat(tasks(GameFile.read(file), "Story_Reed_3_Open")).extracting(Task::mostOften).containsExactly(true, false, false);
+    }
+
+    /** It is drawn only if no other is possible, and the other one always is. */
+    @Test
+    void aTaskWithoutWeightNeverComesBesideOneThatNeedsNothing() {
+        change("Story_Reed_3_Shut", "\"weight\":100", "\"weight\":0");
+
+        assertThat(tasks(GameFile.read(file), "Story_Reed_3_Shut")).hasSize(1);
+        change("Story_Reed_3_Shut", "\"weight\":1,", "\"weight\":0,");
+        assertThat(tasks(GameFile.read(file), "Story_Reed_3_Shut")).hasSize(2);
     }
 
     @Test

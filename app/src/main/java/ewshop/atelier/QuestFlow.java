@@ -3,6 +3,7 @@ package ewshop.atelier;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -30,7 +31,15 @@ record QuestFlow(Tale story, @Nullable String opening, @Nullable Chapter chapter
      * @param choice the name of the answer from inside the game
      * @param steps  one of them comes, and all but the hidden ones can
      */
-    record Choice(@Nullable String choice, List<Button> buttons, List<Version> steps, List<Opened> opens) {}
+    record Choice(@Nullable String choice, List<Button> buttons, List<Version> steps, List<Opened> opens) {
+
+        /** The numbers of those that can come. The game draws one with the weight 0 only if no other is possible. */
+        List<Integer> versions() {
+            boolean isAnotherAlwaysPossible = steps.stream().anyMatch(version -> version.canCome() && version.weight() > 0 && version.needsNothing());
+            return IntStream.range(0, steps.size())
+                    .filter(index -> steps.get(index).canCome() && (steps.get(index).weight() > 0 || !isAnotherAlwaysPossible)).boxed().toList();
+        }
+    }
 
     record Button(String key) {}
 
@@ -47,6 +56,10 @@ record QuestFlow(Tale story, @Nullable String opening, @Nullable Chapter chapter
 
         boolean canCome() {
             return !hidden && !Conditions.isNever(onlyIf) && !Conditions.isNever(picks);
+        }
+
+        boolean needsNothing() {
+            return Conditions.of(onlyIf).isEmpty() && Conditions.of(picks).isEmpty();
         }
 
         /** Where the file names nothing that makes it fail, it still can: when what it asks for is gone. */
