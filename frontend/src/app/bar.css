@@ -288,7 +288,7 @@
 }
 
 /* A phone with very large letters. What has no room goes to a second line. */
-@media (max-width: 319px) {
+@media (max-width: 320px) {
   .site-bar {
     flex-wrap: wrap;
   }

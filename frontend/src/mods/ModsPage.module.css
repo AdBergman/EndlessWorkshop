@@ -255,7 +255,7 @@
   }
 }
 
-@media (max-width: 319px) {
+@media (max-width: 320px) {
   .mod {
     grid-template: "pictures" "name" "what" "more" "download" / minmax(0, 1fr);
   }

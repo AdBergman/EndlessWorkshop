@@ -725,7 +725,7 @@
 }
 
 /* A phone with very large letters. What stands beside a name goes under it before a word is broken. */
-@media (max-width: 319px) {
+@media (max-width: 320px) {
   .blocks tr {
     overflow-wrap: break-word;
   }
