@@ -1,5 +1,5 @@
 import { use, type ReactNode } from "react";
-import { isOfUseToo, neighboursOf, type Player } from "@/game/buildings/forPlayer";
+import { isOfUseToo, type Player } from "@/game/buildings/forPlayer";
 import { FromNeighbour } from "@/game/buildings/FromNeighbour";
 import { Gives } from "@/game/buildings/Gives";
 import { secondInWords } from "@/game/buildings/words";
@@ -8,7 +8,6 @@ import { Emblem } from "@/game/Emblem";
 import { whoHas } from "@/game/forWhom";
 import { EffectLines, GameText } from "@/game/GameText";
 import { isFor } from "@/game/isFor";
-import { listed } from "@/game/listed";
 import type { Named } from "@/game/named";
 import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction, YieldKind } from "@/game/types";
@@ -49,10 +48,8 @@ export function DistrictDetails(props: DistrictDetailsProps) {
   const helping = improvementsFor(district, improvements, player);
   const isAlone = use(StandsAlone);
   const versions = districts.filter((other) => other.building.standsFor?.key === ref.key);
-  // What the row says already is not said again, only how it counts. A river has no page that a name could lead to.
-  const gains = adjacency
-    .map((line) => ({ line, isUseful: isOfUseToo(line, player), neighbours: neighboursOf(building, line, player) }))
-    .filter(({ line, isUseful, neighbours }) => isAlone || !isUseful || !line.each || neighbours.some((one) => one.district));
+  // The row says what is of use, and "each" or "beside a" says how it counts.
+  const gains = adjacency.map((line) => ({ line, isUseful: isOfUseToo(line, player) })).filter(({ isUseful }) => isAlone || !isUseful);
 
   const link = (to: Named, words: ReactNode = to.name) => (
     <button key={to.key} className="link" onClick={() => onOpen(to)}>
@@ -60,7 +57,7 @@ export function DistrictDetails(props: DistrictDetailsProps) {
     </button>
   );
   // Of a District that is not for the faction at all, the row says so once.
-  const noUse = isFor(building, faction) && <small> Of no use to the {faction?.name}</small>;
+  const noUse = isFor(building, faction) && <small>Of no use to the {faction?.name}</small>;
 
   return (
     <>
@@ -80,15 +77,10 @@ export function DistrictDetails(props: DistrictDetailsProps) {
         {gains.length > 0 && (
           <OpenedSection title="Gains from its neighbours">
             <OpenedList>
-              {gains.map(({ line, isUseful, neighbours }, index) => (
+              {gains.map(({ line, isUseful }, index) => (
                 <li key={index} className={isUseful ? undefined : "muted"}>
-                  {isAlone || !isUseful ? (
-                    <FromNeighbour building={building} line={line} player={player} onOpen={onOpen} />
-                  ) : (
-                    listed(neighbours.map(({ name, district: one }) => (one ? link(one, name) : name)))
-                  )}{" "}
-                  <small>{line.each ? "Each one counts" : secondInWords(line, "one")}</small>
-                  {!isUseful && noUse}
+                  <FromNeighbour building={building} line={line} player={player} onOpen={onOpen} />{" "}
+                  <small>{line.each ? "Each one counts" : secondInWords(line, "one")}</small> {!isUseful && noUse}
                 </li>
               ))}
             </OpenedList>
@@ -107,7 +99,7 @@ export function DistrictDetails(props: DistrictDetailsProps) {
                     <small>
                       {line.each ? "Each one counts" : secondInWords(line, "one")}
                       {fromLevelInWords(fromLevel)}
-                    </small>
+                    </small>{" "}
                     {canHave ? !isUseful && noUse : <small>Not for the {faction?.name}</small>}
                   </li>
                 );
@@ -124,7 +116,9 @@ export function DistrictDetails(props: DistrictDetailsProps) {
                 <li key={improvement.ref.key}>
                   {link(improvement.ref)}{" "}
                   {!faction && improvement.onlyFor.length === 1 && (
-                    <Emblem faction={improvement.onlyFor[0]} says={`Only ${improvement.onlyFor[0].name}`} />
+                    <>
+                      <Emblem faction={improvement.onlyFor[0]} says={`Only ${improvement.onlyFor[0].name}`} />{" "}
+                    </>
                   )}
                   <span className="muted">{eraInWords(era)}</span>
                   <EffectLines effects={lines} />

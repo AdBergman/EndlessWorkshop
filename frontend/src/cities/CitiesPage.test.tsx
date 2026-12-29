@@ -410,13 +410,15 @@ describe("the details of a District", () => {
     );
   });
 
-  it("says how its neighbours count, without the numbers that stand in the row", async () => {
+  it("does not say again what its row says of the neighbours, only where it has no row", async () => {
     answer = besideAPost;
-    await openAt("/cities?open=District_HeroDen");
+    const router = await openAt("/cities?open=District_HeroDen");
     expect(cell("Attic", "From its neighbours")).toBe("Beside a Lamp Post +1 Dust");
-    expect(section("Gains from its neighbours")).toBe("Lamp Post A second one adds nothing");
+    expect(details().queryByRole("heading", { name: "Gains from its neighbours" })).not.toBeInTheDocument();
+    await act(() => router.navigate("/cities?open=District_HeroDen&q=nothing"));
+    expect(section("Gains from its neighbours")).toBe("Beside a Lamp Post +1 Dust A second one adds nothing");
     await click(details().getByRole("button", { name: "Lamp Post" }));
-    expect(openRow()).toBe("Lamp Post");
+    expect(router.state.location.search).toContain("open=District_Post");
   });
 
   it("names the traits of all factions, and of a chosen one what its row leaves out", async () => {
@@ -642,7 +644,7 @@ describe("what goes with what", () => {
     expect(fact("Goes with")).toBe("Reed Torch");
     await click(details().getByRole("button", { name: "Reed Torch" }));
     expect(section("Improvements for it")).toBe(
-      "Soup Kitchen Only Reed FolkEra 1+2 Copper on Reed Torch−15% Copper cost on Lamp Posts Districts" +
+      "Soup Kitchen Only Reed Folk Era 1+2 Copper on Reed Torch−15% Copper cost on Lamp Posts Districts" +
         "Reed Barn Era 2+4 dust on Reed TorchReed Loft Era 5+8 dust on Reed Torch",
     );
     // The list of Districts has no row for it.
