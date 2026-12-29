@@ -15,17 +15,24 @@ import java.util.regex.Pattern;
  * the words of the file: "if Digs is researched".
  */
 final class WhenInWords {
+    /** For a condition without words. It is said, or the others would seem to be all. */
+    static final String UNEXPLAINED = "something the file does not explain";
+
     private record Rule(Pattern sentence, String phrase) {
         Rule(String sentence, String phrase) {
             this(Pattern.compile("^" + sentence + "$"), phrase);
         }
     }
 
+    private static final String UP_TO = "(?:no|at most|less than|[\\d,]+ to)";
+
     /** The first that fits says it. */
     private static final List<Rule> RULES = List.of(
             new Rule("you have explored (.+) of the world", "with $1 of the world explored"),
-            new Rule("you have ([\\d,]+ to .+) in one of your Heroes", "with a Hero of $1"),
-            new Rule("you have ([\\d,]+ to .+) in one of your Cities", "with a City of $1"),
+            // An upper limit is for all of them: whoever has a better one does not get it.
+            new Rule("you have (%s .+) in one of your Heroes(| for .+)".formatted(UP_TO), "if your best Hero has $1$2"),
+            new Rule("you have (%s .+) (?:in one of your Cities|on your City)(| for .+)".formatted(UP_TO), "if your best City has $1$2"),
+            new Rule("you have less than (.+) in (\\d+ of your .+)", "if less than $2 have at least $1"),
             new Rule("you have ((?:an?|no|at least|at most|less than|more than|[\\d,]+ to) .+)", "with $1"),
             new Rule("you do not have a ([AEIOU].+?)(?: yet)?", "without an $1"),
             new Rule("you do not have (an? .+?)(?: yet)?", "without $1"),
@@ -61,6 +68,18 @@ final class WhenInWords {
 
     /** All of these hold. Empty where there are none. */
     static Optional<String> allOf(List<String> sentences) {
+        if (!sentences.contains(UNEXPLAINED)) {
+            return inPhrases(sentences);
+        }
+        return inPhrases(sentences.stream().filter(not(UNEXPLAINED::equals)).toList()).map(phrases -> phrases + ", and " + UNEXPLAINED)
+                .or(() -> Optional.of("if something holds that the file does not explain"));
+    }
+
+    static boolean leavesSomethingOut(String phrases) {
+        return phrases.endsWith("the file does not explain");
+    }
+
+    private static Optional<String> inPhrases(List<String> sentences) {
         var phrases = new LinkedHashMap<String, List<String>>();
         inOneRange(sentences).stream().map(WhenInWords::phrase).distinct().forEach(phrase -> {
             Matcher found = BEGINNING.matcher(phrase);
@@ -111,7 +130,7 @@ final class WhenInWords {
         if (tidefalls.isPresent()) {
             return tidefalls(tidefalls.get());
         }
-        String words = counted(NONE.matcher(sentence).replaceFirst("you have no "));
+        String words = counted(NONE.matcher(sentence).replaceFirst("you have no ")).replace(" or you chose ", " or ");
         String phrase = RULES.stream().map(rule -> rule.sentence.matcher(words).replaceFirst(rule.phrase)).filter(not(words::equals))
                 .findFirst().orElseThrow();
         return THOUSANDS.matcher(phrase).replaceAll("$1,$2");

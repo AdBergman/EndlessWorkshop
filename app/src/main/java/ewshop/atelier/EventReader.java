@@ -149,7 +149,7 @@ final class EventReader {
 
     private static Optional<String> when(List<Condition> conditions) {
         return WhenInWords.allOf(conditions.stream().filter(condition -> condition.whomHePlays().isEmpty())
-                .filter(condition -> !condition.isAMark() && !condition.isAboutTheReader())
-                .map(Condition::plain).map(EventReader::inFewWords).toList());
+                .filter(condition -> !condition.isAboutTheReader())
+                .map(Condition::plainOrUnexplained).map(EventReader::inFewWords).toList());
     }
 }

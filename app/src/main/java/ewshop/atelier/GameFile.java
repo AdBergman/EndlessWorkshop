@@ -90,10 +90,11 @@ public final class GameFile {
                 .read(things, cities, rules, winningOver, factionReader.changesOf(Way.BRIBE), difficulties);
         bad.reportWhatNoneHas("quest or event", Stream.concat(flows.all().map(QuestFlows.Quest::flow), events.values().stream()));
         var outcomes = new OutcomeReader(export, catalogue, names, effects, traits, factions, events, things);
-        var tasks = new TaskReader(export, catalogue, texts, spoken, outcomes, new EarlierSteps(flows));
+        var earlier = new EarlierSteps(flows);
+        var tasks = new TaskReader(export, catalogue, texts, spoken, outcomes, earlier);
         var talks = new TalkReader(catalogue, spoken);
-        Quests quests = new QuestReader(export, catalogue, factions, flows, stories, talks, tasks, events).read(things.majorFactions(), things,
-                new EventReader(export, catalogue, spoken, talks, outcomes, events).read());
+        Quests quests = new QuestReader(export, catalogue, factions, flows, stories, talks, tasks, earlier, events)
+                .read(things.majorFactions(), things, new EventReader(export, catalogue, spoken, talks, outcomes, events).read());
         List<MajorFaction> majorFactions = factionReader.major(things, units, heroes, technologies, cities);
         return new GameData(version(export), things, units, technologies, cities, heroes, equipment, majorFactions,
                 factionReader.minor(things, units, heroes, cities),

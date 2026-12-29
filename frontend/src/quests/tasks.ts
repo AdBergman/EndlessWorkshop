@@ -21,7 +21,7 @@ export function groupsOf({ tasks, decided }: Pick<QuestAnswerOption, "tasks" | "
   const isOpen = usual.some(({ when }) => when.length > 0);
   const without = isOpen ? "Otherwise" : noOther;
   const groups: TaskGroup[] = [
-    ...(decided || otherwise.length > 0
+    ...(decided
       ? usual.map((task) => ({ tasks: [task] }))
       : [{ says: usual.length > 1 ? `The game picks one of these ${usual.length} when the quest begins:` : undefined, tasks: usual }]),
     { says: "If the map has no place for it:", tasks: noPlace },
@@ -62,7 +62,7 @@ export const taskInWords = (task: QuestTask) => textInWords(objectiveIn(task) ??
 
 /** What tells a task from others with the same words: when it comes. Undefined where the file does not say it. */
 export function caseInWords({ when, instead }: QuestTask): string | undefined {
-  if (when.length > 0) return capitalized(anyOf(when));
+  if (when.length > 0) return instead === "otherwise" ? `Otherwise, ${anyOf(when)}` : capitalized(anyOf(when));
   if (instead === "noPlace") return "If the map has no place for the other task";
   return instead === "otherwise" ? noOther : undefined;
 }
