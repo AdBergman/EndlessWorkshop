@@ -20,10 +20,20 @@
   visibility: hidden;
 }
 
-/* The box stands under it. */
+/* The box stands under it: it needs the lines of the longest title, not its width. */
 @media (max-width: 850px) {
   .line h1[data-widest] {
+    display: flow-root;
+    width: 100%;
     min-width: 0;
+  }
+
+  .line h1[data-widest]::before {
+    content: attr(data-widest);
+    float: left;
+    width: 100%;
+    margin-right: -100%;
+    visibility: hidden;
   }
 
   .line h1[data-widest]::after {

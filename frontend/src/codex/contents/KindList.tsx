@@ -59,7 +59,7 @@ export function KindList({ frame, list, question, hits, opensFirst }: KindListPr
   const columns = kindColumns({ rows, onOpen: ({ ref }) => opened.open(ref.key), linkTo, byKey });
   const sorting = sortingFrom(params.get("sort"));
   const left = sorted(found.filter((row) => passesAll(row, params)), columns, sorting);
-  // The rows know their kinds. "Reasons of public opinion" are statuses, and all of one list.
+  // The rows know their kinds. "Opinion modifiers" are statuses, and all of one list.
   const kinds = list.kinds.length > 1 ? list.kinds.filter((kind) => rows.some(({ ref }) => ref.kind === kind)) : [];
   const groups = kinds
     .map((kind) => ({ kind, rows: left.filter(({ ref }) => ref.kind === kind) }))

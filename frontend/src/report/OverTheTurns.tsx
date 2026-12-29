@@ -63,7 +63,7 @@ export function OverTheTurns({ report: { empires }, names, you, measure, onMeasu
             value={measure}
             onChange={(next) => onMeasure(measures.find((one) => one === next)!)}
           />{" "}
-          over the turns
+          by turn
         </h2>
         {lead && (
           <p>

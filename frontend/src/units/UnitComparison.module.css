@@ -281,7 +281,7 @@
   }
 
   /* Under the numbers: whose veterancy and forms these are. */
-  .side > strong {
+  .content .side > strong {
     color: var(--head);
     font: 700 var(--name-size)/1.25 var(--serif);
   }
