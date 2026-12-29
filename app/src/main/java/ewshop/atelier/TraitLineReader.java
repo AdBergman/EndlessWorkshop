@@ -50,7 +50,7 @@ final class TraitLineReader {
     private final Map<String, Map<Integer, String>> right;
 
     TraitLineReader(Export export, RichText texts) {
-        right = export.sql(LINES).query(Line.class).stream().collect(groupingBy(Line::tooltip,
+        right = export.sql(LINES).query(Line.class).stream().filter(line -> texts.plain(line.words).isPresent()).collect(groupingBy(Line::tooltip,
                 groupingBy(Line::number, mapping(line -> texts.plain(line.words).orElseThrow(), joining(", ")))));
         export.bad().reportIfNone("line of a trait that says less than its record", right.keySet().stream());
     }

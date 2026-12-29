@@ -1,7 +1,6 @@
 package ewshop.atelier;
 
 import static java.util.stream.Collectors.groupingBy;
-import static java.util.stream.Collectors.toMap;
 
 import ewshop.core.Gift;
 import ewshop.core.Gift.Heroes;
@@ -118,7 +117,7 @@ final class TechnologyReader {
         bad = export.bad();
         listed = catalogue.all().stream().filter(entry -> entry.listed() && entry.ref().kind() == Kind.TECHNOLOGY).toList();
         fromTheStart = fromTheStart(); // first, so that a technology with another mistake still counts
-        fields = export.sql(FIELDS).query(Field.class).stream().collect(toMap(Field::technology, Field::name));
+        fields = export.sql(FIELDS).query(Field.class).toMap(Field::technology, Field::name);
         costs = export.field("technologyCost", TechnologyCost.class);
         handedOver = export.sql(HANDED_OVER).query(HandedOver.class).stream().collect(groupingBy(HandedOver::technology));
         others = export.sql(OTHER_TECHNOLOGIES).query(Other.class).stream().collect(groupingBy(Other::technology));

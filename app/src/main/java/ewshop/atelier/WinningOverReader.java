@@ -210,7 +210,8 @@ final class WinningOverReader {
     }
 
     private Price rebuilding() {
-        PriceRow price = export.sql(PRICE).param("path", REBUILDING).query(PriceRow.class).single();
+        PriceRow price = export.sql(PRICE).param("path", REBUILDING).query(PriceRow.class).optional()
+                .orElseThrow(() -> new IllegalStateException("has none"));
         return new Price(Way.REBUILDING, price.words, catalogue.withKey("GameIndustry"), false, rises.of(price.formula, price.words),
                 changesOf(Way.REBUILDING));
     }

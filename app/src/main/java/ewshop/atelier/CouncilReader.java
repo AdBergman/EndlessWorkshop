@@ -71,14 +71,14 @@ final class CouncilReader {
     /** "Economic Councilor", by the key of the effect. */
     static Map<String, String> kindsOfCouncilor(Export export) {
         export.needs("councilSeat");
-        return export.sql(SEATS).query(Seat.class).stream().collect(toMap(Seat::effect, Seat::seat));
+        return export.sql(SEATS).query(Seat.class).toMap(Seat::effect, Seat::seat);
     }
 
     /** By the effect. One that only people with a page have is not here. */
     Map<Ref, CouncilPeople> read() {
         Map<String, Sources> all = export.field(FIELD, Sources.class);
         Map<String, Map<String, String>> links = export.links(FIELD);
-        Map<String, Integer> eras = export.sql(ERAS).query(Era.class).stream().collect(toMap(Era::path, Era::number));
+        Map<String, Integer> eras = export.sql(ERAS).query(Era.class).toMap(Era::path, Era::number);
         Set<Ref> quests = new HashSet<>(catalogue.listed(Kind.QUEST).stream().map(Catalogue.Entry::ref).toList());
         export.bad().reportIfNone("random Notable for the Council", all.values().stream().flatMap(found -> some(found.random)));
         return all.entrySet().stream()

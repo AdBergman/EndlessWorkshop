@@ -35,9 +35,12 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
 4. A game rule is written once, in the core, and tested without a database. Similar shapes may repeat.
 5. **"Not known" and "none" are two different things,** and neither is ever 0. See "The answers" below.
 6. A key is compared, never read: no meaning is taken from its letters.
-7. **New data never stops the site.** One bad record is left out, logged and counted. So is a whole field that has nothing to
-   read, as an error, because Atelier has probably renamed it. `/api/game/info` tells how much is left out, and a release
-   looks at it. Only a missing file or table stops the start.
+7. **New data never stops the site.** One bad record is left out, logged and counted. So is a row that lacks something or has a
+   word where a number belongs, a question that SQLite cannot answer, and, as an error, a whole field that has nothing to read or
+   a sentence of Atelier that we look for and that is gone: Atelier has probably renamed it. `Query` does this for every
+   question, so a reader asks through `Export`, and what it takes from the catalogue by a fixed key it takes inside
+   `leaveOutIfBad`. `/api/game/info` tells how much is left out, and a release looks at it. Only a missing file or table stops
+   the start.
 8. Records, constructor injection, methods under 30 lines. Names before comments; a comment says why. No JPA. Of Lombok only
    `@Builder`, on records with many parts, so that a reader names every part it fills.
 9. Do not catch what you cannot repair. One handler turns errors into `ProblemDetail`; an unexpected error is a 500

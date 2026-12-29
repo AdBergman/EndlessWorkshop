@@ -13,6 +13,7 @@ import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -54,7 +55,7 @@ public record Contents(List<Count> kinds) {
     }
 
     private static boolean isAnOpinion(Thing status, GameData game) {
-        return game.codex().statuses().get(status.ref()).on() == Status.On.PUBLIC_OPINION;
+        return Optional.ofNullable(game.codex().statuses().get(status.ref())).filter(one -> one.on() == Status.On.PUBLIC_OPINION).isPresent();
     }
 
     private static Stream<Thing> listed(GameData game) {

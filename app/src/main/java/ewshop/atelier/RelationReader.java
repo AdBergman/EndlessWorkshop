@@ -175,8 +175,8 @@ final class RelationReader {
         Stream<Relation> has = HAS.stream().flatMap(field -> of(field, links, Way.HAS));
         Stream<Relation> gives = GIVES.stream().flatMap(field -> of(field, links, Way.GIVES));
         Stream<Relation> takesAway = TAKES_AWAY.stream().flatMap(field -> of(field, links, Way.TAKES_AWAY));
-        Stream<Relation> treaties = TREATIES.entrySet().stream().flatMap(field -> of(field.getKey(), links, Way.GIVES)
-                .map(one -> one.toBuilder().when(Optional.of(field.getValue())).build()));
+        Stream<Relation> treaties = TREATIES.entrySet().stream().sorted(Map.Entry.comparingByKey())
+                .flatMap(field -> of(field.getKey(), links, Way.GIVES).map(one -> one.toBuilder().when(Optional.of(field.getValue())).build()));
         Stream<Relation> asks = traits.whatAsksForThem().flatMap(one -> relation(one.trait(), Way.NEEDS, one.thing()));
         Map<String, List<String>> factions = export.sql(PARTS_OF_FACTIONS).query(Link.class).stream()
                 .collect(groupingBy(Link::of, mapping(Link::by, toList())));

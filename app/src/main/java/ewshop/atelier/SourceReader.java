@@ -112,7 +112,7 @@ final class SourceReader {
         names = export.sql(NAMES).query(Name.class).stream()
                 .flatMap(name -> texts.plain(name.title).map(words -> new Name(name.path, words)).stream())
                 .collect(toMap(Name::path, Name::title));
-        skills = export.sql(SKILLS).query(Skill.class).stream().collect(toMap(Skill::ability, Skill::skill));
+        skills = export.sql(SKILLS).query(Skill.class).toMap(Skill::ability, Skill::skill);
     }
 
     /** Each way may lack these. Without them, a way would seem to be for everybody, or certain. */

@@ -339,8 +339,8 @@ final class ApprovalReader {
                 whole(always(gift.on(CITIES), Change::added)), row.givesFor);
     }
 
-    private static @Nullable Integer whole(Optional<BigDecimal> number) {
-        return number.map(ApprovalReader::whole).orElse(null);
+    private @Nullable Integer whole(Optional<BigDecimal> number) {
+        return number.flatMap(one -> export.bad().leaveOutIfBad(one + " in the rules of Approval", "whole number", () -> whole(one))).orElse(null);
     }
 
     private static int whole(BigDecimal number) {

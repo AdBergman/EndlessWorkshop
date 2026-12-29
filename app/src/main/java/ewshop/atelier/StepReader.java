@@ -3,7 +3,6 @@ package ewshop.atelier;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
-import static java.util.stream.Collectors.toMap;
 
 import ewshop.atelier.EffectReader.Given;
 import ewshop.core.EffectLine;
@@ -60,7 +59,7 @@ final class StepReader {
         this.effects = effects;
         bad = export.bad();
         changes = export.sql(TRAITS).query(Change.class).list();
-        rules = export.sql(RULES).query(Rule.class).stream().collect(toMap(Rule::path, Function.identity()));
+        rules = export.sql(RULES).query(Rule.class).toMap(Rule::path, Function.identity());
         bad.reportIfNone("trait that changes a number of the empire", changes.stream());
         bad.reportIfNone("step that needs fewer of a people for some factions", rules.values().stream().filter(rule -> rule.loweredBy != null));
     }

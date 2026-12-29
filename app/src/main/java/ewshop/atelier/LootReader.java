@@ -1,7 +1,6 @@
 package ewshop.atelier;
 
 import static java.util.stream.Collectors.groupingBy;
-import static java.util.stream.Collectors.toMap;
 
 import ewshop.atelier.SourceReader.LootTable;
 import ewshop.core.LootPlace;
@@ -52,7 +51,7 @@ final class LootReader {
         this.catalogue = catalogue;
         this.texts = texts;
         bad = export.bad();
-        names = export.sql(NAMES).query(Name.class).stream().collect(toMap(Name::path, Name::title));
+        names = export.sql(NAMES).query(Name.class).toMap(Name::path, Name::title);
         curiosities = export.sql(CURIOSITIES).query(Curiosity.class).stream().collect(groupingBy(Curiosity::lootTable));
         fortresses = export.field("fortress", Fortress.class);
         fortressLinks = export.links("fortress");

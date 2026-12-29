@@ -177,7 +177,8 @@ final class FightReader {
 
     private @Nullable BesideEnemy besideEnemy() {
         List<Ref> weak = classes(WEAK_BESIDE_ENEMIES, "class that is weak beside an enemy");
-        return numbers.added(STATUS.formatted("BreakRangedDamage"), DAMAGE).map(damage -> new BesideEnemy(percent(damage), weak)).orElse(null);
+        return numbers.added(STATUS.formatted("BreakRangedDamage"), DAMAGE).flatMap(damage ->
+                bad.leaveOutIfBad("A Unit beside an enemy", "rule", () -> new BesideEnemy(percent(damage), weak))).orElse(null);
     }
 
     private List<Ref> classes(String sql, String what) {
@@ -188,14 +189,18 @@ final class FightReader {
 
     private @Nullable Surrounded surrounded() {
         return numbers.ofRule("BattleAbility_Descriptor/BattleAbility_Descriptor_Encirclement.json", DEFENSE, Operation.ADDS_A_SHARE, FOR_EACH_ENEMY)
-                .filter(rule -> rule.get(1).signum() == 0)
-                .map(rule -> new Surrounded(rule.get(2).intValueExact() + 1, percent(rule.getFirst()))).orElse(null);
+                .flatMap(rule -> bad.leaveOutIfBad("A Unit that is surrounded", "rule", () -> {
+                    if (rule.get(1).signum() != 0) {
+                        throw new IllegalStateException("another number to begin with: " + rule.get(1));
+                    }
+                    return new Surrounded(rule.get(2).intValueExact() + 1, percent(rule.getFirst()));
+                })).orElse(null);
     }
 
     private @Nullable Wounded wounded() {
         return numbers.ofRule("UnitStatusDescriptor_DamagedDebuff/Effect_Status_Unit_Damaged.json", DAMAGE, Operation.TAKES_AWAY, FOR_LOST_HEALTH)
-                .map(rule -> new Wounded(percent(rule.get(1)), percent(rule.getFirst().negate()),
-                        percent(rule.getFirst().add(rule.get(1).multiply(rule.get(2))).negate()))).orElse(null);
+                .flatMap(rule -> bad.leaveOutIfBad("A wounded Unit", "rule", () -> new Wounded(percent(rule.get(1)),
+                        percent(rule.getFirst().negate()), percent(rule.getFirst().add(rule.get(1).multiply(rule.get(2))).negate())))).orElse(null);
     }
 
     private @Nullable Integer guardShield() {
@@ -247,12 +252,12 @@ final class FightReader {
         return outlooks;
     }
 
-    private static @Nullable Integer points(Optional<BigDecimal> number) {
-        return number.map(BigDecimal::intValueExact).orElse(null);
+    private @Nullable Integer points(Optional<BigDecimal> number) {
+        return number.flatMap(one -> bad.leaveOutIfBad(one + " points in a fight", "whole number", one::intValueExact)).orElse(null);
     }
 
-    private static @Nullable Integer percent(Optional<BigDecimal> share) {
-        return share.map(FightReader::percent).orElse(null);
+    private @Nullable Integer percent(Optional<BigDecimal> share) {
+        return share.flatMap(one -> bad.leaveOutIfBad(one + " as a share in a fight", "whole percentage", () -> percent(one))).orElse(null);
     }
 
     private static int percent(BigDecimal share) {
