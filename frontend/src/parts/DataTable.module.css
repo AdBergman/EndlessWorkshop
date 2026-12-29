@@ -707,6 +707,10 @@
     translate: 0 -50%;
   }
 
+  .blocks thead .top button::before {
+    right: 0;
+  }
+
   /* Of two lines each reaches outwards, or one would take the taps of the other. */
   .blocks:has(thead .value:not(:global(.heard))) thead button::before {
     top: 0;
