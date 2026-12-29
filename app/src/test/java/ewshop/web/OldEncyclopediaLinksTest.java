@@ -33,7 +33,8 @@ class OldEncyclopediaLinksTest {
             "/abilities/wit-of-old,                     /codex?view=entry&entry=UnitAbility_Hero_IntellectTrad",
             "/encyclopedia,                             /codex",
             "/encyclopedia/,                            /codex",
-            "/encyclopedia/units/,                      /codex",
+            "/encyclopedia/units/,                      /units",
+            "/encyclopedia/districts,                   /cities?view=districts",
             "/encyclopedia/factions,                    /factions",
             "/encyclopedia/minorfactions/,              /factions?view=minor",
             "/encyclopedia/quests,                      /quests"})

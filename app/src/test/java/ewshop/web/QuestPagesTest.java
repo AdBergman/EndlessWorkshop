@@ -21,7 +21,7 @@ class QuestPagesTest {
     private static final OldQuests OLD = new OldQuests(OldQuests.of(GAME.quests().quests()).quests(),
             Map.of("Story_Reed_Old", "Story_Reed_3", "Story_Reed_1", "Story_Reed_3", "Quest_Nowhere", "Story_Reed_3"));
 
-    private final MockMvcTester site = MockMvcTester.of(new QuestPages(GAME.quests(), OLD), new SitePages(GAME, Codex.of(GAME)));
+    private final MockMvcTester site = MockMvcTester.of(new QuestPages(GAME.quests(), OLD), new SitePages(GAME, Codex.of(GAME), new Addresses(GAME)));
 
     @ParameterizedTest
     @CsvSource({

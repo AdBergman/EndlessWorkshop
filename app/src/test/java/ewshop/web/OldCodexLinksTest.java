@@ -21,7 +21,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 class OldCodexLinksTest {
     private static final GameData GAME = GameFile.read(TestGameFile.create());
 
-    private final MockMvcTester site = MockMvcTester.of(codexLinks(), new SitePages(GAME, Codex.of(GAME)));
+    private final MockMvcTester site = MockMvcTester.of(codexLinks(), new SitePages(GAME, Codex.of(GAME), new Addresses(GAME)));
 
     private static OldCodexLinks codexLinks() {
         var old = new HashMap<>(AddressesTest.oldAddresses());

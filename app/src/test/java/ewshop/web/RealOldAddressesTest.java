@@ -38,7 +38,7 @@ class RealOldAddressesTest {
         GameData game = GameFile.read(FILE);
         Codex codex = Codex.of(game);
         var addresses = new Addresses(game);
-        var site = MockMvcTester.of(List.of(new OldEncyclopediaLinks(addresses), new SitePages(game, codex), new QuestPages(game), new OldCodexLinks(game, addresses)),
+        var site = MockMvcTester.of(List.of(new OldEncyclopediaLinks(addresses), new SitePages(game, codex, addresses), new QuestPages(game), new OldCodexLinks(game, addresses)),
                 pages -> pages.setControllerAdvice(new UnknownAddresses()).build());
 
         Map<String, String> places = new TreeMap<>();

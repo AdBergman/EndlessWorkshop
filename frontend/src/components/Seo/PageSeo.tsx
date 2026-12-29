@@ -20,6 +20,10 @@ const sent = document.head.querySelectorAll(
         'meta:is([property="og:title"], [property="og:description"], [property="og:url"], [name="twitter:title"], [name="twitter:description"])'
 );
 
+/** What it says about the row of the address. A row itself does not have all of these words. */
+const sentTitle = document.title;
+const sentDescription = document.head.querySelector<HTMLMetaElement>('meta[name="description"]')?.content;
+
 /** The head that the server has sent goes when the page writes its own. */
 export function SentHeadGoes() {
     useEffect(() => sent.forEach((tag) => tag.remove()), []);
@@ -37,20 +41,21 @@ function buildCanonicalUrl(path: string): string {
 /** React itself puts a title, a meta and a link into the head, and takes them away with the page. */
 export default function PageSeo({ title, description, path, robots = "index, follow", jsonLd = [] }: PageSeoProps) {
     const canonicalUrl = buildCanonicalUrl(path);
-    const opened = useOpenedTitle();
+    const shown = useOpenedTitle() ?? title;
+    const about = (shown !== title && shown === sentTitle && sentDescription) || description;
 
     return (
         <>
             <SentHeadGoes />
-            <title>{opened ?? title}</title>
-            <meta name="description" content={description} />
+            <title>{shown}</title>
+            <meta name="description" content={about} />
             <meta name="robots" content={robots} />
             <link rel="canonical" href={canonicalUrl} />
-            <meta property="og:title" content={title} />
-            <meta property="og:description" content={description} />
+            <meta property="og:title" content={shown} />
+            <meta property="og:description" content={about} />
             <meta property="og:url" content={canonicalUrl} />
-            <meta name="twitter:title" content={title} />
-            <meta name="twitter:description" content={description} />
+            <meta name="twitter:title" content={shown} />
+            <meta name="twitter:description" content={about} />
             {[jsonLd].flat().map((node, index) => (
                 <script key={index} type="application/ld+json">
                     {stringifyJsonLd(node)}
