@@ -1,0 +1,133 @@
+.page {
+  padding: 0 var(--pad) 48px;
+}
+
+/* In the line of the title: three ways down the page. */
+.parts {
+  margin-left: auto;
+}
+
+.parts ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  list-style: none;
+}
+
+.section {
+  margin-top: 32px;
+}
+
+/* As the heading of a group of rows. What begins there is to be read. */
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  padding-inline: 10px;
+}
+
+.heading h2 {
+  font-size: var(--name-size);
+  scroll-margin-top: 16px;
+}
+
+/* A script brings the keyboard there. */
+.heading h2:focus {
+  outline: 0;
+}
+
+.name {
+  color: var(--head);
+  font: 700 var(--name-size)/1.25 var(--serif);
+}
+
+.name ~ small {
+  display: block;
+}
+
+.also {
+  max-width: 62ch;
+  margin-top: 3px;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+/* What is to be read under a table. */
+.under {
+  padding: 10px 10px 0;
+}
+
+.folds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 4px 32px;
+  padding: 14px 10px 0;
+}
+
+.folds ul {
+  padding: 6px 0 10px;
+  list-style: none;
+}
+
+.folds li + li {
+  margin-top: 8px;
+}
+
+/* As quiet as in the tables around it. */
+.folds li a {
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+.folds summary {
+  cursor: pointer;
+}
+
+.folds summary:hover {
+  color: var(--orange-soft);
+}
+
+/* The second column begins at one line in all tables of the page. */
+@media (min-width: 851px) {
+  .first.first {
+    width: 21%;
+    white-space: normal;
+  }
+
+  .second {
+    width: 24%;
+  }
+}
+
+/* Two and two, not three and one. */
+@media (min-width: 700px) and (max-width: 1250px) {
+  .folds {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 850px) {
+  .page {
+    padding-bottom: 24px;
+  }
+
+  .parts {
+    margin-left: 0;
+  }
+
+  /* High enough for a finger. */
+  .parts a,
+  .folds summary {
+    padding-block: 9px;
+  }
+
+  .parts a {
+    display: block;
+  }
+
+  .heading,
+  .under,
+  .folds {
+    padding-inline: 0;
+  }
+}
