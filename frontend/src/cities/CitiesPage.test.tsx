@@ -461,9 +461,9 @@ describe("the details of a District", () => {
     // It has no row there, so its details say by themselves what it is.
     expect(details().getByRole("heading", { level: 2, name: "Lamp Post" })).toBeInTheDocument();
     expect(details().getByText("Outside the current filters")).toBeInTheDocument();
-    expect(section("Gives to its neighbours")).toMatch(/^Lamp Post −2 Food .*Not for the Reed Folk$/);
+    expect(section("Gives to its neighbours")).toMatch(/^Lamp Post −2 Food .*, not for the Reed Folk$/);
     await act(() => router.navigate(`/cities?open=District_Post&faction=${owl.key}`));
-    expect(section("Gains from its neighbours")).toContain("Each Bog +1 Food Each one counts Of no use to the Owl Court");
+    expect(section("Gains from its neighbours")).toContain("Each Bog +1 Food Each one counts, of no use to the Owl Court");
   });
 
   it("has the rules for its place, also the one without words", async () => {

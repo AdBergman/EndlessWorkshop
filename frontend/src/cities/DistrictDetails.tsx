@@ -57,7 +57,7 @@ export function DistrictDetails(props: DistrictDetailsProps) {
     </button>
   );
   // Of a District that is not for the faction at all, the row says so once.
-  const noUse = isFor(building, faction) && <small>Of no use to the {faction?.name}</small>;
+  const noUse = isFor(building, faction) && `, of no use to the ${faction?.name}`;
 
   return (
     <>
@@ -80,7 +80,10 @@ export function DistrictDetails(props: DistrictDetailsProps) {
               {gains.map(({ line, isUseful }, index) => (
                 <li key={index} className={isUseful ? undefined : "muted"}>
                   <FromNeighbour building={building} line={line} player={player} onOpen={onOpen} />{" "}
-                  <small>{line.each ? "Each one counts" : secondInWords(line, "one")}</small> {!isUseful && noUse}
+                  <small>
+                    {line.each ? "Each one counts" : secondInWords(line, "one")}
+                    {!isUseful && noUse}
+                  </small>
                 </li>
               ))}
             </OpenedList>
@@ -99,8 +102,8 @@ export function DistrictDetails(props: DistrictDetailsProps) {
                     <small>
                       {line.each ? "Each one counts" : secondInWords(line, "one")}
                       {fromLevelInWords(fromLevel)}
-                    </small>{" "}
-                    {canHave ? !isUseful && noUse : <small>Not for the {faction?.name}</small>}
+                      {canHave ? !isUseful && noUse : `, not for the ${faction?.name}`}
+                    </small>
                   </li>
                 );
               })}
