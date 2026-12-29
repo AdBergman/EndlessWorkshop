@@ -16,7 +16,7 @@
     <description>What the game says and what we work out from it. Plain Java: no Spring, no SQL, no JSON, in the tests neither.</description>
 
     <properties>
-        <!-- Neither SQLite nor Mockito is here -->
+        <!-- SQLite is not here -->
         <argLine/>
     </properties>
 

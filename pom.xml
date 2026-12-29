@@ -21,9 +21,8 @@
 
     <properties>
         <java.version>25</java.version>
-        <mockito.version>5.20.0</mockito.version>
-        <!-- For the tests: SQLite is native code, and Spring's tests load Mockito -->
-        <argLine>--enable-native-access=ALL-UNNAMED -javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar</argLine>
+        <!-- For the tests: SQLite is native code -->
+        <argLine>--enable-native-access=ALL-UNNAMED</argLine>
         <!-- ./mvnw spring-boot:run asks every module, and only app can be started -->
         <spring-boot.run.skip>true</spring-boot.run.skip>
     </properties>
