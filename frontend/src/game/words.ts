@@ -3,6 +3,9 @@ import type { Text } from "./types";
 
 export const textInWords = (text: Text) => text.map((piece) => piece.text ?? "").join("").trim();
 
+/** The game writes a loss with a hyphen, which many screen readers leave out. */
+export const withMinus = (text: string) => text.replace(/(^|\s)-(?=\d)/g, "$1−");
+
 /** "1,000" for a number, and a rule of the game as it is. */
 export const numberInWords = (amount: string | number) => (Number.isNaN(Number(amount)) ? `${amount}` : Number(amount).toLocaleString("en"));
 

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import { GameText } from "@/game/GameText";
 import { iconOfThing } from "@/game/icons";
+import { joinAlike } from "@/game/joinedLines";
 import { LinesInRow } from "@/game/LinesInRow";
 import { useMyGame } from "@/game/myGame";
 import type { Outcome, QuestAmount } from "@/game/questTypes";
@@ -38,7 +39,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
   const name = things.length > 0 ? nameOf(things[0]) : names.at(0);
   const lines =
     does.length > 0 ? (
-      <LinesInRow effects={does.map((line) => lineOf(outcome, { ...line, text: asRead(line.text) }))} />
+      <LinesInRow effects={joinAlike(does.map((line) => lineOf(outcome, { ...line, text: asRead(line.text) })))} />
     ) : (
       text && (
         <span className={styles.sentence}>

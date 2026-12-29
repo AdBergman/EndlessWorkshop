@@ -1,11 +1,12 @@
 import { InVain, neverHappens, RightLine } from "./GameText";
 import { helpOf } from "./helpsWith";
 import { promisedInVain, ruledOut } from "./never";
+import type { JoinedLine } from "./joinedLines";
 import type { EffectLine, YieldKind } from "./types";
 import styles from "./LinesInRow.module.css";
 
 interface LinesInRowProps {
-  effects: EffectLine[];
+  effects: JoinedLine[];
   /** What its tooltip says and no battle ever does. */
   never?: EffectLine[];
   /** What the player is short of. */
@@ -27,7 +28,7 @@ export function LinesInRow({ effects, never, helps, asWritten = (line) => line }
     <>
       {effects.map((line, index) => (
         // A line under a condition, "When defending:", stands under it.
-        <div key={index} className={line.under ? styles.under : undefined}>
+        <div key={index} className={line.under ? styles.under : undefined} data-each={line.each?.join("; ")}>
           <span className={lookOf(line, helps)}>
             <RightLine line={asWritten(line)} />
           </span>
