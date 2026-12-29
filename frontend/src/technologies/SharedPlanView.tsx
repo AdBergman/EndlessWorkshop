@@ -59,7 +59,7 @@ export function SharedPlanView({ shared, answer, cities, factions, plans, tabs, 
   const { keptName, faction, factionWord, technologies: planned, doubles, isPlayed, saved } = shared;
   const { technologies } = answer;
   const technologyOf = ({ key }: Named) => technologies.find(({ ref }) => ref.key === key);
-  const plan = faction && workOut(planned, rulesOf(answer, faction, readAmount(params.get("known") ?? "")));
+  const plan = faction && workOut(planned, { ...rulesOf(answer, faction, readAmount(params.get("known") ?? "")), isPlayed });
   const known = plan && beginsLater(plan) ? plan.known : undefined;
   const opened = useOpened(technologies);
   const onOpen = ({ key }: Named) => opened.open(key);
@@ -94,12 +94,11 @@ export function SharedPlanView({ shared, answer, cities, factions, plans, tabs, 
 
   const heading = headingOf(shared);
   const isEmpty = planned.length === 0;
-  const total = plan && (isPlayed ? { ...plan, total: { ...plan.total, short: undefined } } : plan);
   return (
     <PlanFrame
       title={heading}
       tabs={tabs}
-      plan={total}
+      plan={plan}
       list={list}
       factions={factions}
       actions={
@@ -132,10 +131,10 @@ export function SharedPlanView({ shared, answer, cities, factions, plans, tabs, 
       }
     >
       {notice}
-      {total && list !== "order" ? (
-        <OpenedTable list={list} plan={total} cities={cities} factions={factions} openKey={openKey} opened={details} onOpen={onOpen} />
-      ) : total ? (
-        <PlanTable name={heading} plan={total} factions={factions} openKey={openKey} opened={details} onOpen={onOpen} />
+      {plan && list !== "order" ? (
+        <OpenedTable list={list} plan={plan} cities={cities} factions={factions} openKey={openKey} opened={details} onOpen={onOpen} />
+      ) : plan ? (
+        <PlanTable name={heading} plan={plan} factions={factions} openKey={openKey} opened={details} onOpen={onOpen} />
       ) : (
         <>
           {details(undefined)}

@@ -42,7 +42,7 @@ interface PlanFrameProps {
 export function PlanFrame({ title, tabs, plan, list, factions, actions, link, tools, about, notes, children }: PlanFrameProps) {
   const cheaper = plan ? discountsOf(plan.steps) : [];
   const hasPrices = plan !== undefined && plan.steps.length > 0;
-  // Nothing but zeros could be said of an empty order. The lists hold what the faction begins with.
+  // Nothing but zeros could be said of an empty order. From an empty list there is still the way back to it.
   const shown = hasPrices || list !== "order" ? plan : undefined;
   return (
     <>

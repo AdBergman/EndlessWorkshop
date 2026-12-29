@@ -862,12 +862,12 @@ describe("the systems of a faction", () => {
     expect(part("Prices")).toContain("Changed by Sulking (a status, −50%), Rope Trick (a technology, by how much is not known).");
     expect(beside("Reed Seat")).toBe("Only the Reed Folk can have it.");
     // The game says something untrue about this one.
-    expect(part("Terms")).not.toContain("Commandment");
+    expect(part("Glossary")).not.toContain("Commandment");
     // The place in the address opens what is folded.
-    const words = page().getByRole("heading", { name: /^Terms/ });
+    const words = page().getByRole("heading", { name: /^Glossary/ });
     expect(words).toHaveFocus();
     expect(words.closest("details")).toHaveAttribute("open");
-    expect(part("Terms")).toContain("Murmur The Reed Folk talk like this near a wick.");
+    expect(part("Glossary")).toContain("Murmur The Reed Folk talk like this near a wick.");
   });
 
   it("leaves out what a faction does not have", async () => {
@@ -875,7 +875,7 @@ describe("the systems of a faction", () => {
     await openAt("/factions/Faction_Reed");
     const own = [...contents().getByRole("link", { name: "Unique" }).closest("li")!.querySelectorAll("a")].map(wordsOf);
     expect(own).toEqual(["Unique", "Traits 5", "Not available 1", "AI behavior"]);
-    expect(page().queryByRole("heading", { name: /^(Actions|Stances|Prices|Terms)/ })).not.toBeInTheDocument();
+    expect(page().queryByRole("heading", { name: /^(Actions|Stances|Prices|Glossary)/ })).not.toBeInTheDocument();
     expect(page().queryByText("Affinity", { selector: "small" })).not.toBeInTheDocument();
   });
 });

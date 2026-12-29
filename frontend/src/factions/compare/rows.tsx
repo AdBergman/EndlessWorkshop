@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from "react";
-import type { BuildingRow, FactionTrait, MajorFactionAnswer, TechnologyRow, TreatiesAnswer } from "@/game/factionTypes";
+import type { BuildingRow, FactionTrait, FormsAnswer, MajorFactionAnswer, TechnologyRow, TreatiesAnswer } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { Names } from "@/game/Names";
 import { eatsInWords } from "@/game/populationWords";
@@ -12,6 +12,7 @@ import { BuildingList, TechnologyList } from "../ShortLists";
 import { AllEffects, WhatItDoes } from "../Traits";
 import { whyNever } from "../treaties/treatyList";
 import { isTechnologyFromTheStart, lineInWords, oncePerName } from "../words";
+import { buildingFacts, differencesOf, technologyFacts, type Difference, type Fact } from "./differences";
 import { UnitNumbers } from "./UnitNumbers";
 import styles from "./FactionComparison.module.css";
 
@@ -32,6 +33,7 @@ export interface ComparedGroup {
 }
 
 interface Answers {
+  forms: FormsAnswer;
   /** Absent: on the way, or it cannot be had. */
   units?: UnitsAnswer;
   treaties?: TreatiesAnswer;
@@ -46,13 +48,14 @@ const rowsFor =
     keyOf: (thing: Thing) => string,
     show: (some: Thing[]) => ReactNode,
     note?: string,
+    showShared = show,
   ): ComparedRow[] => {
     const lists = factions.map(of);
     if (lists.every((list) => list.length === 0)) return [];
     const isShared = (thing: Thing) => lists.every((list) => list.some((other) => keyOf(other) === keyOf(thing)));
     const shared = lists[0].filter(isShared);
     const cells = lists.map((list) => list.filter((thing) => !isShared(thing)));
-    return [{ title, note, cells: cells.map((some) => some.length > 0 && show(some)), shared: shared.length > 0 && show(shared) }];
+    return [{ title, note, cells: cells.map((some) => some.length > 0 && show(some)), shared: shared.length > 0 && showShared(shared) }];
   };
 
 /** With what they begin, and how they play. The list of all factions says both, so they are there before the answers. */
@@ -62,10 +65,16 @@ export const knownRows = (factions: Beginning[]): ComparedRow[] => [
 ];
 
 /** What a player asks of factions before a game: with what they begin, how they play, and what they cannot do. */
-export function groupsFor(factions: MajorFactionAnswer[], { units, treaties }: Answers): ComparedGroup[] {
+export function groupsFor(factions: MajorFactionAnswer[], { forms, units, treaties }: Answers): ComparedGroup[] {
   const row = rowsFor(factions);
-  const eras = [...new Set(factions.flatMap(({ technologies }) => technologies.map(eraOf)))].sort((a, b) => a - b);
-  const buildingsOf = (kind: Ref["kind"]) => (faction: MajorFactionAnswer) => faction.buildings.filter(({ ref }) => ref.kind === kind);
+  const refs = factions.map(({ ref }) => ref);
+  const technologies = differencesOf(refs, forms.technologies, technologyFacts);
+  const buildings = differencesOf(refs, forms.buildings, buildingFacts);
+  // What another one has too, in another Era or form, is not unique.
+  const technologiesOf = (faction: MajorFactionAnswer) => faction.technologies.filter((one) => !isAnyOf(technologies, one));
+  const eras = [...new Set(factions.flatMap((faction) => technologiesOf(faction).map(eraOf)))].sort((a, b) => a - b);
+  const buildingsOf = (kind: Ref["kind"]) => (faction: MajorFactionAnswer) =>
+    faction.buildings.filter((one) => one.ref.kind === kind && !isAnyOf(buildings, one));
 
   return [
     {
@@ -96,11 +105,12 @@ export function groupsFor(factions: MajorFactionAnswer[], { units, treaties }: A
     {
       title: "Unique technologies",
       rows: eras.flatMap((era) =>
-        row(era === noEra ? "No fixed Era" : `Era ${era}`, ({ technologies }) => technologies.filter((one) => eraOf(one) === era), saysTechnology, (some) => (
+        row(era === noEra ? "No fixed Era" : `Era ${era}`, (faction) => technologiesOf(faction).filter((one) => eraOf(one) === era), saysTechnology, (some) => (
           <TechnologyList rows={some} />
         )),
       ),
     },
+    { title: "Technology differences", rows: technologies.flatMap(differenceRow) },
     {
       title: "Unique buildings",
       rows: [
@@ -108,8 +118,24 @@ export function groupsFor(factions: MajorFactionAnswer[], { units, treaties }: A
         ...row("Improvements", buildingsOf("improvement"), saysBuilding, (some) => <BuildingList rows={some} eraOf={({ era }) => era} />),
       ],
     },
+    { title: "Building differences", rows: buildings.flatMap(differenceRow) },
   ].filter(({ rows }) => rows.length > 0);
 }
+
+const isAnyOf = (differences: Difference[], { ref }: { ref: Ref }) => differences.some(({ name }) => name === ref.name);
+
+/** "Stonework": "Era 1", "Era 2", and in one line what is the same in both. */
+const differenceRow = ({ name, facts }: Difference) => {
+  const inLines = (some: Fact[]) => some.map(({ key, content }) => <div key={key}>{content}</div>);
+  const inOneLine = (some: Fact[]) =>
+    some.map(({ key, content }, index) => (
+      <Fragment key={key}>
+        {index > 0 && ", "}
+        {content}
+      </Fragment>
+    ));
+  return rowsFor(facts)(name, (some) => some, ({ key }) => key, inLines, undefined, inOneLine);
+};
 
 /* A version of a faction has things of the same name with keys of their own. They are the same when they say the same. */
 const said = (name: string, effects: EffectLine[], others: { name: string }[] = []) =>

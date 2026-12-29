@@ -6,6 +6,7 @@ import ewshop.core.Piece;
 import ewshop.core.Ref;
 import ewshop.core.codex.Codex;
 import ewshop.core.faction.BuildingRow;
+import ewshop.core.faction.Forms;
 import ewshop.core.faction.MajorFaction.Version;
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction.Alliance;
@@ -29,6 +30,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 class FactionsController {
     private final FactionsAnswer index;
+    private final Forms forms;
     private final Map<String, ThingWithFiles<? extends Record>> byKey = new HashMap<>();
 
     FactionsController(GameData game, Codex codex) {
@@ -36,6 +38,7 @@ class FactionsController {
                 game.minorFactions().stream().map(MinorLine::of).toList(),
                 game.minorFactions().stream().map(MinorFaction::temper).distinct().toList(), game.winningOver(),
                 SameForAll.of(game.minorFactions()));
+        forms = Forms.of(game.technologies(), game.cities(), game.things());
         game.majorFactions().forEach(faction -> byKey.put(faction.ref().key(), ThingWithFiles.of(faction, faction.ref(), codex)));
         game.minorFactions().forEach(faction -> byKey.put(faction.ref().key(), ThingWithFiles.of(faction, faction.ref(), codex)));
     }
@@ -80,6 +83,12 @@ class FactionsController {
     @GetMapping("/api/game/factions")
     FactionsAnswer factions() {
         return index;
+    }
+
+    /** For a comparison: the page of a faction says only of its own things that others have another form of them. */
+    @GetMapping("/api/game/factions/forms")
+    Forms forms() {
+        return forms;
     }
 
     /** Everything that is only this faction's, a {@link MajorFaction} or a {@link MinorFaction}. */

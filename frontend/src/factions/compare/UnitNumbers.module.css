@@ -20,12 +20,17 @@
   text-align: left;
 }
 
+/* Few have a price in two currencies. The second one goes under the first where there is no room beside it. */
+.units td:last-child {
+  white-space: normal;
+}
+
 .units thead {
   color: var(--muted);
   font-size: var(--note-size);
 }
 
-/* Beside two others, or on a phone: the name over its numbers. */
+/* Beside two others, or on a phone: the name and the price over the numbers. */
 @container (max-width: 500px) {
   .units tr {
     display: grid;
@@ -38,12 +43,25 @@
   }
 
   .units tbody th {
-    grid-column: 1 / -1;
+    grid-column: 1 / 6;
+    padding-top: 6px;
+  }
+
+  .units :is(th, td):last-child {
+    grid-row: 1;
+    grid-column: 6 / -1;
+  }
+
+  .units td:last-child {
     padding-top: 6px;
   }
 
   .units thead th:first-child {
     display: none;
+  }
+
+  .units thead th:not(:last-child) {
+    grid-row: 2;
   }
 
   .units :is(th:nth-child(2), td:nth-child(2)) {
