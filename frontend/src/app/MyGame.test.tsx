@@ -87,12 +87,12 @@ describe("My game", () => {
     expect(unitsLink()).toHaveAttribute("href", "/units?faction=Faction_Lantern&era=2");
   });
 
-  it("opens Technologies at my Era, and moves there without hiding the others", async () => {
+  it("opens Technologies at its top, and moves to an Era that is chosen there without hiding the others", async () => {
     answers.mockImplementation((path) => Response.json({ "/api/game/info": info, "/api/game/units": units }[path] ?? technologies));
     keepGame({ faction: lantern, era: 2 });
     const router = await openAt("/units");
     const link = header().getByRole("link", { name: "Tech" });
-    expect(link).toHaveAttribute("href", "/tech?faction=Faction_Lantern#era-2");
+    expect(link).toHaveAttribute("href", "/tech?faction=Faction_Lantern");
     await press(link);
     await screen.findByRole("heading", { name: /^\d+ technologies$/ });
     await press(headerButton());

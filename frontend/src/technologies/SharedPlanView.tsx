@@ -3,11 +3,11 @@ import { flushSync } from "react-dom";
 import { useAddress } from "@/app/useAddress";
 import type { CitiesAnswer } from "@/game/cityTypes";
 import { load } from "@/game/load";
-import { useMyGame } from "@/game/myGame";
+import { readAmount, useMyGame } from "@/game/myGame";
 import { NameAndDot } from "@/game/NameAndDot";
 import type { Named } from "@/game/named";
 import type { Plan } from "@/game/plan/keptPlans";
-import { beforeTheirEra, rulesOf, workOut, type WorkedOut } from "@/game/plan/plan";
+import { beforeTheirEra, beginsLater, rulesOf, workOut, type WorkedOut } from "@/game/plan/plan";
 import { goneInWords } from "@/game/plan/planWords";
 import type { Plans } from "@/game/plan/usePlans";
 import type { BuildAnswer, DroppedTechnologiesAnswer, TechnologiesAnswer } from "@/game/technologyTypes";
@@ -59,7 +59,8 @@ export function SharedPlanView({ shared, answer, cities, factions, plans, tabs, 
   const { keptName, faction, factionWord, technologies: planned, doubles, isPlayed, saved } = shared;
   const { technologies } = answer;
   const technologyOf = ({ key }: Named) => technologies.find(({ ref }) => ref.key === key);
-  const plan = faction && workOut(planned, rulesOf(answer, faction));
+  const plan = faction && workOut(planned, rulesOf(answer, faction, readAmount(params.get("known") ?? "")));
+  const known = plan && beginsLater(plan) ? plan.known : undefined;
   const opened = useOpened(technologies);
   const onOpen = ({ key }: Named) => opened.open(key);
   const openKey = opened.shown?.ref.key;
@@ -69,11 +70,11 @@ export function SharedPlanView({ shared, answer, cities, factions, plans, tabs, 
 
   const open = (kept: Plan | undefined) => {
     if (!kept) return;
-    flushSync(() => go({ share: null, order: null, open: null, list: null, view: "plan", faction: kept.faction.key }));
+    flushSync(() => go({ share: null, order: null, known: null, open: null, list: null, view: "plan", faction: kept.faction.key }));
     goToMyPlans();
   };
   const keep = (whose: Named) => {
-    const kept = plans.add({ name: keptName, faction: whose, technologies: planned });
+    const kept = plans.add({ name: keptName, faction: whose, technologies: planned, known });
     // Whoever shares it again gives the same link.
     if (saved && kept && kept.name === keptName) remember(saved.uuid, kept);
     open(kept);
@@ -88,7 +89,7 @@ export function SharedPlanView({ shared, answer, cities, factions, plans, tabs, 
       ...cannotHave.filter(isGone).map((one) => `${goneInWords(one)}.`),
       given.length > 0 && `You start with ${names(given)}.`,
     ];
-    open(plans.add({ name: keptName, faction: whose, technologies: taken }, said.filter(Boolean).join(" ")));
+    open(plans.add({ name: keptName, faction: whose, technologies: taken, known }, said.filter(Boolean).join(" ")));
   };
 
   const heading = headingOf(shared);
