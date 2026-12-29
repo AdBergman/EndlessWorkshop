@@ -4,6 +4,7 @@ import type { Ref } from "@/game/types";
 import { linesOf, lossesFirst, without, type Line } from "./gives";
 import { KeptFold } from "./KeptFold";
 import { AllValues, Hidden, OutcomeLine } from "./Outcomes";
+import { wearersOf } from "./words";
 import styles from "./Rewards.module.css";
 
 type Given = Pick<Line, "gives" | "hidden">;
@@ -67,22 +68,27 @@ export function RewardList({ gives, hidden, faction, before, nothing }: RewardLi
   );
 }
 
-const Details = ({ outcome: { oneOf, things, amount, level } }: { outcome: Outcome }) => (
+const Details = ({ outcome }: { outcome: Outcome }) => (
   <>
-    {oneOf && <OneOf things={things} />}
-    <AllValues amount={amount ?? level} />
+    {outcome.oneOf && <OneOf outcome={outcome} />}
+    <AllValues amount={outcome.amount ?? outcome.level} />
   </>
 );
 
-function OneOf({ things }: { things: Ref[] }) {
+function OneOf({ outcome }: { outcome: Outcome }) {
+  const { things } = outcome;
   return (
     <KeptFold id={things.map(({ key }) => key).join()} title="Possible items" className={styles.oneOf}>
       <ul>
-        {things.map((thing) => (
-          <li key={thing.key}>
-            <ThingLink thing={thing} />
-          </li>
-        ))}
+        {things.map((thing) => {
+          const wearers = wearersOf(outcome, thing);
+          return (
+            <li key={thing.key}>
+              <ThingLink thing={thing} />
+              {wearers && <small>, {wearers}</small>}
+            </li>
+          );
+        })}
       </ul>
     </KeptFold>
   );

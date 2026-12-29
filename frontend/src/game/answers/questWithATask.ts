@@ -217,6 +217,9 @@ export const questWithATask: QuestAnswer = {
             ],
             "names": [ ],
             "oneOf": true,
+            "wornOnlyBy": {
+              "Equipment_Rod": "Fisher"
+            },
             "gain": true,
             "does": [ ],
             "opens": [ ]

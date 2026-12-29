@@ -85,9 +85,9 @@ describe("all events", () => {
     expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("3 events");
     expect(answersIn("The Long Storm")).toEqual([
       "Hide Not for the Lantern Guild and the Reed Folk, only if you have not learned to hide yet, with a table" +
-        "Catches moths, too. Fishing Rod, Equipment",
+        "Catches moths, too. Fishing Rod, Equipment, Fishers only",
       "Dance −1 Songs Sulking (negative), 5 turns, on the settlement of the event" +
-        "An enemy army appears: Heron Catches moths, too. Fishing Rod, Equipment",
+        "An enemy army appears: Heron Catches moths, too. Fishing Rod, Equipment, Fishers only",
     ]);
     expect(wordsOf(rowOf("The Long Storm"))).toMatch(/^The Long StormNot for the Owl CourtHide/);
     expect(wordsOf(rowOf("A Visit"))).toMatch(/^A VisitDoomwraith Influence on a City or Camp fullOnly for the Reed Folk/);
@@ -186,7 +186,7 @@ describe("an event", () => {
     expect(card("Hide")).toBe(
       "HideUnder the table, all of you.Not for the Lantern Guild and the Reed Folk." +
         "Only if you have not learned to hide yet, with a table." +
-        "EffectCatches moths, too. Fishing Rod, Equipment",
+        "EffectCatches moths, too. Fishing Rod, Equipment, Fishers only",
     );
     expect(card("Dance")).toMatch(/An enemy army appears: Heron/);
     const when = "Trigger: Start of a turn, from turn 20, with a councilor with an Oil effect, and something the file does not explain.";
