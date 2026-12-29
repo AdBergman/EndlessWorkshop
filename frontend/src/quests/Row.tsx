@@ -32,7 +32,9 @@ interface RowProps {
 }
 
 interface RowLine extends Pick<Line, "gives" | "hidden" | "ends"> {
-  /** Absent: it stands once above the rows of all answers. */
+  /** What has to hold for all that it brings: "With any choice". */
+  before?: string;
+  /** Absent: the row is about all answers, or it stands once above them. */
   objective?: ReactNode;
   /** What stands below all that it brings. */
   later?: ReactNode;
@@ -43,17 +45,28 @@ export const Row = ({ word, lines, nothing, className }: RowProps) => (
   <li className={[styles.row, word && styles.withWord, className].filter(Boolean).join(" ")}>
     {word && <p className={styles.word}>{word}</p>}
     <div className={styles.lines}>
-      {lines.map(({ objective, later, ...line }, index) => (
+      {lines.map(({ objective, later, before, ...line }, index) => (
         <div key={index} className={styles.line}>
           {objective && <p>{objective}</p>}
           <div className={styles.rewards}>
-            <Brings line={line} nothing={nothing} />
+            <Brings line={line} before={before} nothing={nothing} />
             {later}
           </div>
         </div>
       ))}
     </div>
   </li>
+);
+
+/** Over the columns of the rows, as long as these stand side by side. */
+export const Titles = ({ of }: { of: string[] }) => (
+  <div className={`${styles.titles} ${of.length > 2 ? styles.withWord : ""}`} aria-hidden="true">
+    {of.map((title) => (
+      <span key={title} className="kicker">
+        {title}
+      </span>
+    ))}
+  </div>
 );
 
 /** What counts, without the links in it: all of the row leads to the quest. */
@@ -71,7 +84,7 @@ interface ObjectivesProps {
   isAnswer: boolean;
 }
 
-/** The tasks of one line: "Have 2 Works or up to 7, or another task, the game decides". Several lines are one such sentence. */
+/** The tasks of one line: "Have 2 Works or up to 7, or another objective, the game decides". Several lines are one such sentence. */
 export function Objectives({ lines, index, isAnswer }: ObjectivesProps) {
   const { tasks, decided } = lines[index];
   const explains = useExplains();
@@ -104,6 +117,7 @@ const Territory = ({ task }: { task?: QuestTask }) => task?.territory && <small 
 
 interface BringsProps {
   line: Pick<Line, "gives" | "hidden" | "ends">;
+  before?: string;
   nothing?: string;
 }
 
@@ -111,7 +125,7 @@ interface BringsProps {
  * What a line brings: losses first, and last what the game hides. On a phone a finger opens the quest, wherever it lands, so names there are
  * words.
  */
-export function Brings({ line: { gives, hidden, ends }, nothing }: BringsProps) {
+export function Brings({ line: { gives, hidden, ends }, before, nothing }: BringsProps) {
   const isPhone = useMedia(phone);
   return (
     <>
@@ -122,9 +136,9 @@ export function Brings({ line: { gives, hidden, ends }, nothing }: BringsProps) 
         </p>
       )}
       {lossesFirst(gives).map((reward, index) => (
-        <OutcomeLine key={index} {...reward} isPlain={isPhone} />
+        <OutcomeLine key={index} {...reward} before={before} isPlain={isPhone} />
       ))}
-      <Hidden rewards={hidden} isPlain={isPhone} />
+      <Hidden rewards={hidden} before={gives.length === 0 ? before : undefined} isPlain={isPhone} />
       {bringsNothing({ gives, hidden }) && nothing && <p className="muted">{nothing}</p>}
     </>
   );

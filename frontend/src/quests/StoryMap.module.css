@@ -4,6 +4,7 @@
   --middle: 13px;
 
   position: relative;
+  container: steps / inline-size;
   list-style: none;
 }
 
@@ -100,6 +101,26 @@
 @container (min-width: 640px) {
   .step > ul > li:not(:has(> p)) > div > div > p {
     padding-left: 132px;
+  }
+}
+
+/* The first row after a choice has nothing at its left but the words "After Search", so it stands beside them. */
+@container steps (min-width: 684px) {
+  .steps > li:has(> .after + .step > ul:first-child > .always) {
+    display: grid;
+  }
+
+  .steps > li:has(> .after + .step > ul:first-child > .always) > * {
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  .steps > li:has(> .after + .step > ul:first-child > .always) > :is(.after, .step) {
+    grid-row: 1;
+  }
+
+  .after + .step:has(> ul:first-child > .always) {
+    margin-top: 17px;
   }
 }
 

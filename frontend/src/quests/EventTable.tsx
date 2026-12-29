@@ -5,7 +5,7 @@ import type { Ref } from "@/game/types";
 import type { RowGroup } from "@/parts/DataTable";
 import { phone, useMedia } from "@/parts/useMedia";
 import { CanGet, isAmong } from "./canGet";
-import { canGet, forWhom, momentInWords } from "./events";
+import { canGet, forWhom, forWhomBesides, momentInWords } from "./events";
 import { lossesFirst } from "./gives";
 import { OutcomeLine } from "./Outcomes";
 import { QuestTable, type NameRow } from "./QuestTable";
@@ -16,6 +16,8 @@ export interface ToldEvent {
   event: EventRow;
   /** Who plays. What is only for others, or not for others, is not said then. */
   faction?: Ref;
+  /** Whom most events leave out. That stands above the table. */
+  without?: Ref[];
   /** Nothing over the row says when it comes. */
   saysMoment?: boolean;
   /** What stands above its answers. */
@@ -35,22 +37,22 @@ export function EventTable({ rows, groups }: EventTableProps) {
   return (
     <QuestTable
       one="Event"
-      what="What each answer does"
+      what="Choices"
       rows={rows?.map(asRow)}
       groups={groups?.map((group) => ({ ...group, rows: group.rows.map(asRow) }))}
-      empty="No event is like that."
+      empty="No event matches these filters."
     />
   );
 }
 
-const rowOf = ({ event, faction, saysMoment, above }: ToldEvent, isPhone: boolean): NameRow => ({
+const rowOf = ({ event, faction, without = [], saysMoment, above }: ToldEvent, isPhone: boolean): NameRow => ({
   key: event.ref.key,
   name: (
     <StepLink stop={{ quest: event.ref }} id={event.ref.key} data-opens>
       {event.ref.name}
     </StepLink>
   ),
-  says: [saysMoment && momentInWords(event), forWhom(event, faction)],
+  says: [saysMoment && momentInWords(event), faction ? forWhom(event, faction) : forWhomBesides(event, without)],
   what: (
     <div className={styles.event}>
       {above}
@@ -62,7 +64,7 @@ const rowOf = ({ event, faction, saysMoment, above }: ToldEvent, isPhone: boolea
 /** Who does not get an answer, and when the others do. */
 function exceptionIn(answer: EventChoice, faction?: Ref): ReactNode {
   const who = forWhom(answer, faction);
-  const offered = answer.when && <span className={styles.offered}>not always offered: only {answer.when}</span>;
+  const offered = answer.when && <span className={styles.offered}>only {answer.when}</span>;
   return (who || offered) && <>{who}{who && offered && ", "}{offered}</>;
 }
 

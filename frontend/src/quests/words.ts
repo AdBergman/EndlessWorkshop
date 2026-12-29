@@ -114,12 +114,12 @@ export const inOneWord = (outcome: Outcome) => JSON.stringify({ ...outcome, only
 
 export const isLoss = ({ gain }: Outcome) => gain === false;
 
-/** Who can get a quest: "Reed Folk and a faction of your own". A long list is shorter by those who cannot. */
+/** Who can get a quest: "Reed Folk and custom factions". A long list is shorter by those who cannot. */
 export function ownersInWords({ factions, customFaction }: Pick<QuestRow, "factions" | "customFaction">, all?: Ref[]): string {
-  if (!factions) return "every faction";
+  if (!factions) return "all factions";
   const others = customFaction ? exceptionsOf(factions, all) : [];
-  if (others.length > 0) return `every faction but ${theFactions(others)}`;
-  return allOf([...factions.map(({ name }) => name), ...(customFaction ? ["a faction of your own"] : [])]);
+  if (others.length > 0) return `all factions except ${theFactions(others)}`;
+  return allOf([...factions.map(({ name }) => name), ...(customFaction ? ["custom factions"] : [])]);
 }
 
 const speakers: Partial<Record<TalkPage["by"]["role"], string>> = {

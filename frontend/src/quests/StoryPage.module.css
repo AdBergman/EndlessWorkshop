@@ -26,10 +26,8 @@
 
 /* Over the columns of the rows. */
 .titles {
-  display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) minmax(0, 1.25fr);
-  gap: 20px;
-  margin: 18px 0 8px 44px;
+  container-type: inline-size;
+  margin: 18px 0 0 44px;
 }
 
 .failure {
@@ -70,16 +68,6 @@
 .others li > span {
   margin-left: 14px;
   color: var(--muted);
-}
-
-@media (max-width: 1240px) {
-  .titles {
-    display: none;
-  }
-
-  .titles + ol {
-    margin-top: 24px;
-  }
 }
 
 @media (max-width: 1000px) {
