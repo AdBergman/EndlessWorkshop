@@ -82,7 +82,7 @@ export const readersOfQuest = ({ factions, customFaction, opening, talks }: Ques
   readersOf(
     [opening, ...talks.flatMap(({ before, after }) => [before, after])].flat(),
     factions,
-    factions && customFaction ? "A faction of your own" : undefined,
+    factions && customFaction ? "Custom faction" : undefined,
   );
 
 /** As whom they are read as long as nobody has chosen: as the player's own faction, if that can get them. */

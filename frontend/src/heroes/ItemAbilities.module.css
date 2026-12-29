@@ -1,0 +1,11 @@
+.abilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  list-style: none;
+}
+
+.abilities i {
+  margin-right: 5px;
+  color: var(--muted);
+}

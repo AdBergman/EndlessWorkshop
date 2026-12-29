@@ -107,11 +107,12 @@ class QuestHeadingsTest {
 
     @Test
     void theDescriptionSaysWhatCanBeAnsweredAndNothingOfTheStory() {
-        assertThat(description(answer("Search", "Dig"), answer("Build"))).isEqualTo("Answers: Search or Build. What each asks for, gives and leads to.");
-        assertThat(description(answer("Wait!"))).isEqualTo("Answer: Wait! What it asks for, gives and leads to.");
-        assertThat(description(answer(null, "Dig\nhere"))).isEqualTo("Objective: Dig here. What it gives and leads to.");
-        assertThat(description(answer(null, "Dig", "Fish", "Dig"))).isEqualTo("One of 2 objectives: Dig; Fish. What it gives and leads to.");
-        assertThat(description(answer(null, (String) null))).isEqualTo("Quest: what it asks for, gives and leads to.");
+        assertThat(description(answer("Search", "Dig"), answer("Build")))
+                .isEqualTo("Choices: Search or Build. Objectives, rewards and the next step.");
+        assertThat(description(answer("Wait!"))).isEqualTo("Choice: Wait! Objectives, rewards and the next step.");
+        assertThat(description(answer(null, "Dig\nhere"))).isEqualTo("Objective: Dig here. Its reward and the next step.");
+        assertThat(description(answer(null, "Dig", "Fish", "Dig"))).isEqualTo("One of 2 objectives: Dig; Fish. Their rewards and the next step.");
+        assertThat(description(answer(null, (String) null))).isEqualTo("Quest: objective, reward and the next step.");
     }
 
     @Test
@@ -124,16 +125,16 @@ class QuestHeadingsTest {
         var headings = new QuestHeadings(new Quests(List.of(first, second, world, another, alone), List.of(), List.of()));
 
         assertThat(Stream.of(first, second, world, another, alone).map(headings::of).map(Heading::description)).containsExactly(
-                "Reed Folk, chapter 2, step 1. Objective: Dig. What it gives and leads to.",
-                "Reed Folk, chapter 2, step 2. Objective: Dig. What it gives and leads to.",
-                "Net, World Quest. Objective: Dig. What it gives and leads to.", "Knot, World Quest. Objective: Dig. What it gives and leads to.",
-                "Objective: Ring. What it gives and leads to.");
+                "Reed Folk, chapter 2, step 1. Objective: Dig. Its reward and the next step.",
+                "Reed Folk, chapter 2, step 2. Objective: Dig. Its reward and the next step.",
+                "Net, World Quest. Objective: Dig. Its reward and the next step.", "Knot, World Quest. Objective: Dig. Its reward and the next step.",
+                "Objective: Ring. Its reward and the next step.");
     }
 
     @Test
     void anEventAsksForNothing() {
-        assertThat(ofEvent("Hide", "Dance")).isEqualTo("Answers: Hide or Dance. What each answer brings.");
-        assertThat(ofEvent("Look up")).isEqualTo("Answer: Look up. What it brings.");
+        assertThat(ofEvent("Hide", "Dance")).isEqualTo("Choices: Hide or Dance. The effects of each.");
+        assertThat(ofEvent("Look up")).isEqualTo("Choice: Look up. Its effects.");
     }
 
     @Test

@@ -33,7 +33,9 @@ export default function QuestsPage() {
       {!key && params.get("view") === "events" ? (
         <Events />
       ) : (
-        <WithQuestList>{!key ? <Quests /> : key === "events" ? <EventPage eventKey={event} /> : <QuestPage questKey={key} />}</WithQuestList>
+        <WithQuestList head={!key && <TitleOfQuests />}>
+          {!key ? <Quests /> : key === "events" ? <EventPage eventKey={event} /> : <QuestPage questKey={key} />}
+        </WithQuestList>
       )}
     </main>
   );
@@ -79,31 +81,44 @@ function Events() {
   return <AllEvents tabs={tabs} found={found?.events.found} results={results} />;
 }
 
-function Quests() {
-  const { params, addressWith } = useAddress();
-  const navigate = useNavigate();
-  const { tabs, found, results } = useBothTabs(false);
-  const isBeside = useIsBeside();
+/** All quests, those of a kind, the story of a faction, or what a search finds. */
+function useQuests() {
+  const { params } = useAddress();
+  const search = useBothTabs(false);
   const faction = params.get("faction") ?? undefined;
   const kind = params.get("kind") ?? undefined;
-  const isStory = faction && !kind && !results;
-  const quests = useExtra<QuestsAnswer>(isStory ? undefined : "/quests");
+  return { ...search, faction, kind, story: !kind && !search.results ? faction : undefined };
+}
+
+/** It stands over the list too, so the tabs are where those of the events are. A story has a title of its own. */
+function TitleOfQuests() {
+  const { tabs, found, faction, kind, story } = useQuests();
+  const isBeside = useIsBeside();
+  const quests = useExtra<QuestsAnswer>(story ? undefined : "/quests");
+  if (story) return null;
+  return (
+    <TitleLine title={found ? count(found.quests.found, "quest") : titleOf(quests, kind, faction)} isCount tabs={tabs}>
+      <ListButton />
+      {!isBeside && (
+        <div className={styles.search}>
+          <QuestSearch />
+        </div>
+      )}
+      <div className={styles.whole}>
+        <TakeAlong name="quests" table="Quests" />
+      </div>
+    </TitleLine>
+  );
+}
+
+function Quests() {
+  const { addressWith } = useAddress();
+  const navigate = useNavigate();
+  const { found, results, faction, kind, story } = useQuests();
   // Another story is another page, and begins at its top.
-  if (isStory) return <StoryPage key={faction} factionKey={faction} />;
-  const title = found ? `${count(found.quests.found, "quest")} with “${found.q}”` : titleOf(quests, kind, faction);
+  if (story) return <StoryPage key={story} factionKey={story} />;
   return (
     <>
-      <TitleLine title={title} isCount tabs={tabs}>
-        <ListButton />
-        {!isBeside && (
-          <div className={styles.search}>
-            <QuestSearch />
-          </div>
-        )}
-        <div className={styles.whole}>
-          <TakeAlong name="quests" table="Quests" />
-        </div>
-      </TitleLine>
       <PageSeo {...publicRouteSeo.quests} />
       {results || <AllQuests kind={kind} factionKey={faction} />}
       {found && (

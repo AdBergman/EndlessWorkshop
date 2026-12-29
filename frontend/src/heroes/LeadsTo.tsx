@@ -15,7 +15,7 @@ export function LeadsTo({ skill, all, onJump }: LeadsToProps) {
     <>
       {skill.needs.map((needed) => (
         <span key={needed.key} className={styles.leads}>
-          Needs {name(needed)}
+          Requires {name(needed)}
         </span>
       ))}
       {skill.replacedBy.map((better) => {
@@ -23,8 +23,9 @@ export function LeadsTo({ skill, all, onJump }: LeadsToProps) {
         const isFree = known && !known.needs.some(({ key }) => key === skill.ref.key);
         return (
           <span key={better.key} className={styles.leads}>
-            {name(better)} takes its place{known && (known.level > 0 ? ` at level ${known.level}` : " from the start")}
-            {isFree && ", and does not need it"}
+            Replaced by {name(better)}
+            {known && (known.level > 0 ? ` at level ${known.level}` : " from the start")}
+            {isFree && ", which does not require it"}
           </span>
         );
       })}

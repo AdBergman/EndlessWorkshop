@@ -127,10 +127,10 @@ final class EarlierSteps {
         Optional<String> word = wordOf(marking.quest, marking.answer).map(name -> "“" + name + "”"
                 + (isAlsoElsewhere(name, condition.mark(), quest) ? step.map(" in "::concat).orElse("") : ""));
         if (marking.whenDone) {
-            return word.or(() -> step).map(what -> "you " + (condition.absent() ? "did not do" : "did") + " the task of " + what);
+            return word.or(() -> step).map(what -> "you " + (condition.absent() ? "did not complete" : "completed") + " the objective of " + what);
         }
         return word.map(what -> "you " + (condition.absent() ? "did not choose " : "chose ") + what)
-                .or(() -> step.map(what -> "you " + (condition.absent() ? "did not have" : "had") + " the task of " + what));
+                .or(() -> step.map(what -> "you " + (condition.absent() ? "did not have" : "had") + " the objective of " + what));
     }
 
     /** Who fails can get the task of his answer again as a quest of its own, without a button. */

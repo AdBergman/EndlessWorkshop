@@ -3,3 +3,14 @@
   display: inline-block;
   max-width: calc(100vw - 84px);
 }
+
+.without {
+  color: var(--muted);
+}
+
+/* It takes two lines there, so the buttons stay together above it. */
+@media (max-width: 640px) {
+  .without {
+    order: 1;
+  }
+}

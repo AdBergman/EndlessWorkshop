@@ -10,8 +10,8 @@ export function QuestSearch() {
   return (
     <SearchBox
       label="Search quests and events"
-      example="Words on your screen: a name, an answer, a sentence"
-      short="Words on your screen"
+      example="Search quests: a name, a choice, a sentence"
+      short="Search quests"
       value={new URLSearchParams(search).get("q") ?? ""}
       onChange={(q) => {
         // The keyboard stays in the box. Only who leaves a quest for the search has a way back to it.

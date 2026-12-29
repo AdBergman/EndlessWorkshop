@@ -25,6 +25,7 @@ import { Explains, firstWithNumbers } from "./ladder";
 import { overPage } from "./listState";
 import { PageHead } from "./PageHead";
 import { ListButton } from "./QuestList";
+import { Titles } from "./Row";
 import { StoryMap } from "./StoryMap";
 import { inSentence, placeInWords, startInWords } from "./words";
 import styles from "./StoryPage.module.css";
@@ -70,10 +71,8 @@ function LoadedStory({ path, faction }: { path: string; faction?: Named }) {
         description={publicRouteSeo.quests.description}
         path={storyAddress(story.faction)}
       />
-      <div className={styles.titles} aria-hidden="true">
-        <span className="kicker">Your answer</span>
-        <span className="kicker">What to do</span>
-        <span className="kicker">What you get</span>
+      <div className={styles.titles}>
+        <Titles of={["Choice", "Objective", "Reward"]} />
       </div>
       <Explains value={firstWithNumbers(flatSteps(story).flatMap(({ answers }) => answers))}>
         <CanGet value={isAmong([story.faction])}>
@@ -153,7 +152,7 @@ function AfterFailure({ story }: { story: QuestStoryAnswer }) {
         return (
           <section key={quest.key} aria-label={words}>
             <p>{words}</p>
-            <p className="muted">{reasons.length > 0 ? `${reasons.join(". ")}.` : <>What makes it fail: <NotKnown /></>}</p>
+            <p className="muted">{reasons.length > 0 ? `${reasons.join(". ")}.` : <>Failure condition: <NotKnown /></>}</p>
             <CanGet value={isAmong([story.faction])}>
               <StoryMap steps={steps} heads={headsOf(steps, `after-${quest.key}`)} isRoad />
             </CanGet>
@@ -184,7 +183,7 @@ function OtherQuests({ faction }: { faction: Ref }) {
           ))}
         <li>
           <Link to={eventsAddress(faction)}>Events</Link>
-          <span>Come by themselves, and ask for an answer</span>
+          <span>Appear on their own and offer a choice</span>
         </li>
       </ul>
     </section>

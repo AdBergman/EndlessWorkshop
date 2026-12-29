@@ -206,6 +206,6 @@ export const event: EventAnswer = {
   ],
   "heading": {
     "title": "The Long Storm · Event | Endless Legend 2",
-    "description": "Answers: Hide or Dance. What each answer brings."
+    "description": "Choices: Hide or Dance. The effects of each."
   }
 };
