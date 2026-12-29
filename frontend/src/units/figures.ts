@@ -41,7 +41,7 @@ export const figures: Figure[] = [
   {
     ...oneNumber("Critical", "Focus", ({ combat }) => combat?.criticalChance),
     words: ({ combat }) => (combat ? critical(combat) : undefined),
-    note: ({ combat }, percent) => (combat && combat.criticalChance > 0 && percent !== null ? `for ${(combat.damageMax * percent) / 100}` : undefined),
+    note: ({ combat }, percent) => (combat && combat.criticalChance > 0 && percent !== null ? `${(combat.damageMax * percent) / 100} Damage` : undefined),
   },
   oneNumber("Range", "AttackRange", ({ range }) => range),
   oneNumber("Move", "MovementPoints", ({ combat }) => combat?.movement),
