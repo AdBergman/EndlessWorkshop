@@ -30,6 +30,18 @@ export default defineConfig(({ mode }) => {
                     info: resolve(__dirname, 'info.html'),
                     encyclopedia: resolve(__dirname, 'encyclopedia.html'),
                 },
+                output: {
+                    codeSplitting: {
+                        // On its own, every small part that some pages share becomes a file: a first look at Units took 38 scripts
+                        // and 17 styles. A browser that speaks HTTP/1.1 fetches six at a time. So what is shared by many pages is one
+                        // file, which the next page then has already, and what the site needs at once stays apart from it.
+                        // Two and more, for encyclopedia.html is alone with its style and must not get the script of the others.
+                        groups: [
+                            { name: 'site', tags: ['$initial'], minShareCount: 2, priority: 2 },
+                            { name: 'shared', test: /[\\/]src[\\/](parts|game)[\\/]/, minShareCount: 6, priority: 1 },
+                        ],
+                    },
+                },
             },
         },
         server: {
