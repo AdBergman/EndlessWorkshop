@@ -99,6 +99,15 @@ describe("the technologies page", () => {
     expect(within(nameIn("Ground Lens").closest("tr")!).getByText("Only Lantern Guild")).toBeInTheDocument();
   });
 
+  it("has one link for many units that a technology lets others become", async () => {
+    const technologies = structuredClone(backendAnswer);
+    const lens = technologies.technologies.find(({ ref }) => ref.name === "Ground Lens")!;
+    lens.unlocks = Array.from({ length: 6 }, () => lens.unlocks[0]);
+    answers.mockImplementation((path) => (path === "/api/game/technologies" ? Response.json(technologies) : answerOf(path)));
+    await openAt("/tech?faction=Faction_Lantern");
+    expect(cell("Ground Lens", "Unlocks")).toEqual(["6 units to specialize into"]);
+  });
+
   it("says what an Era brings for the chosen faction", async () => {
     withFilters();
     // An Era has a heading where the faction has something to research in it.
