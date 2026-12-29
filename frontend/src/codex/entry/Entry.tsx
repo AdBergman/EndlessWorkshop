@@ -5,7 +5,6 @@ import { activeInWords } from "@/game/activeWords";
 import type { ThingAnswer } from "@/game/codexTypes";
 import { EffectLines, GameText } from "@/game/GameText";
 import { yieldsToChoose } from "@/game/helpsWith";
-import { oneOf } from "@/game/kinds";
 import { ThingLink } from "@/game/ThingLink";
 import { ForModders } from "@/parts/Opened";
 import { useMedia } from "@/parts/useMedia";
@@ -77,7 +76,7 @@ export function Entry({ thing }: { thing: ThingAnswer }) {
 
 /** Who has it, what brings it and what it brings, and what takes it away. */
 export function WhatItDoes({ thing }: { thing: ThingAnswer }) {
-  const { ref, spreadBy = [], takenAwayBy = [], neededBy = [], notWith = [], status, people } = thing;
+  const { spreadBy = [], takenAwayBy = [], neededBy = [], notWith = [], status, people } = thing;
   return (
     <>
       {people && <WhatEnoughOfThemBring people={people} />}

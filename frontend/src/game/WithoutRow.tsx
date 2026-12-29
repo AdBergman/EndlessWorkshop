@@ -52,14 +52,10 @@ function Gone({ thing }: { thing: string }) {
   const words = wordsOf(thing);
   const found = useExtra<SearchAnswer>(`/search?${new URLSearchParams({ q: words })}`);
   return (
-    <>
-      <p className={styles.line}>Entry not found. Check the address, or search.</p>
-      {found && found.all > 0 && (
-        <p className={styles.line}>
-          <Link to={contentsAddress({ q: words })}>Search for “{words}”</Link>
-        </p>
-      )}
-    </>
+    <div className={styles.line}>
+      <p>Entry not found. Check the address, or search.</p>
+      {found && found.all > 0 && <Link to={contentsAddress({ q: words })}>Search for “{words}”</Link>}
+    </div>
   );
 }
 

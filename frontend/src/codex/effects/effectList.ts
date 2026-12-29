@@ -91,7 +91,7 @@ export function inGroups(rows: EffectRow[]): { group: EffectGroup; rows: EffectR
 }
 
 /** How long a status stays, as far as it can be said in a row. */
-export function howLong({ turns, lasts, endsEarlier }: EffectRow): string | undefined {
+function howLong({ turns, lasts, endsEarlier }: EffectRow): string | undefined {
   if (turns !== undefined) return inTurns(turns);
   if (!lasts) return undefined;
   const words = lasts.length > 1 ? "for the Battle Round or the Battle" : lasts[0] === "round" ? "for the Battle Round" : "until the Battle ends";

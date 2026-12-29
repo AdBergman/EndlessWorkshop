@@ -42,7 +42,7 @@ const isUsual: Source["way"][] = ["technology", "minorFaction"];
 const needsLuck: Source["way"][] = ["quest", "event", "worldHero"];
 
 /** A technology or a gauge unlocks things and has a name of its own. The other ways say what they are: "Starting army". */
-export const isUnlock = ({ way }: Source) => way === "technology" || way === "gauge";
+const isUnlock = ({ way }: Source) => way === "technology" || way === "gauge";
 
 /** In a few words: the name of a technology or a gauge, and of anything else what it is. The details say all. */
 export function sourceInWords(source: Source): string {
