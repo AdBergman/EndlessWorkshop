@@ -42,7 +42,7 @@ export function Resources(props: ResourcesProps) {
   const booster = answer?.resourceRules.booster;
   const asBooster = booster ? `As a Booster, for ${turns(booster.turns)}` : "As a Booster";
   const boosterPrice = answer && boosterPriceInWords(answer.resourceRules);
-  const columns = resourceColumns({ player, helps: filters.helps, buildings, units, onOpen, asBooster });
+  const columns = resourceColumns({ player, helps: filters.helps, buildings, units, onOpen });
   const asked = sortingFrom(params.get("sort"));
   const sorting = columns.some(({ id, sortValue }) => id === asked?.column && sortValue) ? asked : undefined;
   const groups = [
@@ -50,8 +50,7 @@ export function Resources(props: ResourcesProps) {
     {
       id: "luxury",
       title: "Luxury",
-      // A phone has no titles over the columns.
-      note: onPhone ? `${asBooster}. ${boosterPrice ?? ""}` : boosterPrice,
+      note: boosterPrice ? `${asBooster}. ${boosterPrice}` : asBooster,
     },
   ]
     .map(({ id, title, note }) => {
@@ -125,11 +124,9 @@ interface ColumnNeeds {
   /** Undefined while nobody knows whose the units are. */
   units?: Unit[];
   onOpen: (resource: Named) => void;
-  /** With how long one lasts. */
-  asBooster: string;
 }
 
-function resourceColumns({ player, helps, buildings, units, onOpen, asBooster }: ColumnNeeds): Column<Resource>[] {
+function resourceColumns({ player, helps, buildings, units, onOpen }: ColumnNeeds): Column<Resource>[] {
   const { faction } = player;
   return [
     {
@@ -141,9 +138,9 @@ function resourceColumns({ player, helps, buildings, units, onOpen, asBooster }:
     },
     {
       // Only Luxury resources make a Booster, and only the others pay for anything. Two columns would each be empty for one group, so the
-      // heading of the others says what stands there.
+      // heading of each group says what stands there.
       id: "use",
-      title: asBooster,
+      title: "Use",
       wraps: 195,
       place: "text",
       className: styles.use,
