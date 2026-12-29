@@ -19,6 +19,8 @@ export interface Column<Row> {
   title: string;
   /** Stands in place of the title where the table is narrow. A screen reader still says the title. */
   short?: string;
+  /** So wide the table has to be for the whole title. */
+  shortBelow?: number;
   /** Behind the title, where there is room: "+15%" for what everything below has gained. */
   gained?: string;
   /** Another button in the head, beside the title. */
@@ -42,6 +44,8 @@ export interface Column<Row> {
    * Where no column has a place, the table stays one, and leavesBelow says what a phone has.
    */
   place?: "top" | "value" | "text";
+  /** On a phone its value says itself what it is: "Might 4". */
+  isNamed?: true;
   /** How much of the line of values it takes, against the others. */
   share?: number;
   /** A number that is better when it is low, such as a price: the first press on its title shows the lowest. */
@@ -199,7 +203,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 column={column}
                 // Or the head would take more lines than a row. The words say themselves what they are.
                 isOnlyHeard={isBlocks && column.place === "text"}
-                isShort={column.short !== undefined && width !== undefined && width <= 1160}
+                isShort={column.short !== undefined && width !== undefined && width <= (column.shortBelow ?? 1160)}
                 sorting={sorting}
                 onSort={onSort}
               />
@@ -294,12 +298,13 @@ function cellsOf<Row>(columns: Column<Row>[], row: Row) {
   return cells;
 }
 
-function classOf<Row>({ numeric, wraps, place, className }: Column<Row>, first: boolean, isUnknown = false, span = 1): string {
+function classOf<Row>({ numeric, wraps, place, isNamed, className }: Column<Row>, first: boolean, isUnknown = false, span = 1): string {
   const classes = [
     first ? styles.first : styles[place ?? "wide"],
     isUnknown && span > 1 ? styles.shared : numeric && styles.numeric,
     isUnknown && styles.unknown,
     wraps && styles.wraps,
+    isNamed && styles.named,
     className,
   ];
   return classes.filter(Boolean).join(" ");
@@ -339,7 +344,7 @@ interface HeadingProps<Row> {
 function Heading<Row>({ first, column, isOnlyHeard, isShort, sorting, onSort }: HeadingProps<Row>) {
   const className = `${classOf(column, first)} ${isOnlyHeard ? "heard" : ""}`;
   const place = { role: "columnheader", className, style: styleOf(column) };
-  const { title, short, gained, beside, hint } = column;
+  const { title, short, gained, beside, hint = isShort ? title : undefined } = column;
   const words = isShort ? (
     <>
       <b className="heard">{title}</b>
