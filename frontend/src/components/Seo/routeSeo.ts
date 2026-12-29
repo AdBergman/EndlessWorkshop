@@ -181,7 +181,7 @@ export const publicRouteSeo: Record<PublicRouteSeoKey, PublicRouteSeoConfig> = {
         path: "/info",
         title: titled("About Endless Workshop"),
         description:
-            "Learn about Endless Workshop, an interactive Endless Legend 2 reference and planning tool for tech trees, units, saves, codex data, and mods.",
+            "Learn about Endless Workshop, an interactive Endless Legend 2 reference for technologies, units, saves, codex data, and mods.",
         indexable: true,
         jsonLd: {
             "@context": "https://schema.org",
