@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { GameText } from "@/game/GameText";
 import { useMyGame } from "@/game/myGame";
 import { NotKnown } from "@/game/NotKnown";
@@ -32,7 +32,8 @@ interface RowProps {
 }
 
 interface RowLine extends Pick<Line, "gives" | "hidden" | "ends"> {
-  objective: ReactNode;
+  /** Absent: it stands once above the rows of all answers. */
+  objective?: ReactNode;
   /** What stands below all that it brings. */
   later?: ReactNode;
 }
@@ -44,7 +45,7 @@ export const Row = ({ word, lines, nothing, className }: RowProps) => (
     <div className={styles.lines}>
       {lines.map(({ objective, later, ...line }, index) => (
         <div key={index} className={styles.line}>
-          <p>{objective}</p>
+          {objective && <p>{objective}</p>}
           <div className={styles.rewards}>
             <Brings line={line} nothing={nothing} />
             {later}
@@ -88,12 +89,12 @@ export function Objectives({ lines, index, isAnswer }: ObjectivesProps) {
   return unlike(tasks).map((task, other) => {
     const when = [upToInWords(task, explains(task)), onlyIfInWords(task), oftenInWords(task)].filter(Boolean).join(", ");
     return (
-      <Fragment key={taskInWords(task)}>
+      <span key={taskInWords(task)} className={styles.task}>
         {index + other > 0 && <small>{beforeInWords(task)} </small>}
         {objective(task)} {when && <small>{when} </small>}
         {drawn.includes(task) && <small>(the game decides which) </small>}
         <Territory task={task} />
-      </Fragment>
+      </span>
     );
   });
 }

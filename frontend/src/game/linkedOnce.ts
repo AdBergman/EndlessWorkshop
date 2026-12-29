@@ -1,8 +1,11 @@
 import type { EffectLine, Piece } from "./types";
 
-/** The same lines, with each word as a link only where it stands first: one in a row is enough to point at. */
-export function linkedOnce(lines: EffectLine[]): EffectLine[] {
-  const linked = new Set<string>();
+/**
+ * The same lines, with each word as a link only where it stands first: one in a row is enough to point at.
+ *
+ * @param linked what the lines above these link already. The new ones are added
+ */
+export function linkedOnce(lines: EffectLine[], linked = new Set<string>()): EffectLine[] {
   const once = (piece: Piece): Piece => {
     const { link, ...plain } = piece;
     if (!link) return piece;

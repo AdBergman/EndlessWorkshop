@@ -6,6 +6,7 @@ import { AppRoutes } from "@/app/App";
 import { factions } from "@/game/answers/factions";
 import { info } from "@/game/answers/info";
 import { minorFaction } from "@/game/answers/minorFaction";
+import { units } from "@/game/answers/units";
 import type { FactionsAnswer, MinorFactionAnswer } from "@/game/factionTypes";
 import { forgetAll } from "@/game/load";
 import type { Ref } from "@/game/types";
@@ -21,6 +22,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", async (address: string) => {
     const path = address.replace("/api/game", "");
     if (path === "/info") return Response.json(info);
+    if (path === "/units") return Response.json({ ...units, units: [] });
     return Response.json(path === "/factions" ? list : marshChoir);
   });
 });
@@ -247,8 +249,8 @@ describe("the page of a minor faction", () => {
       { ...hero, ref: ref("hero", "Tenor"), sources: [{ ...way, way: "quest", from: ref("quest", "A Low Note"), onlyFor: [ref("majorFaction", "Reed Folk")] }] },
     ];
     await openAt("/factions/Minor_Marsh");
-    const units = within(page().getByRole("table", { name: "Units" }));
-    expect(units.getAllByRole("cell").map(wordsOf)).toEqual(["90", "no fixed Era", "High Alto, Health not known, Era 3"]);
+    const table = within(page().getByRole("table", { name: "Units" }));
+    expect(table.getAllByRole("cell").map(wordsOf)).toEqual(["90", "", "", "", "no fixed Era", "High Alto, Health not known, Era 3"]);
     expect(beside("Its Heroes")).toBe("Bass, Healer, SingerTenor, Healer, Singer, only for the Reed Folk, Quest A Low Note");
   });
 

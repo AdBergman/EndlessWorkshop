@@ -13,7 +13,7 @@
 
 .entry article {
   min-width: 0;
-  padding-top: 26px;
+  padding-top: 16px;
 }
 
 .head {
@@ -24,8 +24,13 @@
 
 .head > i {
   flex: none;
-  width: 72px;
-  height: 72px;
+  width: 60px;
+  height: 60px;
+}
+
+/* The first part begins right under the name. */
+.head + section {
+  margin-top: 20px;
 }
 
 .head > div {
@@ -42,7 +47,6 @@
 }
 
 .head p {
-  margin-top: 4px;
   color: var(--muted);
 }
 

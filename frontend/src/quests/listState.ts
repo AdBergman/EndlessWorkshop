@@ -7,6 +7,9 @@ interface ListState {
   toggle: () => void;
 }
 
+/** Windows in which the list opens over the page. The same width stands in the CSS modules. */
+export const overPage = "(max-width: 1000px)";
+
 /** The list with all stories and all other quests: QuestList. */
 export const ListContext = createContext<ListState>({ isOpen: false, isBeside: false, toggle: () => undefined });
 

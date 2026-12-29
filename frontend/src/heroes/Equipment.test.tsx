@@ -338,7 +338,7 @@ describe("the details of an item", () => {
     rod.sources = rod.sources.flatMap((source) => [source, { ...source, oneOf: 38, from: long }]);
     await openAt(`${tab}&open=${rod.ref.key}`);
 
-    expect(rowOf("Reed Rod")["Where from"]).toBe("Quest: Low WaterQuest, one of 38");
+    expect(rowOf("Reed Rod")["Where from"]).toBe("Quest: Low WaterQuest reward, one of 38 items");
     expect(fact("Where from")).toContain("Quest: The Long Way Home, one of 38 items, only for the Reed Folk");
   });
 

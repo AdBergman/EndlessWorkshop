@@ -3,15 +3,26 @@ import { Link } from "react-router-dom";
 import type { ExplainedRef, MajorFactionAnswer } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { Names } from "@/game/Names";
+import type { Text } from "@/game/types";
 import { allOf, textInWords } from "@/game/words";
 import { Rows } from "./Rows";
 import styles from "./FactionTexts.module.css";
 
-/** The cards of the game's own introduction, and what it says about factions of this kind. */
-export const HowItPlays = ({ faction: { howItPlays, archetype, archetypeText } }: { faction: MajorFactionAnswer }) => (
-  <Rows
-    rows={[...howItPlays, { title: archetype, text: archetypeText }].map(({ title, text }) => ({ title, content: <GameText text={text} /> }))}
-  />
+/** The faction in a word. The list of all factions knows it too, so it is there first. */
+export const Summary = ({ text }: { text: Text }) => (
+  <p className={styles.summary}>
+    <GameText text={text} />
+  </p>
+);
+
+/** The faction in a word, the cards of the game's own introduction, and what it says about factions of this kind. */
+export const HowItPlays = ({ faction: { summary, howItPlays, archetype, archetypeText } }: { faction: MajorFactionAnswer }) => (
+  <>
+    <Summary text={summary} />
+    <Rows
+      rows={[...howItPlays, { title: archetype, text: archetypeText }].map(({ title, text }) => ({ title, content: <GameText text={text} /> }))}
+    />
+  </>
 );
 
 /** Things of the game that have no page of their own, with what the game says about them. */

@@ -1,0 +1,19 @@
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+/* A wide window has a line that says it: PlanFrame. */
+@media (min-width: 1251px) {
+  .after {
+    display: none;
+  }
+}
+
+/* One line only. */
+@media (max-width: 850px) {
+  .after + .cost {
+    display: none;
+  }
+}

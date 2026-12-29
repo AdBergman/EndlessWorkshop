@@ -179,16 +179,38 @@ describe("the plan", () => {
   it("shows the order with its prices, and where an Era begins", async () => {
     keep(lantern, "Rope", "Soap", "Ground Lens");
     await openAt(plan);
-    expect(order()).toEqual(["Era 1", "Rope", "Soap", "Era 2 begins", "Ground Lens", "Era 3 begins"]);
-    expect(wordsOf(rowOf("Ground Lens"))).toMatch(/44 ?Science ?70/);
+    expect(order()).toEqual([
+      expect.stringMatching(/^Era 1 2 technologies for 26 Science/),
+      "Rope",
+      "Soap",
+      expect.stringMatching(/^Era 2 begins after 26 Science 1 technology for 44 Science/),
+      "Ground Lens",
+      expect.stringMatching(/^Era 3 begins after 70 Science/),
+    ]);
+    expect(within(rowOf("Ground Lens")).getAllByRole("cell").slice(0, 2).map(wordsOf)).toEqual(["44", "70"]);
     expect(screen.getByRole("link", { name: "3 technologies" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByText("70 Science")).toBeInTheDocument();
   });
 
   it("says what the faction starts with", async () => {
     await openAt(`/tech?faction=${reed.key}&view=plan`);
-    expect(era(1)).toHaveTextContent("You start with Rope");
+    expect(screen.getByText(/^You start with/)).toHaveTextContent("You start with Rope");
     expect(screen.getByText(/^Nothing planned yet/)).toBeInTheDocument();
+    // A table without rows would only say zero.
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    await click(button("Rope"));
+    expect(screen.getByRole("region", { name: "Technology details" })).toHaveTextContent("Rope");
+  });
+
+  it("goes to where an Era begins, and says which one is next for a reader who counts them", async () => {
+    localStorage.setItem("myGame", JSON.stringify({ faction: lantern, technologies: 2 }));
+    keep(lantern, "Rope", "Soap", "Ground Lens");
+    const router = await openAt(plan);
+    expect(rowOf("Ground Lens")).toHaveTextContent("Next, with the 2 you have");
+    expect(rowOf("Soap")).not.toHaveTextContent("Next");
+    await click(screen.getByRole("link", { name: "Era 2 after 26" }));
+    expect(router.state.location.hash).toBe("#plan-era-2");
+    expect(era(2)).toHaveFocus();
   });
 
   it("moves a technology to the place that is typed", async () => {

@@ -56,7 +56,7 @@ export const givesColumn = <Row,>(of: (row: Row) => Technology | undefined, { fa
   place: "text",
   cell: (row) => {
     const technology = of(row);
-    return technology && <OwnLines technology={technology} faction={faction} />;
+    return technology && <OwnLines technology={technology} faction={faction} isInGives />;
   },
 });
 

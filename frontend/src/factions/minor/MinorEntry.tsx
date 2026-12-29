@@ -76,7 +76,7 @@ function partsOf(faction: MinorFactionAnswer, answer: FactionsAnswer): Part[] {
       id: "units",
       title: "Its units",
       count: units.length,
-      more: { to: `/units?faction=${encodeURIComponent(faction.ref.key)}`, words: "Damage, abilities and prices" },
+      more: { to: `/units?faction=${encodeURIComponent(faction.ref.key)}`, words: "All numbers, abilities and prices" },
       // No gauge opens them, and nobody begins with one.
       content: <Units units={units} faction={{ startsWith: [], gauges: [] }} />,
     },

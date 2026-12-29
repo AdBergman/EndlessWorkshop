@@ -70,7 +70,7 @@ const technology = (key: string, name: string): Ref => ({ kind: "technology", ke
 describe("factions side by side", () => {
   it("starts on the page of one, asks for the second and a third, and Back leads to the page", async () => {
     const router = await openAt("/factions/Faction_Reed");
-    await press(screen.getByRole("button", { name: "Compare with another faction" }));
+    await press(screen.getByRole("button", { name: "Compare" }));
     const opened = await comparison();
     expect(await opened.findByRole("heading", { name: "Compare the Reed Folk with" })).toBeInTheDocument();
     // Outside of the page nothing has a look.

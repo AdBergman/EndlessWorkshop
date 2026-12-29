@@ -130,8 +130,13 @@ td.industry {
     content: "Pays for ";
   }
 
-  tr > [data-title].industry:not(:has(span))::after {
+  tr > [data-title].industry:not(:has(span), :empty)::after {
     content: " " attr(data-title);
+  }
+
+  /* One without a fixed Era has no number there. */
+  tr > [data-title].era:has(.onlyWide)::before {
+    content: none;
   }
 
   .hasEra,

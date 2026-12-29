@@ -1,5 +1,6 @@
 import { AbilityName } from "@/game/AbilityName";
 import type { HeroAttribute } from "@/game/heroTypes";
+import { linkedOnce } from "@/game/linkedOnce";
 import { LinesInRow } from "@/game/LinesInRow";
 import type { FoundIn } from "@/game/sentences";
 import type { Ability, Active } from "@/game/types";
@@ -22,6 +23,7 @@ interface WhatItDoesProps {
 
 /** In a row: what always works with its words, and what somebody has to use only by its name. */
 export function WhatItDoes({ item, numbers, without = [], attributes, foundIn }: WhatItDoesProps) {
+  const linked = new Set<string>();
   return (
     <>
       {numbers.length > 0 && <div>{numbers.map(({ amount, name }) => `${amount} ${name}`).join(", ")}</div>}
@@ -31,7 +33,7 @@ export function WhatItDoes({ item, numbers, without = [], attributes, foundIn }:
           const { ref, effects, never, active } = ability;
           const isShort = isShortInRow(ability, item);
           // What the search has found stands in the row, and says itself what its amounts grow with.
-          const lines = isShort ? (foundIn.find((one) => one.ref.key === ref.key)?.lines ?? []) : effects;
+          const lines = linkedOnce(isShort ? (foundIn.find((one) => one.ref.key === ref.key)?.lines ?? []) : effects, linked);
           const icon = itemAbilityIcon(ref.key);
           return (
             <div key={ref.key} className={styles.does}>

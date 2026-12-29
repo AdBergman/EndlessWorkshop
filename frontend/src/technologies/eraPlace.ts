@@ -11,3 +11,6 @@ export function placeOnTop(): string {
   });
   return window.scrollY > 0 && passed ? `#${passed}` : "";
 }
+
+/** Where an Era begins in the table of a plan. Not the place on Research: there the rows are those of the Era itself. */
+export const placeInPlan = (era: number) => `plan-era-${era}`;

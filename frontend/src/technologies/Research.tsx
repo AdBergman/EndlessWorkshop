@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
 import { useAddress, type AddressChanges } from "@/app/useAddress";
 import { openPopup } from "@/app/usePopup";
 import { erasToChoose, placeOfEra } from "@/game/eras";
@@ -17,7 +16,6 @@ import type { MajorFaction, YieldKind } from "@/game/types";
 import type { UnitsAnswer } from "@/game/unitTypes";
 import { DataTable, type RowGroup } from "@/parts/DataTable";
 import { GroupHeading } from "@/parts/GroupHeading";
-import { headingId, showGroup } from "@/parts/groupPlace";
 import { Notes } from "@/parts/HowItWorks";
 import { sorted, sortingFrom } from "@/parts/sorted";
 import { TakeAlong } from "@/parts/TakeAlong";
@@ -26,6 +24,7 @@ import { thenToCount } from "@/parts/thenToCount";
 import { phone, useMedia } from "@/parts/useMedia";
 import { technologyColumns } from "./columns";
 import { EraExtras, EraHeading } from "./EraHeading";
+import { EraLink } from "./EraLink";
 import { placeOnTop } from "./eraPlace";
 import { HowResearchWorks } from "./HowResearchWorks";
 import styles from "./Research.module.css";
@@ -108,7 +107,15 @@ export function Research(props: ResearchProps) {
     const oneOfThem = ofEra.find((technology) => technology.lowestPrice === usual);
     const brings = start && faction ? start.brings.filter((one) => isFor(one, faction)) : [];
     const addAll = plan && (() => plan.addAll(some.filter((technology) => isFor(technology, faction))));
-    const extras = (brings.length > 0 || addAll) && <EraExtras era={era} brings={brings} onAddAll={addAll} />;
+    const extras = (brings.length > 0 || addAll) && (
+      <EraExtras era={era} brings={brings}>
+        {addAll && (
+          <button className="link" aria-label={`Add all of Era ${era}`} onClick={addAll}>
+            Add all to my plan
+          </button>
+        )}
+      </EraExtras>
+    );
     return {
       id: placeOfEra(era),
       rows: some,
@@ -190,25 +197,16 @@ export function Research(props: ResearchProps) {
   );
 }
 
-/** The way to each Era, whose heading stays in view while its rows go by. */
-function ToEra({ eras }: { eras: number[] }) {
-  const { addressWith, place: placeOfAddress } = useAddress();
-  const goTo = (place: string) => {
-    // The table goes to a new place by itself, after the browser has kept the old one for the way back.
-    if (`#${place}` === placeOfAddress) showGroup(place);
-    document.getElementById(headingId(place))?.focus({ preventScroll: true });
-  };
-  return (
-    <nav aria-label="Eras" className={styles.eras}>
-      Go to Era
-      {eras.map((era) => (
-        <Link key={era} to={addressWith({}, `#${placeOfEra(era)}`)} aria-label={`Era ${era}`} onClick={() => goTo(placeOfEra(era))}>
-          {era}
-        </Link>
-      ))}
-    </nav>
-  );
-}
+const ToEra = ({ eras }: { eras: number[] }) => (
+  <nav aria-label="Eras" className={styles.eras}>
+    Go to Era
+    {eras.map((era) => (
+      <EraLink key={era} place={placeOfEra(era)} label={`Era ${era}`}>
+        {era}
+      </EraLink>
+    ))}
+  </nav>
+);
 
 /** Whoever has said which faction they play plans for it at once. */
 function ToPlan() {

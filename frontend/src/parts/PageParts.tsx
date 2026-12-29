@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { PlaceLink } from "@/app/PlaceLink";
 import { SideNav } from "./SideNav";
 
@@ -28,7 +29,14 @@ export const PageParts = ({ parts, here, className }: PagePartsProps) => (
   </nav>
 );
 
+interface PagePartsLineProps extends Omit<PagePartsProps, "className"> {
+  /** What else stands in the line, at its end. */
+  children?: ReactNode;
+}
+
 /** The same for a small window: a line that stays in view, with the part that one reads. The others are behind it. */
-export const PagePartsLine = ({ parts, here }: Omit<PagePartsProps, "className">) => (
-  <SideNav lists={[{ id: "parts", label: parts.find(({ id }) => id === here)?.title, content: <PageParts parts={parts} here={here} /> }]} />
+export const PagePartsLine = ({ parts, here, children }: PagePartsLineProps) => (
+  <SideNav lists={[{ id: "parts", label: parts.find(({ id }) => id === here)?.title, content: <PageParts parts={parts} here={here} /> }]}>
+    {children}
+  </SideNav>
 );

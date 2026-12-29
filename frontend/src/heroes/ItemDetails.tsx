@@ -72,12 +72,11 @@ export function ItemDetails({ item, raw, items, heroes, attributes, loot, factio
     <WithStatusWords lines={abilities.flatMap(({ effects }) => effects)}>
       <NameAlone name={ref.name} isOutside={outsideFilters} />
       <div className={styles.look}>
-        <Drawing src={placeIcon(item.type)} color={colorOf(item.rarity)} />
-        {abilities.length > 0 && tale}
+        {/* The row has the icon already. */}
+        {isAlone && <Drawing src={placeIcon(item.type)} color={colorOf(item.rarity)} />}
+        {tale}
       </div>
       <div>
-        {/* Else nothing would stand here. */}
-        {abilities.length === 0 && tale}
         {does.length === 0 && <p className="muted">It has no ability.</p>}
         <SignedList>
           {abilities.map(({ ref: ability, effects, never, active }) => (

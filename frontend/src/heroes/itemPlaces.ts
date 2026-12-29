@@ -54,7 +54,7 @@ export function placesOf({ loot, sources }: Item, places: LootPlace[], faction: 
 const withoutTwins = (places: Place[]) => [...new Map(places.map((place) => [inWords(place), place])).values()];
 
 /** A row has no room for more lines, and a line of its column has about so many letters. */
-const [mostInRow, lettersInLine] = [3, 20];
+const [mostInRow, lettersInLine] = [3, 19];
 
 /** A line breaks between two words. */
 function linesIn(words: string): number {
@@ -115,7 +115,7 @@ function sourceInRow(source: Source, faction: Ref | undefined): Place {
       before: `One of ${source.oneOf} from the ${wayOf(source).toLowerCase()} ${before}`,
       thing,
       after: `${whose ? ` (${whose})` : ""}${answer}`,
-      short: { before: `${wayOf(source)}, one of ${source.oneOf}` },
+      short: { before: `${wayOf(source)} reward, one of ${source.oneOf} items` },
     };
   }
   const its = `${thing || before ? ": " : ""}${before}`;

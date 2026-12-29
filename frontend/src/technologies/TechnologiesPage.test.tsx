@@ -91,11 +91,11 @@ describe("the technologies page", () => {
     expect(cell("Twin Mirror", "Gives")).toEqual([
       "Strangers offer to carry the lamp",
       "Choose 1 of 5 Heroes, level 2 to 4",
-      "Gives Silver Snuffer",
+      "Silver Snuffer",
     ]);
     expect(cell("Twin Mirror", "Needs")).toEqual(["Rope", "Not with Ground Lens"]);
     expect(cell("Talking to Owls", "Needs")).toEqual(["The quest Afraid of the Dark"]);
-    expect(cell("Talking to Owls", "Gives")).toContain("Gives (7 + 3 × Era) Dust");
+    expect(cell("Talking to Owls", "Gives")).toContain("(7 + 3 × Era) Dust");
     expect(within(nameIn("Ground Lens").closest("tr")!).getByText("Only Lantern Guild")).toBeInTheDocument();
   });
 
