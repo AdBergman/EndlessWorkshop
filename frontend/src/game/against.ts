@@ -1,5 +1,5 @@
 import type { EffectLine, Ref } from "./types";
-import type { ClassBonus } from "./unitTypes";
+import type { ClassBonus, Fight } from "./unitTypes";
 import { textInWords } from "./words";
 
 /** In the address, for Heroes: they are no class. */
@@ -19,6 +19,10 @@ export const goodAgainst = (unitClass: Ref, bonuses: ClassBonus[]): Against[] =>
 
 export const weakAgainst = (unitClass: Ref, bonuses: ClassBonus[]): Against[] =>
   bonuses.filter(({ against }) => has(against, unitClass)).map(({ percent, by }) => ({ percent, classes: by }));
+
+/** What a class loses of its Damage with an enemy beside it, below 0. */
+export const lossBesideEnemy = (unitClass: Ref, { besideEnemy }: Pick<Fight, "besideEnemy">) =>
+  besideEnemy && has(besideEnemy.classes, unitClass) ? besideEnemy.damage : 0;
 
 /** @param foe the key of a class, or heroes */
 export const isGoodAgainst = (unitClass: Ref, foe: string, bonuses: ClassBonus[]) =>

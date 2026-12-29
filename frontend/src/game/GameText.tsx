@@ -17,26 +17,36 @@ export function GameText({ text }: { text: Text }) {
   return (
     <span className={styles.text}>
       {text.map((piece, index) => (
-        <PieceOfText key={index} piece={piece} />
+        <PieceOfText key={index} piece={piece} before={text[index - 1]} next={text[index + 1]} />
       ))}
     </span>
   );
 }
 
-function PieceOfText({ piece }: { piece: Piece }) {
+const wordsIn = (piece?: Piece) => piece?.text ?? piece?.link?.name ?? "";
+
+/** The word of a picture can stand in the next piece. */
+const isOnlyPicture = (piece?: Piece) => Boolean(piece?.icon && textIcon(piece.icon)) && wordsIn(piece).trim() === "";
+
+function PieceOfText({ piece, before, next }: { piece: Piece; before?: Piece; next?: Piece }) {
   const icon = piece.icon && textIcon(piece.icon);
   // "…" is a word that only a running game knows: with the full stop after it that would be four dots.
-  const text = piece.text && withMinus(piece.text).replace(/…\.+/g, "…");
+  const text = withMinus(wordsIn(piece)).replace(/…\.+/g, "…");
   const does = use(StatusMentions).get(piece);
-  // Most texts have a space between a picture and its word. A few of the game's leave it out.
-  const isGlued = icon && /^\p{L}/u.test(text ?? piece.link?.name ?? "");
-  let words = piece.link ? <ThingLink thing={piece.link}>{text ?? piece.link.name}</ThingLink> : <>{text}</>;
+  // A few of the game's texts leave out the space between a picture and its word.
+  const hasWord = icon && /^[\p{L} \u00a0]/u.test(text || wordsIn(next));
+  const own = hasWord || isOnlyPicture(before) ? text.replace(/^[ \u00a0]+/, "") : text;
+  let words = piece.link ? <ThingLink thing={piece.link}>{own}</ThingLink> : <>{own}</>;
   if (piece.bold) words = <strong>{words}</strong>;
   if (piece.italic) words = <em>{words}</em>;
   return (
     <>
-      {icon && <Icon {...icon} />}
-      {isGlued && " "}
+      {icon && (
+        <span className={styles.beforeItsWord}>
+          <Icon {...icon} />
+          {hasWord && "\u00a0"}
+        </span>
+      )}
       {words}
       {does && ` (${withMinus(does)})`}
     </>

@@ -435,6 +435,54 @@ export const units: UnitsAnswer = {
             }
           ],
           "under": true
+        },
+        {
+          "text": [
+            {
+              "text": "When attacking after moving at least 4 Tiles:"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "Long Stride",
+              "link": {
+                "kind": "status",
+                "key": "Status_Long_Stride",
+                "name": "Long Stride"
+              }
+            },
+            {
+              "text": " removes the Retaliation of the target"
+            }
+          ],
+          "under": true
+        },
+        {
+          "text": [
+            {
+              "text": "When adjacent to an enemy Unit:"
+            }
+          ]
+        },
+        {
+          "text": [
+            {
+              "text": "Loses 25% Damage"
+            }
+          ],
+          "under": true
+        }
+      ],
+      "never": [
+        {
+          "text": [
+            {
+              "text": "Adds 40% Critical Chance"
+            }
+          ],
+          "noSuchEffect": true
         }
       ]
     }

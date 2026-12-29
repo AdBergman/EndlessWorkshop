@@ -272,7 +272,7 @@ describe("the units page", () => {
   it("shows who is good against a class, and says it of the open unit", async () => {
     withFilters();
     const router = await openAt("/units?open=Unit_Spark");
-    expect(fact("Good against")).toBe(" Torchbearer and  Heroes9% more Damage to them");
+    expect(fact("Good against")).toBe(" Torchbearer and  Heroes9% more Damage to them16% less with an enemy beside it");
     expect(fact("Weak against")).toBe(" Torchbearer9% more Damage from them");
     await choose("Good against", "Heroes");
     expect(router.state.location.search).toBe("?open=Unit_Spark&against=hero");
@@ -492,6 +492,9 @@ describe("the units page", () => {
     await openAt("/units?open=Lamp");
     expect(details().getByRole("heading", { name: "Every Torchbearer Unit" })).toBeInTheDocument();
     expect(details().getAllByText("Is seen from afar")).toHaveLength(1);
+    expect(wordsOf(details().getByText(/^The game's text also says/))).toBe(
+      "The game's text also says “Adds 40% Critical Chance”, but its data has no such effect.",
+    );
     expect(details().queryByRole("heading", { name: "Shine" })).not.toBeInTheDocument();
     expect(fact("Price")).toBe("(40 + 10 × Lamp Posts) Labour");
   });

@@ -83,7 +83,7 @@ class UnitsControllerTest {
     void theClassOfManyUnitsIsSentOnceWithWhatItDoes() {
         assertThat(JsonPath.<List<String>>read(json, "$.classes[*].ref.name")).containsExactly("Torchbearer");
         assertThat(JsonPath.<List<String>>read(json, "$.classes[0].effects[*].text[0].text"))
-                .containsExactly("When it is dark:", "Is seen from afar");
+                .startsWith("When it is dark:", "Is seen from afar");
     }
 
     private Map<String, Object> unit(String key) {

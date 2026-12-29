@@ -3,10 +3,12 @@ package ewshop.atelier;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toSet;
 
+import ewshop.atelier.Charges.Charge;
 import ewshop.core.EffectLine;
 import ewshop.core.EffectLine.Amount;
 import ewshop.core.Kind;
 import ewshop.core.Piece;
+import ewshop.core.Ref;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -14,6 +16,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.IntPredicate;
@@ -249,6 +252,7 @@ final class EffectReader {
                 .collect(groupingBy(Applied::path));
         setApartWhatNeverHappens(new NeverInBattle(export));
         new MissingStatuses(export).namedBy(ability -> lines.getOrDefault(tooltips.get(ability), new Line[0])).forEach(this::setApartWhatNothingDoes);
+        Charges.in(export).forEach(charge -> sayWhatItDoes(charge, export.bad()));
         appliedByTraits = export.sql(APPLIED_BY_TRAITS).query(Applied.class).stream().collect(groupingBy(Applied::path));
         export.bad().reportIfNone("gift that the game hides", export.sql(HIDDEN_GIFTS).query(String.class).stream());
         given = export.sql(GIVEN).query(Given.class).stream().collect(groupingBy(Given::path));
@@ -340,6 +344,27 @@ final class EffectReader {
         boolean isAll = others.stream().allMatch(line -> line.text != null && line.text.endsWith(":"));
         noSuchEffect.put(tooltip, isAll ? lines.get(tooltip) : promises.toArray(Line[]::new));
         lines.put(tooltip, isAll ? new Line[0] : others.toArray(Line[]::new));
+    }
+
+    /** Where the rule or the text is another one, the text stays as it is. */
+    private void sayWhatItDoes(Charge charge, BadRecords bad) {
+        String tooltip = tooltips.get(charge.byClass());
+        Line[] all = lines.getOrDefault(tooltip, new Line[0]);
+        Optional<Ref> status = catalogue.at(charge.status());
+        OptionalInt found = charge.wrongLine(all);
+        if (status.isEmpty() || found.isEmpty()) {
+            bad.report("The charge of the class " + charge.byClass() + " or the text about it has changed.");
+            return;
+        }
+        int place = found.getAsInt();
+        Line wrong = all[place];
+        Line[] right = all.clone();
+        right[place] = wrong.filledWith("<a=%s>%s</a> removes the <a=Retaliation>Retaliation</a> of the target"
+                .formatted(status.get().key(), status.get().name()));
+        lines.put(tooltip, right);
+        if (Charges.promisesCriticalChance(wrong)) {
+            noSuchEffect.put(tooltip, new Line[] {wrong});
+        }
     }
 
     /** "When winning a Battle:", and the game shows the line behind it with a hole. By the rules the amount is known. */

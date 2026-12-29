@@ -64,14 +64,14 @@ class RealTooltipTest {
     /**
      * The text promises a status, and no effect adds it. Triumphant Roar has one in the file that the ability does not name. Not here is what
      * nobody has, such as Confusing Strike. An amount in words, "reduced by half", and any other promise than a status is not compared.
-     * The rules of Cumbersome end it at another time.
+     * The rules of Cumbersome end it at another time, and a charge of Cavalry does something else than its text says.
      */
     private static final String[] WITHOUT_AN_EFFECT = {
             "ability Power Thrust I: Applies Slowed I", "ability Power Thrust II: Applies Slowed I", "ability Power Thrust III: Applies Slowed I",
             "ability Ruination Punch: Applies Slowed I to targeted Units",
             "ability Triumphant Roar: When eliminating a Unit: Applies Berserker to adjacent friendly Units",
             "heroSkill Triumphant Roar: When eliminating a Unit: Applies Berserker to adjacent friendly Units",
-            "status Cumbersome: When Battle Round ends: Removes Cumbersome"};
+            "status Cumbersome: When Battle Round ends: Removes Cumbersome", "unitClass Cavalry: Adds 30% Critical Chance"};
 
     /** Every number in a tooltip that a person wrote, beside every line that Atelier made of the effects of the same record. */
     private static final String BOTH = """

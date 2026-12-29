@@ -241,7 +241,7 @@ describe("an entry of the Codex", () => {
     const here = within(list).getByRole("link", { current: "page" });
     expect(here).toHaveTextContent("Dazzled");
     here.focus();
-    await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{Enter}");
     await waitFor(() => expect(address()).toBe(entryOf({ key: "Status_Shaded" })));
     await userEvent.click(screen.getByRole("link", { name: "Back to Sudden Flash" }));
     await waitFor(() => expect(address()).toBe(entryOf(flash.ref)));
