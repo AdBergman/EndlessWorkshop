@@ -35,7 +35,7 @@ function linesOf(node: Node): string[] {
       continue;
     }
     if (child instanceof Element && child.matches("dd")) {
-      // Its term stands once, before the first of its lines: "Beside a Farm +3 Food; Works +3 Industry".
+      // Its term stands once, before the first of its lines: "First Farm +3 Food; Works +3 Industry".
       const [first = "", ...others] = linesOf(child).filter((words) => words.trim());
       lines[lines.length - 1] += ` ${first}`;
       lines.push(...others, "");

@@ -2,10 +2,12 @@ import type { ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { addressOf } from "@/app/addresses";
 import type { QuestStop } from "@/game/questTypes";
+import { showInList } from "@/parts/showInList";
 import { bookAddress, isBook, type QuestState } from "./addresses";
 
-/** In a list that scrolls by itself, the one that is open comes into view. */
-const show = (link: HTMLAnchorElement | null) => link?.scrollIntoView?.({ block: "nearest" });
+/** The one that is open comes into view in its list, and the page beside the list stays where it is. On a phone the list lies over the page. */
+const show = (link: HTMLAnchorElement | null) =>
+  link?.closest("dialog") ? link.scrollIntoView?.({ block: "nearest" }) : showInList(link);
 
 interface StepLinkProps {
   stop: QuestStop;

@@ -11,6 +11,7 @@ import ewshop.core.Approval.Cause;
 import ewshop.core.Approval.ForATime;
 import ewshop.core.Approval.Needs;
 import ewshop.core.Approval.OfFaction;
+import ewshop.core.ApprovalAction;
 import ewshop.core.Building;
 import ewshop.core.Cities;
 import ewshop.core.District;
@@ -66,18 +67,20 @@ final class ApprovalCauseReader {
             "SELECT DISTINCT to_key FROM edges WHERE from_key IN (:keys) AND to_category = from_category AND proof = 'proven'";
 
     record Causes(List<ByTechnology> technologies, List<Cause> gains, List<Cause> losses, List<ForATime> givenByEvents,
-                  List<ForATime> takenByEvents, List<OfFaction> fromFactions) {}
+                  List<ForATime> takenByEvents, List<OfFaction> fromFactions, List<ApprovalAction> fromActions) {}
 
     private final Export export;
     private final Catalogue catalogue;
     private final YieldReader yields;
     private final DistrictIndex districts;
+    private final LibraryReader libraries;
 
-    ApprovalCauseReader(Export export, Catalogue catalogue, YieldReader yields, DistrictIndex districts) {
+    ApprovalCauseReader(Export export, Catalogue catalogue, YieldReader yields, DistrictIndex districts, LibraryReader libraries) {
         this.export = export;
         this.catalogue = catalogue;
         this.yields = yields;
         this.districts = districts;
+        this.libraries = libraries;
     }
 
     Causes read(Things things, Technologies technologies, Cities cities, Heroes heroes, Quests quests, List<MajorFaction> majorFactions,
@@ -97,8 +100,9 @@ final class ApprovalCauseReader {
                 inOrder(ofThings(lasting, TAKE_SOME, ApprovalCauseReader::taking)
                         .filter(cause -> !cause.lines().isEmpty() || cause.by().key().equals(CORRUPTION)), buildings),
                 fromEvents(forATime, ApprovalCauseReader::raising), fromEvents(forATime, ApprovalCauseReader::taking),
-                Stream.concat(majorFactions.stream().flatMap(ApprovalCauseReader::fromTraits),
-                        quests.quests().stream().filter(Quest::reachable).flatMap(quest -> fromTraits(quest, things))).toList());
+                Stream.concat(majorFactions.stream().flatMap(faction -> fromTraits(faction, technologies)),
+                        quests.quests().stream().filter(Quest::reachable).flatMap(quest -> fromTraits(quest, things))).toList(),
+                majorFactions.stream().flatMap(ApprovalAction::of).toList());
     }
 
     /** What an event gives for a time stands with the events. Nothing gives the other steps of it. */
@@ -165,16 +169,18 @@ final class ApprovalCauseReader {
                 .flatMap(change -> change.amount().stream()).mapToInt(Integer::intValue);
     }
 
-    private static Stream<OfFaction> fromTraits(MajorFaction faction) {
-        return faction.traits().stream().map(trait -> new OfFaction(faction.ref(), trait.ref(), Optional.empty(), raising(trait.effects())))
-                .filter(one -> !one.lines().isEmpty());
+    private Stream<OfFaction> fromTraits(MajorFaction faction, Technologies technologies) {
+        return faction.traits().stream().map(trait -> {
+            List<EffectLine> lines = raising(trait.effects());
+            return new OfFaction(faction.ref(), trait.ref(), Optional.empty(), lines, libraries.neededFor(lines, technologies));
+        }).filter(one -> !one.lines().isEmpty());
     }
 
     private static Stream<OfFaction> fromTraits(Quest quest, Things things) {
         List<Thing> traits = things.behind(quest.answers().stream().flatMap(answer -> answer.everything())
                 .filter(outcome -> outcome.sort() == Sort.TRAIT).flatMap(outcome -> outcome.things().stream()));
         return Stream.ofNullable(quest.factions()).flatMap(List::stream).flatMap(faction -> traits.stream()
-                        .map(trait -> new OfFaction(faction, trait.ref(), Optional.of(quest.ref()), raising(trait.effects()))))
+                        .map(trait -> new OfFaction(faction, trait.ref(), Optional.of(quest.ref()), raising(trait.effects()), Optional.empty())))
                 .filter(one -> !one.lines().isEmpty());
     }
 

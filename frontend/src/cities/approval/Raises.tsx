@@ -9,7 +9,7 @@ import { GameText } from "@/game/GameText";
 import { isHelping, nameOfYield, pictureOf } from "@/game/helpsWith";
 import { isFor } from "@/game/isFor";
 import { ThingLink } from "@/game/ThingLink";
-import type { ApprovalFromTechnology, ApprovalFromTrait, EffectLine } from "@/game/types";
+import type { ApprovalAction, ApprovalFromTechnology, ApprovalFromTrait, EffectLine } from "@/game/types";
 import { textInWords } from "@/game/words";
 import { capitalized } from "@/parts/capitalized";
 import { DataTable, type Column } from "@/parts/DataTable";
@@ -25,12 +25,13 @@ import { findResources, pictureOfResource } from "../resourceList";
 import { RowLines } from "../RowLines";
 import { boosterInWords } from "../words";
 import styles from "./Approval.module.css";
+import { GainsOfAction, limitsOfAction, PriceOfAction, PricesOfStages } from "./byChoice";
 import { Folds } from "./Folds";
 import type { ApprovalProps } from "./HowApprovalWorks";
 import { Section } from "./Section";
 
-/** What a City can build or use, a technology, or a trait. A District can have some only from traits. */
-type Giver = Row & { technology?: ApprovalFromTechnology; traits?: ApprovalFromTrait[] };
+/** What a City can build or use, a technology, a trait, or something to do. A District can have some only from traits. */
+type Giver = Row & { technology?: ApprovalFromTechnology; traits?: ApprovalFromTrait[]; action?: ApprovalAction };
 
 const helps = "approval";
 
@@ -44,7 +45,7 @@ export function Raises(props: ApprovalProps) {
   const sorting = sortingOf(params.get("sort"), columns, { q: "" });
   const rows = sorted(giversOf(props), columns, sorting);
 
-  const eraOfRow = ({ technology, entry }: Giver) => technology?.era ?? (entry && eraOf(entry, faction));
+  const eraOfRow = (row: Giver) => eraWithout(row) ?? (row.entry && eraOf(row.entry, faction));
   // Nobody can say when something without a fixed Era comes, so it stays with what can be had.
   const isLater = (row: Giver) => era !== undefined && (eraOfRow(row) ?? 0) > era;
   const industry = columns.find(({ id }) => id === "industry");
@@ -102,8 +103,14 @@ function giversOf({ approval, answer, player }: ApprovalProps): Giver[] {
     ...approval.technologies.filter((one) => isFor(one, faction)).map((technology) => ({ key: technology.by.key, technology })),
     ...findResources(answer.resources, filters).found.map((booster) => ({ key: booster.ref.key, booster })),
     ...traits.filter(isAboutNone).map((one) => ({ key: `${one.faction.key} ${one.trait.key}`, traits: [one] })),
+    ...approval.fromActions
+      .filter((one) => !faction || one.faction.key === faction.key)
+      .map((action) => ({ key: `${action.faction.key} ${action.action.key}`, action })),
   ];
 }
+
+/** The Era of what is no building. */
+const eraWithout = ({ technology, traits: [one] = [] }: Giver) => technology?.era ?? one?.first?.era;
 
 /** The trait gives it to this District: both say the same line. */
 const isAbout = ({ faction, lines }: ApprovalFromTrait, district: District) =>
@@ -116,7 +123,7 @@ function columnsOf({ approval, answer, factions, player, plan, onOpen }: Approva
 
   /** What a column says of a row that is no building. Undefined: the same as in the list of improvements. */
   const cells: Record<string, (row: Giver) => ReactNode> = {
-    name({ entry, booster, technology, traits = [] }) {
+    name({ entry, booster, technology, traits = [], action }) {
       if (entry) {
         const also = traits.map((one) => `Trait ${faction ? one.trait.name : `${one.trait.name} of the ${one.faction.name}`}`);
         return <BuildingName {...{ entry, factions, faction, helps, onOpen, also }} />;
@@ -128,11 +135,16 @@ function columnsOf({ approval, answer, factions, player, plan, onOpen }: Approva
         const who = !faction && capitalized(forWhom(technology.onlyFor, factions) ?? "");
         return <RowName name={technology.by.name} note={["Technology", who]} link={{ to: addressOf(technology.by) }} />;
       }
+      if (action) {
+        const note = [faction ? "Action" : `Action of the ${action.faction.name}`, <span className={styles.noLimit}>{limitsOfAction(action).join(", ")}</span>];
+        return <RowName name={action.action.name} icon={emblemOf(action.faction)} note={note} link={{ to: addressOf(action.action) }} />;
+      }
       const [{ trait, faction: of }] = traits;
       return <RowName name={trait.name} icon={emblemOf(of)} note={faction ? "Trait" : `Trait of the ${of.name}`} link={{ to: addressOf(trait) }} />;
     },
     gives(row) {
-      const { entry, technology, traits = [] } = row;
+      const { entry, technology, traits = [], action } = row;
+      if (action) return <GainsOfAction gains={action.gains} />;
       if (technology) return linesFrom(technology.lines);
       if (!entry) return traits.length > 0 ? linesFrom(traits[0].lines) : undefined;
       const [example] = approval.gains.filter(({ by }) => by.kind === "pointOfInterest");
@@ -148,7 +160,9 @@ function columnsOf({ approval, answer, factions, player, plan, onOpen }: Approva
       const lines = traits.flatMap((one) => one.lines).filter((line) => isHelping(line, helps));
       return <RowLines lines={[...lines.map((line) => rowLine(line, helps)), ...linesOf(entry.building, player, helps)]} isAsked />;
     },
-    resources({ booster, technology }) {
+    resources({ entry, booster, technology, traits: [one] = [], action }) {
+      if (action) return <PriceOfAction stances={action.stances} />;
+      if (!entry && one?.first) return <PricesOfStages stages={one.first.stages} />;
       if (technology?.lowestPrice !== undefined) {
         return <Amount before="from " number={technology.lowestPrice} icon={pictureOf("science")} name={nameOfYield("science")} />;
       }
@@ -156,11 +170,14 @@ function columnsOf({ approval, answer, factions, player, plan, onOpen }: Approva
       if (!booster || amount === undefined) return undefined;
       return <Amount number={amount} icon={pictureOfResource(booster)} name={booster.ref.name} after=" per City" />;
     },
-    with({ entry, traits: [one] = [] }) {
+    with({ entry, traits: [one] = [], action }) {
+      if (action) return <>Quest <ThingLink thing={action.stances[0].quest} /></>;
       if (entry || !one) return undefined;
+      if (one.first) return one.first.opener ? <ThingLink thing={one.first.opener} /> : "Not known";
       return one.quest ? <>Quest <ThingLink thing={one.quest} /></> : "From the start";
     },
-    era: ({ technology }) => technology?.era,
+    era: (row) => eraWithout(row),
+    limit: ({ action }) => action && limitsOfAction(action).map((limit) => <div key={limit}>{limit}</div>),
   };
   const shared = improvementColumns({ factions, player, helps, plan, onOpen });
   const columns = Object.fromEntries(shared.map((column) => [column.id, column]));
@@ -190,7 +207,8 @@ const Amount = ({ before = "", number, icon, name, after }: AmountProps) => (
 );
 
 /** What a row that is no building is sorted by. */
-function valueOf({ entry, technology, traits: [one] = [] }: Giver, column: string): string | number | undefined {
-  if (column === "name") return entry ? undefined : (technology?.by.name ?? one?.trait.name);
-  return column === "era" ? technology?.era : undefined;
+function valueOf(row: Giver, column: string): string | number | undefined {
+  const { entry, technology, traits: [one] = [], action } = row;
+  if (column === "name") return entry ? undefined : (technology?.by.name ?? one?.trait.name ?? action?.action.name);
+  return column === "era" && !entry ? eraWithout(row) : undefined;
 }

@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Costs } from "@/game/Costs";
 import { textIcon } from "@/game/icons";
 import { NoFixedEra } from "@/game/NoFixedEra";
 import { ThingLink } from "@/game/ThingLink";
@@ -6,7 +7,7 @@ import type { Unit } from "@/game/unitTypes";
 import { Icon } from "@/parts/Icon";
 import { unknown } from "@/units/columns";
 import { figures } from "@/units/figures";
-import { eraOf, inLines, stepInLine, withPaths } from "@/units/paths";
+import { eraOf, inLines, priceAt, priceEra, stepInLine, withPaths } from "@/units/paths";
 import styles from "./UnitNumbers.module.css";
 
 /** The units of one faction with the numbers that stand on Units, each form under the one that it comes from. */
@@ -27,12 +28,14 @@ export function UnitNumbers({ of, units }: { of: string; units: Unit[] }) {
               </th>
             ))}
             <th scope="col">Era</th>
+            <th scope="col">Price</th>
           </tr>
         </thead>
         <tbody>
           {lines.map((unit) => {
             const before = unit === unit.line ? undefined : unit.path.at(-2);
             const era = eraOf(unit);
+            const costs = priceAt(unit, priceEra(unit));
             return (
               <tr key={unit.ref.key} data-first={unit === unit.line || undefined}>
                 <th scope="row" style={{ paddingLeft: stepInLine(unit) * 14 }}>
@@ -44,6 +47,7 @@ export function UnitNumbers({ of, units }: { of: string; units: Unit[] }) {
                   </td>
                 ))}
                 <td>{era === 0 ? "Start" : (era ?? <NoFixedEra />)}</td>
+                <td>{costs.length > 0 ? <Costs costs={costs} isShort /> : unknown}</td>
               </tr>
             );
           })}

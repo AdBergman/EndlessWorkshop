@@ -98,12 +98,9 @@ function Table<Row extends Opened>({ list, rows, columns, of, units, openKey, op
       wraps: 120,
       place: "top",
       cell: (row) => (
-        <>
-          <RowButton className={styles.technology} onClick={() => press(row)}>
-            {row.technology.ref.name}
-          </RowButton>
-          {row.isStarting && <small className={styles.of}>you start with it</small>}
-        </>
+        <RowButton className={styles.technology} onClick={() => press(row)}>
+          {row.technology.ref.name}
+        </RowButton>
       ),
     },
   ];

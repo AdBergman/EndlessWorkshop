@@ -173,6 +173,9 @@ export const events: EventsAnswer = {
                   }
                 ],
                 "names": [ ],
+                "wornOnlyBy": {
+                  "Equipment_Rod": "Fisher"
+                },
                 "gain": true,
                 "does": [ ],
                 "text": [

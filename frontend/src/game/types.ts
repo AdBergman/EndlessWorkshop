@@ -358,6 +358,8 @@ export interface Approval {
   takenByEvents: ForATime[];
   overthrow: Overthrow | null;
   fromFactions: ApprovalFromTrait[];
+  /** What only the empires of one faction do when they want to. */
+  fromActions: ApprovalAction[];
   /** For these a tile beside a River or a Lake gives none, nor any other yield. */
   noneByWater: Ref[];
   /** Districts that give a share of what their own tile gives, and so only where the tile gives some. */
@@ -395,6 +397,31 @@ export interface ApprovalFromTrait {
   /** What gives the trait. Absent: the faction begins with it. */
   quest?: Ref;
   lines: EffectLine[];
+  /**
+   * What has to be built before it raises anything, one after the other: the second one is made of the first. Without `opener` it is not known
+   * which technology that needs. Absent: nothing has to be built.
+   */
+  first?: { stages: { thing: Ref; price: ApprovalPrice; turns?: number }[]; opener?: Ref; era?: number };
+}
+
+/** `rises`: it is higher later, so print "from 50 Dust". */
+export interface ApprovalPrice {
+  amount: number;
+  rises: boolean;
+  currency: Ref;
+}
+
+export interface ApprovalAction {
+  faction: Ref;
+  action: Ref;
+  /** It reaches the City that is chosen for it, and no other. */
+  inOneCity: boolean;
+  /** How long it lasts at the first level. Absent: it has no time of its own. */
+  turns?: number;
+  /** Those in which it raises Approval, with the quest that leads there first. A price that is absent follows a rule in another form. */
+  stances: { name: string; quest: Ref; price?: ApprovalPrice }[];
+  /** `stances` is empty for a line that holds in all of them. `later`: only once a later chapter has changed the stance. */
+  gains: { stances: string[]; later: boolean; turns?: number; line: EffectLine }[];
 }
 
 /** What comes when the average of all Cities stays at the lowest step. All in turns at Normal speed. */

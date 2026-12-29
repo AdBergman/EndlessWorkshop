@@ -3,7 +3,7 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { usePlaceOfAddress } from "@/app/place";
 import { NotHere } from "@/components/Seo/NotHere";
 import { PageIsThere } from "@/components/Seo/PageSeo";
-import { Answer } from "@/game/Answer";
+import { Answer, Loading } from "@/game/Answer";
 import { Emblem } from "@/game/Emblem";
 import { useFactions } from "@/game/forWhom";
 import { GameText } from "@/game/GameText";
@@ -11,8 +11,8 @@ import { useAnswer, useExtra } from "@/game/load";
 import type { QuestAnswer, QuestAnswerOption, QuestPlace, QuestStop, QuestStoryAnswer } from "@/game/questTypes";
 import { capitalized } from "@/parts/capitalized";
 import { ForModders } from "@/parts/Opened";
+import { useLater } from "@/parts/useLater";
 import { bookAddress, isBook, storyPath, type QuestState } from "./addresses";
-import { Book } from "./Book";
 import { CanGet, isAmong } from "./canGet";
 import { flatSteps, nextStanceChoice, withRoads } from "./chapters";
 import { Failed } from "./Failed";
@@ -26,6 +26,9 @@ import { StoryLink } from "./StoryLink";
 import { WhatFollows } from "./WhatFollows";
 import { inSentence, kindInWords, ownersInWords, placeInWords, stopInWords, waitInWords } from "./words";
 import styles from "./QuestPage.module.css";
+
+// The dialogue: most readers look at the objectives first.
+const loadBook = () => import("./Book");
 
 /** Everything about one quest: its answers, or what is said in it and after it. */
 export function QuestPage({ questKey }: { questKey: string }) {
@@ -56,7 +59,8 @@ function LoadedQuest({ path, stop }: { path: string; stop?: QuestStop }) {
   const quest = useAnswer<QuestAnswer>(path);
   const [params] = useSearchParams();
   const state = useLocation().state as QuestState | null;
-  usePlaceOfAddress(!!quest);
+  const Book = useLater(loadBook, quest !== undefined)?.Book;
+  usePlaceOfAddress(!!quest && (!isBook(params) || !!Book));
   if (!quest) {
     return (
       <Frame stop={stop}>
@@ -69,7 +73,8 @@ function LoadedQuest({ path, stop }: { path: string; stop?: QuestStop }) {
   const from = { quest: quest.ref, place: quest.place };
   return (
     <Frame stop={from} quest={quest}>
-      {isBook(params) ? <Book from={from} reading={state?.reading ?? { from, picked: {} }} /> : <Answers quest={quest} />}
+      {!isBook(params) && <Answers quest={quest} />}
+      {isBook(params) && (Book ? <Book from={from} reading={state?.reading ?? { from, picked: {} }} /> : <Loading of="dialogue" />)}
     </Frame>
   );
 }

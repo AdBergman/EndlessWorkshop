@@ -65,6 +65,7 @@ What matters is that the export's names stay inside `atelier`: when Atelier rena
   technologies and buildings are short rows there, made from the same records as their own answers. At most 10 KB compressed
   (the largest, the Tahuks, has 9): one page shows all of it, with what each building costs and does, so that a reader does not
   have to open three others.
+  `/api/game/factions/forms` is for the comparison: what factions have under the same name, but in another Era or doing something else.
   `/api/game/quests` has the eight stories with their counts, and all quests that belong to none as rows.
   `/api/game/quests/{key}` is one quest with everything it says, brings and leads to, also one that no player can reach any more.
   `/api/game/quests/stories/{faction}` is the map of a story: its steps in order, the roads that part and meet again, and what

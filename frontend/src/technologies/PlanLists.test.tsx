@@ -25,19 +25,21 @@ const technology = (name: string, parts: Partial<Technology>): Technology => ({
   sources: [],
   ...parts,
 });
-const opens = (thing: typeof post): Partial<Technology> => ({ unlocks: [{ opens: "build", thing }] });
+const opens = (...things: (typeof post)[]): Partial<Technology> => ({ unlocks: things.map((thing) => ({ opens: "build", thing })) });
+const field = { ...post, key: "District_Field", name: "Field" };
 const answer = {
   ...backendAnswer,
   technologies: [
     ...backendAnswer.technologies.filter((one) => one !== rope),
     { ...rope, sources: [] },
-    technology("Posts", { ...opens(post), sources: [{ way: "trait", sometimes: false, onlyFor: [] }] }),
+    technology("Fields", { ...opens(field), sources: [{ way: "trait", sometimes: false, onlyFor: [] }] }),
+    technology("Posts", opens(field, post)),
     technology("Posts again", opens(post)),
     technology("Öl, “fine”", { effects: [{ text: [{ text: "+3 " }, { icon: "DustColored", text: " Copper" }] }], gives: [{ dust: "7" }] }),
     technology("Others' perch", { ...opens({ ...post, key: "District_Torch", name: "Reed Torch" }), onlyFor: [info.majorFactions[2]] }),
   ],
 };
-const planned = ["Öl, “fine”", rope.ref.key, "Posts again", lens.ref.key, "Others' perch", "=1+1"];
+const planned = ["Öl, “fine”", rope.ref.key, "Posts", "Posts again", lens.ref.key, "Others' perch", "=1+1"];
 
 let answers: Record<string, unknown>;
 let files: { name: string; text: Promise<string> }[];
@@ -97,18 +99,18 @@ async function download() {
 }
 
 describe("What a plan gives", () => {
-  it("counts each thing once, and nothing that the faction cannot have", async () => {
+  it("counts each thing once, and nothing that the faction has from the start or cannot have", async () => {
     const router = await openAt(plan);
-    expect(tabs().map(wordsOf)).toEqual(["4 technologies", "1 improvement", "1 District", "1 unit"]);
+    expect(tabs().map(wordsOf)).toEqual(["5 technologies", "1 improvement", "1 District", "1 unit"]);
     await click(tabs()[2]);
     expect(router.state.location.search).toContain("list=districts");
-    // The first technology that opens it stands there, and that is the one that the faction begins with.
+    // The first technology that opens it stands there.
     expect(rows()).toEqual([
       [
         "Lamp Post",
         "1",
-        "Postsyou start with it",
-        expect.stringMatching(/^\+4 Copper per Level.*Each\s*Bog \+1 Food.*Beside a\s*Lamp Post −2 Food$/),
+        "Posts",
+        expect.stringMatching(/^\+4 Copper per Level.*Each\s*Bog \+1 Food.*First\s*Lamp Post −2 Food$/),
         "one per Territory",
         expect.stringMatching(/^from 40 Labour/),
       ],

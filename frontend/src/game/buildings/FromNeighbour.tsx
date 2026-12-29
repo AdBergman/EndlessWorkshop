@@ -16,11 +16,11 @@ interface FromNeighbourProps {
   helps?: YieldKind;
   /** Makes a District's name open it. */
   onOpen?: (district: Named) => void;
-  /** "Each" or "Beside a" stands before it already, for several lines at once. */
+  /** "Each" or "First" stands before it already, for several lines at once. */
   isUnderLabel?: true;
 }
 
-/** "Each Resource Deposit +6 Dust", "Beside a Works +4 Dust". */
+/** "Each Resource Deposit +6 Dust", "First Works +4 Dust". */
 export function FromNeighbour({ building, line, player, helps, onOpen, isUnderLabel }: FromNeighbourProps) {
   const { text, of, amount, each } = line;
   if (!of || amount === undefined) return <GameText text={text} />;
@@ -33,7 +33,7 @@ export function FromNeighbour({ building, line, player, helps, onOpen, isUnderLa
   );
   const words = (
     <span className={amount > 0 && of === helps ? styles.helps : undefined}>
-      {!isUnderLabel && `${besideInWords(line, names)} `}
+      {!isUnderLabel && `${besideInWords(line)} `}
       {oneOf.formatToParts(names).map(({ value }, index) => {
         // Between two names stands a comma or an "or".
         const district = index % 2 === 0 ? neighbours[index / 2].district : undefined;

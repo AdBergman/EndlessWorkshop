@@ -5,7 +5,7 @@ import { useAddress } from "@/app/useAddress";
 import { AboutAmounts } from "@/game/AboutAmounts";
 import { Emblem } from "@/game/Emblem";
 import { emblemOf } from "@/game/emblems";
-import type { FactionsAnswer, MajorFactionAnswer, MajorFactionLine, TreatiesAnswer } from "@/game/factionTypes";
+import type { FactionsAnswer, FormsAnswer, MajorFactionAnswer, MajorFactionLine, TreatiesAnswer } from "@/game/factionTypes";
 import { GameText } from "@/game/GameText";
 import { LinkOnThisPage } from "@/game/LinkOnThisPage";
 import { useExtra, useExtraOrFailure } from "@/game/load";
@@ -122,6 +122,8 @@ function SideBySide({ compared }: { compared: MajorFactionLine[] }) {
     useExtraOrFailure<MajorFactionAnswer>(two).answer,
     useExtraOrFailure<MajorFactionAnswer>(three).answer,
   ];
+  // Without it, much of what they share would stand there as unique.
+  const forms = useExtraOrFailure<FormsAnswer>("/factions/forms").answer;
   const units = useExtraOrFailure<UnitsAnswer>("/units").answer;
   const treaties = useExtra<TreatiesAnswer>("/treaties");
   const factions = answers.filter((answer) => answer !== undefined);
@@ -146,8 +148,8 @@ function SideBySide({ compared }: { compared: MajorFactionLine[] }) {
             <Row row={{ title: "Type", cells: compared.map((faction) => <KindInWords faction={faction} />) }} factions={compared} />
           </tbody>
         )}
-        {areAllThere ? (
-          groupsFor(factions, { units, treaties }).map((group) => <Group key={group.title ?? ""} group={group} factions={factions} />)
+        {areAllThere && forms ? (
+          groupsFor(factions, { forms, units, treaties }).map((group) => <Group key={group.title ?? ""} group={group} factions={factions} />)
         ) : (
           <tbody>
             {knownRows(compared).map((row) => (
@@ -159,6 +161,14 @@ function SideBySide({ compared }: { compared: MajorFactionLine[] }) {
                 <td key={faction.ref.key}>{!answers[index] && <Waiting path={pathOf(faction)!} of={faction.ref.name} />}</td>
               ))}
             </tr>
+            {areAllThere && (
+              <tr>
+                <td />
+                <td colSpan={compared.length}>
+                  <Waiting path="/factions/forms" of="comparison" />
+                </td>
+              </tr>
+            )}
           </tbody>
         )}
       </table>

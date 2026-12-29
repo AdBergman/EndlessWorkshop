@@ -5,10 +5,14 @@ import { science } from "./words";
 
 export const technologies = (amount: number) => `${amount} ${amount === 1 ? "technology" : "technologies"}`;
 
-/** What a plan costs, and what is missing for that: "1,945 Science, 3 more technologies needed for Era 3". */
-export function totalInWords({ science: sum, withoutPrice, short }: Omit<Total, "technologies">): string {
+/** "1,945 Science", or "at least 876 Science" while technologies are missing: those cost Science too. */
+export const sumInWords = ({ science: sum, short }: Pick<Total, "science" | "short">) => `${short ? "at least " : ""}${science(sum)}`;
+
+/** What a plan costs, and what is missing for that: "at least 876 Science, 6 more technologies needed for Era 2". */
+export function totalInWords(total: Omit<Total, "technologies">): string {
+  const { withoutPrice, short } = total;
   const parts = [
-    science(sum),
+    sumInWords(total),
     withoutPrice > 0 && `${technologies(withoutPrice)} without a known price`,
     short && `${short.missing} more ${short.missing === 1 ? "technology" : "technologies"} needed for Era ${short.era}`,
   ];
@@ -18,21 +22,14 @@ export function totalInWords({ science: sum, withoutPrice, short }: Omit<Total, 
 /** "1,945 Science, 254 less". */
 export function changeInWords(before: Total, after: Total): string {
   const difference = after.science - before.science;
-  if (difference === 0) return science(after.science);
-  return `${science(after.science)}, ${Math.abs(difference).toLocaleString("en")} ${difference < 0 ? "less" : "more"}`;
+  if (difference === 0) return sumInWords(after);
+  return `${sumInWords(after)}, ${Math.abs(difference).toLocaleString("en")} ${difference < 0 ? "less" : "more"}`;
 }
 
-/** Why the cheapest order costs more than the one before: that one was not possible. Empty when it costs no more. */
+/** Why the cheapest order costs more than the one before: in that one something came before what it needs. Empty when it costs no more. */
 export function repairInWords(before: Step[], after: Step[]): string {
-  if (totalOf(after).science <= totalOf(before).science) return "";
-  const warns = (steps: Step[], isMeant: (warning: Warning) => boolean) => steps.some((step) => step.warnings.some(isMeant));
-  const isEarly = ({ kind }: Warning) => kind === "early";
-  const repairs = [
-    warns(before, isEarly) &&
-      (warns(after, isEarly) ? "fewer technologies are missing before an Era unlocks" : "every Era unlocks in time"),
-    warns(before, (warning) => warning.kind === "needs" && warning.isLater) && "nothing comes before what it needs",
-  ].filter(Boolean);
-  return repairs.length > 0 ? `, and now ${repairs.join(" and ")}` : "";
+  const isPossible = before.every((step) => step.warnings.every((warning) => warning.kind !== "needs" || !warning.isLater));
+  return isPossible || totalOf(after).science <= totalOf(before).science ? "" : ", and now nothing comes before what it needs";
 }
 
 /** "place 8 in your plan". Undefined when it is not in there. */

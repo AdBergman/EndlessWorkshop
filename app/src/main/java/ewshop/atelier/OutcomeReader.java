@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
@@ -217,9 +218,11 @@ final class OutcomeReader {
     /** The way to win for each trait that belongs to one. */
     private final Map<String, Ref> victoryPaths;
     private final Set<String> attackers;
+    /** The class of Heroes that alone can wear an item. */
+    private final Map<String, String> onlyClasses;
 
     OutcomeReader(Export export, Catalogue catalogue, NamesWithoutPage names, EffectReader effects, TraitReader traits, Factions factions,
-                  Map<String, EventFlow> events, Things things) {
+                  Map<String, EventFlow> events, Things things, Map<String, String> onlyClasses) {
         this.catalogue = catalogue;
         this.names = names;
         this.effects = effects;
@@ -227,6 +230,7 @@ final class OutcomeReader {
         this.things = things;
         this.factions = factions;
         this.events = events;
+        this.onlyClasses = onlyClasses;
         eventLinks = export.links("narrativeEvent");
         bad = export.bad();
         behind = export.sql(BEHIND).query(Behind.class).stream().collect(toMap(Behind::path, Behind::target, (first, _) -> first));
@@ -339,7 +343,8 @@ final class OutcomeReader {
         List<EffectLine> does = sort == Sort.NOTABLE_LOST ? whatGoesWith(effect.on(), together.picks) : does(sort, found.records);
         List<Ref> things = CURRENCIES.containsKey(word) ? List.of(catalogue.withKey(CURRENCIES.get(word))) : thingsOf(found);
         boolean hasAPage = !things.isEmpty() && things.stream().noneMatch(thing -> thing.kind() == Kind.NOTABLE);
-        List<EffectLine> first = hasAPage ? firstOf(does) : does;
+        List<List<EffectLine>> printed = EffectLine.asPrinted(does);
+        List<List<EffectLine>> first = hasAPage ? firstOf(printed) : printed;
         List<Ref> opens = sort == Sort.TRAIT ? opens(found.records.getFirst(), together.given) : List.of();
         Optional<Amount> amount = amount(sort, found);
         return Optional.of(Outcome.builder()
@@ -351,14 +356,15 @@ final class OutcomeReader {
                 .level(Optional.ofNullable(effect.level()).map(level -> amount(level, found.level)))
                 .more(Optional.ofNullable(effect.openUnits()).orElse(0))
                 .noUseFor(Optional.of(noUseFor(sort, found, does)).filter(some -> !some.isEmpty()))
+                .wornOnlyBy(Optional.of(wornOnlyBy(things)).filter(some -> !some.isEmpty()))
                 .where(Optional.ofNullable(effect.on()).map(target -> reached(target, together.picks)).or(() -> unitsOf(found))
                         .or(() -> Optional.ofNullable(REACHED.get(word))))
                 .turns(turns(sort, found))
                 .forGood(isForGood(sort, found) && !together.ended.containsAll(found.keys))
                 .gain(gain(sort, found, amount, does))
                 .mixed(does.stream().anyMatch(OutcomeReader::isGain) && does.stream().anyMatch(OutcomeReader::isLoss))
-                .does(first)
-                .moreLines(does.size() - first.size())
+                .does(first.stream().flatMap(List::stream).toList())
+                .moreLines(printed.size() - first.size())
                 .text(does.isEmpty() && EXPLAINED.contains(sort) ? textOf(things).or(() -> textOf(opens)) : Optional.empty())
                 .opens(opens)
                 .counts(found.records.stream().flatMap(path -> Stream.ofNullable(victoryPaths.get(path))).findFirst())
@@ -399,6 +405,11 @@ final class OutcomeReader {
             default -> ONLY_LINES.contains(sort) ? whoDoesNotUse(yieldsOf(does)) : List.of();
         };
         return keys.stream().map(catalogue::withKey).toList();
+    }
+
+    private Map<String, String> wornOnlyBy(List<Ref> items) {
+        return items.stream().map(Ref::key).filter(onlyClasses::containsKey)
+                .collect(toMap(key -> key, onlyClasses::get, (first, _) -> first, TreeMap::new));
     }
 
     /** What all lines are about. Empty as soon as one is about something else. */
@@ -467,17 +478,17 @@ final class OutcomeReader {
         return thingAt(path).map(Thing::effects).orElse(List.of());
     }
 
-    /** The first ones, and every loss among the others: nobody should learn of it only on another page. */
-    private static List<EffectLine> firstOf(List<EffectLine> lines) {
+    /** The first ones as the site prints them, and every loss among the others: nobody should learn of it only on another page. */
+    private static List<List<EffectLine>> firstOf(List<List<EffectLine>> lines) {
         var shown = new TreeSet<Integer>();
         int heading = -1;
         for (int index = 0; index < lines.size(); index++) {
-            EffectLine line = lines.get(index);
-            if (line.endsWithColon()) {
+            List<EffectLine> line = lines.get(index);
+            if (line.getFirst().endsWithColon()) {
                 heading = index;
-            } else if (index < LINES || isLoss(line)) {
+            } else if (index < LINES || line.stream().anyMatch(OutcomeReader::isLoss)) {
                 shown.add(index);
-                if (heading >= 0 && line.under()) {
+                if (heading >= 0 && line.getFirst().under()) {
                     shown.add(heading);
                 }
             }

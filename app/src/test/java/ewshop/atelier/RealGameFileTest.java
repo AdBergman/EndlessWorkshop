@@ -1,5 +1,6 @@
 package ewshop.atelier;
 
+import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.toSet;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -37,12 +38,16 @@ import ewshop.core.codex.Entry;
 import ewshop.core.codex.Entry.Origin;
 import ewshop.core.codex.Relation.Reach;
 import ewshop.core.codex.Owner;
+import ewshop.core.faction.BuildingRow;
 import ewshop.core.faction.FactionAction;
+import ewshop.core.faction.Forms;
 import ewshop.core.faction.MajorFaction;
 import ewshop.core.faction.MinorFaction;
+import ewshop.core.faction.TechnologyRow;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -50,6 +55,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Function;
 import java.util.function.ToIntFunction;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -369,6 +375,49 @@ class RealGameFileTest {
         assertThat(all.items()).hasSameSizeAs(listed(Kind.EQUIPMENT)).noneMatch(item -> item.sources().isEmpty() && item.loot().isEmpty());
         assertThat(all.loot()).noneMatch(place -> place.against().isEmpty() && place.names().isEmpty());
         assertThat(all.loot().stream().flatMap(place -> place.names().stream())).noneMatch(this::isRaw);
+    }
+
+    /** Whoever compares two factions must not read that one of them lacks what it has under the same name, in another Era or form. */
+    @Test
+    void whatTwoFactionsHaveInDifferentFormsIsKnownForEveryPair() {
+        Forms forms = Forms.of(game.technologies(), game.cities(), game.things());
+        List<Ref> major = game.majorFactions().stream().map(MajorFaction::ref).toList();
+        List<String> without = new ArrayList<>();
+        for (Ref one : major) {
+            for (Ref other : major.subList(major.indexOf(one) + 1, major.size())) {
+                Set<String> technologies = different(one, other, game.technologies().technologies(), Technology::ref, Technology::onlyFor);
+                assertThat(differentIn(forms.technologies(), TechnologyRow::ref, one, other)).as(one.name() + " and " + other.name())
+                        .isEqualTo(technologies);
+                assertThat(differentIn(forms.buildings(), BuildingRow::ref, one, other)).as(one.name() + " and " + other.name())
+                        .isEqualTo(different(one, other, game.cities().buildings(), Building::ref, Building::onlyFor));
+                if (technologies.isEmpty()) {
+                    without.add(one.name() + " and " + other.name());
+                }
+            }
+        }
+        assertThat(without).containsExactly("Order of Zelevas and Severed Claws");
+        // Looked up by hand, the first two in another Era and the others in another form.
+        assertThat(differentIn(forms.technologies(), TechnologyRow::ref, named(major, "Kin of Sheredyn"), named(major, "Order of Zelevas")))
+                .containsExactlyInAnyOrder("Stonework", "Shock Tactics", "Citizenship", "Public Works", "Dramatic Arts", "Glory of Empire",
+                        "Imperial Bureaucracy");
+    }
+
+    private static Ref named(List<Ref> some, String name) {
+        return some.stream().filter(one -> one.name().equals(name)).findFirst().orElseThrow();
+    }
+
+    /** The names under which each of the two has another one. */
+    private static <T> Set<String> different(Ref one, Ref other, List<T> all, Function<T, Ref> ref, Function<T, List<Ref>> onlyFor) {
+        Function<Ref, Map<String, Set<Ref>>> of = faction -> all.stream()
+                .filter(thing -> onlyFor.apply(thing).isEmpty() || onlyFor.apply(thing).contains(faction)).map(ref)
+                .collect(groupingBy(Ref::name, toSet()));
+        Map<String, Set<Ref>> others = of.apply(other);
+        return of.apply(one).entrySet().stream().filter(mine -> others.containsKey(mine.getKey()) && !others.get(mine.getKey()).equals(mine.getValue()))
+                .map(Map.Entry::getKey).collect(toSet());
+    }
+
+    private static <T> Set<String> differentIn(List<Forms.Form<T>> forms, Function<T, Ref> ref, Ref one, Ref other) {
+        return different(one, other, forms, form -> ref.apply(form.row()), Forms.Form::factions);
     }
 
     /** Every faction has something of its own in each of these lists, and none of its texts shows the inside of the game. */

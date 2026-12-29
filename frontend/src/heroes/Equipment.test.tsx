@@ -7,10 +7,13 @@ import { units } from "@/game/answers/units";
 import type { EquipmentAnswer, Item } from "@/game/equipmentTypes";
 import type { Hero } from "@/game/heroTypes";
 import { forgetAll } from "@/game/load";
+import { saveAs } from "@/parts/saveAs";
 import HeroesPage from "./HeroesPage";
 import { invented } from "./invented";
 import { inventedItems } from "./inventedItems";
 import { knownItems, usualStart } from "./itemList";
+
+vi.mock("@/parts/saveAs");
 
 // The page loads them once its list stands.
 beforeAll(() => Promise.all([import("./HeroDetails"), import("./ItemDetails")]));
@@ -159,6 +162,19 @@ describe("the equipment", () => {
     await type("firef");
     expect(shown()).toContain("Firefly");
     expect(screen.getByText("0 of 6 items, 1 pet")).toBeInTheDocument();
+  });
+
+  it("saves all items with the keys of their abilities, also the folded pets", async () => {
+    await openAt(tab);
+    await click(button("Save as CSV"));
+    const [titles, ...rows] = vi.mocked(saveAs).mock.lastCall![1].replaceAll('"', "").trim().split("\r\n").map((row) => row.split(","));
+    expect(rows.map(([key]) => key)).toHaveLength(inventedItems.items.length);
+    expect(rows.map(([key]) => key)).toContain("Equipment_Firefly");
+    const snuffer = rows.find(([key]) => key === "Equipment_Snuffer")!;
+    expect(titles.flatMap((title, index) => (title.includes("bilities") ? [`${title}: ${snuffer[index]}`] : []))).toEqual([
+      "Abilities: Blinding Glare",
+      "Keys of the abilities: Ability_Glare",
+    ]);
   });
 
   it("says in the row what an item adds, its abilities, where it can come from, and what it sells for", async () => {

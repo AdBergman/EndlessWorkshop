@@ -242,6 +242,12 @@ class QuestsControllerTest {
         assertThat(this.<Integer>one("/Story_Reed_2_Loud", GIVES + ".shown[1].moreLines")).isEqualTo(1);
     }
 
+    /** The Firefly is a pet, and every Hero can have one. */
+    @Test
+    void anItemSaysWhichHeroesAloneCanWearIt() throws IOException {
+        assertThat(this.<Map<String, String>>one("/Story_Reed_2_Loud", GIVES + ".shown[2].wornOnlyBy")).isEqualTo(Map.of("Equipment_Rod", "Fisher"));
+    }
+
     /** Aunt Candle has no page where the rest could stand. */
     @Test
     void whatHasNoPageSaysEverythingHere() throws IOException {

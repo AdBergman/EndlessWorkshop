@@ -50,7 +50,7 @@ export function DistrictDetails(props: DistrictDetailsProps) {
   const rowSays = use(RowSays);
   const isPriceInRow = rowSays.has("price");
   const versions = districts.filter((other) => other.building.standsFor?.key === ref.key);
-  // The row says what is of use, but only a hint in it says how "Beside a" counts.
+  // The row says what is of use, but only a hint in it says what "First" means.
   const gains = adjacency.map((line) => ({ line, isUseful: isOfUseToo(line, player) })).filter(({ isUseful }) => isAlone || !isUseful);
   const once = isAlone ? [] : adjacency.filter((line) => line.of && line.amount !== undefined && !line.each && isOfUseToo(line, player));
   const namesOnce = [...new Set(once.flatMap((line) => neighboursOf(building, line, player).map(({ name }) => name)))];
