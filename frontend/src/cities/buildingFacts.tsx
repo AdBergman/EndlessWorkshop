@@ -4,11 +4,9 @@ import { exceptionsOf } from "@/game/forWhom";
 import { FirstWays } from "@/game/HowToGetIt";
 import { listed } from "@/game/listed";
 import type { Named } from "@/game/named";
-import type { OpenPlan } from "@/game/plan/usePlans";
 import { ThingLink } from "@/game/ThingLink";
 import type { MajorFaction } from "@/game/types";
 import { eraOf, sourcesFor, type Dated } from "./cityList";
-import { InPlan } from "./InPlan";
 import { eraInWords, isFromTheStart, limitSaid, otherErasInWords } from "./words";
 
 export type Fact = [name: string, value: ReactNode];
@@ -16,24 +14,15 @@ export type Fact = [name: string, value: ReactNode];
 interface NeedsProps {
   building: Building;
   faction?: MajorFaction;
-  /** Undefined without a faction, and while its technologies are not known. */
-  plan?: OpenPlan;
   /** Who builds it, when no City does. */
   builtBy?: string;
 }
 
 /** Every way to get a building. Undefined where the chosen faction has none. */
-export function needsOf({ building, faction, plan, builtBy }: NeedsProps): Fact {
+export function needsOf({ building, faction, builtBy }: NeedsProps): Fact {
   const sources = sourcesFor(building, faction);
   if (sources.length === 0) return ["Unlocked by", builtBy ?? (isFromTheStart(building, faction) && "From the start")];
-  return [
-    "Unlocked by",
-    <FirstWays
-      key="ways"
-      thing={{ sources }}
-      sharing={(from) => plan && from.kind === "technology" && <InPlan technology={from} plan={plan} />}
-    />,
-  ];
+  return ["Unlocked by", <FirstWays key="ways" thing={{ sources }} />];
 }
 
 /** The column "Unlocked by" names every way. Of a single one there is nothing more to say, unless it is a step on the way to something. */

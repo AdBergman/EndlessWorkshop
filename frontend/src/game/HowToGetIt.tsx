@@ -7,44 +7,41 @@ import type { Ref, Source } from "./types";
 
 interface FirstWaysProps {
   thing: { faction?: Ref; sources: Source[] };
-  /** What stands behind each way, such as how many others come from it. */
-  sharing?: (from: Ref) => ReactNode;
   /** What else to say of a way, such as its price. */
   more?: (source: Source) => ReactNode;
 }
 
 /** Among the facts of a thing: the surest ways, and the others in a fold. */
-export function FirstWays({ thing, sharing, more }: FirstWaysProps) {
+export function FirstWays({ thing, more }: FirstWaysProps) {
   const sources = sourcesOf(thing);
   if (sources.length === 0) return null;
   const [first, others] = [sources.slice(0, 3), sources.slice(3)];
   return (
     <>
-      <Ways sources={first} faction={thing.faction} sharing={sharing} more={more} />
+      <Ways sources={first} faction={thing.faction} more={more} />
       {others.length > 0 && (
         <details>
           <summary>
             {others.length} more way{others.length > 1 && "s"}
           </summary>
-          <Ways sources={others} faction={thing.faction} sharing={sharing} more={more} />
+          <Ways sources={others} faction={thing.faction} more={more} />
         </details>
       )}
     </>
   );
 }
 
-interface WaysProps extends Pick<FirstWaysProps, "sharing" | "more"> {
+interface WaysProps extends Pick<FirstWaysProps, "more"> {
   sources: Source[];
   faction?: Ref;
 }
 
-function Ways({ sources, faction, sharing, more }: WaysProps) {
+function Ways({ sources, faction, more }: WaysProps) {
   return (
     <OpenedList>
       {sources.map((source, index) => (
         <li key={index}>
           <SourceLine source={source} faction={faction} />
-          {source.from && sharing?.(source.from)}
           {more?.(source)}
         </li>
       ))}

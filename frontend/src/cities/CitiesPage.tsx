@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAddress } from "@/app/useAddress";
 import { Answer, Loading } from "@/game/Answer";
@@ -7,20 +6,15 @@ import type { Building, CitiesAnswer, Resource } from "@/game/cityTypes";
 import { readEra } from "@/game/eras";
 import type { FactionsAnswer } from "@/game/factionTypes";
 import { nameOfYield } from "@/game/helpsWith";
-import { useAnswer, useExtra, useExtraOrFailure } from "@/game/load";
+import { useAnswer, useExtraOrFailure } from "@/game/load";
 import type { Named } from "@/game/named";
 import { NothingFound, type ListTab } from "@/game/NothingFound";
 import { Opened } from "@/game/Opened";
-import { PlanStatus } from "@/game/plan/PlanStatus";
-import { planOf, readPlans } from "@/game/plan/keptPlans";
-import { usePlans } from "@/game/plan/usePlans";
 import type { SearchResult } from "@/game/sentences";
-import type { TechnologiesAnswer } from "@/game/technologyTypes";
 import type { InfoAnswer } from "@/game/types";
 import { WithoutRow } from "@/game/WithoutRow";
 import { thenToCount } from "@/parts/thenToCount";
 import { TitleLine } from "@/parts/TitleLine";
-import { useKept } from "@/parts/useKept";
 import { useLater } from "@/parts/useLater";
 import { useOpened } from "@/parts/useOpened";
 import { ofMinorFactions, tabsOf, withoutEra, yieldsOfCities } from "./CityFilters";
@@ -41,8 +35,6 @@ export default function CitiesPage() {
 
 // What an open row says, and the other parts: most readers look at the first list first.
 const loadLater = () => import("./later");
-
-const noTechnologies: TechnologiesAnswer = { technologies: [], priceLists: [], eras: [] };
 
 /** The parts beside the first list, as they stand in the address. */
 const views = ["districts", "resources", "neighbours", "approval"] as const;
@@ -87,16 +79,6 @@ function Cities() {
   // What single factions have in its place shares the row of the common one.
   const rowKey = foundImprovements.found.find(({ versions }) => versions.some((version) => version === shown))?.building.ref.key ?? shown?.ref.key;
 
-  // Only the technologies say what one costs at its place, so without them there is no plan here. They are many: they come for a list that
-  // marks what is in a plan, or for a building that can go into one, and then they stay.
-  const [keptPlans] = useKept("plans", readPlans);
-  const [isPlanning, setPlanning] = useState(false);
-  const isPlanShown = shownImprovement || shownDistrict || ((!view || view === "districts") && faction && planOf(keptPlans, faction));
-  if (isPlanShown && !isPlanning) setPlanning(true);
-  const technologies = useExtra<TechnologiesAnswer>(faction && isPlanning ? "/technologies" : undefined);
-  const plans = usePlans(technologies ?? noTechnologies, faction);
-  const plan = technologies && plans.open;
-
   // A link names only the thing, so the list is found by it. An Extractor stands with what it digs up.
   const dug = resources.find(({ extractor }) => extractor && extractor.ref.key === openKey);
   if (dug) return <Navigate to={addressWith({ view: "resources", open: dug.ref.key })} replace />;
@@ -136,7 +118,6 @@ function Cities() {
           factions={factions}
           player={player}
           helps={helps}
-          plan={plan}
           isVersionOfRow={rowKey !== shownImprovement.ref.key}
           outsideFilters={!foundImprovements.found.some(({ building, versions }) => [building, ...versions].includes(shownImprovement))}
           onOpen={open}
@@ -150,7 +131,6 @@ function Cities() {
           factions={factions}
           player={player}
           helps={helps}
-          plan={plan}
           outsideFilters={!foundDistricts.found.includes(shownDistrict)}
           onOpen={open}
         />
@@ -174,8 +154,6 @@ function Cities() {
     factions,
     filters,
     player,
-    // The rows only mark what is in a plan that there is.
-    plan: plan?.isKept ? plan : undefined,
     openKey: rowKey,
     opened: details,
     onOpen: open,
@@ -200,7 +178,6 @@ function Cities() {
           <Loading of="cities" />
         </>
       )}
-      <PlanStatus plans={plans} />
     </>
   );
 }

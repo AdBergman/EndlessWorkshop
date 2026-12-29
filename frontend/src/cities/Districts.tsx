@@ -25,11 +25,11 @@ interface DistrictsProps extends CityListProps {
 }
 
 export function Districts(props: DistrictsProps) {
-  const { answer, tabs, factions, filters, player, plan, openKey, opened, onOpen, empty, result } = props;
+  const { answer, tabs, factions, filters, player, openKey, opened, onOpen, empty, result } = props;
   const { params, adjust } = useAddress();
   const onPhone = useMedia(phone);
   const { faction, era, helps } = filters;
-  const columns = districtColumns({ factions, player, helps, plan, onOpen });
+  const columns = districtColumns({ factions, player, helps, onOpen });
   const sorting = sortingOf(params.get("sort"), columns, filters);
   const entries = inOrder(result.found.map(asDistrictEntry), filters, player);
   const [savers, others] = [true, false].map((saves) =>

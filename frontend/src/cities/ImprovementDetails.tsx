@@ -9,14 +9,11 @@ import { yieldsIn } from "@/game/helpsWith";
 import { listed } from "@/game/listed";
 import type { Named } from "@/game/named";
 import { Facts, ForModders, NameAlone, ValuesInFiles } from "@/game/Opened";
-import type { OpenPlan } from "@/game/plan/usePlans";
 import type { MajorFaction, YieldKind } from "@/game/types";
 import { RowSays, StandsAlone } from "@/parts/standsAlone";
 import { phone, useMedia } from "@/parts/useMedia";
 import { eraFactOf, forWhomOf, isForWhomInRow, isSourceInRow, limitOf, needsOf } from "./buildingFacts";
-import { sourcesFor } from "./cityList";
 import { different } from "./districtRules";
-import { InPlan } from "./InPlan";
 import { iconOf } from "./look";
 import { Versions } from "./Versions";
 import styles from "./details.module.css";
@@ -27,7 +24,6 @@ interface ImprovementDetailsProps {
   factions: MajorFaction[];
   player: Player;
   helps?: YieldKind;
-  plan?: OpenPlan;
   /** Its row is that of the common one, which says something else. */
   isVersionOfRow: boolean;
   outsideFilters: boolean;
@@ -36,7 +32,7 @@ interface ImprovementDetailsProps {
 
 /** What an improvement is, under its row. What it gives stands in the row, so here is only what the row leaves out. */
 export function ImprovementDetails(props: ImprovementDetailsProps) {
-  const { improvement, improvements, factions, player, helps, plan, isVersionOfRow, outsideFilters, onOpen } = props;
+  const { improvement, improvements, factions, player, helps, isVersionOfRow, outsideFilters, onOpen } = props;
   const { ref, costs, effects, lore, onlyFor } = improvement;
   const isAlone = use(StandsAlone);
   const ofRow = use(RowSays);
@@ -44,7 +40,6 @@ export function ImprovementDetails(props: ImprovementDetailsProps) {
   const onPhone = useMedia(phone);
   // A phone has no room for it in most rows.
   const isUnlockInRow = !onPhone && isSourceInRow(improvement, player.faction, rowSays);
-  const unlockedBy = sourcesFor(improvement, player.faction)[0]?.from;
   const common = improvements.find((other) => other.ref.key === improvement.standsFor?.key);
   const versions = improvements.filter((other) => other.standsFor?.key === ref.key);
   const goesWith = different(effects.flatMap((line) => line.districts)).filter(player.canHave);
@@ -73,15 +68,11 @@ export function ImprovementDetails(props: ImprovementDetailsProps) {
         <ValuesInFiles thing={improvement} />
       </div>
       <div>
-        {isUnlockInRow && plan && unlockedBy?.kind === "technology" && (
-          // The row marks what is in a plan that there is.
-          <InPlan technology={unlockedBy} plan={plan} isPlaceInRow={plan.isKept} />
-        )}
         <Facts
           facts={[
             // The row has only the signs.
             ["Price", costs.length > 0 ? <Costs costs={costs} /> : "None"],
-            ...(isUnlockInRow ? [] : [needsOf({ building: improvement, faction: player.faction, plan })]),
+            ...(isUnlockInRow ? [] : [needsOf({ building: improvement, faction: player.faction })]),
             ...(isAlone ? [eraFactOf({ building: improvement }, player.faction)] : []),
             ...(isForWhomInRow(improvement, versions, player.faction, rowSays) ? [] : [forWhomOf(improvement, factions)]),
             ...(rowSays.has("limit") ? [] : [limitOf(improvement)]),

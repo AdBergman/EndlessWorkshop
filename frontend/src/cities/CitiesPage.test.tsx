@@ -5,7 +5,6 @@ import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { approval } from "@/game/answers/approval";
 import { cities as backendAnswer } from "@/game/answers/cities";
 import { info } from "@/game/answers/info";
-import { technologies } from "@/game/answers/technologies";
 import { units as unitsAnswer } from "@/game/answers/units";
 import type { Building, BuildingLine, CitiesAnswer, Yield } from "@/game/cityTypes";
 import { forgetAll } from "@/game/load";
@@ -233,8 +232,7 @@ describe("the list of improvements", () => {
 
   it("looks for words also outside the faction, and says so", async () => {
     await openAt(`/cities?faction=${lantern.key}&q=honey`);
-    // The other one is for the plan.
-    expect(screen.getAllByRole("status")[0]).toHaveTextContent("honey: not for the Lantern Guild, shown from all improvements");
+    expect(screen.getByRole("status")).toHaveTextContent("honey: not for the Lantern Guild, shown from all improvements");
     // Once is enough. How others unlock it is of no use to this faction.
     expect(row("Soup Kitchen").join().match(/Lantern Guild/g)).toHaveLength(1);
     expect(cell("Soup Kitchen", "Improvement")).toContain("Not for the Lantern Guild");
@@ -604,64 +602,13 @@ describe("the details of a resource", () => {
   });
 });
 
-describe("the plan", () => {
-  const planned = () => JSON.parse(localStorage.getItem("plans") ?? "[]")[0]?.technologies;
-
-  it("takes what unlocks an improvement, says its place in the row, and gives it back", async () => {
-    answer = more(shrine);
-    others["/api/game/technologies"] = technologies;
-    await openAt(`/cities?faction=${lantern.key}`);
-    expect(cell("Moth Shrine", "Unlocked by")).toBe("Ground Lens");
-
-    await click(button("Moth Shrine"));
-    await click(button("+ Add Ground Lens to plan"));
-    expect(planned()).toEqual([{ key: "Tech_Lens", name: "Ground Lens" }]);
-    // The row says its place already.
-    expect(cell("Moth Shrine", "Unlocked by")).toBe("Ground Lens; Place 1 in your plan");
-    expect(hasFact("Unlocked by")).toBe(false);
-    expect(screen.getByRole("status")).toHaveTextContent("Ground Lens added at place 1");
-    expect(button("Remove Ground Lens from plan")).toHaveFocus();
-
-    await click(button("Close details"));
-    expect(cell("Moth Shrine", "Unlocked by")).toBe("Ground Lens; Place 1 in your plan");
-    await act(async () => userEvent.keyboard("{Control>}z{/Control}"));
-    expect(planned()).toBeUndefined();
-    expect(cell("Moth Shrine", "Unlocked by")).toBe("Ground Lens");
-  });
-
-  it("does not add what the faction starts with", async () => {
-    answer = more(improvement("Knot Loft", [], { sources: [{ ...shrine.sources[0], from: { kind: "technology", key: "Tech_Rope", name: "Rope" } }] }));
-    others["/api/game/technologies"] = technologies;
-    await openAt(`/cities?faction=${reed.key}`);
-    await click(button("Knot Loft"));
-    expect(cell("Knot Loft", "Unlocked by")).toBe("Rope");
-    expect(details().getByText("You start with it")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /to plan/ })).not.toBeInTheDocument();
-  });
-
-  it("asks for the technologies only where a plan is in use, and goes on without them", async () => {
-    answer = more(shrine);
-    const hasAsked = () => asked.includes("/api/game/technologies");
-    const router = await openAt("/cities");
-    await act(() => router.navigate(`/cities?faction=${lantern.key}`));
-    await act(() => router.navigate("/cities?open=Improvement_Moth+Shrine"));
-    expect(hasAsked()).toBe(false);
-    await act(() => router.navigate(`/cities?faction=${lantern.key}&open=Improvement_Moth+Shrine`));
-    expect(hasAsked()).toBe(true);
-    expect(cell("Moth Shrine", "Unlocked by")).toBe("Ground Lens");
-    expect(screen.queryByRole("button", { name: /to plan/ })).not.toBeInTheDocument();
-
-    cleanup();
-    forgetAll();
-    asked = [];
-    others["/api/game/technologies"] = technologies;
-    const { key, name } = lantern;
-    localStorage.setItem("plans", JSON.stringify([{ id: 1, name: "Mine", faction: { key, name }, technologies: [{ key: "Tech_Lens", name: "Ground Lens" }] }]));
-    const later = await openAt(`/cities?view=resources&faction=${key}`);
-    expect(hasAsked()).toBe(false);
-    await act(() => later.navigate(`/cities?faction=${key}`));
-    expect(cell("Moth Shrine", "Unlocked by")).toBe("Ground Lens; Place 1 in your plan");
-  });
+it("marks nothing of a plan that a browser keeps from before, and does not ask for the technologies", async () => {
+  answer = more(shrine);
+  const { key, name } = lantern;
+  localStorage.setItem("plans", JSON.stringify([{ id: 1, name: "Mine", faction: { key, name }, technologies: [{ key: "Tech_Lens", name: "Ground Lens" }] }]));
+  await openAt(`/cities?faction=${key}&open=Improvement_Moth+Shrine`);
+  expect(cell("Moth Shrine", "Unlocked by")).toBe("Ground Lens");
+  expect(asked).not.toContain("/api/game/technologies");
 });
 
 describe("what goes with what", () => {
