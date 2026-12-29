@@ -65,7 +65,7 @@ describe("the search in quests and events", () => {
 
     await userEvent.clear(box());
     await userEvent.type(box(), "m");
-    expect(await screen.findByRole("heading", { name: /^All \d+ quests$/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /^\d+ quests$/ })).toBeInTheDocument();
     await new Promise((done) => setTimeout(done, 300));
     expect(search).toHaveBeenCalledTimes(1);
   });

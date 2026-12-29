@@ -113,7 +113,7 @@ describe("the way in to the quests", () => {
     expect(page().getByRole("heading", { level: 1, name: "The story of the Owl Court" })).toHaveFocus();
     await press(list().getByRole("link", { name: "Pacification Quests 2" }));
     expect(addressOf(router)).toBe("/quests?kind=pacification");
-    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("2 Pacification Quests");
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("2 of 17 quests");
     expect(names()).toEqual(["The Third Voice", "The Third Voice"]);
   });
 
@@ -145,12 +145,12 @@ describe("the way in to the quests", () => {
       "The game picks one:",
       "Ring the bell Only the Pacification",
       "Carry the bell Fails if the bell falls.+40 Experience",
-      "Sell the bell With this task no Pacification.+40 Experience",
+      "Sell the bell No Pacification with this objective.+40 Experience",
     ]);
-    expect(page().getByText("Of several tasks the game picks one when the quest begins.")).toBeInTheDocument();
-    expect(page().getByText("Fails when: Somebody sings a wrong note.")).toBeInTheDocument();
+    expect(page().getByText("With several objectives the game picks one when the quest begins.")).toBeInTheDocument();
+    expect(page().getByText("Failure: Somebody sings a wrong note.")).toBeInTheDocument();
     // Only one of the two ends like that.
-    expect(page().queryByText(/^Cancelled when:/)).not.toBeInTheDocument();
+    expect(page().queryByText(/^Cancellation:/)).not.toBeInTheDocument();
   });
 
   it("says a task once that all answers share", async () => {
@@ -175,7 +175,7 @@ describe("the way in to the quests", () => {
     await openAt("/quests");
 
     expect(page().getAllByRole("link", { name: "The Long Yawn" }).map(({ parentElement }) => wordsOf(parentElement))).toEqual(
-      ["step 3 of 3", "step 1 of 3", "step 2 of 3"].map((words) => `The Long Yawn${words}Reed Folk and a faction of your own`),
+      ["step 3 of 3", "step 1 of 3", "step 2 of 3"].map((words) => `The Long Yawn${words}Reed Folk and custom factions`),
     );
   });
 
@@ -188,7 +188,7 @@ describe("the way in to the quests", () => {
     ];
     await openAt("/quests");
 
-    expect(wordsOf(row("A Lost Slipper"))).toBe("A Lost SlipperLook under the bed or another task, the game decides");
+    expect(wordsOf(row("A Lost Slipper"))).toBe("A Lost SlipperLook under the bed or another objective, the game decides");
     expect(wordsOf(row("Two Doors"))).toBe("Two DoorsLeft or Right");
   });
 
@@ -212,8 +212,8 @@ describe("the other quests of a faction", () => {
 
     await press(others.getByRole("link", { name: "2 Pacification Quests" }));
     expect(addressOf(router)).toBe("/quests?kind=pacification&faction=Faction_Lantern");
-    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("2 Pacification Quests for the Lantern Guild");
-    await press(page().getByRole("button", { name: "Show those of every faction" }));
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("2 of 17 quests");
+    await press(page().getByRole("button", { name: "Show all factions" }));
     expect(addressOf(router)).toBe("/quests?kind=pacification");
     expect(page().getByRole("heading", { level: 1 })).toHaveFocus();
   });

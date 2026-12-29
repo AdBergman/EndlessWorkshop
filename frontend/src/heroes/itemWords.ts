@@ -1,6 +1,7 @@
 import type { Item } from "@/game/equipmentTypes";
 import type { HeroAttribute, HeroNumbers } from "@/game/heroTypes";
-import type { Ability } from "@/game/types";
+import type { Active } from "@/game/types";
+import { allOf } from "@/game/words";
 
 /* What the rows and the details of the equipment say in the same words. */
 
@@ -62,5 +63,9 @@ const signed = (amount: number) => (amount < 0 ? `−${-amount}` : `+${amount}`)
 /** "Bandits, Rebels or Stellars". */
 export const oneOf = (names: string[]) => [names.slice(0, -1).join(", "), names.at(-1)].filter(Boolean).join(" or ");
 
-/** What somebody has to use stands in a row only by its name. All of a consumable is there to be used. */
-export const isShortInRow = ({ active }: Ability, { type }: Pick<Item, "type">) => active !== undefined && type !== "consumable";
+/** Which attributes of the hero raise the amounts of an ability: "grows with Might and Intuition". */
+export function growsInWords({ growsWith }: Active, attributes: HeroAttribute[]): string | undefined {
+  if (!growsWith) return "what it grows with is not known";
+  if (growsWith.length === 0) return undefined;
+  return `grows with ${allOf(attributes.filter(({ number }) => growsWith.includes(number)).map(({ ref }) => ref.name))}`;
+}

@@ -37,7 +37,7 @@ export const PageHead = ({ name, facts, line, children }: PageHeadProps) => (
 );
 
 /** The switch between what an answer brings and what is said. `answers`: what the first part is called. */
-export function Parts({ answers }: { answers: "Objectives" | "Answers" }) {
+export function Parts({ answers }: { answers: "Objectives" | "Choices" }) {
   const [params] = useSearchParams();
   const { pathname, state } = useLocation();
   const isDialogue = isBook(params);

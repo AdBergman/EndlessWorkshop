@@ -66,7 +66,7 @@ export function SkillFilters({ answer, all, faction, heroClass, who, result, tab
       others={[{ name: "q", words: q && `“${q}”` }]}
       search={
         <>
-          <SearchBox label="Search skills and what they do" example="Names and what they do: Shield" value={q} onChange={searchFor} />
+          <SearchBox label="Search skills by name or effect" example="Name or effect: Shield" value={q} onChange={searchFor} />
           <MyGameButton />
         </>
       }

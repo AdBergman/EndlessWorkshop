@@ -28,7 +28,7 @@ export function Hits({ answer: { q, quests, events }, isEvents, showAll }: HitsP
   const ofQuests = (
     <Found key="quests" name="Quests" isOfTab={!isEvents} showAll={showAll} {...quests}>
       <Explains value={firstWithNumbers(quests.hits.flatMap(({ row }) => row.answers))}>
-        <QuestTable one="Quest" what="What to do and what you get" rows={withTheirCopies(quests.hits).map(questRow)} />
+        <QuestTable one="Quest" what="Objective and reward" rows={withTheirCopies(quests.hits).map(questRow)} />
       </Explains>
     </Found>
   );

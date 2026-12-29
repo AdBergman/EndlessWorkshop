@@ -29,7 +29,6 @@
   max-width: calc(var(--names) + var(--column));
   margin: 8px 0 18px;
   padding-left: var(--names);
-  color: var(--muted);
 }
 
 .objective {

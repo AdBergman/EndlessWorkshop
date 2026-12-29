@@ -44,12 +44,12 @@ export function ItemFilters({ answer: { heroes, classes }, items, result, findWi
     return { name, title, options, count, ...more };
   };
   const filters = [
-    filter("type", "Kind", itemTypes.map((type) => ({ value: type, name: severalOf(type), icon: <Icon src={placeIcon(type)} /> }))),
+    filter("type", "Type", itemTypes.map((type) => ({ value: type, name: severalOf(type), icon: <Icon src={placeIcon(type)} /> }))),
     filter(
       "class",
       "Class",
       classes.map(({ name }) => ({ value: name, name: plural(name), icon: iconWith(heroClassIcon(name)) })),
-      { note: "Its own, and what every class can wear" },
+      { note: "Items of the class, and those for every class" },
     ),
     filter(
       "rarity",
@@ -57,7 +57,7 @@ export function ItemFilters({ answer: { heroes, classes }, items, result, findWi
       rarities.map((rarity) => ({ value: rarity, name: rarityOf({ rarity }), icon: <Icon src={gear} color={colorOf(rarity)} /> })),
     ),
     filter("faction", "Faction", majorFactions(heroes).map((one) => ({ value: one.key, name: one.name, icon: <Emblem faction={one} /> })), {
-      note: "What only others can get stands last",
+      note: "Items only for other factions stand last",
       count: undefined,
     }),
   ];
@@ -81,8 +81,8 @@ export function ItemFilters({ answer: { heroes, classes }, items, result, findWi
       search={
         <>
           <SearchBox
-            label="Search equipment and what it does"
-            example="Names and what they do: Shield"
+            label="Search equipment by name or effect"
+            example="Name or effect: Shield"
             value={value("q")}
             onChange={(q) => filterBy({ q })}
           />

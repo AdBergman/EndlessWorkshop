@@ -83,7 +83,7 @@ function LoadedPart({ quest, reading, read, ruledOut }: Omit<PartProps, "stop"> 
         <Pages lines={opening.lines} />
         {isAsked && (
           <Buttons
-            title="What do you answer?"
+            title="Choice"
             isAnswer
             options={answers.map(({ word }) => word)}
             pressed={answer}
@@ -94,7 +94,7 @@ function LoadedPart({ quest, reading, read, ruledOut }: Omit<PartProps, "stop"> 
           <Fragment key={answer}>
             {versions.length > 1 && (
               <Buttons
-                title="What is said depends on the task that the game picks:"
+                title="The dialogue depends on the objective:"
                 isAnswer={false}
                 options={versions.map(({ tasks }, index) => (
                   <Objective key={index} task={tasks.at(0)} isAnswer={isAsked} />
@@ -107,7 +107,7 @@ function LoadedPart({ quest, reading, read, ruledOut }: Omit<PartProps, "stop"> 
               <Pages lines={before.lines} />
               <OtherTalks version={version} of="before" as={as} ruledOut={opening.ruledOut} />
               <p className={styles.objective}>
-                <strong>What to do:</strong> <Objective task={version.tasks.at(0)} isAnswer={isAsked} />{" "}
+                <strong>Objective:</strong> <Objective task={version.tasks.at(0)} isAnswer={isAsked} />{" "}
                 {others && <small>{others}</small>}
               </p>
               <Pages lines={after.lines} />

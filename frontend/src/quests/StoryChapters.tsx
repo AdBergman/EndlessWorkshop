@@ -102,5 +102,5 @@ function stepInWords({ place, answers }: QuestStep, road: string[]): string {
   const words = answers.flatMap(({ word }) => word ?? []);
   const after = place.after.join() !== road.join() && `after ${anyOf(place.after)}`;
   const task = answers.at(0)?.tasks.at(0);
-  return [after, words.length > 0 && anyOf(words)].filter(Boolean).join(": ") || (task && taskInWords(task)) || "No task";
+  return [after, words.length > 0 && anyOf(words)].filter(Boolean).join(": ") || (task && taskInWords(task)) || "No objective";
 }

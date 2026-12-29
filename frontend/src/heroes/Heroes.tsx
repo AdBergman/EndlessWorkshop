@@ -99,8 +99,8 @@ export function Heroes({ answer, isThere, tabs }: HeroesProps) {
       />
       {rows.length > 0 && (
         <Notes>
-          <p>All numbers are those of level 1, with their own gear.</p>
-          <p>What a Councilor gives on Districts, Cities or Units, it gives for each one.</p>
+          <p>All numbers are for level 1 with starting gear.</p>
+          <p>A Councilor works in any seat. An effect on Districts, Cities or Units counts for each one.</p>
           {answer.rules.havenLevel !== null && <p>A Hero needs level {answer.rules.havenLevel} to build a Haven.</p>}
           <p>A few more Heroes come only from quests. The game's data marks them as internal, so they are not listed.</p>
         </Notes>

@@ -83,7 +83,7 @@ export const Pages = ({ lines }: { lines: Line[] }) =>
 
 export const OtherCase = ({ children }: { children: ReactNode }) => (
   <details className={styles.other}>
-    <summary>Said in another case</summary>
+    <summary>Other version</summary>
     {children}
   </details>
 );
@@ -103,9 +103,8 @@ function Page({ page, isAlone, last }: PageProps) {
   const isRare = isAlone && isNotAlways(page);
   const onlyIf = caseOf(page);
   const goesOn = !!last && isSameSpeaker(last, page);
-  const look = [styles.page, isNarrator && styles.narrator, goesOn && styles.goesOn];
-  return (
-    <div className={look.filter(Boolean).join(" ")}>
+    return (
+    <div className={goesOn ? `${styles.page} ${styles.goesOn}` : styles.page}>
       {(!goesOn || forWhom || isRare) && (
         <div className={styles.by}>
           {!goesOn && <strong className={isNarrator ? "heard" : undefined}>{speakerInWords(page) ?? "Narrator"}</strong>} {forWhom && <small>{forWhom}</small>}

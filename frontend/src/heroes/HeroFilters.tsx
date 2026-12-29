@@ -18,7 +18,7 @@ import { findHeroes, kindsOfCouncilor, noFilters, partsOf, places, type KnownHer
 
 const ways: Source["way"][] = ["market", "draw", "quest"];
 /** Every Hero helps in battle, by its attributes. */
-const namesOfPlaces = { council: "In the Council", haven: "In a Haven", battle: "Has a battle trait" };
+const namesOfPlaces = { council: "Council", haven: "Haven", battle: "Battle trait" };
 
 interface HeroFiltersProps {
   answer: HeroesAnswer;
@@ -51,12 +51,12 @@ export function HeroFilters({ answer, heroes, factions, faction, result, tabs, o
   const ofChosen = own && `${own.amount} of the ${own.name}`;
   const filters = [
     filter("class", "Class", answer.classes.map(({ name }) => ({ ...named(name), icon: iconWith(heroClassIcon(name)) }))),
-    filter("council", "Kind of Councilor", kindsOfCouncilor(answer).map(named)),
-    filter("helps", "Helps with", yieldsToChoose.map(yieldOption)),
-    filter("where", "Where it helps", places.map((place) => ({ value: place, name: namesOfPlaces[place] }))),
-    filter("way", "How to get", ways.map((way) => ({ value: way, name: wayOf({ way }) }))),
+    filter("council", "Councilor", kindsOfCouncilor(answer).map(named)),
+    filter("helps", "Yield", yieldsToChoose.map(yieldOption)),
+    filter("where", "Place", places.map((place) => ({ value: place, name: namesOfPlaces[place] }))),
+    filter("way", "Source", ways.map((way) => ({ value: way, name: wayOf({ way }) }))),
     filter("faction", "Faction", factions.map((one) => ({ value: one.key, name: one.name, words: ofChosen, icon: <Emblem faction={one} /> })), {
-      note: "Its own Heroes first, then who else can come to it",
+      note: "Own Heroes first, then the others available",
       count: (option) => result?.found.filter((hero) => hero.faction?.key === option).length ?? 0,
     }),
   ];
@@ -72,8 +72,8 @@ export function HeroFilters({ answer, heroes, factions, faction, result, tabs, o
       search={
         <>
           <SearchBox
-            label="Search heroes and what they do"
-            example="Names and what they do: mary, fen"
+            label="Search heroes by name or effect"
+            example="Name or effect: mary, fen"
             value={q}
             onChange={(q) => filterBy({ q })}
           />

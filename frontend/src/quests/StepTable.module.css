@@ -1,0 +1,94 @@
+.table {
+  container-type: inline-size;
+  margin-top: 24px;
+}
+
+.table h2 {
+  font: 700 var(--text-size)/1.45 var(--serif);
+}
+
+/* What is said of an objective has gaps too, so its reward needs a larger one. */
+.line {
+  row-gap: 14px;
+}
+
+/* Between two tasks, as between two choices, but only over what belongs to them. */
+.group > * + *,
+.group + .group {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.group > .says + * {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.says {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.objective {
+  color: var(--head);
+  line-height: 1.45;
+}
+
+/* The words of the story. */
+.story {
+  margin-top: 6px;
+  font-family: var(--serif);
+}
+
+.note {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.note strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.when {
+  margin-top: 14px;
+}
+
+.when summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.when ul {
+  list-style: none;
+}
+
+.when li {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.when strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.next {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.next :is(a, strong) {
+  color: var(--head);
+  font-weight: 600;
+}
+
+/* The column of the choices stays empty where something holds for all of them. */
+@container (min-width: 640px) {
+  .asked > section:not(:has(> h2)) > div > :first-child {
+    padding-left: 132px;
+  }
+}

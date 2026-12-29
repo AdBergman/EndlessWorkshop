@@ -395,8 +395,8 @@ class QuestReaderTest {
 
         assertThat(answer.decided()).isTrue();
         assertThat(answer.tasks()).noneMatch(Task::mostOften).extracting(Task::when).containsExactly(
-                List.of("if you did the task of “Open the door”"),
-                List.of("if you did not do the task of “Open the door”"));
+                List.of("if you completed the objective of “Open the door”"),
+                List.of("if you did not complete the objective of “Open the door”"));
     }
 
     /** Who stands there has opened the door. So one task asks for nothing, and the other one never comes. */
