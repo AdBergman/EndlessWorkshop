@@ -3,6 +3,7 @@ import { useAddress } from "@/app/useAddress";
 import { allOf, turns } from "@/game/words";
 import { Filtered, type FilteredProps } from "@/parts/Filtered";
 import { HowItWorks } from "@/parts/HowItWorks";
+import { useMedia } from "@/parts/useMedia";
 import { AboutReport } from "./AboutReport";
 import { ChooseFile, Choosing, OrDrop, WhatIsWrong } from "./Choosing";
 import type { EmpireName } from "./empires";
@@ -20,6 +21,9 @@ export interface FrameNeeds {
   names: Map<number, EmpireName>;
 }
 
+/** Windows in which the title line of the example has no room for how else to open a file. On a phone nobody drops one. */
+const shortLine = "(min-width: 851px) and (max-width: 1130px)";
+
 /**
  * Around every part of the report: its title line, what is wrong with the file, and at the foot what there is to know about it. The example
  * has over it how to open a file of one's own.
@@ -31,6 +35,7 @@ export function ReportFrame({ loaded, reading, names, title, inLine, whole, chil
   const view = viewAt(params);
   const { version = null, missing = [] } = loaded?.report ?? {};
   const isExample = !loaded || loaded.isExample;
+  const isShort = useMedia(shortLine);
   return (
     <Filtered
       {...rest}
@@ -40,7 +45,7 @@ export function ReportFrame({ loaded, reading, names, title, inLine, whole, chil
           <>
             <ChooseFile reading={reading} />
             {/* The titles of the other parts need the room. */}
-            {!view && <OrDrop what="it" />}
+            {!view && !isShort && <OrDrop what="it" />}
           </>
         ) : (
           inLine
@@ -74,7 +79,7 @@ export function ReportFrame({ loaded, reading, names, title, inLine, whole, chil
       {isExample && (
         <div className={styles.example}>
           <WhatIsWrong reading={reading} />
-          <HowItWorks sentence={itStays} title={howToGetOne} beside={loaded && inLine}>
+          <HowItWorks sentence={!view && isShort ? `Or drop it anywhere on this page. ${itStays}` : itStays} title={howToGetOne} beside={loaded && inLine}>
             <HowToGetOne />
           </HowItWorks>
         </div>

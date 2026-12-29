@@ -79,6 +79,13 @@
   margin-bottom: 0;
 }
 
+/* Two lines there, and the fold is as high as its words. */
+@media (min-width: 851px) and (max-width: 1130px) {
+  .example > div > button {
+    min-height: 24px;
+  }
+}
+
 /* ---- the title line, and what is wrong with the file ---- */
 
 .match {
