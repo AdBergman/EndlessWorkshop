@@ -35,7 +35,7 @@ export function Levels({ approval: { steps, overthrow } }: { approval: Approval 
           <Change shares={step.inCity} />
           {isLowest(step) && (
             <p className={styles.also}>
-              Rebel Armies appear regularly and use up Population, says the game's text. After how many turns: Not known.
+              Rebel Armies appear (interval not known) and use up Population
             </p>
           )}
         </>
@@ -54,9 +54,9 @@ export function Levels({ approval: { steps, overthrow } }: { approval: Approval 
           <Change shares={step.inEmpire} />
           {isLowest(step) && overthrow && (
             <p className={styles.also}>
-              After {turns(overthrow.after)} there at Normal speed all Councilors lose their seats, all Decrees end, and every City has{" "}
-              <GameText text={sharesAsText(overthrow.inCities)} /> for {turns(overthrow.lasts)}. After that{" "}
-              <GameText text={amountAsText("approval", overthrow.gives)} /> for {turns(overthrow.givesFor)}.
+              After {turns(overthrow.after)} at Normal speed: all Councilors lose their seats, all Decrees end, every City has{" "}
+              <GameText text={sharesAsText(overthrow.inCities)} /> for {turns(overthrow.lasts)}, then{" "}
+              <GameText text={amountAsText("approval", overthrow.gives)} /> for {turns(overthrow.givesFor)}
             </p>
           )}
         </>
