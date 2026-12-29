@@ -92,7 +92,9 @@ final class DistrictTraits {
         // The first of all is the affinity. What it does to Districts it does to the Tiles under them.
         said = factions.major().stream().flatMap(faction -> factions.traitsOf(faction).stream().skip(1)).distinct()
                 .filter(trait -> traits.isShown(trait) || changes.containsKey(trait))
-                .collect(toMap(trait -> trait, trait -> said(traits.read(trait, things).effects())));
+                .flatMap(trait -> export.bad().leaveOutIfBad(trait, "trait of a faction",
+                        () -> Map.entry(trait, said(traits.read(trait, things).effects()))).stream())
+                .collect(toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     private static Said said(List<EffectLine> lines) {
