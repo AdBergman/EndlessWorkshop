@@ -52,7 +52,7 @@ interface CityFiltersProps {
 
 /** A list of the page with its title and its filters. Every filter stands in the address and nowhere else. */
 export function CityFilters({ one, many, tabs, factions, filters, has, example, result, total, countWith, whole, children }: CityFiltersProps) {
-  const { adjust, go } = useAddress();
+  const { go, filterBy } = useAddress();
   const { q, faction, era, ofMinor, withoutEra: hasNoEra, helps } = filters;
   const knows = (name: (typeof has)[number]) => has.includes(name);
   const all: Filter[] = [
@@ -101,12 +101,12 @@ export function CityFilters({ one, many, tabs, factions, filters, has, example, 
       search={
         <>
           {example && (
-            <SearchBox label={`Search ${many} and what they do`} example={`Names and what they do: ${example}`} value={q} onChange={(typed) => adjust({ q: typed })} />
+            <SearchBox label={`Search ${many} and what they do`} example={`Names and what they do: ${example}`} value={q} onChange={(typed) => filterBy({ q: typed })} />
           )}
           <MyGameButton />
         </>
       }
-      onReset={() => adjust(noFilters)}
+      onReset={() => filterBy(noFilters)}
       whole={whole}
     >
       {result && <SearchNotes result={result} inside={inside} all={many} onShowMore={() => go({ faction: null, era: null })} />}

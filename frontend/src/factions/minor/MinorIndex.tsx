@@ -31,7 +31,7 @@ const noFilters = { q: null, temper: null };
 
 /** The minor factions in one table, with what each of them gives. */
 export function MinorIndex({ tabs }: ViewProps) {
-  const { params, adjust, go } = useAddress();
+  const { params, go, filterBy } = useAddress();
   const { answer } = useExtraOrFailure<FactionsAnswer>(path);
   const all = answer?.minor ?? nothingYet;
   const opened = useOpened(answer && all);
@@ -48,7 +48,7 @@ export function MinorIndex({ tabs }: ViewProps) {
           label="Search minor factions and what they give"
           example="Names and what they give: Dust"
           value={question}
-          onChange={(q) => adjust({ q })}
+          onChange={(q) => filterBy({ q })}
         />
       }
       filters={[
@@ -60,7 +60,7 @@ export function MinorIndex({ tabs }: ViewProps) {
         },
       ]}
       others={[{ name: "q", words: question && `“${question}”` }]}
-      onReset={() => adjust(noFilters)}
+      onReset={() => filterBy(noFilters)}
       whole={<TakeAlong name="minor-factions" table="Minor factions" />}
     >
       {answer && <PageIsThere />}
@@ -79,7 +79,7 @@ export function MinorIndex({ tabs }: ViewProps) {
         }
         empty={
           answer ? (
-            <NothingFound one="minor faction" question={question} onWithoutFilters={temper ? () => adjust({ temper: null }) : undefined} />
+            <NothingFound one="minor faction" question={question} onWithoutFilters={temper ? () => filterBy({ temper: null }) : undefined} />
           ) : (
             <Waiting path={path} of="minor factions" />
           )

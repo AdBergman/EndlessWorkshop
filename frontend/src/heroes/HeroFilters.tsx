@@ -35,7 +35,7 @@ interface HeroFiltersProps {
 
 /** The page with its title and its filters. Every filter stands in the address and nowhere else. */
 export function HeroFilters({ answer, heroes, factions, faction, result, tabs, own, whole, children }: HeroFiltersProps) {
-  const { params, adjust } = useAddress();
+  const { params, filterBy } = useAddress();
   const filter = (name: string, title: string, options: FilterOption[], more?: Partial<Filter>): Filter => {
     const count = (option: string) => {
       const wanted = new URLSearchParams(params);
@@ -71,17 +71,17 @@ export function HeroFilters({ answer, heroes, factions, faction, result, tabs, o
             label="Search heroes and what they do"
             example="Names and what they do: mary, fen"
             value={q}
-            onChange={(q) => adjust({ q })}
+            onChange={(q) => filterBy({ q })}
           />
           <MyGameButton />
         </>
       }
-      onReset={() => adjust({ ...noFilters, sort: null })}
+      onReset={() => filterBy({ ...noFilters, sort: null })}
       whole={whole}
     >
       {/* A faction hides nobody, so nothing is found outside. */}
       {result && (
-        <SearchNotes result={result} inside="" all="heroes" onShowMore={() => undefined} onNarrow={({ key }) => adjust({ with: key })} />
+        <SearchNotes result={result} inside="" all="heroes" onShowMore={() => undefined} onNarrow={({ key }) => filterBy({ with: key })} />
       )}
       {children}
     </Filtered>

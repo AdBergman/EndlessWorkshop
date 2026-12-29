@@ -39,7 +39,7 @@ const mostBrought = 3;
 
 /** All of a kind that has no page of its own, such as the traits: what each does and where it comes from, and the rest under its row. */
 export function KindList({ frame, list, question, hits, opensFirst }: KindListProps) {
-  const { params, adjust } = useAddress();
+  const { params, adjust, filterBy } = useAddress();
   const { answer } = useExtraOrFailure<KindAnswer>(list.path);
   const rows = answer?.rows ?? nothingYet;
   const table = useRef<HTMLDivElement>(null);
@@ -66,7 +66,7 @@ export function KindList({ frame, list, question, hits, opensFirst }: KindListPr
     if (hits.hasFailed && hits.path) return <Waiting path={hits.path} of="search" />;
     if (isWaiting) return "Searching";
     const isHidden = found.length > 0;
-    return <NothingFound one={oneOf(list.kinds[0]).toLowerCase()} question={question} onWithoutFilters={isHidden ? () => adjust(noKindFilters) : undefined} />;
+    return <NothingFound one={oneOf(list.kinds[0]).toLowerCase()} question={question} onWithoutFilters={isHidden ? () => filterBy(noKindFilters) : undefined} />;
   };
   const shownRows = hits.hasFailed ? nothingYet : left;
   return (
@@ -74,7 +74,7 @@ export function KindList({ frame, list, question, hits, opensFirst }: KindListPr
       {...frame}
       count={answer && (shownRows.length < rows.length ? `${shownRows.length} of ${rows.length}` : `${rows.length}`)}
       filters={kindFilters(rows, found, params)}
-      onReset={() => adjust(noKindFilters)}
+      onReset={() => filterBy(noKindFilters)}
       whole={<TakeAlong name={frame.title.toLowerCase().replace(/\W+/g, "-")} table={frame.title} />}
     >
       <div ref={table} aria-busy={isWaiting} className={styles.hits}>

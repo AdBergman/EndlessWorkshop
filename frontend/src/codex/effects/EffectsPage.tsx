@@ -34,7 +34,7 @@ const nothingYet: EffectRow[] = [];
 
 /** All abilities and statuses in one list, because a player who sees an icon cannot know which of the two it is. */
 export default function EffectsPage() {
-  const { params, adjust, go } = useAddress();
+  const { params, adjust, go, filterBy } = useAddress();
   const answer = useExtraOrFailure<EffectsAnswer>(path).answer;
   const rows = answer?.effects ?? nothingYet;
   // Letters come first, and then the many rows.
@@ -59,7 +59,7 @@ export default function EffectsPage() {
     <NothingFound
       one={kind ? oneOf(kind).toLowerCase() : "ability or status"}
       question={question}
-      onWithoutFilters={isAnyFilterOn && (result.more > 0 || !question) ? () => adjust(noEffectFilters) : undefined}
+      onWithoutFilters={isAnyFilterOn && (result.more > 0 || !question) ? () => filterBy(noEffectFilters) : undefined}
     />
   ) : (
     <Waiting path={path} of="abilities and statuses" />
@@ -87,12 +87,12 @@ export default function EffectsPage() {
               label="Search abilities and statuses"
               example="Names and what they do: against Flying"
               value={params.get("q") ?? ""}
-              onChange={(q) => adjust({ q })}
+              onChange={(q) => filterBy({ q })}
             />
           }
           count={answer && (result.found.length < all ? `${result.found.length} of ${all}` : `${all}`)}
           filters={effectFilters(rows, params)}
-          onReset={() => adjust(noEffectFilters)}
+          onReset={() => filterBy(noEffectFilters)}
           whole={
             <>
               <Switch isOn={areIcons} onToggle={() => adjust({ show: areIcons ? null : "icons", open: null })}>

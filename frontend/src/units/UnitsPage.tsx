@@ -55,7 +55,7 @@ function Units() {
   const answer = useAnswer<UnitsAnswer>("/units");
   const { classes, criticalDamagePercent, veterancy, ...data } = answer ?? nothingYet;
   const units = useMemo(() => inLines(withPaths(data.units)), [data.units]);
-  const { params, addressWith, go, adjust } = useAddress();
+  const { params, addressWith, go, adjust, filterBy } = useAddress();
   const [{ era: myEra }] = useMyGame();
   const [pickedKeys, changePicked] = useKept("units.compared", readKeys);
 
@@ -154,7 +154,7 @@ function Units() {
           pickedKeys={picked.map(({ ref }) => ref.key)}
           empty={
             answer ? (
-              <NothingFound one="unit" question={q} onWithoutFilters={isHidden ? () => adjust({ ...noFilters, q }) : undefined} />
+              <NothingFound one="unit" question={q} onWithoutFilters={isHidden ? () => filterBy({ ...noFilters, q }) : undefined} />
             ) : (
               "Loading units"
             )

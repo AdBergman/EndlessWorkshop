@@ -26,7 +26,7 @@ const nothingYet: TreatiesAnswer = { treaties: [], discounts: [], lowestOpinion:
 
 /** What two empires can agree on, or declare to each other. */
 export function TreatyIndex({ tabs }: ViewProps) {
-  const { params, adjust, go } = useAddress();
+  const { params, go, filterBy } = useAddress();
   const { answer } = useExtraOrFailure<TreatiesAnswer>(path);
   const { treaties } = answer ?? nothingYet;
   const opened = useOpened(answer && treaties);
@@ -44,7 +44,7 @@ export function TreatyIndex({ tabs }: ViewProps) {
           label="Search treaties and what they do"
           example="Names and what they do: Science"
           value={question}
-          onChange={(q) => adjust({ q })}
+          onChange={(q) => filterBy({ q })}
         />
       }
       filters={[
@@ -56,7 +56,7 @@ export function TreatyIndex({ tabs }: ViewProps) {
         },
       ]}
       others={[{ name: "q", words: question && `“${question}”` }]}
-      onReset={() => adjust({ q: null, when: null })}
+      onReset={() => filterBy({ q: null, when: null })}
       whole={<TakeAlong name="treaties" table="Treaties" />}
     >
       {answer && <PageIsThere />}
@@ -75,7 +75,7 @@ export function TreatyIndex({ tabs }: ViewProps) {
         }
         empty={
           answer ? (
-            <NothingFound one="treaty" question={question} onWithoutFilters={when ? () => adjust({ when: null }) : undefined} />
+            <NothingFound one="treaty" question={question} onWithoutFilters={when ? () => filterBy({ when: null }) : undefined} />
           ) : (
             <Waiting path={path} of="treaties" />
           )

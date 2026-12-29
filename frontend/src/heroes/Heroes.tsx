@@ -152,13 +152,13 @@ function useMissing(): string | undefined {
 }
 
 function Nobody({ heroes, tabs }: { heroes: KnownHero[]; tabs: ListTab[] }): ReactNode {
-  const { params, adjust } = useAddress();
+  const { params, filterBy } = useAddress();
   const [heroClass, council] = [params.get("class"), params.get("council")];
   if (!heroClass || !council || ["q", "way", "helps", "with"].some((name) => params.get(name))) {
     const q = params.get("q") ?? "";
     const isHidden = findHeroes(heroes, new URLSearchParams({ q }), undefined).found.length > 0;
     // A faction hides nobody, so it stays.
-    const withoutFilters = () => adjust({ ...noFilters, q, faction: params.get("faction") });
+    const withoutFilters = () => filterBy({ ...noFilters, q, faction: params.get("faction") });
     return <NothingFound one="hero" question={q} tabs={tabs} onWithoutFilters={isHidden ? withoutFilters : undefined} />;
   }
   return (

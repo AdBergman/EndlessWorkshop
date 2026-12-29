@@ -42,7 +42,7 @@ interface EquipmentProps {
 /** Whom to give an item to, where to find it, and whether to sell it. */
 export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProps) {
   const { heroes, attributes } = heroesAnswer;
-  const { params, adjust } = useAddress();
+  const { params, adjust, filterBy } = useAddress();
   const answer = useAnswer<EquipmentAnswer>("/equipment");
   const onPhone = useMedia(phone);
   const { loot, rules, items: raw } = answer ?? nothingYet;
@@ -57,7 +57,7 @@ export function Equipment({ answer: heroesAnswer, isThere, tabs }: EquipmentProp
   const question = params.get("q") ?? "";
   const isHidden = findWith(new URLSearchParams({ q: question })).length > 0;
   // A faction hides nothing, so it stays.
-  const withoutFilters = () => adjust({ ...noItemFilters, q: question, faction: params.get("faction") });
+  const withoutFilters = () => filterBy({ ...noItemFilters, q: question, faction: params.get("faction") });
 
   // Pets are only a look, so they stay folded. Whoever asks for them or follows a link still finds them.
   const [areUnfolded, areWanted] = [params.has("pets"), params.has("q") || params.get("type") === "pet" || shown?.type === "pet"];
