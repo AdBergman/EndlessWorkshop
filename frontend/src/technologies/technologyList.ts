@@ -26,13 +26,6 @@ export function factionsOf(technologies: Technology[], info?: InfoAnswer): Major
     .sort((a, b) => a.name.localeCompare(b.name, "en"));
 }
 
-/** What most technologies of an Era cost at least. The others say their own price. */
-export function usualPrice(technologies: Technology[], era: number): number | undefined {
-  const prices = technologies.flatMap((technology) => (technology.era === era ? (technology.lowestPrice ?? []) : []));
-  const howOften = (price: number) => prices.filter((other) => other === price).length;
-  return prices.toSorted((a, b) => howOften(b) - howOften(a)).at(0);
-}
-
 export interface Filters {
   q: string;
   field: string;

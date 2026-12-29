@@ -50,7 +50,7 @@ export function AppRoutes() {
   const myGame = useKeptGame();
   useVisitorCount(pathname);
 
-  // Links to a saved build work on every address. The technologies page opens them.
+  // An old link to a saved plan has any address. The page of the technologies says what became of them.
   if (pathname !== "/tech" && new URLSearchParams(search).has("share")) {
     return <Navigate to={`/tech${search}`} replace />;
   }

@@ -3,7 +3,6 @@ import { useCallback, useSyncExternalStore } from "react";
 /**
  * Every answer under /api/game is asked for once and kept until the page is reloaded: game data does not change while
  * one version of the site runs. Read it with React's use(): `const { units } = use(load<UnitsAnswer>("/units"))`.
- * A saved build does not change either: `load("/builds/5a1f…")` asks /api/builds.
  */
 const answers = new Map<string, Promise<unknown>>();
 /** How those that have come turned out. */
@@ -142,8 +141,7 @@ async function ask(path: string): Promise<unknown> {
   // Written into the HTML by the server. The development server does not have it.
   const version = document.documentElement.dataset.version;
   const query = version ? `${path.includes("?") ? "&" : "?"}v=${encodeURIComponent(version)}` : "";
-  const place = path.startsWith("/builds/") ? "/api" : "/api/game";
-  const response = await fetch(`${place}${path}${query}`).catch((cause: unknown) => {
+  const response = await fetch(`/api/game${path}${query}`).catch((cause: unknown) => {
     throw new LoadFailed(path, { cause });
   });
   const answered = response.headers.get("X-Site-Version");

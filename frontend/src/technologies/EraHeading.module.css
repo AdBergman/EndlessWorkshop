@@ -4,22 +4,9 @@
   gap: 0 24px;
 }
 
-.extras {
-  display: flex;
+.brings {
   flex: 1;
-  align-items: baseline;
-  gap: 24px;
   margin-left: 12px;
-}
-
-.doing {
-  display: flex;
-  gap: 4px 24px;
-  margin-left: auto;
-}
-
-.doing button {
-  color: var(--muted);
 }
 
 .brings summary {
@@ -41,8 +28,8 @@
     gap: 0 12px;
   }
 
-  /* High enough for a finger, also where it looks like a link. */
-  .extras.extras :is(summary, button) {
+  /* High enough for a finger. */
+  .brings.brings summary {
     min-height: 41px;
     padding-block: 9px;
   }
