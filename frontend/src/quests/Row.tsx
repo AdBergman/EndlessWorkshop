@@ -5,7 +5,7 @@ import type { QuestTask } from "@/game/questTypes";
 import { phone, useMedia } from "@/parts/useMedia";
 import { bringsNothing, lossesFirst, unlike, type Line } from "./gives";
 import { Hidden, OutcomeLine } from "./Outcomes";
-import { atOnceInWords, oftenInWords, otherTasksInWords, taskInWords, upToInWords } from "./tasks";
+import { atOnceInWords, beforeInWords, lastDrawn, oftenInWords, onlyIfInWords, otherTasksInWords, taskInWords, upToInWords } from "./tasks";
 import { withoutLinks } from "./words";
 import styles from "./Row.module.css";
 
@@ -58,10 +58,10 @@ interface ObjectivesProps {
 
 /** The tasks of one line: "Have 2 Works or up to 7, or another task, the game decides". Several lines are one such sentence. */
 export function Objectives({ lines, index, isAnswer }: ObjectivesProps) {
-  const { tasks } = lines[index];
+  const { tasks, decided } = lines[index];
   const objective = (task?: QuestTask) => <Objective task={task} isAnswer={isAnswer} />;
   if (lines.length === 1) {
-    const others = tasks.length > 0 && otherTasksInWords(tasks);
+    const others = tasks.length > 0 && otherTasksInWords(tasks, decided);
     return (
       <>
         {objective(tasks.at(0))} <Territory task={tasks.at(0)} />
@@ -69,21 +69,19 @@ export function Objectives({ lines, index, isAnswer }: ObjectivesProps) {
       </>
     );
   }
-  return (
-    <>
-      {unlike(tasks).map((task, other) => (
-        <Fragment key={taskInWords(task)}>
-          {index + other > 0 && <small>or </small>}
-          {objective(task)}{" "}
-          {[upToInWords(task), oftenInWords(task)].filter(Boolean).map((words) => (
-            <small key={words}>{words} </small>
-          ))}
-          <Territory task={task} />
-        </Fragment>
-      ))}
-      {index === lines.length - 1 && <small>(the game decides which)</small>}
-    </>
-  );
+  // "Otherwise" needs a condition before it.
+  const hasOther = lines.some((line) => line.tasks.some(({ instead }) => instead === "otherwise"));
+  const drawn = lastDrawn(lines.flatMap((line) => line.tasks), decided);
+  return unlike(tasks).map((task, other) => (
+    <Fragment key={taskInWords(task)}>
+      {index + other > 0 && <small>{beforeInWords(task)} </small>}
+      {objective(task)}{" "}
+      {[upToInWords(task), decided || hasOther ? onlyIfInWords(task) : oftenInWords(task), drawn.includes(task) && "(the game decides which)"].map(
+        (words) => words && <small key={words}>{words} </small>,
+      )}
+      <Territory task={task} />
+    </Fragment>
+  ));
 }
 
 /** Which one the game can mark. */

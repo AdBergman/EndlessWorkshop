@@ -1,4 +1,4 @@
-import type { QuestTask } from "@/game/questTypes";
+import type { QuestAnswerOption, QuestTask } from "@/game/questTypes";
 import type { Text } from "@/game/types";
 import { anyOf, textInWords } from "@/game/words";
 
@@ -14,9 +14,10 @@ interface TaskGroup {
 
 /**
  * The tasks of an answer in the order of the page: those that the game picks from, and last the way out. Where the way out
- * is for all whom the condition of the others does not fit, that condition stands open, because it decides which one comes.
+ * is for all whom the condition of the others does not fit, or where nothing is drawn, that condition stands open, because it decides which one
+ * comes.
  */
-export function groupsOf(tasks: QuestTask[]): TaskGroup[] {
+export function groupsOf({ tasks, decided }: Pick<QuestAnswerOption, "tasks" | "decided">): TaskGroup[] {
   const usual = tasks.filter(({ instead }) => !instead);
   const noPlace = tasks.filter(({ instead }) => instead === "noPlace");
   const otherwise = tasks.filter(({ instead }) => instead === "otherwise");
@@ -24,7 +25,7 @@ export function groupsOf(tasks: QuestTask[]): TaskGroup[] {
   const isOpen = usual.some(({ onlyIf }) => onlyIf.length > 0);
   const without = isOpen ? "Otherwise" : noOther;
   const groups: TaskGroup[] = [
-    ...(otherwise.length > 0
+    ...(decided || otherwise.length > 0
       ? usual.map((task) => ({ onlyIf: task.onlyIf.length > 0 ? anyOf(task.onlyIf) : undefined, tasks: [task] }))
       : [{ says: usual.length > 1 ? `The game picks one of these ${usual.length} when the quest begins:` : undefined, tasks: usual }]),
     { says: "If the map has no place for it:", tasks: noPlace },
@@ -36,8 +37,8 @@ export function groupsOf(tasks: QuestTask[]): TaskGroup[] {
 }
 
 /** Those whose conditions are too long to stand open. */
-export const withHiddenConditions = (tasks: QuestTask[]) =>
-  tasks.some(({ instead }) => instead === "otherwise") ? [] : tasks.filter(({ instead, atOnce }) => !instead && !atOnce);
+export const withHiddenConditions = ({ tasks, decided }: Pick<QuestAnswerOption, "tasks" | "decided">) =>
+  decided || tasks.some(({ instead }) => instead === "otherwise") ? [] : tasks.filter(({ instead, atOnce }) => !instead && !atOnce);
 
 /** What has to be done, with the name of the action in it as a link. */
 export function objectiveOf({ objective, action }: QuestTask): Text | null {
@@ -70,12 +71,29 @@ export function atOnceInWords({ onlyIf }: QuestTask, isAnswer: boolean): string 
 
 /**
  * What a row says behind the first objective: "or up to 2,000, or another task, the game decides", "most often this one, or another task, the
- * game decides". Tasks with the same words and the same rewards are one for the player.
+ * game decides", "only if you have a door, otherwise another task". Tasks with the same words and the same rewards are one for the player.
  */
-export function otherTasksInWords([first, ...others]: QuestTask[]): string {
-  const isOther = others.some((task) => taskInWords(task) !== taskInWords(first));
-  return [upToInWords(first), isOther && oftenInWords(first), isOther && "or another task, the game decides"].filter(Boolean).join(", ");
+export function otherTasksInWords([first, ...others]: QuestTask[], decided?: true): string {
+  const unlike = others.filter((task) => taskInWords(task) !== taskInWords(first));
+  return [upToInWords(first), ...(unlike.length > 0 ? otherwiseInWords(first, unlike, decided) : [])].filter(Boolean).join(", ");
 }
+
+function otherwiseInWords(first: QuestTask, others: QuestTask[], decided?: true) {
+  if (!decided && others.some(({ instead }) => !instead)) return [oftenInWords(first), "or another task, the game decides"];
+  return others[0].instead === "noPlace" ? ["or another task if the map has no place for it"] : [onlyIfInWords(first), "otherwise another task"];
+}
+
+/** The word before a task that is not the first one. */
+export const beforeInWords = ({ instead }: QuestTask) =>
+  instead ? { noPlace: "or if the map has no place for it", otherwise: "otherwise" }[instead] : "or";
+
+/** Those after which it has to be said that the game draws one: the last of those that it draws from. */
+export function lastDrawn(tasks: QuestTask[], decided?: true): QuestTask[] {
+  const { usual = [], otherwise = [] } = Object.groupBy(tasks, ({ instead }) => instead ?? "usual");
+  return [decided ? [] : usual, otherwise].filter((drawn) => drawn.length > 1).map((drawn) => drawn[drawn.length - 1]);
+}
+
+export const onlyIfInWords = ({ onlyIf }: QuestTask) => onlyIf.length > 0 && `only if ${anyOf(onlyIf)}`;
 
 /** "or up to 2,000", for those who have more. */
 export function upToInWords({ numbers }: QuestTask): string | undefined {

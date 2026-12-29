@@ -27,10 +27,11 @@ interface AnswerColumnProps {
 }
 
 /** One of the buttons that the game shows: what then has to be done, what it brings and where it leads. */
-export function AnswerColumn({ quest, answer: { word, tasks, gives }, story, pacifies }: AnswerColumnProps) {
+export function AnswerColumn({ quest, answer, story, pacifies }: AnswerColumnProps) {
+  const { word, tasks, gives } = answer;
   const faction = quest.place?.faction;
-  const groups = groupsOf(tasks);
-  const hidden = withHiddenConditions(tasks);
+  const groups = groupsOf(answer);
+  const hidden = withHiddenConditions(answer);
   // What is the same for all tasks stands once, at the end.
   const isNextShared = sameOfAll(tasks, ({ leadsTo, last }) => leadsTo?.quest.key ?? (last && quest.place && "the end")) !== undefined;
   const isFailureShared = sameOfAll(tasks, ({ ifItFails }) => ifItFails?.quest.key) !== undefined;

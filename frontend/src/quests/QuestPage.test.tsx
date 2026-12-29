@@ -249,6 +249,16 @@ describe("a task", () => {
     expect(words).toContain("No reward");
   });
 
+  it("says of each when it comes, where the game never draws one", async () => {
+    const [task] = questWithATask.answers[0].tasks;
+    await openWith({ decided: true, tasks: [{ ...task, onlyIf: ["it is dark"] }, { ...task, onlyIf: ["it is not dark"] }] });
+    const words = wordsOf(page().getByRole("article"));
+
+    expect(words).toContain("Only if it is dark.");
+    expect(words).toContain("Only if it is not dark.");
+    expect(words).not.toMatch(/the game (picks|gives)/i);
+  });
+
   it("does not say otherwise where no condition stands above it", async () => {
     const [task] = questWithATask.answers[0].tasks;
     const bed: QuestTask = { ...task, objective: [{ text: "Go to bed" }], onlyIf: [], instead: "otherwise" };

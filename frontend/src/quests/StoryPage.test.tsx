@@ -112,8 +112,8 @@ describe("the map of a story", () => {
     await openAt(map);
 
     const tasks = row(/Stand at the door$/);
-    expect(tasks).toMatch(/Stand at the door ?Heron joins you ?or Look through the window ?−5 to −10 Lamp Oil ?or Wait/);
-    expect(tasks).toMatch(/Wait \(the game decides which\)An army appears: 2 × Heron, 2 Units/);
+    expect(tasks).toMatch(/Stand at the door ?Heron joins you ?or Look through the window \(the game decides which\) ?−5 to −10 Lamp Oil/);
+    expect(tasks).toMatch(/or if the map has no place for it Wait An army appears: 2 × Heron, 2 Units/);
     expect(row(/Use action "Hush" and pay$/)).toContain("−1 Songs Sulking, a loss, 3 turns, on Old Pike");
     // The game does not show this one, and nobody should learn of it only afterwards.
     expect(row(/Use action "Hush" and pay$/)).toContain("−1 Songs Sulking, a loss, for good, hidden by the game");
@@ -140,6 +140,26 @@ describe("the map of a story", () => {
     await openAt(map);
 
     expect(row(/Stand at the door/)).toMatch(/Sometimes: −5 to −10 Lamp Oil ?Heron joins you/);
+  });
+
+  it("says when it is the first task, where nothing is drawn", async () => {
+    const [step] = reedFolk.steps[2].roads[0].steps;
+    const [first, second, wait] = step.answers[0].tasks;
+    step.answers[0] = { decided: true, tasks: [{ ...first, onlyIf: ["you have a door"] }, { ...second, onlyIf: ["you have no door"] }, wait] };
+    await openAt(map);
+
+    expect(row(/Stand at the door/)).toMatch(/Stand at the door only if you have a door .*or Look through the window only if you have no door/);
+    expect(row(/Stand at the door/)).toMatch(/or if the map has no place for it Wait/);
+    expect(row(/Stand at the door/)).not.toContain("the game decides");
+  });
+
+  it("does not say that the game decides where the first task is for those who can have it", async () => {
+    const [step] = reedFolk.steps[2].roads[0].steps;
+    const [first, second] = step.answers[0].tasks;
+    step.answers[0] = { gives: first.gives, tasks: [{ ...first, onlyIf: ["you have a door"] }, { ...second, instead: "otherwise" }] };
+    await openAt(map);
+
+    expect(row(/Stand at the door/)).toMatch(/Stand at the door only if you have a door, otherwise another task ?Heron joins you$/);
   });
 
   it("does not take two tasks apart that bring the same", async () => {

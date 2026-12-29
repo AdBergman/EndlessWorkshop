@@ -454,9 +454,7 @@ export const questStory: QuestStoryAnswer = {
                         }
                       ],
                       "onlyIf": [ ],
-                      "needs": [
-                        "the Hero the quest picks is Old Pike"
-                      ],
+                      "needs": [ ],
                       "leadsTo": {
                         "quest": {
                           "kind": "quest",
@@ -958,9 +956,7 @@ export const questStory: QuestStoryAnswer = {
                       "numbers": [ ],
                       "price": [ ],
                       "onlyIf": [ ],
-                      "needs": [
-                        "the tile has a door"
-                      ],
+                      "needs": [ ],
                       "last": true,
                       "failsWhen": [ ],
                       "gives": {
@@ -992,9 +988,7 @@ export const questStory: QuestStoryAnswer = {
                       "numbers": [ ],
                       "price": [ ],
                       "onlyIf": [ ],
-                      "needs": [
-                        "the tile has a window"
-                      ],
+                      "needs": [ ],
                       "last": true,
                       "failsWhen": [ ],
                       "gives": {

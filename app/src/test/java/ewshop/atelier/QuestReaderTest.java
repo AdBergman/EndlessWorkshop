@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ewshop.core.EffectLine;
 import ewshop.core.GameData;
 import ewshop.core.Ref;
+import ewshop.core.quest.Answer;
 import ewshop.core.quest.Event;
 import ewshop.core.quest.Outcome;
 import ewshop.core.quest.Quest;
@@ -366,6 +367,27 @@ class QuestReaderTest {
         change("Story_Reed_3_Open", "\"weight\":90", "\"weight\":50");
 
         assertThat(tasks(GameFile.read(file), "Story_Reed_3_Open")).extracting(Task::mostOften).containsExactly(true, false, false);
+    }
+
+    /** The game marks who opened the door, and who has the mark gets the first task, however light the second one is. */
+    @Test
+    void whatThePlayerDidInTheStepBeforeDecidesAndNothingIsDrawn() {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_remove(json_set(value, '$.choices[0].steps[1].picks', json(?), "
+                + "'$.choices[0].steps[2].picks', json(?), '$.choices[0].steps[2].weight', 1), '$.choices[0].steps[0]') "
+                + "WHERE field = 'questFlow' AND key = 'Story_Reed_3_Open'", marked(true), marked(false));
+
+        Answer answer = quest(GameFile.read(file), "Story_Reed_3_Open").orElseThrow().answers().getFirst();
+
+        assertThat(answer.decided()).isTrue();
+        assertThat(answer.tasks()).noneMatch(Task::mostOften).extracting(Task::onlyIf).containsExactly(
+                List.of("you did the task of “Open the door” in chapter 3, step 1"),
+                List.of("you did not do the task of “Open the door” in chapter 3, step 1"));
+    }
+
+    private static String marked(boolean isMarked) {
+        return """
+                {"plain": "", "conditions": [{"type": "mark", "plain": "your empire was marked earlier with a mark the game does not name",
+                "absent": %s, "records": ["Mark_Door"]}]}""".formatted(!isMarked);
     }
 
     /** It is drawn only if no other is possible, and the other one always is. */

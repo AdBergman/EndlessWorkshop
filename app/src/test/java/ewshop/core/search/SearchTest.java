@@ -476,7 +476,7 @@ class SearchTest {
     /** @param thing its place in the list of things */
     private void quest(int thing, int step, String... buttons) {
         quests.add(Quest.builder().ref(things.get(thing).ref()).place(Optional.of(new Place(REEDS, 1, step, List.of(), false)))
-                .answers(Stream.of(buttons).map(word -> new Answer(Optional.of(word), List.of(), Optional.empty())).toList()).build());
+                .answers(Stream.of(buttons).map(word -> new Answer(Optional.of(word), List.of(), false, Optional.empty())).toList()).build());
     }
 
     private Search search() {

@@ -214,9 +214,9 @@ UPDATE derived_fields SET value = json_patch(value, '{"choices": [{"buttons": []
         {"effect": "SimulationEventEffect_RemoveStatus", "shown": false, "records": [{"field": "StatusDefinition", "key": "Status_Wide_Awake"}]}]}]}]}')
     WHERE field = 'questFlow' AND path = 'QuestDefinition/Side_Reed_2.json';
 
--- Two answers that never meet again. The last page is only for one faction.
+-- Two answers that never meet again, and the game marks who has opened the door. The last page is only for one faction.
 UPDATE derived_fields SET value = json_patch(value, '{"opening": "Ask", "choices": [
-    {"buttons": [{"key": "%Door"}], "steps": [{"next": "Story_Reed_3_Open", "rewards": [
+    {"buttons": [{"key": "%Door"}], "tags": {"startOn": [], "doneOn": ["Mark_Door"]}, "steps": [{"next": "Story_Reed_3_Open", "rewards": [
         {"effect": "SimulationEventEffect_UnlockHero", "records": [{"field": "HeroDefinition", "key": "Hero_Slipper"}], "level": {"formula": "Rule_Copper", "words": "100 per Moon"}},
         {"effect": "SimulationEventEffect_SwitchFactionLeader", "records": [{"field": "LeaderDefinition", "key": "Leader_Owl"}]}]}]},
     {"buttons": [{"key": "%Bolt"}], "steps": [{"next": "Story_Reed_3_Shut", "rewards": [

@@ -113,7 +113,8 @@ final class QuestReader {
     private Answer answer(Quest quest, int answer, List<Joined> joined) {
         Optional<Outcomes> gives = TaskReader.givenByAll(joined);
         return new Answer(quests.words(quest.path(), answer), joined.stream().map(Joined::task)
-                .map(task -> gives.isPresent() ? task.toBuilder().gives(Optional.empty()).build() : task).toList(), gives);
+                .map(task -> gives.isPresent() ? task.toBuilder().gives(Optional.empty()).build() : task).toList(),
+                TaskReader.areDecided(joined), gives);
     }
 
     private List<Talk> talks(Quest quest, int answer, List<Joined> joined) {

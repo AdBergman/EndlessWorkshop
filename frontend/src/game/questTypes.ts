@@ -98,6 +98,8 @@ export interface QuestAnswerOption {
   word?: string;
   /** The game picks one of them when the quest begins. The way out, for when no other is possible, stands last. */
   tasks: QuestTask[];
+  /** Nothing is drawn: what the player has or did decides, and never are two of the tasks possible at once. Those that are `instead` stand apart. */
+  decided?: true;
   /** What the answer brings. Absent: it depends on the task, and each task has its own `gives`. */
   gives?: Outcomes;
 }
@@ -121,7 +123,7 @@ export interface QuestTask {
   onlyIf: string[];
   /** The same where `onlyIf` is empty, about places on the map and others. Both empty: it can always come. */
   needs: string[];
-  /** The game picks it at least twice as often as any other. How often it is, nobody can say. */
+  /** Where it is possible, the game picks it at least twice as often as any other. How often it is, nobody can say. */
   mostOften?: true;
   /** What the Territory is like that the game marks for it, behind "The Territory is". Absent: it is about none, or the file does not say it. */
   territory?: string;

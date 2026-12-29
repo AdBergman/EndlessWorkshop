@@ -3,6 +3,7 @@ package ewshop.atelier;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
@@ -40,6 +41,8 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
                      @Nullable List<String> closedTo, @Nullable Boolean notChecked) {
 
         static final String AFFINITY = "empireAffinity";
+        /** The file has no such type: {@link EarlierSteps} makes it from a mark. */
+        static final String EARLIER_STEP = "earlierStep";
 
         /** In a quest, also by a trait that a faction begins with. The same is asked of others: "the faction of the empire the quest picks". */
         boolean asksWhomThePlayerPlays() {
@@ -60,6 +63,15 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
             return ABOUT_THE_READER.contains(plain);
         }
 
+        /** What the player did himself, in this story. */
+        boolean isAMarkOfAnEmpire() {
+            return type.equals("mark") && isAMark() && plain.matches("(your|the) empire .*") && !records.isEmpty();
+        }
+
+        Condition aboutAnEarlierStep(String words) {
+            return new Condition(EARLIER_STEP, words, absent, records, factions, closedTo, notChecked);
+        }
+
         boolean isAMark() {
             return plain.contains(MARK);
         }
@@ -73,6 +85,10 @@ record Conditions(String plain, @Nullable Boolean never, List<Condition> conditi
         boolean isBetweenTwoPicks() {
             return A_PICK.matcher(plain).results().count() > 1;
         }
+    }
+
+    Conditions map(UnaryOperator<Condition> change) {
+        return new Conditions(plain, never, conditions.stream().map(change).toList());
     }
 
     /** What only comes in the tutorial never comes in a game, and the site is about the game. */

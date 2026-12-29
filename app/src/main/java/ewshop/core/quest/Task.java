@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
  * @param price     what has to be brought or paid
  * @param onlyIf    the game picks this task only if one of these holds, and they are about the player
  * @param needs     the same where {@code onlyIf} is empty, about places and others. Both empty: it can always come
- * @param mostOften the game draws it at least twice as often as any other. How often it is, nobody can say: that depends on which are possible
+ * @param mostOften where it is possible, the game draws it at least twice as often as any other. How often it is, nobody can say
  * @param territory what the Territory is like that the game marks for it, behind "The Territory is"; empty where it is about none
  * @param instead   when it is the way out: of what. Empty also for a way out where a note of the game to itself decides
  * @param last      nothing comes after it. In a story: this is an end

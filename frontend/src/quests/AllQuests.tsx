@@ -140,8 +140,8 @@ function HowTheyWork({ group, quests }: { group: GroupOfQuests; quests: QuestRow
 function inShort(answers: QuestAnswerOption[]) {
   const words = answers.flatMap(({ word }) => word ?? []);
   if (words.length > 0) return words.join(" or ");
-  const [{ tasks }] = answers;
-  const others = tasks.length > 0 && otherTasksInWords(tasks);
+  const [{ tasks, decided }] = answers;
+  const others = tasks.length > 0 && otherTasksInWords(tasks, decided);
   return (
     <>
       <Objective task={tasks.at(0)} isAnswer={false} /> {others && <small>{others}</small>}

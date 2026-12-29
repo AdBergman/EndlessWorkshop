@@ -21,6 +21,8 @@ export interface Reward {
 /** Tasks that bring the same, and what that is. */
 export interface Line {
   tasks: QuestTask[];
+  /** What the player has or did decides between all tasks of the answer. */
+  decided?: true;
   /** What the game shows, and every loss: nobody should learn of one only afterwards. */
   gives: Reward[];
   hidden: Reward[];
@@ -39,12 +41,13 @@ const nothing: Outcomes = { shown: [], notShown: [] };
 /** The same for two that bring the same. Whether the game shows it is no difference in what one gets. */
 export const sameFor = ({ shown, notShown }: Outcomes) => [...shown, ...notShown].map(inOneWord).sort().join();
 
-type Variant = Pick<Line, "tasks" | "gives" | "hidden">;
+type Variant = Pick<Line, "tasks" | "decided" | "gives" | "hidden">;
 
 /** What each task of an answer brings, with a hidden loss among what the game shows. */
 const variantsOf = (answer: QuestAnswerOption): Variant[] =>
   givesOf(answer).map(({ tasks, shown, notShown }) => ({
     tasks,
+    decided: answer.decided,
     gives: [...shown.map((outcome) => ({ outcome })), ...notShown.filter(isLoss).map((outcome) => ({ outcome, isHidden: true }))],
     hidden: notShown.filter((outcome) => !isLoss(outcome)).map((outcome) => ({ outcome })),
   }));
@@ -82,7 +85,7 @@ function linesOfVariants(variants: Variant[]): Line[] {
       );
       return [...always, ...besides];
     };
-    return { tasks, gives: bring("gives"), hidden: bring("hidden"), ends: endInWords(tasks) };
+    return { tasks, decided: twins[0].decided, gives: bring("gives"), hidden: bring("hidden"), ends: endInWords(tasks) };
   });
 }
 

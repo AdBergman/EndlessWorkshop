@@ -4,6 +4,7 @@ import static java.util.stream.Collectors.toCollection;
 
 import ewshop.atelier.QuestFlow.Choice;
 import ewshop.core.Ref;
+import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -188,6 +189,20 @@ final class QuestFlows {
     Set<Quest> afterFailing(Quest quest) {
         return quest.answers().flatMap(answer -> quest.versions(answer).stream().flatMap(version -> find(quest.fail(answer, version)).stream()))
                 .collect(toCollection(LinkedHashSet::new));
+    }
+
+    boolean isRightBefore(Quest quest, Quest later) {
+        return after(quest).contains(later) || afterFailing(quest).contains(later);
+    }
+
+    /** There is a way from the one to the other. A quest does not lead to itself. */
+    boolean leadsTo(Quest quest, Quest later) {
+        var known = new LinkedHashSet<>(List.of(quest));
+        for (var open = new ArrayDeque<>(known); !open.isEmpty();) {
+            Quest next = open.remove();
+            Stream.concat(after(next).stream(), afterFailing(next).stream()).filter(known::add).forEach(open::add);
+        }
+        return !quest.equals(later) && known.contains(later);
     }
 
     /** With one version of its answers, the story ends. */

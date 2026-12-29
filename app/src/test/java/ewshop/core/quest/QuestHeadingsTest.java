@@ -36,7 +36,7 @@ class QuestHeadingsTest {
 
     private static Quest awakening(String key, String next) {
         return quest(key, "The Bell").group(Optional.of(Group.AWAKENING)).factions(List.of(REED))
-                .answers(List.of(new Answer(Optional.empty(), List.of(task("Ring the bell", next)), Optional.empty()))).build();
+                .answers(List.of(new Answer(Optional.empty(), List.of(task("Ring the bell", next)), false, Optional.empty()))).build();
     }
 
     private static Task task(String objective, String next) {
@@ -63,7 +63,8 @@ class QuestHeadingsTest {
     }
 
     private static Answer answer(String word, String... objectives) {
-        return new Answer(Optional.ofNullable(word), Arrays.stream(objectives).map(objective -> task(objective, null)).toList(), Optional.empty());
+        return new Answer(Optional.ofNullable(word), Arrays.stream(objectives).map(objective -> task(objective, null)).toList(), false,
+                Optional.empty());
     }
 
     @Test
