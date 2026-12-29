@@ -126,7 +126,8 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
     case "unitDies":
       return { what: `1 Unit ${where ? `of ${where} ` : ""}dies` };
     case "health":
-      return { what: `${much} Health`, small: [where] };
+      // What is healed is not Health on top, as "+100" would say.
+      return { what: outcome.gain && amount ? `${amountInWords(amount, era, plain)} Health refilled` : `${much} Health`, small: [where] };
     case "settlement":
       return { what: "A new Camp or City", small: [where && `at ${where}`] };
     case "tileSterile":

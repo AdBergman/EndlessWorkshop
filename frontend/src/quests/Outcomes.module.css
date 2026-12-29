@@ -6,6 +6,11 @@
   font-weight: 600;
 }
 
+/* Events have these in the size of a text. */
+.what + small {
+  font-size: var(--besides, var(--note-size));
+}
+
 .what > small {
   font-weight: 400;
 }

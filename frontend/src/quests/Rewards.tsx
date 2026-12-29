@@ -26,7 +26,7 @@ export function Rewards({ gives: { shown, notShown }, faction, pacifies, ofEvent
   const others = shown.filter(({ sort }) => !(pacifies && sort === "pacification"));
   const [{ gives, hidden }] = linesOf({ tasks: [], gives: { shown: others, notShown } });
   return (
-    <div className={styles.rewards}>
+    <div className={ofEvent ? `${styles.rewards} ${styles.ofEvent}` : styles.rewards}>
       <h3 className="kicker">{title}</h3>
       <ul>
         {lossesFirst(gives).map((reward, index) => (

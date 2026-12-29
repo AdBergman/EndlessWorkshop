@@ -289,6 +289,23 @@ class QuestReaderTest {
                 .contains("the settlement of yours the quest picks");
     }
 
+    @ParameterizedTest
+    @CsvSource(textBlock = """
+            the army of yours the event picked,             that army
+            each army of yours the event picked,            each of those armies
+            the army of the Hero the event picked,          that Hero's army
+            the city of another empire the event picked,    that city of another empire
+            the army that collected the Curiosity,          the army that collected the Curiosity
+            """, quoteCharacter = '|')
+    void whatAnEventTellsOfNeedsFewWords(String inTheFile, String onThePage) {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, '$.answers[2].effects[0].on', json(?)) WHERE path LIKE ?",
+                "{\"plain\": \"" + inTheFile + "\"}", "%Event_Storm%");
+
+        Event storm = GameFile.read(file).quests().events().stream().filter(event -> event.ref().key().equals("Event_Storm"))
+                .findFirst().orElseThrow();
+        assertThat(storm.answers().get(1).gives().shown()).extracting(Outcome::where).contains(Optional.of(onThePage));
+    }
+
     @Test
     void aTaskIsTheUsualOneIfItIsTwiceAsHeavyAsTheNext() {
         assertThat(tasks(GameFile.read(file), "Story_Reed_3_Open")).noneMatch(Task::mostOften);
