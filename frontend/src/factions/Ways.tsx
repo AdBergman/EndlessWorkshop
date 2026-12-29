@@ -11,7 +11,7 @@ interface WaysProps {
   traits?: FactionTrait[];
 }
 
-/** "Quest New Dawn, if you answer Pious". Two quests of the same name are one way for a reader. */
+/** "Quest New Dawn, if you choose Pious". Two quests of the same name are one way for a reader. */
 export function Ways({ sources, traits = [] }: WaysProps) {
   const nameOf = ({ way, from, name = from?.name, answer }: Source) => `${way} ${name} ${answer}`;
   const once = sources.filter((source, index) => sources.findIndex((other) => nameOf(other) === nameOf(source)) === index);

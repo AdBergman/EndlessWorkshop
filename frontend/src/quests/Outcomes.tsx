@@ -97,7 +97,7 @@ function tell(outcome: Outcome, era: number | undefined, nameOf: (thing: Ref) =>
       // The lines of a Unit are its Health and Damage. They stand on its own page.
       return things[0]?.kind === "unit" ? { what: <>{name} can be built</> } : withLines(kindsOpened[things[0]?.kind]);
     case "councilSeat":
-      return { what: name, small: ["opens in the Council"] };
+      return { what: name, small: ["unlocked in the Council"] };
     case "stance":
       return { what: <>Your stance becomes {name}</> };
     case "leader":
@@ -219,7 +219,7 @@ export function OutcomeLine({ outcome, when, isHidden, notWith = [], before, fac
   const withoutUse = noUseFor.filter((faction) => canGet(faction) && isFor(outcome, faction));
   const small = [
     ...(told.small ?? []),
-    opens.length > 0 && <>opens {allNames(opens, nameOf)}</>,
+    opens.length > 0 && <>unlocks {allNames(opens, nameOf)}</>,
     atStart && "as soon as the quest begins",
     withoutUse.length > 0 && `does nothing for the ${allOf(withoutUse.map(({ name }) => name))}`,
     moreLines && things[0]?.kind !== "unit" && `and ${moreLines} more`,

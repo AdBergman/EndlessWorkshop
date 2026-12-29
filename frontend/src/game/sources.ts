@@ -24,8 +24,8 @@ const wayWords: Record<Source["way"], string> = {
 
 export const wayOf = (source: Pick<Source, "way">) => wayWords[source.way];
 
-/** "if you answer Pious": for a quest or an event that gives the thing for some of its answers only. */
-export const answerInWords = ({ answer }: Pick<Source, "answer">) => answer && `if you answer ${answer}`;
+/** "if you choose Pious": for a quest or an event that gives the thing for some of its answers only. */
+export const answerInWords = ({ answer }: Pick<Source, "answer">) => answer && `if you choose ${answer}`;
 
 /** The ways to get a thing, the surest first. Without evolving a unit: what it evolves from tells that. */
 export function sourcesOf(thing: { sources: Source[]; fromTheStart?: boolean }): Source[] {
