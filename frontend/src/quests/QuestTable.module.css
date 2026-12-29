@@ -38,14 +38,6 @@
   border-top: 0;
 }
 
-/* As high as the name beside it, so that all stories stand on one screen. */
-.short li > div > div > * {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
 /* On a phone too, when the game asks for it is no less than what it asks. */
 .when {
   color: inherit;

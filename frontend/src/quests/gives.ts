@@ -119,6 +119,17 @@ function hiddenForMost(variants: Variant[][]): Reward[] {
     .map((reward) => ({ ...reward, notWith: variants.flat().filter((one) => !isIn(one, reward)).flatMap(({ tasks }) => unlike(tasks)) }));
 }
 
+/**
+ * What does something at once says only what, where and for how long, without its name. What a new District does comes only when it is built, so
+ * that says its name.
+ */
+export function inShort({ outcome, ...reward }: Reward): Reward {
+  const { sort, does } = outcome;
+  if (sort === "unlock") return { ...reward, outcome: { ...outcome, does: [], text: undefined, moreLines: undefined } };
+  const isEffect = (sort === "status" || sort === "trait") && does.length > 0;
+  return { ...reward, outcome: isEffect ? { ...outcome, things: [], names: [], opens: [] } : outcome };
+}
+
 /** Nobody should find a loss after the answer. */
 export const lossesFirst = (rewards: Reward[]) => rewards.toSorted((a, b) => Number(isLoss(b.outcome)) - Number(isLoss(a.outcome)));
 

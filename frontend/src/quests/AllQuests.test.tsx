@@ -129,6 +129,21 @@ describe("the way in to the quests", () => {
     expect(within(story("Reed Folk")).getAllByRole("link")).toHaveLength(1);
   });
 
+  it("leaves whole facts of a first step to the story, and never the middle of one", async () => {
+    const does = [{ text: [{ text: "+2 Warmth" }] }];
+    const nap: Outcome = { ...amount, sort: "status", names: ["Long Nap"], where: "your capital", turns: 10, does };
+    const stove: Outcome = { ...amount, sort: "unlock", things: [{ kind: "district", key: "Stove", name: "Warm Stove" }], does, moreLines: 1 };
+    const [first, ...stories] = quests.stories;
+    const tasks = [task("Find a blanket", [], { when: ["with cold feet"] }), task("Sit down", [], { instead: "otherwise" })];
+    const begins = [{ tasks: tasks.map((one) => ({ ...one, gives: undefined, last: undefined })), gives: { shown: [nap, stove], notShown: [] } }];
+    answered.mockImplementation(() => Response.json({ ...quests, stories: [{ ...first, begins }, ...stories] }));
+    await openAt("/quests");
+
+    expect(wordsOf(table().getByRole("link", { name: first.faction.name }).closest("tr"))).toContain(
+      "Find a blanket or another objective, depending on your game" + "+2 Warmth 10 turns, on your capital" + "Warm Stove, District, can be built",
+    );
+  });
+
   it("says for every task what it brings besides the Pacification, and what ends the quests", async () => {
     const answers = [
       {
