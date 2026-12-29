@@ -6,6 +6,7 @@ import PageSeo from "@/components/Seo/PageSeo";
 import { publicRouteSeo, viewSeo } from "@/components/Seo/routeSeo";
 import { Answer } from "@/game/Answer";
 import { load } from "@/game/load";
+import { OpenComparison } from "./compare/OpenComparison";
 import { MajorIndex } from "./MajorIndex";
 import { MinorIndex } from "./minor/MinorIndex";
 import { TreatyIndex } from "./treaties/TreatyIndex";
@@ -47,6 +48,7 @@ export function FactionIndex({ notice, isMinor }: FactionIndexProps) {
         </p>
       )}
       {view === "major" && <MajorIndex tabs={tabs} />}
+      <OpenComparison />
       {view === "minor" && <MinorIndex tabs={tabs} />}
       {view === "treaties" && <TreatyIndex tabs={tabs} />}
       {view === "custom" && (

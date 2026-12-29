@@ -1,4 +1,5 @@
 import { titleId } from "@/app/place";
+import { useAddress } from "@/app/useAddress";
 import { openPopup } from "@/app/usePopup";
 import { emblemOf } from "@/game/emblems";
 import type { MajorFactionAnswer, MajorFactionLine } from "@/game/factionTypes";
@@ -40,6 +41,7 @@ export function MajorEntry({ line, factions, path }: MajorEntryProps) {
                 {variantOf && `, a version of the ${variantOf.name}`}
               </p>
             </div>
+            <Compare faction={ref} />
             <Play faction={ref} />
           </header>
           <p className={styles.summary}>
@@ -52,6 +54,11 @@ export function MajorEntry({ line, factions, path }: MajorEntryProps) {
       linksOf={linksOf}
     />
   );
+}
+
+function Compare({ faction: { key } }: { faction: Ref }) {
+  const { go } = useAddress();
+  return <button onClick={() => go({ compare: key })}>Compare with another faction</button>;
 }
 
 /** Sets the faction of My game, and leaves the Era alone. A second press does not take it back, it shows where that is done. */

@@ -1,0 +1,54 @@
+import { useMemo } from "react";
+import { textIcon } from "@/game/icons";
+import { NoFixedEra } from "@/game/NoFixedEra";
+import { ThingLink } from "@/game/ThingLink";
+import type { Unit } from "@/game/unitTypes";
+import { Icon } from "@/parts/Icon";
+import { unknown } from "@/units/columns";
+import { figures } from "@/units/figures";
+import { eraOf, inLines, stepInLine, withPaths } from "@/units/paths";
+import styles from "./UnitNumbers.module.css";
+
+/** The units of one faction with the numbers that stand on Units, each form under the one that it comes from. */
+export function UnitNumbers({ units }: { units: Unit[] }) {
+  const lines = useMemo(() => inLines(withPaths(units)), [units]);
+  return (
+    <div className={styles.units}>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">
+              <span className="heard">Unit</span>
+            </th>
+            {figures.map(({ title, icon }) => (
+              <th key={title} scope="col" title={title}>
+                <Icon src={textIcon(icon)?.src ?? ""} color={textIcon(icon)?.color} />
+                <span className="heard">{title}</span>
+              </th>
+            ))}
+            <th scope="col">Era</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lines.map((unit) => {
+            const before = unit === unit.line ? undefined : unit.path.at(-2);
+            const era = eraOf(unit);
+            return (
+              <tr key={unit.ref.key} data-first={unit === unit.line || undefined}>
+                <th scope="row" style={{ paddingLeft: stepInLine(unit) * 14 }}>
+                  <ThingLink thing={unit.ref} />
+                </th>
+                {figures.map(({ title, words }) => (
+                  <td key={title} className={before && words(before) === words(unit) ? "muted" : undefined}>
+                    {words(unit) ?? unknown}
+                  </td>
+                ))}
+                <td>{era === 0 ? "Start" : (era ?? <NoFixedEra />)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
