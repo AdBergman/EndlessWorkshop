@@ -164,7 +164,7 @@ final class WinningReader {
         String kind = ways.get(path).condition;
         Optional<TargetText> target = Optional.ofNullable(targets.get(path));
         Optional<ByMap> byMap = target.filter(TargetText::isOpen).map(this::byMap);
-        @Nullable List<Piece> text = byMap.isPresent() ? texts.read(target.orElseThrow().beforeTheNumber()).orElseThrow()
+        List<Piece> text = byMap.isPresent() ? texts.read(target.orElseThrow().beforeTheNumber()).orElseThrow()
                 : things.find(ref.key()).orElseThrow().text().orElse(null);
         if (text == null) {
             bad.report(path + " is a victory condition, and the file does not say what it asks for.");

@@ -19,23 +19,23 @@ class PlainLinesTest {
         Thing soaked = soaked(line("Recovers \u00a0Oil equal to 25% of the \u00a0Damage dealt"), line("When this Unit is attacked:"),
                 line("Gains 5 Oil for 10% of the Damage dealt").withUnder(true), line("Recovers 5 Oil"));
 
-        assertThat(PlainLines.of(soaked, Optional.of(status(false))).effects()).extracting(EffectLine::words).containsExactly(
+        assertThat(PlainLines.ofStatus(soaked, status(false)).effects()).extracting(EffectLine::words).containsExactly(
                 "The attacker recovers \u00a0Oil equal to 25% of the \u00a0Damage dealt", "When this Unit is attacked:",
                 "The attacker gains 5 Oil for 10% of the Damage dealt", "Recovers 5 Oil");
-        assertThat(PlainLines.of(soaked, Optional.of(status(true)))).isEqualTo(soaked);
-        assertThat(PlainLines.of(soaked, Optional.empty())).isEqualTo(soaked);
+        assertThat(PlainLines.ofStatus(soaked, status(true))).isEqualTo(soaked);
+        assertThat(PlainLines.of(soaked)).isEqualTo(soaked);
     }
 
     @Test
     void anEndThatTheRulesDoNotHaveIsOnlyPromised() {
         Thing soaked = soaked(line("Loses 2 Oil"), line("When Battle Round ends:"), line("Removes Soaked").withUnder(true));
 
-        Thing plain = PlainLines.of(soaked, Optional.of(status(false, "at the start of the round")));
+        Thing plain = PlainLines.ofStatus(soaked, status(false, "at the start of the round"));
         assertThat(plain.effects()).extracting(EffectLine::words).containsExactly("Loses 2 Oil");
         assertThat(plain.never()).allMatch(EffectLine::noSuchEffect);
         assertThat(plain.never()).extracting(EffectLine::words).containsExactly("When Battle Round ends:", "Removes Soaked");
-        assertThat(PlainLines.of(soaked, Optional.of(status(false, "at the end of the round", "after the hit")))).isEqualTo(soaked);
-        assertThat(PlainLines.of(soaked, Optional.of(status(false)))).as("no rule is known").isEqualTo(soaked);
+        assertThat(PlainLines.ofStatus(soaked, status(false, "at the end of the round", "after the hit"))).isEqualTo(soaked);
+        assertThat(PlainLines.ofStatus(soaked, status(false))).as("no rule is known").isEqualTo(soaked);
     }
 
     private static Status status(boolean good, String... ends) {
@@ -50,6 +50,6 @@ class PlainLinesTest {
     }
 
     private static EffectLine line(String words) {
-        return new EffectLine(List.of(new Piece(Optional.of(words), Optional.empty(), Optional.empty(), false, false)), false, Optional.empty());
+        return new EffectLine(List.of(new Piece(Optional.of(words), Optional.empty(), Optional.empty(), false, false)), false);
     }
 }

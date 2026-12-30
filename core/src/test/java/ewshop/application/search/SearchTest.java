@@ -557,6 +557,6 @@ class SearchTest {
     }
 
     private static EffectLine line(String words, boolean under) {
-        return new EffectLine(text(words), under, Optional.empty());
+        return new EffectLine(text(words), under);
     }
 }

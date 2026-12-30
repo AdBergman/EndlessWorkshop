@@ -169,8 +169,9 @@ final class ApprovalReader {
     }
 
     Approval read(Causes causes, List<Deed> deeds, List<MajorFaction> majorFactions) {
-        return new Approval(whole(numbers.added(EMPIRE, "BaseSettlementApproval")), all(OF_A_CITY, "steps of Approval", this::steps),
-                all(WITHOUT_ROOM, "Vocations", this::vocations), cityCap(deeds, majorFactions), causes.technologies(), causes.gains(), causes.losses(),
+        return new Approval(ofTheEmpire("BaseSettlementApproval"),
+                all(OF_A_CITY, "steps of Approval", this::steps), all(WITHOUT_ROOM, "Vocations", this::vocations),
+                cityCap(deeds, majorFactions), causes.technologies(), causes.gains(), causes.losses(),
                 causes.givenByEvents(), causes.takenByEvents(), overthrow(), causes.fromFactions(), causes.fromActions(), noneByWater(), ofTheirTile());
     }
 
@@ -213,7 +214,7 @@ final class ApprovalReader {
             List<VocationRow> effects = kind.getValue();
             List<Amount> each = effects.stream().flatMap(row -> numbers.changes(row.effect).stream())
                     .filter(change -> OF_A_PERSON.containsKey(change.property()))
-                    .map(change -> amount(change, change.added().filter(_ -> change.onlyIf() == null))).toList();
+                    .map(change -> amount(change, always(change, Change::added))).toList();
             return new Vocation(texts.plain(effects.getFirst().title).orElseThrow(), kind.getKey().equals(WITHOUT_ROOM), each,
                     factions.major().stream().map(faction -> new ForFaction(catalogue.withKey(faction), forFaction(faction, each, effects, traits),
                             ownPeople(faction, effects, people))).filter(one -> !one.each().equals(each) || one.own().isPresent()).toList());
@@ -226,7 +227,7 @@ final class ApprovalReader {
         each.forEach(one -> amounts.merge(one.of(), one.amount(), Integer::sum));
         traits.stream().filter(trait -> factions.withTrait(trait.trait).contains(faction))
                 .flatMap(trait -> numbers.changes(trait.effect).stream()).map(change -> change.on(VOCATIONS_OF_ALL_CITIES))
-                .filter(change -> isFor(change, marks)).map(change -> amount(change, change.added()))
+                .filter(change -> isFor(change, marks)).map(change -> amount(change, change.added().orElseThrow(() -> unknown(change))))
                 .forEach(one -> amounts.merge(one.of(), one.amount(), Integer::sum));
         factions.noUseFor(faction).forEach(amounts::remove);
         return amounts.entrySet().stream().map(one -> new Amount(one.getKey(), one.getValue())).toList();
@@ -266,9 +267,9 @@ final class ApprovalReader {
         return change.on(TILES).share().filter(share -> share.compareTo(BigDecimal.ONE.negate()) == 0).isPresent();
     }
 
-    private static Amount amount(Change change, Optional<BigDecimal> added) {
+    private static Amount amount(Change change, BigDecimal added) {
         return new Amount(Optional.ofNullable(OF_A_PERSON.get(change.property())).orElseThrow(() -> unknown(change)),
-                whole(added.orElseThrow(() -> unknown(change))));
+                whole(added));
     }
 
     private static BigDecimal always(Change change, Function<Change, Optional<BigDecimal>> amount) {
@@ -291,7 +292,8 @@ final class ApprovalReader {
                         .leaveOutIfBad(giver.path, "change of the City Cap", () -> capChange(giver, deeds, majorFactions)).stream())
                 .flatMap(Optional::stream).toList();
         export.bad().reportIfNone("change of the City Cap", changes.stream());
-        return new CityCap(whole(numbers.added(EMPIRE, CAP)), whole(tooMany.map(all -> all.get(0))), whole(tooMany.map(all -> all.get(2))), changes);
+        return new CityCap(ofTheEmpire(CAP), tooMany.flatMap(all -> ifWhole(all.get(0))).orElse(null),
+                tooMany.flatMap(all -> ifWhole(all.get(2))).orElse(null), changes);
     }
 
     /** @return empty for a trait that only a faction made by a player can have */
@@ -339,8 +341,12 @@ final class ApprovalReader {
                 whole(always(gift.on(CITIES), Change::added)), row.givesFor);
     }
 
-    private @Nullable Integer whole(Optional<BigDecimal> number) {
-        return number.flatMap(one -> export.bad().leaveOutIfBad(one + " in the rules of Approval", "whole number", () -> whole(one))).orElse(null);
+    private @Nullable Integer ofTheEmpire(String property) {
+        return numbers.added(EMPIRE, property).flatMap(this::ifWhole).orElse(null);
+    }
+
+    private Optional<Integer> ifWhole(BigDecimal number) {
+        return export.bad().leaveOutIfBad(number + " in the rules of Approval", "whole number", () -> whole(number));
     }
 
     private static int whole(BigDecimal number) {

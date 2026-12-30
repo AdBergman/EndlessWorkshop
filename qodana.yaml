@@ -8,7 +8,16 @@ linter: qodana-jvm-community
 withinDocker: true
 profile:
   name: qodana.recommended
-include:
-  - name: CheckDependencyLicenses
 exclude:
   - name: ExtractMethodRecommender
+  # It asks for Lombok's @Slf4j, and we write the logger out.
+  - name: RedundantSlf4jDefinition
+  # Our lists have a handful of entries.
+  - name: SlowListContainsAll
+  # It is about setScale(0) where there is nothing to round.
+  - name: BigDecimalMethodWithoutRoundingCalled
+  # Such a group shows what belongs together.
+  - name: RegExpUnnecessaryNonCapturingGroup
+  # Short texts of a few parts: easy to read goes before fast.
+  - name: StringConcatenationInLoops
+  - name: StringConcatenationInsideStringBufferAppend

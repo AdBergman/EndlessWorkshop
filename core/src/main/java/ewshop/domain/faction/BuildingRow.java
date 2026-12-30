@@ -21,7 +21,7 @@ import java.util.Optional;
  *
  * @param era        empty when it does not come with an Era
  * @param costs      all of them are paid
- * @param effects    without what one in the City does to the price of the next one there, if {@link Cost#grows} says it
+ * @param effects    without what one in the City does to the price of the next one there, if {@link Cost#grows()} says it
  * @param sources    each way lets a City build it; none means that nothing has to be researched, found or won
  * @param givesUnits come with it, once
  */

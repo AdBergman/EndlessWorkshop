@@ -2,7 +2,6 @@ package ewshop.domain;
 
 import ewshop.domain.codex.Status;
 import java.util.List;
-import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -17,10 +16,13 @@ final class PlainLines {
 
     private PlainLines() {}
 
-    /** @param status what is known about it, if it is one */
-    static Thing of(Thing thing, Optional<Status> status) {
-        Thing plain = thing.withEffects(Formulas.asSentences(thing.effects()));
-        return status.map(rules -> withoutAWrongEnd(rules.good() ? plain : plain.withEffects(sayingWho(plain.effects())), rules)).orElse(plain);
+    static Thing of(Thing thing) {
+        return thing.withEffects(Formulas.asSentences(thing.effects()));
+    }
+
+    static Thing ofStatus(Thing thing, Status status) {
+        Thing plain = of(thing);
+        return withoutAWrongEnd(status.good() ? plain : plain.withEffects(sayingWho(plain.effects())), status);
     }
 
     /**

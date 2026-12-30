@@ -84,7 +84,7 @@ class SitePages {
     private Optional<Heading> rowOf(String section, String open) {
         return codex.find(open).filter(entry -> entry.ref().kind() != Kind.HERO_SKILL_TREE)
                 .filter(entry -> addresses.of(entry.ref()).matches("/" + section + "\\?(.*&)?open=.*"))
-                .map(entry -> EntryHeading.of(entry, Optional.ofNullable(eras.get(open))));
+                .map(entry -> eras.containsKey(open) ? EntryHeading.inEra(entry, eras.get(open)) : EntryHeading.of(entry));
     }
 
     @GetMapping({"/factions/{key}", "/factions/{key}/"})

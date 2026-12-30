@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
  * @param range     of a weapon, in tiles
  * @param abilities without the one that only sets the range
  * @param sale      empty when it cannot be sold
- * @param loot      the places in {@link Equipment#loot} where it can be found
+ * @param loot      the places in {@link Equipment#loot()} where it can be found
  */
 @Builder
 public record Item(Ref ref, Type type, Optional<String> heroClass, Rarity rarity, Map<String, Integer> bonus, Optional<Integer> range,

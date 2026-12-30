@@ -29,12 +29,16 @@ final class EntryHeading {
     private EntryHeading() {}
 
     static Heading of(Entry entry) {
-        return of(entry, Optional.empty());
+        return of(entry, "");
     }
 
-    /** @param era of a technology in the table, which has them by Era */
-    static Heading of(Entry entry, Optional<Integer> era) {
-        return new Heading(titleOf(entry, era.map(number -> ", Era " + number).orElse("")), Heading.cut(descriptionOf(entry)));
+    /** For a technology in the table, which has them by Era. */
+    static Heading inEra(Entry entry, int era) {
+        return of(entry, ", Era " + era);
+    }
+
+    private static Heading of(Entry entry, String era) {
+        return new Heading(titleOf(entry, era), Heading.cut(descriptionOf(entry)));
     }
 
     /** "Swarm · Ability", "Evensong · Reed Folk Trait". */

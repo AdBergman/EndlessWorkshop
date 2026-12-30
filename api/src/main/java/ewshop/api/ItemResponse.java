@@ -15,7 +15,7 @@ import lombok.NonNull;
 /**
  * A row of the equipment and all that opens under it. The fields that are not explained here are those of {@link Item}.
  *
- * @param loot    the places in {@link EquipmentResponse#loot} where it can be found
+ * @param loot    the places in {@link EquipmentResponse#loot()} where it can be found
  * @param inFiles what /api/game/things/{key}/files has about it. The page offers that only where there is something
  */
 @Builder

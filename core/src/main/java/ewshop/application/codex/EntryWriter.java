@@ -264,7 +264,7 @@ final class EntryWriter {
                 all.add(new ArrayList<>(List.of(new Piece(Optional.of(next), Optional.empty(), piece.link(), piece.bold(), piece.italic()))));
             }
         }
-        return all.stream().map(text -> new EffectLine(text, false, Optional.empty())).filter(line -> !printed(line).isBlank());
+        return all.stream().map(text -> new EffectLine(text, false)).filter(line -> !printed(line).isBlank());
     }
 
     private static Stream<String> sentences(EffectLine paragraph) {

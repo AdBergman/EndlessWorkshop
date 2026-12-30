@@ -2,10 +2,13 @@ package ewshop.gamefile;
 
 import static java.util.Comparator.comparing;
 import static java.util.stream.Collectors.joining;
+import static java.util.stream.Collectors.toCollection;
 
 import ewshop.gamefile.Conditions.Condition;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -33,8 +36,8 @@ final class TerritoryWords {
      * @return empty if the task is about no such Territory, or if only a note of the game to itself says which one it is
      */
     static Optional<String> of(String objective, List<List<Condition>> versions) {
-        List<List<String>> all = versions.stream().map(TerritoryWords::clauses).distinct().toList();
-        if (!MARKED.matcher(objective).find() || all.stream().anyMatch(List::isEmpty) || all.toString().contains(NOTE_OF_THE_GAME)) {
+        List<Set<String>> all = versions.stream().map(TerritoryWords::clauses).distinct().toList();
+        if (!MARKED.matcher(objective).find() || all.stream().anyMatch(Set::isEmpty) || all.toString().contains(NOTE_OF_THE_GAME)) {
             return Optional.empty();
         }
         // One that asks for the same as another and for more says nothing.
@@ -42,7 +45,8 @@ final class TerritoryWords {
                 .map(one -> String.join(", ", one)).collect(joining("; or ")));
     }
 
-    private static List<String> clauses(List<Condition> conditions) {
+    /** In the order to print them, which makes no difference between two versions. */
+    private static Set<String> clauses(List<Condition> conditions) {
         String wonder = conditions.stream().flatMap(condition -> WONDER.matcher(condition.plain()).results()).findFirst()
                 .map(found -> "of " + found.group(1)).orElse("of a Natural Wonder");
         List<MatchResult> found = conditions.stream().flatMap(condition -> TERRITORY.matcher(condition.plain()).results()).toList();
@@ -52,7 +56,7 @@ final class TerritoryWords {
                 .flatMap(condition -> Stream.of(TERRITORY.matcher(condition.plain()).replaceFirst("").split(" and ")))
                 .filter(clause -> !clause.contains(ROOM)).map(TerritoryWords::shorter)
                 .sorted(comparing(clause -> !OWNER.matcher(clause).find()));
-        return Stream.concat(whose, like).toList();
+        return Stream.concat(whose, like).collect(toCollection(LinkedHashSet::new));
     }
 
     /** "is unclaimed" is "unclaimed", "it has a river" is "with a river". */

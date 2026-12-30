@@ -46,7 +46,7 @@ final class ThingReader {
         bad = export.bad();
         targets = export.field("targetText", TargetText.class);
         sentences = export.sql(SENTENCES).query(Sentence.class).stream().flatMap(one -> texts.read(one.text).stream()
-                .map(text -> Map.entry(one.trait, new EffectLine(text, false, Optional.empty()).withChange(lossIn(one.text)))))
+                .map(text -> Map.entry(one.trait, new EffectLine(text, false).withChange(lossIn(one.text)))))
                 .collect(toMap(Map.Entry::getKey, Map.Entry::getValue, (first, _) -> first));
         statuses = new StatusNames(export, catalogue);
         bad.reportIfNone("sentence about what a trait does to a Hero", sentences.values().stream());

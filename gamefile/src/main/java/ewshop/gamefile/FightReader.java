@@ -149,18 +149,18 @@ final class FightReader {
                 .slippingAway(classes(SLIP_AWAY, "class that nobody hits when it walks away"))
                 .classBonuses(classBonuses(marked))
                 .gearBonuses(gearBonuses(marked, equipment.items()))
-                .higherDamage(percent(numbers.added("BattleAbility_Descriptor/BattleAbility_Descriptor_ElevationBonus.json", DAMAGE)))
-                .securedDefense(points(numbers.added(GROUND.formatted("SecuredPosition"), DEFENSE)))
-                .forestDefense(points(numbers.added(GROUND.formatted("Forest"), DEFENSE)))
-                .riverDefense(points(numbers.added(GROUND.formatted("DriedRiver"), DEFENSE)))
+                .higherDamage(percent("BattleAbility_Descriptor/BattleAbility_Descriptor_ElevationBonus.json", DAMAGE))
+                .securedDefense(points(GROUND.formatted("SecuredPosition"), DEFENSE))
+                .forestDefense(points(GROUND.formatted("Forest"), DEFENSE))
+                .riverDefense(points(GROUND.formatted("DriedRiver"), DEFENSE))
                 .surrounded(surrounded())
                 .besideEnemy(besideEnemy())
-                .defendingDefense(points(numbers.added(STATUS.formatted("DefensePosture_1"), DEFENSE)))
+                .defendingDefense(points(STATUS.formatted("DefensePosture_1"), DEFENSE))
                 .wounded(wounded())
                 .guardShield(guardShield())
-                .retreatHealth(percent(numbers.added(EVERY_UNIT, "BattleRetreatDamage")))
+                .retreatHealth(percent(EVERY_UNIT, "BattleRetreatDamage"))
                 .commandPostHealth(inText("%BattleVictoryTypeAttritionDescription", LOST_HEALTH).map(Integer::valueOf).orElse(null))
-                .minorFactionHealth(percent(numbers.added("EmpireTypeDescriptors/Tag_Empire_Minor.json", "BattleAttritionDamage")))
+                .minorFactionHealth(percent("EmpireTypeDescriptors/Tag_Empire_Minor.json", "BattleAttritionDamage"))
                 .mostRounds(inText("%NestedTooltipGameplay_GameBattle_Description", MOST_ROUNDS).orElse(null))
                 .outlooks(outlooks())
                 .computer(difficulties.stream().map(one -> new ByDifficulty(one.name(), one.yourUnits(), one.theirUnits())).toList())
@@ -168,8 +168,8 @@ final class FightReader {
     }
 
     private @Nullable StrikingBack strikingBack() {
-        Integer times = points(numbers.added(LAND_UNIT, "RetaliationToken", NOT_ON_A_SHIP));
-        Integer percent = percent(numbers.added(LAND_UNIT, "RetaliateDamageModifier", NOT_ON_A_SHIP));
+        Integer times = numbers.added(LAND_UNIT, "RetaliationToken", NOT_ON_A_SHIP).flatMap(this::pointsIfWhole).orElse(null);
+        Integer percent = numbers.added(LAND_UNIT, "RetaliateDamageModifier", NOT_ON_A_SHIP).flatMap(this::percentIfWhole).orElse(null);
         return times == null || percent == null ? null : new StrikingBack(times, percent);
     }
 
@@ -243,7 +243,7 @@ final class FightReader {
     }
 
     private Optional<Integer> percentOf(Bonus bonus) {
-        return Optional.ofNullable(percent(numbers.added(bonus.effect, DAMAGE)));
+        return numbers.added(bonus.effect, DAMAGE).flatMap(this::percentIfWhole);
     }
 
     private List<Ref> pages(Stream<String> classes) {
@@ -268,12 +268,20 @@ final class FightReader {
         return outlooks;
     }
 
-    private @Nullable Integer points(Optional<BigDecimal> number) {
-        return number.flatMap(one -> bad.leaveOutIfBad(one + " points in a fight", "whole number", one::intValueExact)).orElse(null);
+    private @Nullable Integer points(String effect, String property) {
+        return numbers.added(effect, property).flatMap(this::pointsIfWhole).orElse(null);
     }
 
-    private @Nullable Integer percent(Optional<BigDecimal> share) {
-        return share.flatMap(one -> bad.leaveOutIfBad(one + " as a share in a fight", "whole percentage", () -> percent(one))).orElse(null);
+    private @Nullable Integer percent(String effect, String property) {
+        return numbers.added(effect, property).flatMap(this::percentIfWhole).orElse(null);
+    }
+
+    private Optional<Integer> pointsIfWhole(BigDecimal number) {
+        return bad.leaveOutIfBad(number + " points in a fight", "whole number", number::intValueExact);
+    }
+
+    private Optional<Integer> percentIfWhole(BigDecimal share) {
+        return bad.leaveOutIfBad(share + " as a share in a fight", "whole percentage", () -> percent(share));
     }
 
     private static int percent(BigDecimal share) {

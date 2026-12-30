@@ -9,6 +9,9 @@ For the backend. Which package may use which, and the rules of the code, are in 
 - **Names say what a thing is in the game:** `Technology`, `Treaty`, `EffectLine`. No one-letter names, in a lambda neither.
 - **A comment says why**, or what a reader cannot see: a rule of the game, a trap of the export. It does not repeat the name.
 - **`@Nullable`** (jspecify) means "the game file does not say", `Optional` means "there may be none". A list is never null.
+  In the record of a row `@Nullable` also means "it must be there, but without it the whole record is left out and not only the row".
+  A method takes an `Optional` only to pass on a part that a record already has, never as an argument that one may leave out: then there
+  are two methods.
 - **Do not trust the export.** What is missing or has another form is left out, counted and logged, never guessed.
 - **No list of what the game has.** Which factions, units or quests exist comes from the file, so a new one needs no new code.
 - **SQL is a text block** with named columns, beside the code that reads its rows.

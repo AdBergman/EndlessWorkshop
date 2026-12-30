@@ -51,7 +51,7 @@ public record MinorFaction(Ref ref, Temper temper, List<Piece> introduction, Lis
      * @param amount    a number, or the rule for it in words
      * @param eachTurn  it is paid every turn, not once
      * @param rises     the same rule in numbers
-     * @param changedBy each of them by itself. What a hero does for his army is not here, see {@link WinningOver#bribeSkills}
+     * @param changedBy each of them by itself. What a hero does for his army is not here, see {@link WinningOver#bribeSkills()}
      */
     public record Price(Way way, String amount, Ref currency, boolean eachTurn, Optional<Rise> rises, List<Change> changedBy) {}
 

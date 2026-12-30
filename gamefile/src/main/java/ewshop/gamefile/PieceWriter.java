@@ -42,12 +42,12 @@ final class PieceWriter {
 
     void icon(String icon, String word) {
         if (word.isEmpty()) {
-            pieces.add(piece(word, Optional.of(icon)));
+            pieces.add(new Piece(Optional.empty(), Optional.of(icon), link, bold, italic));
             return;
         }
         newWord();
         separateFrom(word);
-        pieces.add(piece(word, Optional.of(icon)));
+        pieces.add(piece(word).withIcon(Optional.of(icon)));
         newWord();
     }
 
@@ -62,9 +62,9 @@ final class PieceWriter {
         separateFrom(tidy);
         if (!pieces.isEmpty() && looksTheSame(pieces.getLast())) {
             Piece last = pieces.removeLast();
-            pieces.add(piece(last.text().orElse("") + tidy, last.icon()));
+            pieces.add(last.withText(Optional.of(last.text().orElse("") + tidy)));
         } else {
-            pieces.add(piece(tidy, Optional.empty()));
+            pieces.add(piece(tidy));
         }
     }
 
@@ -88,8 +88,8 @@ final class PieceWriter {
         return List.copyOf(pieces);
     }
 
-    private Piece piece(String text, Optional<String> icon) {
-        return new Piece(Optional.of(text).filter(some -> !some.isEmpty()), icon, link, bold, italic);
+    private Piece piece(String text) {
+        return new Piece(Optional.of(text), Optional.empty(), link, bold, italic);
     }
 
     private boolean looksTheSame(Piece last) {

@@ -47,11 +47,11 @@ class FormulasTest {
     private static EffectLine share(String name, String how) {
         var icon = new Piece(Optional.of("\u00a0"), Optional.of(name), Optional.empty(), false, false);
         return new EffectLine(Stream.concat(Stream.of(icon), line(name, " ×(1 " + how + " muddy Field ÷ (the larger of 1 and 2 × Field))").text().stream()).toList(),
-                false, Optional.empty());
+                false);
     }
 
     private static EffectLine line(String... words) {
         return new EffectLine(Stream.of(words).map(one -> new Piece(Optional.of(one), Optional.empty(), Optional.empty(), false, false)).toList(),
-                false, Optional.empty());
+                false);
     }
 }

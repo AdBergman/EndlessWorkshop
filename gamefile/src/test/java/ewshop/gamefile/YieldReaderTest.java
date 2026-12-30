@@ -95,6 +95,6 @@ class YieldReaderTest {
     }
 
     private EffectLine line(String text) {
-        return new EffectLine(new RichText(tokens, Map.of()).read(text).orElseThrow(), false, Optional.empty());
+        return new EffectLine(new RichText(tokens, Map.of()).read(text).orElseThrow(), false);
     }
 }

@@ -282,7 +282,7 @@ final class EffectReader {
         lines.replaceAll((_, tooltip) -> Stream.of(tooltip).map(line -> Optional.ofNullable(line.text)
                 .map(MORE_COST::matcher).filter(Matcher::matches)
                 .filter(cost -> differences.stream().anyMatch(text -> text.contains(" - " + cost.group(1) + ")")))
-                .map(_ -> line.saying(line.text, new Amount(Optional.empty(), "-" + split(line.text).getFirst().words().substring(1))))
+                .map(_ -> line.saying(line.text, new Amount("-" + split(line.text).getFirst().words().substring(1))))
                 .orElse(line)).toArray(Line[]::new));
     }
 
@@ -298,7 +298,7 @@ final class EffectReader {
             List<String> said = Stream.of(tooltip).filter(EffectReader::isShown).flatMap(line -> split(line.text).stream()).map(EffectLine::words).toList();
             List<String> notSaid = effects.stream().filter(effect -> !isSaid(effect, said)).toList();
             return Stream.of(tooltip).map(line -> isWrong(line, effects) || isWrongToo.test(line, notSaid)
-                    ? line.saying(line.text, new Amount(Optional.empty(), String.join(", ", notSaid))) : line).toArray(Line[]::new);
+                    ? line.saying(line.text, new Amount(String.join(", ", notSaid))) : line).toArray(Line[]::new);
         });
     }
 
@@ -386,7 +386,7 @@ final class EffectReader {
             Line[] right = said.clone();
             amounts.forEach((number, amount) -> {
                 if (number < said.length) { // else the tooltip itself is damaged, and that is reported
-                    right[number] = said[number].saying(said[number].text, new Amount(Optional.empty(), amount));
+                    right[number] = said[number].saying(said[number].text, new Amount(amount));
                 }
             });
             return right;
@@ -558,7 +558,7 @@ final class EffectReader {
             Line line = all[place];
             if (isShown(line) && wanted.test(place, line)) {
                 List<EffectLine> written = line.really != null
-                        ? effectLine(line.text, Optional.of(line.really)).stream().toList()
+                        ? effectLine(line.text).map(one -> one.withReally(Optional.of(line.really))).stream().toList()
                         : split(line.words != null ? line.words : line.text);
                 if (!line.kind.equals(WRITTEN_BY_ATELIER) || written.stream().noneMatch(EffectReader::hasNameFromInsideTheGame)) {
                     shown.addAll(written);
@@ -593,10 +593,10 @@ final class EffectReader {
 
     private List<EffectLine> split(@Nullable String text) {
         return text == null ? List.of() : text.lines()
-                .flatMap(line -> effectLine(line, Optional.empty()).stream()).toList();
+                .flatMap(line -> effectLine(line).stream()).toList();
     }
 
-    private Optional<EffectLine> effectLine(String text, Optional<Amount> really) {
+    private Optional<EffectLine> effectLine(String text) {
         String words = AT_LEAST_LEVEL.matcher(OUTSIDE_BATTLE.matcher(text).replaceAll(" outside battle")).replaceAll("of level $1 or higher");
         words = ONCE_MORE_FOR_EACH.matcher(words).replaceFirst("+100% $2 for each $1");
         words = UnknownForEachLevel.asSentence(words);
@@ -604,7 +604,7 @@ final class EffectReader {
         words = AT_THIS_RATE.matcher(words)
                 .replaceFirst(rate -> Matcher.quoteReplacement(rate.group(2) + ": " + rate.group(1).replace(' ', '\u00a0')));
         return texts.read(words).map(pieces ->
-                new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE), really).withChange(yields.change(pieces))
+                new EffectLine(pieces, text.startsWith(UNDER_THE_LINE_BEFORE)).withChange(yields.change(pieces))
                         .withFormula(UnknownForEachLevel.formulaOf(text)));
     }
 }

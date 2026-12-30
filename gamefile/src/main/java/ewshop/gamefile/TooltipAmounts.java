@@ -7,7 +7,6 @@ import ewshop.gamefile.EffectReader.Line;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -65,7 +64,7 @@ record TooltipAmounts(@Nullable List<Hole> holes, List<Difference> differs) {
         }
         String said = Arrays.stream(tooltip, first, last + 1).map(Line::text).collect(joining("\n"));
         Arrays.fill(right, first, last + 1, null);
-        right[first] = tooltip[first].saying(said, new Amount(Optional.empty(), amount));
+        right[first] = tooltip[first].saying(said, new Amount(amount));
     }
 
     /** The lines of its parts stand behind it. They would say it twice, and in the game's words often of somebody else. */

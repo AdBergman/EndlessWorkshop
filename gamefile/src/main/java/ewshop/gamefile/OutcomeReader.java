@@ -412,7 +412,8 @@ final class OutcomeReader {
     /** What all lines are about. Empty as soon as one is about something else. */
     private static Set<Yield.Kind> yieldsOf(List<EffectLine> lines) {
         List<Optional<EffectLine.Change>> all = lines.stream().filter(not(EffectLine::endsWithColon)).map(EffectLine::change).toList();
-        return all.stream().allMatch(Optional::isPresent) ? all.stream().flatMap(change -> change.get().of().stream()).collect(toSet()) : Set.of();
+        return all.stream().allMatch(Optional::isPresent)
+                ? all.stream().flatMap(Optional::stream).flatMap(change -> change.of().stream()).collect(toSet()) : Set.of();
     }
 
     private List<String> whoDoesNotUse(Set<Yield.Kind> yields) {

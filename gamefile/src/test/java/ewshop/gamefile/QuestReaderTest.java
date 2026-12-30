@@ -3,6 +3,7 @@ package ewshop.gamefile;
 import static java.util.stream.Collectors.joining;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
+import static org.assertj.core.api.InstanceOfAssertFactories.LIST;
 
 import ewshop.domain.EffectLine;
 import ewshop.domain.GameData;
@@ -279,6 +280,34 @@ class QuestReaderTest {
 
         assertThat(tasks).singleElement().extracting(Task::numbers)
                 .isEqualTo(List.of(new Task.Rung(3, Optional.empty()), new Task.Rung(5, Optional.of(1))));
+    }
+
+    /** "Buy 5 Titanium": the field stands in the sentence once with what is bought, and once with the number. */
+    @Test
+    void aFieldThatAlsoNamesWhatIsCountedStillHasItsNumber() {
+        change("Story_Reed_1", "{\"field\":\"Count\",", "{\"field\":\"Count\",\"amount\":null,\"records\":[]},{\"field\":\"Count\",");
+
+        assertThat(tasks(GameFile.read(file), "Story_Reed_1")).singleElement().extracting(Task::numbers).asInstanceOf(LIST)
+                .extracting("number").containsExactly(3, 5);
+    }
+
+    /** "2 per City" or 2.5 cannot stand in a row of whole numbers, and neither can a number that has to hold for nobody knows how long. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', quoteCharacter = '\'', textBlock = """
+            0 | {"words": "2 per City"}
+            0 | {"value": 2.5}
+            1 | {"words": "2 per City"}
+            1 | {"value": 2.5}
+            """)
+    void whatIsNoWholeNumberIsATaskOfItsOwn(int parameter, String amount) {
+        TestGameFile.change(file, "UPDATE derived_fields SET value = json_set(value, "
+                + "'$.choices[0].steps[1].completion[0].sentence.parameters[" + parameter + "].amount', json(?)) "
+                + "WHERE field = 'questFlow' AND key = 'Story_Reed_1'", amount);
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).isEmpty();
+        assertThat(tasks(game, "Story_Reed_1")).hasSize(2).allMatch(task -> task.numbers().isEmpty());
     }
 
     /** The numbers between them are for somebody, so only the ends say who gets none. */

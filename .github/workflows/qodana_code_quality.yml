@@ -28,6 +28,8 @@ jobs:
         uses: JetBrains/qodana-action@v2026.3
         with:
           pr-mode: false
+          # What is not in the baseline is new. It makes a pull request red, and never main: a red run on main sends a mail with every push.
+          args: --baseline .qodana/baseline.sarif.json ${{ github.event_name == 'pull_request' && '--fail-threshold 0' || '' }}
         env:
           QODANA_TOKEN: ${{ secrets.QODANA_TOKEN_717769362 }}
           QODANA_ENDPOINT: 'https://qodana.cloud'
@@ -40,3 +42,16 @@ jobs:
         with:
           sarif_file: ${{ runner.temp }}/qodana/results/qodana.sarif.json
           category: qodana
+      # Only the findings: the whole report has 4 MB and names people.
+      - name: Make a new baseline
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: >
+          jq '{version, runs: [.runs[0] | {tool: {driver: {name: .tool.driver.name}}, results: [.results[] | del(.baselineState)]}]}'
+          "$RUNNER_TEMP/qodana/results/qodana.sarif.json" > "$RUNNER_TEMP/baseline.sarif.json"
+      - name: Keep it for a day
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: baseline
+          path: ${{ runner.temp }}/baseline.sarif.json
+          retention-days: 1

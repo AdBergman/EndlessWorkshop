@@ -40,8 +40,13 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
     public record Amount(Optional<String> of, String amount, boolean leftOpen) {
 
         /** Instead of a wrong one. */
-        public Amount(Optional<String> of, String amount) {
-            this(of, amount, false);
+        public Amount(String of, String amount) {
+            this(Optional.of(of), amount, false);
+        }
+
+        /** The same for a whole sentence. */
+        public Amount(String amount) {
+            this(Optional.empty(), amount, false);
         }
     }
 
@@ -63,8 +68,8 @@ public record EffectLine(List<Piece> text, boolean under, Optional<Amount> reall
     }
 
     /** About no yield. */
-    public EffectLine(List<Piece> text, boolean under, Optional<Amount> really) {
-        this(text, under, really, false, false, Optional.empty(), Optional.empty());
+    public EffectLine(List<Piece> text, boolean under) {
+        this(text, under, Optional.empty(), false, false, Optional.empty(), Optional.empty());
     }
 
     /** What somebody asks who is short of a yield. */

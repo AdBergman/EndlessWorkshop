@@ -70,7 +70,7 @@ class ApprovalActionTest {
     }
 
     private static EffectLine approval(String words) {
-        return new EffectLine(List.of(new Piece(Optional.of(words), Optional.empty(), Optional.empty(), false, false)), false, Optional.empty())
+        return new EffectLine(List.of(new Piece(Optional.of(words), Optional.empty(), Optional.empty(), false, false)), false)
                 .withChange(Optional.of(new Change(How.GIVES, List.of(Yield.Kind.APPROVAL))));
     }
 }

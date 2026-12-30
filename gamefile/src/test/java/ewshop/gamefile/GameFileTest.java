@@ -235,6 +235,18 @@ class GameFileTest {
         assertThat(GameFile.read(file).leftOut()).singleElement().asString().contains("[Flame]");
     }
 
+    /** What it stands in is not shown, as for an icon that nobody has decided about. The second one is the icon of a yield. */
+    @ParameterizedTest
+    @ValueSource(strings = {"Flame", "DustColored"})
+    void anIconWithoutItsWordDoesNotStopTheStart(String token) {
+        change("UPDATE tokens SET word = NULL WHERE token = ?", token);
+
+        GameData game = GameFile.read(file);
+
+        assertThat(game.leftOut()).filteredOn(what -> what.contains("[" + token + "]")).singleElement().asString().contains("no word");
+        assertThat(unitsOf(game)).isNotEmpty();
+    }
+
     /** Every field of the invented file is there because a reader needs it. */
     @ParameterizedTest
     @MethodSource("fields")

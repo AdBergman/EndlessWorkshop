@@ -243,10 +243,10 @@ final class HeroReader {
         }
         String per = " per " + page.ref().name();
         if (added.keySet().equals(Set.of("HealthPoints"))) {
-            return Optional.of(new Amount(Optional.of("Health"), added.get("HealthPoints") + per));
+            return Optional.of(new Amount("Health", added.get("HealthPoints") + per));
         }
         if (added.keySet().equals(Set.of("DamageMin", "DamageMax"))) {
-            return Optional.of(new Amount(Optional.of("Damage"),
+            return Optional.of(new Amount("Damage",
                     added.get("DamageMin") + " to the lowest and " + added.get("DamageMax") + " to the highest" + per));
         }
         throw new IllegalStateException("adds to " + added.keySet() + ", and the site has no words for that");

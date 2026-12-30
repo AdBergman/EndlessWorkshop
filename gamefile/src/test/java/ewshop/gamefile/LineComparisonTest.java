@@ -55,6 +55,6 @@ class LineComparisonTest {
     }
 
     private static EffectLine line(String words) {
-        return new EffectLine(List.of(new Piece(Optional.of(words), Optional.empty(), Optional.empty(), false, false)), false, Optional.empty());
+        return new EffectLine(List.of(new Piece(Optional.of(words), Optional.empty(), Optional.empty(), false, false)), false);
     }
 }

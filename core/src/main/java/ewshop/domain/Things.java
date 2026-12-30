@@ -29,7 +29,8 @@ public record Things(Map<String, Thing> byKey) {
     }
 
     Things inPlainWords(Map<Ref, Status> statuses) {
-        return of(byKey.values().stream().map(thing -> PlainLines.of(thing, Optional.ofNullable(statuses.get(thing.ref())))).toList());
+        return of(byKey.values().stream().map(thing -> statuses.containsKey(thing.ref())
+                ? PlainLines.ofStatus(thing, statuses.get(thing.ref())) : PlainLines.of(thing)).toList());
     }
 
     /** The factions a player can choose, by name. */

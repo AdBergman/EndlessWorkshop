@@ -37,8 +37,8 @@ class EffectLineTest {
     /** The Holy Oculum makes the Laboratory cheaper by one record, and another one that does nothing has the same words. */
     @Test
     void theSameWordsAreTheSameLineAlsoWhenOneOfThemIsBold() {
-        var plain = new EffectLine(List.of(piece("-10% on Lamps", false)), false, Optional.empty());
-        var bold = new EffectLine(List.of(piece("-10% on ", false), piece("Lamps", true)), false, Optional.empty());
+        var plain = new EffectLine(List.of(piece("-10% on Lamps", false)), false);
+        var bold = new EffectLine(List.of(piece("-10% on ", false), piece("Lamps", true)), false);
 
         assertThat(EffectLine.withoutRepeats(List.of(bold, plain))).containsExactly(bold);
         assertThat(EffectLine.withoutRepeats(List.of(bold, plain.hiddenByTheGame()))).hasSize(2);
@@ -68,6 +68,6 @@ class EffectLineTest {
     }
 
     private static EffectLine line(String words) {
-        return new EffectLine(List.of(new Piece(Optional.of(words), Optional.empty(), Optional.empty(), false, false)), false, Optional.empty());
+        return new EffectLine(List.of(new Piece(Optional.of(words), Optional.empty(), Optional.empty(), false, false)), false);
     }
 }

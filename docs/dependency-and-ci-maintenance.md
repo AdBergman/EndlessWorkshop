@@ -44,7 +44,12 @@ CI runs on every push that changes more than Markdown, on every branch:
 The Docker image is built when something changes on `main` or `live` that can break it. Before a change to the JDK, Spring Boot, a build plugin or a base
 image is merged, build it yourself: `docker build -t ewshop-ci:local .`. Qodana looks at `main` and at pull requests.
 
-Qodana's findings stand on GitHub under Security, Code scanning. They do not stop anything: the check is red only when Qodana itself cannot run.
+Qodana's findings stand on GitHub under Security, Code scanning. What we have looked at and keep is in `.qodana/baseline.sarif.json`; anything else is
+new. A new finding makes the check of a pull request red. On `main` it only stands in the summary of the run and in code scanning, so look there
+before a release: the check is red only when Qodana itself cannot run.
+
+Repair a new finding, or take it into the baseline: start the workflow "Qodana" by hand on the branch, and within a day
+`rm .qodana/baseline.sarif.json && gh run download <run> --name baseline --dir .qodana`.
 
 ## Versions
 

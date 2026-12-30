@@ -1,0 +1,4251 @@
+{
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "QDJVM"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Method invocation 'getRequestURI' may produce 'NullPointerException'",
+            "markdown": "Method invocation `getRequestURI` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "api/src/main/java/ewshop/api/AnswerFormat.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 58,
+                  "startColumn": 67,
+                  "charOffset": 2538,
+                  "charLength": 13,
+                  "snippet": {
+                    "text": "getRequestURI"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 56,
+                  "startColumn": 1,
+                  "charOffset": 2401,
+                  "charLength": 185,
+                  "snippet": {
+                    "text": "\n    private static boolean isAboutTheGame(NativeWebRequest request) {\n        return request.getNativeRequest(HttpServletRequest.class).getRequestURI().startsWith(\"/api/game/\");\n    }\n"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "api",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "345103685eb57f1e",
+            "equalIndicator/v1": "911ddc5fcef2d6ce080cb379ae217fd8ea119779708e30f27d07ef97a77868f7"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<Ref>' used as type for parameter 'page'",
+            "markdown": "`Optional<Ref>` used as type for parameter 'page'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "api/src/main/java/ewshop/api/EntryResponse.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 46,
+                  "startColumn": 42,
+                  "charOffset": 2634,
+                  "charLength": 13,
+                  "snippet": {
+                    "text": "Optional<Ref>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 44,
+                  "startColumn": 1,
+                  "charOffset": 2497,
+                  "charLength": 230,
+                  "snippet": {
+                    "text": "                     @NonNull Optional<InTheFiles.Has> inFiles, @NonNull Optional<Ref> page) {\n\n    static EntryResponse of(Entry entry, Optional<Ref> page, Codex codex) {\n        return builder()\n                .ref(entry.ref())"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "api",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "2e071fc7c50d8c05",
+            "equalIndicator/v1": "fe391449e5d7e59ad6fcd09c6c2d4d3edbd9f67ecd5aa67047404f1b29efe407"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<Ref>' used as type for parameter 'page'",
+            "markdown": "`Optional<Ref>` used as type for parameter 'page'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "api/src/main/java/ewshop/api/HintResponse.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 22,
+                  "startColumn": 39,
+                  "charOffset": 820,
+                  "charLength": 13,
+                  "snippet": {
+                    "text": "Optional<Ref>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 20,
+                  "startColumn": 1,
+                  "charOffset": 730,
+                  "charLength": 169,
+                  "snippet": {
+                    "text": "                    @NonNull Optional<Ref> page) {\n\n    static HintResponse of(Hint hint, Optional<Ref> page) {\n        return builder()\n                .ref(hint.ref())"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "api",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "cb42ff46fff0638b",
+            "equalIndicator/v1": "e1689094659a0f596da257d8132b1edbfbb31071afca27b8be640a23723b3de0"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Function may return null, but it's not allowed here",
+            "markdown": "Function may return null, but it's not allowed here"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/src/main/java/ewshop/config/GameDataConfiguration.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 43,
+                  "startColumn": 66,
+                  "charOffset": 1367,
+                  "charLength": 24,
+                  "snippet": {
+                    "text": "BuildProperties::getTime"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 41,
+                  "startColumn": 1,
+                  "charOffset": 1208,
+                  "charLength": 230,
+                  "snippet": {
+                    "text": "    @Bean\n    SiteVersion siteVersion(GameData game, ObjectProvider<BuildProperties> build) {\n        return SiteVersion.of(game.version(), build.stream().map(BuildProperties::getTime).findFirst().orElseGet(Instant::now));\n    }\n}"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "app",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "8d78593aed4794c9",
+            "equalIndicator/v1": "961f3b7eee6e299b215e1902769373f23a127990efbe9ca143fc3acd38b5c32e"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "NullableProblems",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Not annotated parameter overrides @NullMarked parameter",
+            "markdown": "Not annotated parameter overrides @NullMarked parameter"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/src/main/java/ewshop/config/ServerMemoryMetrics.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 26,
+                  "startColumn": 38,
+                  "charOffset": 775,
+                  "charLength": 8,
+                  "snippet": {
+                    "text": "registry"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 24,
+                  "startColumn": 1,
+                  "charOffset": 723,
+                  "charLength": 194,
+                  "snippet": {
+                    "text": "\n    @Override\n    public void bindTo(MeterRegistry registry) {\n        if (!Files.isReadable(file)) return; // not Linux\n        gauge(\"server.memory.total\", () -> bytes(\"MemTotal\"), registry);"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "app",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "feff2c8e09035a24",
+            "equalIndicator/v1": "7e9a53985352ab4b63043374c4b5555544d7702c2d4969da7f16b74f65920d76"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<Status>' used as type for parameter 'status'",
+            "markdown": "`Optional<Status>` used as type for parameter 'status'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "core/src/main/java/ewshop/application/codex/EntryWriter.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 184,
+                  "startColumn": 46,
+                  "charOffset": 10232,
+                  "charLength": 16,
+                  "snippet": {
+                    "text": "Optional<Status>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 182,
+                  "startColumn": 1,
+                  "charOffset": 10110,
+                  "charLength": 414,
+                  "snippet": {
+                    "text": "\n    /** Empty where the entry says what gives it, or why nothing has to. */\n    private Optional<Origin> origin(Ref ref, Optional<Status> status, List<Relation> toIt) {\n        boolean isGiven = toIt.stream().anyMatch(one -> one.way() == Way.HAS || one.way() == Way.GIVES);\n        if (!COMES_FROM_SOMEWHERE.contains(ref.kind()) || isGiven || facts.points().containsKey(ref) || facts.rulesOfBattle().contains(ref)"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "core",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "22a2a60ebf81f418",
+            "equalIndicator/v1": "7cfff896e80e6115cf07696866feddf6e7c038a149b062253d0deac55eb82078"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<Ref>' used as type for parameter 'faction'",
+            "markdown": "`Optional<Ref>` used as type for parameter 'faction'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "core/src/main/java/ewshop/application/codex/Owner.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 15,
+                  "startColumn": 37,
+                  "charOffset": 423,
+                  "charLength": 13,
+                  "snippet": {
+                    "text": "Optional<Ref>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 13,
+                  "startColumn": 1,
+                  "charOffset": 305,
+                  "charLength": 218,
+                  "snippet": {
+                    "text": "public record Owner(Kind kind, String key, String name, Optional<Ref> faction) {\n\n    public static Owner of(Ref ref, Optional<Ref> faction) {\n        return new Owner(ref.kind(), ref.key(), ref.name(), faction);\n    }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "core",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "683b72397e037566",
+            "equalIndicator/v1": "d75d03a4e86ce05672aea97f973a3b6cfadd41fc4761d2e09ffeaa5af4f18b82"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Argument 'SavedList.class.getResourceAsStream(fileName)' might be null",
+            "markdown": "Argument `SavedList.class.getResourceAsStream(fileName)` might be null"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "core/src/main/java/ewshop/application/old/SavedList.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 19,
+                  "startColumn": 47,
+                  "charOffset": 591,
+                  "charLength": 45,
+                  "snippet": {
+                    "text": "SavedList.class.getResourceAsStream(fileName)"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 17,
+                  "startColumn": 1,
+                  "charOffset": 453,
+                  "charLength": 257,
+                  "snippet": {
+                    "text": "    static Map<String, String> read(String fileName) {\n        var list = new Properties();\n        try (var file = new InputStreamReader(SavedList.class.getResourceAsStream(fileName), UTF_8)) {\n            list.load(file);\n        } catch (IOException e) {"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "core",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "c7d37d0513fc2c70",
+            "equalIndicator/v1": "5eb8c3c5c4ebf597c7ab92a70186f8c7bbb2fd4b6bf51b551e1f88d389306fd8"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<Place>' used as type for parameter 'place'",
+            "markdown": "`Optional<Place>` used as type for parameter 'place'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "core/src/main/java/ewshop/application/search/Entry.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 122,
+                  "startColumn": 42,
+                  "charOffset": 6620,
+                  "charLength": 15,
+                  "snippet": {
+                    "text": "Optional<Place>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 120,
+                  "startColumn": 1,
+                  "charOffset": 6572,
+                  "charLength": 223,
+                  "snippet": {
+                    "text": "    }\n\n    private static Entry of(Thing thing, Optional<Place> place, String unitClass, Optional<String> facts, Stream<String> texts) {\n        return of(thing.ref(), thing.faction(), place, unitClass, facts, texts);\n    }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "core",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "7f213020cd5e116c",
+            "equalIndicator/v1": "9869bb61a7e89c3d8a137225e0bf3b759f0674ee301d8c8afad1ee30b74f3423"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<String>' used as type for parameter 'facts'",
+            "markdown": "`Optional<String>` used as type for parameter 'facts'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "core/src/main/java/ewshop/application/search/Entry.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 122,
+                  "startColumn": 83,
+                  "charOffset": 6661,
+                  "charLength": 16,
+                  "snippet": {
+                    "text": "Optional<String>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 120,
+                  "startColumn": 1,
+                  "charOffset": 6572,
+                  "charLength": 223,
+                  "snippet": {
+                    "text": "    }\n\n    private static Entry of(Thing thing, Optional<Place> place, String unitClass, Optional<String> facts, Stream<String> texts) {\n        return of(thing.ref(), thing.faction(), place, unitClass, facts, texts);\n    }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "core",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "d93045f099a353a9",
+            "equalIndicator/v1": "a9e581cdb57e5734bb5ba1bb78f963adbb7f5e9b5e1ec67f20ae02e0310af970"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<Ref>' used as type for parameter 'ofFaction'",
+            "markdown": "`Optional<Ref>` used as type for parameter 'ofFaction'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "core/src/main/java/ewshop/application/search/Entry.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 126,
+                  "startColumn": 38,
+                  "charOffset": 6834,
+                  "charLength": 13,
+                  "snippet": {
+                    "text": "Optional<Ref>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 124,
+                  "startColumn": 1,
+                  "charOffset": 6790,
+                  "charLength": 365,
+                  "snippet": {
+                    "text": "    }\n\n    private static Entry of(Ref ref, Optional<Ref> ofFaction, Optional<Place> place, String unitClass, Optional<String> facts, Stream<String> texts) {\n        String faction = ofFaction.or(() -> place.map(Place::faction)).map(Ref::name).orElse(\"\");\n        String about = String.join(\" \", ref.name(), ref.kind().name().replace('_', ' '), faction, unitClass);"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "core",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "f8ceee7438df35e9",
+            "equalIndicator/v1": "def4d86dca478a22dc7d731e4f0aba866fdfd3965392bbfeb2ef7736e4b7c1fb"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<Place>' used as type for parameter 'place'",
+            "markdown": "`Optional<Place>` used as type for parameter 'place'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "core/src/main/java/ewshop/application/search/Entry.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 126,
+                  "startColumn": 63,
+                  "charOffset": 6859,
+                  "charLength": 15,
+                  "snippet": {
+                    "text": "Optional<Place>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 124,
+                  "startColumn": 1,
+                  "charOffset": 6790,
+                  "charLength": 365,
+                  "snippet": {
+                    "text": "    }\n\n    private static Entry of(Ref ref, Optional<Ref> ofFaction, Optional<Place> place, String unitClass, Optional<String> facts, Stream<String> texts) {\n        String faction = ofFaction.or(() -> place.map(Place::faction)).map(Ref::name).orElse(\"\");\n        String about = String.join(\" \", ref.name(), ref.kind().name().replace('_', ' '), faction, unitClass);"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "core",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "42eff086919fdc55",
+            "equalIndicator/v1": "1db622465e0cea7dfe88e373fae4feb824aafc14fdb4f8539a8621c4ed26d912"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<String>' used as type for parameter 'facts'",
+            "markdown": "`Optional<String>` used as type for parameter 'facts'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "core/src/main/java/ewshop/application/search/Entry.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 126,
+                  "startColumn": 104,
+                  "charOffset": 6900,
+                  "charLength": 16,
+                  "snippet": {
+                    "text": "Optional<String>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 124,
+                  "startColumn": 1,
+                  "charOffset": 6790,
+                  "charLength": 365,
+                  "snippet": {
+                    "text": "    }\n\n    private static Entry of(Ref ref, Optional<Ref> ofFaction, Optional<Place> place, String unitClass, Optional<String> facts, Stream<String> texts) {\n        String faction = ofFaction.or(() -> place.map(Place::faction)).map(Ref::name).orElse(\"\");\n        String about = String.join(\" \", ref.name(), ref.kind().name().replace('_', ' '), faction, unitClass);"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "core",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "09701e62a21b052b",
+            "equalIndicator/v1": "c06a542f2cbbc187d0d09d0d2199c97e2c94eaff66c9e3f5cf46e64c0773e28b"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<Ref>' used as type for parameter 'faction'",
+            "markdown": "`Optional<Ref>` used as type for parameter 'faction'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "core/src/main/java/ewshop/application/search/QuestSearch.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 38,
+                  "startColumn": 36,
+                  "charOffset": 1415,
+                  "charLength": 13,
+                  "snippet": {
+                    "text": "Optional<Ref>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 36,
+                  "startColumn": 1,
+                  "charOffset": 1287,
+                  "charLength": 418,
+                  "snippet": {
+                    "text": "     */\n    private record Subject(Entry entry, List<Spot> spots, Predicate<String> isFor) {\n        static Subject of(Ref ref, Optional<Ref> faction, List<Passage> passages, Predicate<String> isFor) {\n            String about = ref.name() + faction.map(of -> \" \" + of.name()).orElse(\"\");\n            return new Subject(new Entry(ref, faction, Optional.empty(), Words.of(ref.name()), Words.of(about), Optional.empty(),"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "core",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "fd5378248396dfbb",
+            "equalIndicator/v1": "61d7c6fc7a9bccb98f1ffa76e72f9230ce7aa94d5f5bf46f3a091dd6b0e43350"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<Table>' used as type for parameter 'table'",
+            "markdown": "`Optional<Table>` used as type for parameter 'table'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "core/src/main/java/ewshop/domain/Gift.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 32,
+                  "startColumn": 46,
+                  "charOffset": 1225,
+                  "charLength": 15,
+                  "snippet": {
+                    "text": "Optional<Table>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 30,
+                  "startColumn": 1,
+                  "charOffset": 1103,
+                  "charLength": 281,
+                  "snippet": {
+                    "text": "\n    /** @param table is left out when it counts something else than Eras */\n    public static Gift ofDust(String amount, Optional<Table> table) {\n        return new Gift(Optional.empty(), Optional.empty(), Optional.of(amount), table.filter(one -> one.count() == Count.ERA));\n    }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "core",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "b498d133e7dc802d",
+            "equalIndicator/v1": "876253d35821b19d8ec966d972ff11be1a95be8142ae3649fc117b182c34dd69"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<Ref>' used as type for parameter 'faction'",
+            "markdown": "`Optional<Ref>` used as type for parameter 'faction'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "core/src/main/java/ewshop/domain/Hero.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 30,
+                  "startColumn": 49,
+                  "charOffset": 1602,
+                  "charLength": 13,
+                  "snippet": {
+                    "text": "Optional<Ref>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 28,
+                  "startColumn": 1,
+                  "charOffset": 1442,
+                  "charLength": 378,
+                  "snippet": {
+                    "text": "     * which Population of the faction lives. The game's code has this rule, and no record in the file.\n     */\n    public static boolean isDrawnWithPopulation(Optional<Ref> faction, List<Source> sources) {\n        return faction.filter(one -> one.kind() == Kind.MAJOR_FACTION).isPresent()\n                && sources.stream().anyMatch(source -> source.way() == Source.Way.DRAW);"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "core",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "213294993aab0bbc",
+            "equalIndicator/v1": "30c587fdba12c0f1bd807bf7853b4a69a25e5216ebb8ca7537328d640fb55afa"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<Ref>' used as type for parameter 'holder'",
+            "markdown": "`Optional<Ref>` used as type for parameter 'holder'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "core/src/main/java/ewshop/domain/Owners.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 59,
+                  "startColumn": 33,
+                  "charOffset": 3238,
+                  "charLength": 13,
+                  "snippet": {
+                    "text": "Optional<Ref>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 57,
+                  "startColumn": 1,
+                  "charOffset": 3199,
+                  "charLength": 148,
+                  "snippet": {
+                    "text": "    }\n\n    private void add(Ref thing, Optional<Ref> holder) {\n        holders.computeIfAbsent(thing.key(), _ -> new HashSet<>()).add(holder);\n    }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "core",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "72b49d1679f3da91",
+            "equalIndicator/v1": "11b250dd83f06c2385d86b39fd11b89fe24fab411b6d4f1c9c1021e48aba8a04"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<String>' used as type for parameter 'answer'",
+            "markdown": "`Optional<String>` used as type for parameter 'answer'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "core/src/main/java/ewshop/domain/codex/Consequences.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 57,
+                  "startColumn": 67,
+                  "charOffset": 2674,
+                  "charLength": 16,
+                  "snippet": {
+                    "text": "Optional<String>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 55,
+                  "startColumn": 1,
+                  "charOffset": 2601,
+                  "charLength": 371,
+                  "snippet": {
+                    "text": "    }\n\n    private static Stream<Relation> of(Outcomes outcomes, Ref by, Optional<String> answer, boolean notAlways) {\n        return Stream.of(outcomes.shown(), outcomes.notShown(), outcomes.unsaid()).flatMap(List::stream)\n                .flatMap(one -> wayOf(one).stream().flatMap(way -> one.things().stream().map(thing -> Relation.start(thing, way, by).answer(answer)"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "core",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "d9b65d37785e1798",
+            "equalIndicator/v1": "d902d97c094497ce4fe1612347494fb764761860ba1e9462871bdddc3ccc0140"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<String>' used as type for parameter 'per'",
+            "markdown": "`Optional<String>` used as type for parameter 'per'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "core/src/main/java/ewshop/domain/faction/Rise.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 21,
+                  "startColumn": 33,
+                  "charOffset": 875,
+                  "charLength": 16,
+                  "snippet": {
+                    "text": "Optional<String>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 19,
+                  "startColumn": 1,
+                  "charOffset": 760,
+                  "charLength": 186,
+                  "snippet": {
+                    "text": "     */\n    public record Part(int amount, Optional<String> per, boolean perEra) {\n        public Part(int amount, Optional<String> per) {\n            this(amount, per, false);\n        }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "core",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "602b0ccdc8c05d76",
+            "equalIndicator/v1": "8a1ece777a419b5ad9717d762bd78c056d3f84f353738b04bf4157ce1f08c327"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Method invocation 'contains' may produce 'NullPointerException'",
+            "markdown": "Method invocation `contains` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/AmountNouns.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 73,
+                  "startColumn": 49,
+                  "charOffset": 3431,
+                  "charLength": 8,
+                  "snippet": {
+                    "text": "contains"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 71,
+                  "startColumn": 1,
+                  "charOffset": 3259,
+                  "charLength": 299,
+                  "snippet": {
+                    "text": "        }\n        if (nouns.size() > 1 && !said.contains(AS)) { // then the tooltip names the right one, and shows its icon\n            nouns.removeIf(noun -> !line.text().contains(\"[\" + noun + \"]\"));\n        }\n        Optional<String> noun = nouns.stream().filter(NOUNS::containsValue).findFirst();"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "04f4626011a6399e",
+            "equalIndicator/v1": "8d0b62039ec192868c3335bd1570495079174ba49470b281f6ceef9748df47cd"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Method invocation 'indexOf' may produce 'NullPointerException'",
+            "markdown": "Method invocation `indexOf` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/ByHand.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 86,
+                  "startColumn": 35,
+                  "charOffset": 4737,
+                  "charLength": 7,
+                  "snippet": {
+                    "text": "indexOf"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 84,
+                  "startColumn": 1,
+                  "charOffset": 4644,
+                  "charLength": 268,
+                  "snippet": {
+                    "text": "        }\n        if (beginsWithATale(key, description)) {\n            int end = description.indexOf('\\n');\n            return new Said(Optional.of(description.substring(end + 1)), tale.or(() -> Optional.of(description.substring(0, end))), Optional.empty());\n        }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "3d92537a23a82c45",
+            "equalIndicator/v1": "bb7849ee4a836434f11d9181ad7c11496abf49ad784bcb88887d3dd944f44cd9"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Method invocation 'toString' may produce 'NullPointerException'",
+            "markdown": "Method invocation `toString` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/CostReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 104,
+                  "startColumn": 69,
+                  "charOffset": 5116,
+                  "charLength": 8,
+                  "snippet": {
+                    "text": "toString"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 102,
+                  "startColumn": 1,
+                  "charOffset": 5008,
+                  "charLength": 296,
+                  "snippet": {
+                    "text": "            return List.of();\n        }\n        String price = cost.words != null ? cost.words : cost.value.toString();\n        String formula = productionLinks.getOrDefault(path, Map.of()).get(\"$.formula\");\n        return List.of(cost(purpose, price, industry, growth.of(path, formula, price)));"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "23ba37b634db43a7",
+            "equalIndicator/v1": "1944134bef821269b5098202c20636e48247a9a1fc3857d3c299430b4e741060"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<Growth>' used as type for parameter 'grows'",
+            "markdown": "`Optional<Growth>` used as type for parameter 'grows'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/CostReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 113,
+                  "startColumn": 75,
+                  "charOffset": 5628,
+                  "charLength": 16,
+                  "snippet": {
+                    "text": "Optional<Growth>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 111,
+                  "startColumn": 1,
+                  "charOffset": 5547,
+                  "charLength": 213,
+                  "snippet": {
+                    "text": "    }\n\n    private static Cost cost(Purpose purpose, String price, Ref currency, Optional<Growth> grows) {\n        return price.matches(\"\\\\d+\")\n                ? Cost.of(purpose, Integer.parseInt(price), currency)"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "7023df58a0715fa2",
+            "equalIndicator/v1": "42741165938e18ca381313ee5c0d7335df246d1a9f164d0f3b8f0dfeee86daab"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Unboxing of 'definition.era' may produce 'NullPointerException'",
+            "markdown": "Unboxing of `definition.era` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/EraReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 84,
+                  "startColumn": 30,
+                  "charOffset": 4140,
+                  "charLength": 14,
+                  "snippet": {
+                    "text": "definition.era"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 82,
+                  "startColumn": 1,
+                  "charOffset": 3976,
+                  "charLength": 325,
+                  "snippet": {
+                    "text": "        List<String> getIt = whoGetsIt(path, definition.factionTraits);\n        if (getIt.isEmpty() || definition.effects.isEmpty()) {\n            return new Found(definition.era, List.of()); // only for factions that players make, or nothing that the game tells\n        }\n        List<Ref> onlyFor = factions.onlyFor(getIt);"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "135fdb8d62c8ff08",
+            "equalIndicator/v1": "f7ce03974fde09f1524fb6a93fe217707b49acd7a95aad7e1ea5f407d14e57f1"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Unboxing of 'definition.era' may produce 'NullPointerException'",
+            "markdown": "Unboxing of `definition.era` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/EraReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 94,
+                  "startColumn": 26,
+                  "charOffset": 4942,
+                  "charLength": 14,
+                  "snippet": {
+                    "text": "definition.era"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 92,
+                  "startColumn": 1,
+                  "charOffset": 4790,
+                  "charLength": 180,
+                  "snippet": {
+                    "text": "            throw new IllegalStateException(\"does something that the site has no words for: \" + definition.effects);\n        }\n        return new Found(definition.era, all);\n    }\n"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "ed0dd9fbcfa95944",
+            "equalIndicator/v1": "b35a4f6b61b56c3e5bcf293d132730412a8f6980d6d98c820b7943dac3ffc79b"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<String>' used as type for parameter 'when'",
+            "markdown": "`Optional<String>` used as type for parameter 'when'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/EventReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 108,
+                  "startColumn": 75,
+                  "charOffset": 5601,
+                  "charLength": 16,
+                  "snippet": {
+                    "text": "Optional<String>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 106,
+                  "startColumn": 1,
+                  "charOffset": 5520,
+                  "charLength": 350,
+                  "snippet": {
+                    "text": "    }\n\n    private static Optional<Wait> waitOf(EventFlow.@Nullable Pause pause, Optional<String> when) {\n        Optional<Integer> fromTurn = Optional.ofNullable(pause).map(EventFlow.Pause::fromStart).filter(turn -> turn > 1);\n        IntSummaryStatistics turns = Optional.ofNullable(pause).map(EventFlow.Pause::after).stream().flatMap(List::stream)"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "d5acde3845bf40ca",
+            "equalIndicator/v1": "bda78b40f6297f90bc1f1b3b04c0714436380e5d2d522e640b23106bcea43c67"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Dereference of 'definitions.get(action).project' may produce 'NullPointerException'",
+            "markdown": "Dereference of `definitions.get(action).project` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/FactionActionReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 107,
+                  "startColumn": 95,
+                  "charOffset": 5444,
+                  "charLength": 31,
+                  "snippet": {
+                    "text": "definitions.get(action).project"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 105,
+                  "startColumn": 1,
+                  "charOffset": 5089,
+                  "charLength": 415,
+                  "snippet": {
+                    "text": "        return pathsOf(givers).filter(action -> definitions.get(action).project != null && projectTexts.containsKey(action)).findFirst()\n                .flatMap(action -> projectTexts.get(action).lines().filter(line -> line.contains(WHAT_IS_PAID)).findFirst()\n                        .flatMap(line -> texts.read(line.replace(WHAT_IS_PAID, costs.currency(definitions.get(action).project.resource).name()))));\n    }\n"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "f4a464378c708e62",
+            "equalIndicator/v1": "9e0d4929dd7a8e8e08b724339762b852a100859d3cb363ef4a3ce7283d89affc"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Argument 'input.word' might be null",
+            "markdown": "Argument `input.word` might be null"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/FileValueReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 183,
+                  "startColumn": 33,
+                  "charOffset": 10249,
+                  "charLength": 10,
+                  "snippet": {
+                    "text": "input.word"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 181,
+                  "startColumn": 1,
+                  "charOffset": 10020,
+                  "charLength": 288,
+                  "snippet": {
+                    "text": "        String text = rule.text;\n        for (Input input : rule.inputs.stream().filter(input -> input.word != null).sorted(Comparator.comparing((Input input) -> -input.word.length())).toList()) {\n            text = text.replace(input.word, input.property);\n        }\n        return text;"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "4c2c8c5fa51f66df",
+            "equalIndicator/v1": "703f3728680aba38a4aad3963a251ad0d9756297464b7d5dc29de340642c2054"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<Amount>' used as type for parameter 'amount'",
+            "markdown": "`Optional<Amount>` used as type for parameter 'amount'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/GainOrLoss.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 47,
+                  "startColumn": 63,
+                  "charOffset": 2320,
+                  "charLength": 16,
+                  "snippet": {
+                    "text": "Optional<Amount>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 45,
+                  "startColumn": 1,
+                  "charOffset": 2207,
+                  "charLength": 262,
+                  "snippet": {
+                    "text": "     * @return empty where nobody can tell\n     */\n    Optional<Boolean> isGain(Sort sort, List<String> records, Optional<Amount> amount, List<EffectLine> does) {\n        if (sort == Sort.NOTABLE_JOINS && takesOnly(does)) {\n            return Optional.of(false);"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "a293d8e97dc99aab",
+            "equalIndicator/v1": "2c2e20b1bb75b8fffbdd6021062ab9434ffb9b5a9e7c611965af4098f66d281e"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Method invocation 'intValueExact' may produce 'NullPointerException'",
+            "markdown": "Method invocation `intValueExact` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/HeroRuleReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 118,
+                  "startColumn": 92,
+                  "charOffset": 6860,
+                  "charLength": 13,
+                  "snippet": {
+                    "text": "intValueExact"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 116,
+                  "startColumn": 1,
+                  "charOffset": 6643,
+                  "charLength": 283,
+                  "snippet": {
+                    "text": "    private @Nullable Rise rise(String what, String sql) {\n        return one(what, export.sql(sql).query(Line.class).list())\n                .flatMap(line -> bad.leaveOutIfBad(what, \"rule\", () -> new Rise(line.first.intValueExact(), line.more.intValueExact()))).orElse(null);\n    }\n"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "f9db2a01c6029d26",
+            "equalIndicator/v1": "536a7a7551280acc2d70e531d662572dfcdc3c52161c4d06c3dc80faabd81053"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Method invocation 'intValueExact' may produce 'NullPointerException'",
+            "markdown": "Method invocation `intValueExact` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/HeroRuleReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 118,
+                  "startColumn": 119,
+                  "charOffset": 6887,
+                  "charLength": 13,
+                  "snippet": {
+                    "text": "intValueExact"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 116,
+                  "startColumn": 1,
+                  "charOffset": 6643,
+                  "charLength": 283,
+                  "snippet": {
+                    "text": "    private @Nullable Rise rise(String what, String sql) {\n        return one(what, export.sql(sql).query(Line.class).list())\n                .flatMap(line -> bad.leaveOutIfBad(what, \"rule\", () -> new Rise(line.first.intValueExact(), line.more.intValueExact()))).orElse(null);\n    }\n"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "57da489a4ed21ab2",
+            "equalIndicator/v1": "8aa9f7d6d80812a109115bfe2cb446dd2842bec33ee7c6379a8585f60a529242"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Unboxing of 'deed.amount' may produce 'NullPointerException'",
+            "markdown": "Unboxing of `deed.amount` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/HeroRuleReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 133,
+                  "startColumn": 64,
+                  "charOffset": 7893,
+                  "charLength": 11,
+                  "snippet": {
+                    "text": "deed.amount"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 131,
+                  "startColumn": 1,
+                  "charOffset": 7607,
+                  "charLength": 530,
+                  "snippet": {
+                    "text": "        Stream<Draft> won = export.sql(DEEDS_WITH_A_DRAFT).query(Deed.class).stream()\n                .flatMap(deed -> bad.leaveOutIfBad(deed.path, \"Hero Draft\", () -> new Draft(catalogue.page(deed.path), Optional.empty(),\n                        texts.read(deed.text), new Gift.Heroes(deed.amount, deed.fromLevel,\n                                deed.toLevel == null ? deed.fromLevel : deed.toLevel))).stream());\n        List<Draft> all = Stream.concat(researched.sorted(comparing(draft -> draft.era().orElse(0))), won).toList();"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "2acc36d5c8fed2a3",
+            "equalIndicator/v1": "b7558ec1ea582d3fa6f8a1d4592a474f41dbcf10feedaf2de4fa8054c98528f1"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Unboxing of 'deed.fromLevel' may produce 'NullPointerException'",
+            "markdown": "Unboxing of `deed.fromLevel` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/HeroRuleReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 133,
+                  "startColumn": 77,
+                  "charOffset": 7906,
+                  "charLength": 14,
+                  "snippet": {
+                    "text": "deed.fromLevel"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 131,
+                  "startColumn": 1,
+                  "charOffset": 7607,
+                  "charLength": 530,
+                  "snippet": {
+                    "text": "        Stream<Draft> won = export.sql(DEEDS_WITH_A_DRAFT).query(Deed.class).stream()\n                .flatMap(deed -> bad.leaveOutIfBad(deed.path, \"Hero Draft\", () -> new Draft(catalogue.page(deed.path), Optional.empty(),\n                        texts.read(deed.text), new Gift.Heroes(deed.amount, deed.fromLevel,\n                                deed.toLevel == null ? deed.fromLevel : deed.toLevel))).stream());\n        List<Draft> all = Stream.concat(researched.sorted(comparing(draft -> draft.era().orElse(0))), won).toList();"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "06af07a04b6bc19f",
+            "equalIndicator/v1": "44853560384f6c805cf653f039b884917b6a8a22dd95520f3a35f5890552d06d"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Function may return null, but it's not allowed here",
+            "markdown": "Function may return null, but it's not allowed here"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/HeroRuleReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 158,
+                  "startColumn": 22,
+                  "charOffset": 9698,
+                  "charLength": 18,
+                  "snippet": {
+                    "text": "Condition::atLeast"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 156,
+                  "startColumn": 1,
+                  "charOffset": 9552,
+                  "charLength": 210,
+                  "snippet": {
+                    "text": "        }\n        return new Seat(name, access.opens.stream().filter(condition -> \"MonsoonCount\".equals(condition.property))\n                .map(Condition::atLeast).findFirst(), onlyFor, access.words);\n    }\n}"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "9a1ab9306d976f78",
+            "equalIndicator/v1": "c8bde59c77311e91d9b29358b7085ca8dac5a08eb4cc7f4a4010064c91156b7d"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Method invocation 'parameters' may produce 'NullPointerException'",
+            "markdown": "Method invocation `parameters` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/JoinedTask.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 111,
+                  "startColumn": 38,
+                  "charOffset": 5310,
+                  "charLength": 10,
+                  "snippet": {
+                    "text": "parameters"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 109,
+                  "startColumn": 1,
+                  "charOffset": 5097,
+                  "charLength": 354,
+                  "snippet": {
+                    "text": "    /** How long it has to hold differs from number to number, or stands only with the highest one. */\n    private static List<Parameter> withoutTurns(Completion completion) {\n        return completion.sentence().parameters().stream()\n                .filter(parameter -> !TURNS.equals(parameter.field()) && parameter.atRunTime() == null).toList();\n    }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "cc93aacf77af321a",
+            "equalIndicator/v1": "0770f12496ffff03d8e23ce1883d5fbc5fd1f2758cbccd3f46923af7fc9b88b9"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Method invocation 'parameters' may produce 'NullPointerException'",
+            "markdown": "Method invocation `parameters` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/JoinedTask.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 125,
+                  "startColumn": 54,
+                  "charOffset": 5956,
+                  "charLength": 10,
+                  "snippet": {
+                    "text": "parameters"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 123,
+                  "startColumn": 1,
+                  "charOffset": 5845,
+                  "charLength": 193,
+                  "snippet": {
+                    "text": "\n    private Stream<Parameter> parameters(String field) {\n        return completion().orElseThrow().sentence().parameters().stream().filter(parameter -> field.equals(parameter.field()));\n    }\n"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "4b2faf42b36ebae3",
+            "equalIndicator/v1": "58dca5dc0a44dfc71a8622120ae06243c6ac74972031f3a045e638a9e411361d"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Method invocation 'intValueExact' may produce 'NullPointerException'",
+            "markdown": "Method invocation `intValueExact` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/JoinedTask.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 130,
+                  "startColumn": 50,
+                  "charOffset": 6179,
+                  "charLength": 13,
+                  "snippet": {
+                    "text": "intValueExact"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 128,
+                  "startColumn": 1,
+                  "charOffset": 6039,
+                  "charLength": 163,
+                  "snippet": {
+                    "text": "    /** The number of the field in the sentence. */\n    private int number(String field) {\n        return amounts(field).getFirst().value().intValueExact();\n    }\n"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "674fd8ea9af4bb7c",
+            "equalIndicator/v1": "75c1ff40f7a703d8ea5573eabd52095e269c663233782f094cfc6eb63127cd3d"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Method invocation 'equals' may produce 'NullPointerException'",
+            "markdown": "Method invocation `equals` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/LootReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 86,
+                  "startColumn": 64,
+                  "charOffset": 4336,
+                  "charLength": 6,
+                  "snippet": {
+                    "text": "equals"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 84,
+                  "startColumn": 1,
+                  "charOffset": 4215,
+                  "charLength": 297,
+                  "snippet": {
+                    "text": "\n    private LootPlace curiosity(List<Curiosity> found) {\n        Where where = found.stream().allMatch(one -> one.comes.equals(\"story\")) ? Where.QUEST_CURIOSITY : Where.CURIOSITY;\n        return new LootPlace(where, Optional.empty(), List.of(), plain(found.stream().map(Curiosity::title)));\n    }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "1e450e24b66e7e02",
+            "equalIndicator/v1": "ce6b2a412f561f72097ffc99a1423e94420ca2ebf0c3fda250a854c9627215a4"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Argument 'amount.words()' might be null",
+            "markdown": "Argument `amount.words()` might be null"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/OutcomeReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 559,
+                  "startColumn": 110,
+                  "charOffset": 32033,
+                  "charLength": 14,
+                  "snippet": {
+                    "text": "amount.words()"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 557,
+                  "startColumn": 1,
+                  "charOffset": 31863,
+                  "charLength": 194,
+                  "snippet": {
+                    "text": "        }\n        Optional<Table> table = rules.of(formula);\n        return new Amount(Optional.empty(), false, table, table.isPresent() ? Optional.empty() : Optional.of(amount.words()));\n    }\n"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "79399655abb928f4",
+            "equalIndicator/v1": "ed9489d74b43e8ade88d50855d68e935031b0280dab72198b7b2d52056569f72"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<Ref>' used as type for field 'link'",
+            "markdown": "`Optional<Ref>` used as type for field 'link'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/PieceWriter.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 21,
+                  "startColumn": 13,
+                  "charOffset": 888,
+                  "charLength": 13,
+                  "snippet": {
+                    "text": "Optional<Ref>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 19,
+                  "startColumn": 1,
+                  "charOffset": 817,
+                  "charLength": 166,
+                  "snippet": {
+                    "text": "\n    private final List<Piece> pieces = new ArrayList<>();\n    private Optional<Ref> link = Optional.empty();\n    private boolean atNewWord;\n    private boolean bold;"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "df2355ba0ff2004d",
+            "equalIndicator/v1": "c7b1254c5c199f9b9a32a065b21c305312a5ab66dcd67f301afd4de1e7373ac1"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<Ref>' used as type for parameter 'link'",
+            "markdown": "`Optional<Ref>` used as type for parameter 'link'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/PieceWriter.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 26,
+                  "startColumn": 15,
+                  "charOffset": 1027,
+                  "charLength": 13,
+                  "snippet": {
+                    "text": "Optional<Ref>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 24,
+                  "startColumn": 1,
+                  "charOffset": 984,
+                  "charLength": 96,
+                  "snippet": {
+                    "text": "    private boolean italic;\n\n    void link(Optional<Ref> link) {\n        this.link = link;\n    }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "d02c36d6c8d36c39",
+            "equalIndicator/v1": "c5550a71a8820bd5502ef73828255dad43a0b50ef195792caa039293097172bd"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Method invocation 'replace' may produce 'NullPointerException'",
+            "markdown": "Method invocation `replace` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/RelationReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 247,
+                  "startColumn": 99,
+                  "charOffset": 14784,
+                  "charLength": 7,
+                  "snippet": {
+                    "text": "replace"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 245,
+                  "startColumn": 1,
+                  "charOffset": 14644,
+                  "charLength": 183,
+                  "snippet": {
+                    "text": "\n    private boolean isAGift(Gift gift) {\n        return export.bad().leaveOutIfBad(gift.by, \"gift\", () -> Json.word(IS_A_GIFT, gift.effect.replace(EFFECT, \"\"))).orElse(false);\n    }\n"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "1dcebc1f8841c5cb",
+            "equalIndicator/v1": "65acd9034adeb35a5bb488e0a37ea9ed7579b33d4a0349ef6076ecb2bd20a190"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Argument 'token.word()' might be null",
+            "markdown": "Argument `token.word()` might be null"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/RichText.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 95,
+                  "startColumn": 93,
+                  "charOffset": 4484,
+                  "charLength": 12,
+                  "snippet": {
+                    "text": "token.word()"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 93,
+                  "startColumn": 1,
+                  "charOffset": 4304,
+                  "charLength": 262,
+                  "snippet": {
+                    "text": "        Token token = tokens.get(mark.group(\"token\"));\n        switch (token.print()) {\n            case \"word\" -> pieces.icon(token.token(), needsNoWord(token, text, mark) ? \"\" : token.word());\n            case \"asWritten\" -> {\n                pieces.text(\"[\");"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "cecd5f770a7a2a41",
+            "equalIndicator/v1": "ff3da121f6642d7434e0838533bab843abfb14682b4edf81b2658cd2a76b1a07"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Argument 'routes.get(index).foundIn' might be null",
+            "markdown": "Argument `routes.get(index).foundIn` might be null"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/SourceReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 236,
+                  "startColumn": 46,
+                  "charOffset": 12035,
+                  "charLength": 25,
+                  "snippet": {
+                    "text": "routes.get(index).foundIn"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 234,
+                  "startColumn": 1,
+                  "charOffset": 11791,
+                  "charLength": 330,
+                  "snippet": {
+                    "text": "        List<Route> routes = Optional.ofNullable(sources.get(path)).map(Sources::from).orElse(List.of());\n        return IntStream.range(0, routes.size()).filter(index -> routes.get(index).isLoot())\n                .mapToObj(index -> lootTable(routes.get(index).foundIn, \"$.from[\" + index + \"]\", links.get(path))).toList();\n    }\n"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "87813568935f6cb1",
+            "equalIndicator/v1": "cda60a18b526a72539efaa8be9cb94dc3fc0811cf0aa99b18421aa2196341170"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Unboxing of 'rules.change(\"EliminationCountdownDurationForNoMoreAssets\").turns' may produce 'NullPointerException'",
+            "markdown": "Unboxing of `rules.change(\"EliminationCountdownDurationForNoMoreAssets\").turns` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/SpeedReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 96,
+                  "startColumn": 38,
+                  "charOffset": 4336,
+                  "charLength": 65,
+                  "snippet": {
+                    "text": "rules.change(\"EliminationCountdownDurationForNoMoreAssets\").turns"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 94,
+                  "startColumn": 1,
+                  "charOffset": 4165,
+                  "charLength": 362,
+                  "snippet": {
+                    "text": "                .hold(rules.factor(\"DefaultGameSpeedMultiplier\"))\n                .statuses(rules.factor(\"StatusDurationMultiplier\"))\n                .turnsWithoutCapital(rules.change(\"EliminationCountdownDurationForNoMoreAssets\").turns)\n                .turnsWithoutDust(rules.change(\"EliminationCountdownDurationForBankruptcy\").turns)\n                .build();"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "f1d005a612c2e869",
+            "equalIndicator/v1": "a73da660a7c653f52472cb76cdb39f0cdab2c2fa1ea64b8ba63d012bf890d022"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Unboxing of 'rules.change(\"EliminationCountdownDurationForBankruptcy\").turns' may produce 'NullPointerException'",
+            "markdown": "Unboxing of `rules.change(\"EliminationCountdownDurationForBankruptcy\").turns` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/SpeedReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 97,
+                  "startColumn": 35,
+                  "charOffset": 4437,
+                  "charLength": 63,
+                  "snippet": {
+                    "text": "rules.change(\"EliminationCountdownDurationForBankruptcy\").turns"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 95,
+                  "startColumn": 1,
+                  "charOffset": 4231,
+                  "charLength": 302,
+                  "snippet": {
+                    "text": "                .statuses(rules.factor(\"StatusDurationMultiplier\"))\n                .turnsWithoutCapital(rules.change(\"EliminationCountdownDurationForNoMoreAssets\").turns)\n                .turnsWithoutDust(rules.change(\"EliminationCountdownDurationForBankruptcy\").turns)\n                .build();\n    }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "861d55f1cdf35589",
+            "equalIndicator/v1": "337edff166d79d0f28fb74e8ec6414f7219acf3899406b3fc0a4c551a2f11c17"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Argument 'price.target.names' might be null",
+            "markdown": "Argument `price.target.names` might be null"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/StanceReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 173,
+                  "startColumn": 95,
+                  "charOffset": 10689,
+                  "charLength": 18,
+                  "snippet": {
+                    "text": "price.target.names"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 171,
+                  "startColumn": 1,
+                  "charOffset": 10395,
+                  "charLength": 456,
+                  "snippet": {
+                    "text": "        Set<String> actionKeys = actionPaths.stream().map(action -> catalogue.page(action).key()).collect(toSet());\n        List<String> otherPrices = effects.applied(state, \"CostModifiers\").stream()\n                .filter(change -> projectPrice(change).filter(price -> actionKeys.containsAll(price.target.names)).isEmpty()).toList();\n        return EffectLine.withoutRepeats(Stream.concat(ofItself, effects.linesOf(otherPrices).stream()).toList());\n    }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "e6a30d63cd2e5775",
+            "equalIndicator/v1": "7ba85ca1c72d7d24343b66b0eac558140f3db6044aee5f3c706992fbd491b41a"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Dereference of 'price.target' may produce 'NullPointerException'",
+            "markdown": "Dereference of `price.target` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/StanceReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 173,
+                  "startColumn": 95,
+                  "charOffset": 10689,
+                  "charLength": 12,
+                  "snippet": {
+                    "text": "price.target"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 171,
+                  "startColumn": 1,
+                  "charOffset": 10395,
+                  "charLength": 456,
+                  "snippet": {
+                    "text": "        Set<String> actionKeys = actionPaths.stream().map(action -> catalogue.page(action).key()).collect(toSet());\n        List<String> otherPrices = effects.applied(state, \"CostModifiers\").stream()\n                .filter(change -> projectPrice(change).filter(price -> actionKeys.containsAll(price.target.names)).isEmpty()).toList();\n        return EffectLine.withoutRepeats(Stream.concat(ofItself, effects.linesOf(otherPrices).stream()).toList());\n    }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "71e46b7b372d5825",
+            "equalIndicator/v1": "a105795ede0f312fd867b3a754e223560363c7daf98df9766860abc84de919b1"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Dereference of 'change.target' may produce 'NullPointerException'",
+            "markdown": "Dereference of `change.target` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/StanceReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 206,
+                  "startColumn": 63,
+                  "charOffset": 12979,
+                  "charLength": 13,
+                  "snippet": {
+                    "text": "change.target"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 204,
+                  "startColumn": 1,
+                  "charOffset": 12795,
+                  "charLength": 295,
+                  "snippet": {
+                    "text": "    private Optional<BigDecimal> priceTimes(InState action) {\n        String key = catalogue.page(action.action()).key();\n        return projectPrices(action.state()).filter(change -> change.target.names.contains(key)).map(PriceChange::value)\n                .reduce(BigDecimal::multiply);\n    }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "62e443b49dfef410",
+            "equalIndicator/v1": "b16684364a2342f2a55ec150fc227ad9193118d53778ac0639c11502b7631b8b"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Method invocation 'contains' may produce 'NullPointerException'",
+            "markdown": "Method invocation `contains` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/StanceReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 206,
+                  "startColumn": 83,
+                  "charOffset": 12999,
+                  "charLength": 8,
+                  "snippet": {
+                    "text": "contains"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 204,
+                  "startColumn": 1,
+                  "charOffset": 12795,
+                  "charLength": 295,
+                  "snippet": {
+                    "text": "    private Optional<BigDecimal> priceTimes(InState action) {\n        String key = catalogue.page(action.action()).key();\n        return projectPrices(action.state()).filter(change -> change.target.names.contains(key)).map(PriceChange::value)\n                .reduce(BigDecimal::multiply);\n    }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "83e688be73dd9bbc",
+            "equalIndicator/v1": "b3bbf9f5029102efb6ece98505b67a3d75be4930cb486ad3c124b04cfcc63c55"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<List<Status.End>>' used as type for parameter 'ends'",
+            "markdown": "`Optional<List<Status.End>>` used as type for parameter 'ends'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/StatusReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 101,
+                  "startColumn": 40,
+                  "charOffset": 5308,
+                  "charLength": 26,
+                  "snippet": {
+                    "text": "Optional<List<Status.End>>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 99,
+                  "startColumn": 1,
+                  "charOffset": 5262,
+                  "charLength": 212,
+                  "snippet": {
+                    "text": "    }\n\n    private Status status(Entry entry, Optional<List<Status.End>> ends, boolean setByTheGame) {\n        Duration duration = durations.get(entry.path());\n        boolean inBattle = isInBattle(entry.path());"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "70df48e33f684cb1",
+            "equalIndicator/v1": "8e5c77a9dd1e3f5b6556e97ae2b23aa313bd7d9401ee40618bfc75e4ae31b6f4"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Function may return null, but it's not allowed here",
+            "markdown": "Function may return null, but it's not allowed here"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/StepReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 87,
+                  "startColumn": 50,
+                  "charOffset": 4354,
+                  "charLength": 11,
+                  "snippet": {
+                    "text": "Given::step"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 85,
+                  "startColumn": 1,
+                  "charOffset": 4219,
+                  "charLength": 281,
+                  "snippet": {
+                    "text": "            throw new IllegalStateException(\"has a step without a number\");\n        }\n        return gifts.stream().collect(groupingBy(Given::step, TreeMap::new, toList())).values().stream()\n                .map(step -> step(step, threshold.apply(step.getFirst()))).toList();\n    }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "24c22d75caf0c3b7",
+            "equalIndicator/v1": "c702bcda197c18ccf0c882d3efd9802feecca07ce469d334a602b27467f22b6e"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Unboxing of 'gifts.getFirst().step()' may produce 'NullPointerException'",
+            "markdown": "Unboxing of `gifts.getFirst().step()` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/StepReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 94,
+                  "startColumn": 25,
+                  "charOffset": 4856,
+                  "charLength": 23,
+                  "snippet": {
+                    "text": "gifts.getFirst().step()"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 92,
+                  "startColumn": 1,
+                  "charOffset": 4566,
+                  "charLength": 399,
+                  "snippet": {
+                    "text": "        List<Ref> opens = gifts.stream().filter(this::isAThing).map(gift -> catalogue.page(gift.target())).distinct().toList();\n        List<EffectLine> lines = gifts.stream().filter(gift -> !isAThing(gift)).flatMap(gift -> effects.linesOf(gift).stream()).toList();\n        return new Step(gifts.getFirst().step(), threshold.at, threshold.exceptions, opens, EffectLine.withoutRepeats(lines));\n    }\n"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "5b4bd40a92070f6c",
+            "equalIndicator/v1": "bd0e6e8688741cf27be947c280e3f185279cf1798b3176881f255d6b3d4b7390"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Use of 'Change::amount' would need unboxing which may produce 'NullPointerException'",
+            "markdown": "Use of `Change::amount` would need unboxing which may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/StepReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 117,
+                  "startColumn": 72,
+                  "charOffset": 6275,
+                  "charLength": 14,
+                  "snippet": {
+                    "text": "Change::amount"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 115,
+                  "startColumn": 1,
+                  "charOffset": 6157,
+                  "charLength": 148,
+                  "snippet": {
+                    "text": "            return step.threshold();\n        }\n        return String.valueOf(rule.number - lowering.stream().mapToInt(Change::amount).sum());\n    }\n"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "0c23197a11d5224c",
+            "equalIndicator/v1": "40984a01bd551a3d7797c476f42dc35075a5113c5fb156a7fb08e5d17746ed83"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Method invocation 'stream' may produce 'NullPointerException'",
+            "markdown": "Method invocation `stream` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/TaskReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 105,
+                  "startColumn": 41,
+                  "charOffset": 5283,
+                  "charLength": 6,
+                  "snippet": {
+                    "text": "stream"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 103,
+                  "startColumn": 1,
+                  "charOffset": 5011,
+                  "charLength": 457,
+                  "snippet": {
+                    "text": "        boolean isAskedByAll = quest.answers().allMatch(answer -> quest.versions(answer).stream().allMatch(version ->\n                Conditions.of(quest.flow().choices().get(answer).steps().get(version).picks()).contains(trait)));\n        String names = trait.factions().stream().map(catalogue::withKey).map(Ref::name).collect(joining(\", \"));\n        return isAskedByAll ? Stream.empty() : Stream.of(trait.saying(trait.plain() + \" (\" + names + \")\"));\n    }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "7dfda5337ce5d6d7",
+            "equalIndicator/v1": "fe4680c79a0702af3fbe34dd2c966c9afbb0d5cbd80fd1214c9762c2aab3c44d"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Unboxing of 'rate.first' may produce 'NullPointerException'",
+            "markdown": "Unboxing of `rate.first` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/TidefallReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 96,
+                  "startColumn": 56,
+                  "charOffset": 5143,
+                  "charLength": 10,
+                  "snippet": {
+                    "text": "rate.first"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 94,
+                  "startColumn": 1,
+                  "charOffset": 4926,
+                  "charLength": 257,
+                  "snippet": {
+                    "text": "    private static @Nullable List<Turns> turns(List<Rate> rates) {\n        return rates.stream().anyMatch(rate -> rate.first == null || rate.last == null) ? null\n                : rates.stream().map(rate -> new Turns(rate.first, rate.last)).toList();\n    }\n"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "b4309d22d98f14c4",
+            "equalIndicator/v1": "41b60e191e3991d7b252fa86e1682bd54c04d0e7fe8f28620a927291d8ba8674"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Unboxing of 'rate.last' may produce 'NullPointerException'",
+            "markdown": "Unboxing of `rate.last` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/TidefallReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 96,
+                  "startColumn": 68,
+                  "charOffset": 5155,
+                  "charLength": 9,
+                  "snippet": {
+                    "text": "rate.last"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 94,
+                  "startColumn": 1,
+                  "charOffset": 4926,
+                  "charLength": 257,
+                  "snippet": {
+                    "text": "    private static @Nullable List<Turns> turns(List<Rate> rates) {\n        return rates.stream().anyMatch(rate -> rate.first == null || rate.last == null) ? null\n                : rates.stream().map(rate -> new Turns(rate.first, rate.last)).toList();\n    }\n"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "da92edf7e3b97e83",
+            "equalIndicator/v1": "6d161f5b97f2c3a0334c1c0da08c5bd28e0b8c37e778780782a364b6d728f7b5"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Unboxing of 'deed.tidefall' may produce 'NullPointerException'",
+            "markdown": "Unboxing of `deed.tidefall` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/TidefallReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 115,
+                  "startColumn": 90,
+                  "charOffset": 6588,
+                  "charLength": 13,
+                  "snippet": {
+                    "text": "deed.tidefall"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 113,
+                  "startColumn": 1,
+                  "charOffset": 6305,
+                  "charLength": 434,
+                  "snippet": {
+                    "text": "        return export.sql(DEEDS).query(Time.class).stream().filter(deed -> catalogue.listedAt(deed.path).isPresent())\n                .flatMap(deed -> bad.leaveOutIfBad(deed.path, \"deed\", () ->\n                        deed(things.find(catalogue.page(deed.path).key()).orElseThrow(), deed.tidefall, heroes, winningOver)).stream())\n                .sorted(comparing(Deed::tidefall).thenComparing(Deed::ref, Ref.BY_NAME)).toList();\n    }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "785e91a1d42e212d",
+            "equalIndicator/v1": "3b86ec67574b0078954628e4635042682f2320143b386e75e7fc078443342861"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Argument 'hole.value' might be null",
+            "markdown": "Argument `hole.value` might be null"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/TooltipAmounts.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 73,
+                  "startColumn": 41,
+                  "charOffset": 3379,
+                  "charLength": 10,
+                  "snippet": {
+                    "text": "hole.value"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 71,
+                  "startColumn": 1,
+                  "charOffset": 3197,
+                  "charLength": 338,
+                  "snippet": {
+                    "text": "    private static void fill(Hole hole, Line[] tooltip, Line[] right) {\n        right[hole.line] = tooltip[hole.line].filledWith(hole.words);\n        int end = hole.line + 1 + parts(hole.value);\n        for (int next = hole.line + 1; next < end && next < tooltip.length && isAPart(tooltip[next]); next++) {\n            right[next] = null;"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "a23cae38fbf23e52",
+            "equalIndicator/v1": "ec0031e73a8885d7629c49a0b66afbe71216ae7fb13367237b4b16c4d0a3cdda"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<Integer>' used as type for field 'truce'",
+            "markdown": "`Optional<Integer>` used as type for field 'truce'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/TreatyReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 103,
+                  "startColumn": 19,
+                  "charOffset": 5548,
+                  "charLength": 17,
+                  "snippet": {
+                    "text": "Optional<Integer>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 101,
+                  "startColumn": 1,
+                  "charOffset": 5429,
+                  "charLength": 244,
+                  "snippet": {
+                    "text": "    private final Map<String, Forbidden> forbidden;\n    private final Map<String, Opinion> opinions;\n    private final Optional<Integer> truce;\n    private final OpinionChanges opinionChanges;\n    private final Optional<Treaty.Tribute> tribute;"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "1e80303e468d24cd",
+            "equalIndicator/v1": "cb4e3ca361d07c8047a727989c290af7dc60ffb1047f858e59e998d6a9bc9ff3"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<Treaty.Tribute>' used as type for field 'tribute'",
+            "markdown": "`Optional<Treaty.Tribute>` used as type for field 'tribute'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/TreatyReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 105,
+                  "startColumn": 19,
+                  "charOffset": 5640,
+                  "charLength": 24,
+                  "snippet": {
+                    "text": "Optional<Treaty.Tribute>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 103,
+                  "startColumn": 1,
+                  "charOffset": 5530,
+                  "charLength": 187,
+                  "snippet": {
+                    "text": "    private final Optional<Integer> truce;\n    private final OpinionChanges opinionChanges;\n    private final Optional<Treaty.Tribute> tribute;\n    private final List<Cheaper> discounts;\n"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "fc943d9096056121",
+            "equalIndicator/v1": "031cf0c8e64d447f3880df632ac3c9eacbb7c36f304bfe5be5a2b43ca35cf535"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Unboxing of 'fact.temporary' may produce 'NullPointerException'",
+            "markdown": "Unboxing of `fact.temporary` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/TreatyReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 167,
+                  "startColumn": 32,
+                  "charOffset": 10169,
+                  "charLength": 14,
+                  "snippet": {
+                    "text": "fact.temporary"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 165,
+                  "startColumn": 1,
+                  "charOffset": 10059,
+                  "charLength": 206,
+                  "snippet": {
+                    "text": "        Prices price = prices.get(path);\n        Facts fact = facts.get(path);\n        boolean endsByItself = fact.temporary == 1;\n        boolean isOver = fact.instant == 1;\n        return Treaty.builder()"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "dc323466c6aad7b6",
+            "equalIndicator/v1": "ca68d8af3ba7b114e313d351e643664985e2bd434ab25e931aee4d056a3f2ef9"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Unboxing of 'fact.instant' may produce 'NullPointerException'",
+            "markdown": "Unboxing of `fact.instant` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/TreatyReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 168,
+                  "startColumn": 26,
+                  "charOffset": 10215,
+                  "charLength": 12,
+                  "snippet": {
+                    "text": "fact.instant"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 166,
+                  "startColumn": 1,
+                  "charOffset": 10100,
+                  "charLength": 199,
+                  "snippet": {
+                    "text": "        Facts fact = facts.get(path);\n        boolean endsByItself = fact.temporary == 1;\n        boolean isOver = fact.instant == 1;\n        return Treaty.builder()\n                .ref(thing.ref())"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "6dbe827c9e11423b",
+            "equalIndicator/v1": "30f7017e66468433d97da1bb8919f18c2357ef3b0b19afc199490dfc729fd731"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Unboxing of 'fact.bilateral' may produce 'NullPointerException'",
+            "markdown": "Unboxing of `fact.bilateral` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/TreatyReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 173,
+                  "startColumn": 31,
+                  "charOffset": 10438,
+                  "charLength": 14,
+                  "snippet": {
+                    "text": "fact.bilateral"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 171,
+                  "startColumn": 1,
+                  "charOffset": 10300,
+                  "charLength": 309,
+                  "snippet": {
+                    "text": "                .text(thing.text())\n                .alsoCalled(ByHand.inTheGame(thing.ref()).alsoCalled())\n                .signedByBoth(fact.bilateral == 1)\n                .turns(endsByItself && !isOver ? Optional.of(fact.duration) : Optional.empty())\n                .turnsNotKnown(endsByItself && isOver)"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "87474e77d970c025",
+            "equalIndicator/v1": "3a70845eeb2062066688dca02e89fc5d62629f3f37c935e887a459e9519bb35b"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Argument 'fact.duration' might be null",
+            "markdown": "Argument `fact.duration` might be null"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/TreatyReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 174,
+                  "startColumn": 62,
+                  "charOffset": 10520,
+                  "charLength": 13,
+                  "snippet": {
+                    "text": "fact.duration"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 172,
+                  "startColumn": 1,
+                  "charOffset": 10336,
+                  "charLength": 343,
+                  "snippet": {
+                    "text": "                .alsoCalled(ByHand.inTheGame(thing.ref()).alsoCalled())\n                .signedByBoth(fact.bilateral == 1)\n                .turns(endsByItself && !isOver ? Optional.of(fact.duration) : Optional.empty())\n                .turnsNotKnown(endsByItself && isOver)\n                .truce(bringsATruce(fact) ? truce : Optional.empty())"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "e995e6a7374cf32a",
+            "equalIndicator/v1": "e6bc39344bbf363b10ccf4217821e8451f05562a5bd239d598c5f0239309392f"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Argument 'price.cancel' might be null",
+            "markdown": "Argument `price.cancel` might be null"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/TreatyReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 178,
+                  "startColumn": 81,
+                  "charOffset": 10820,
+                  "charLength": 12,
+                  "snippet": {
+                    "text": "price.cancel"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 176,
+                  "startColumn": 1,
+                  "charOffset": 10610,
+                  "charLength": 393,
+                  "snippet": {
+                    "text": "                .truce(bringsATruce(fact) ? truce : Optional.empty())\n                .toPropose(price(path, \"$.use\", price.use))\n                .toRevoke(price.canCancel ? Optional.of(price(path, \"$.cancel\", price.cancel)) : Optional.empty())\n                .conditions(conditions(path, \"$.conditions\", asked.conditions))\n                .instead(conditions(path, \"$.orElse\", asked.orElse))"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "0b5fdbbaa671b598",
+            "equalIndicator/v1": "2490cba0022d97f187de7389f1dd4855cc2ad669f873b4474ba138cf4d594dbf"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Function may return null, but it's not allowed here",
+            "markdown": "Function may return null, but it's not allowed here"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/VeterancyReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 63,
+                  "startColumn": 37,
+                  "charOffset": 3141,
+                  "charLength": 13,
+                  "snippet": {
+                    "text": "Effect::level"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 61,
+                  "startColumn": 1,
+                  "charOffset": 2969,
+                  "charLength": 434,
+                  "snippet": {
+                    "text": "    private List<VeterancyLevel> read() {\n        Map<Integer, List<Effect>> byLevel = export.sql(EFFECTS).query(Effect.class).stream()\n                .collect(groupingBy(Effect::level, TreeMap::new, toList()));\n        if (byLevel.isEmpty() || !List.copyOf(byLevel.keySet()).equals(IntStream.rangeClosed(1, byLevel.size()).boxed().toList())) {\n            throw new IllegalStateException(\"do not count from 1: \" + byLevel.keySet());"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "1b037ebdbdc216b9",
+            "equalIndicator/v1": "10e1227e9c78d700f1d46b21c2ccac77f54eea074f429957f05ebda1c69177aa"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Unboxing of 'any.level' may produce 'NullPointerException'",
+            "markdown": "Unboxing of `any.level` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/VeterancyReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 77,
+                  "startColumn": 35,
+                  "charOffset": 4159,
+                  "charLength": 9,
+                  "snippet": {
+                    "text": "any.level"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 75,
+                  "startColumn": 1,
+                  "charOffset": 3992,
+                  "charLength": 331,
+                  "snippet": {
+                    "text": "            throw new IllegalStateException(\"The site cannot say what level \" + any.level + \" does: \" + changes.keySet());\n        }\n        return new VeterancyLevel(any.level, any.experience, percent(changes.get(HEALTH)), percent(changes.get(DAMAGE)),\n                changes.get(DEFENSE).movePointLeft(3).intValueExact());\n    }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "9065572458dfb051",
+            "equalIndicator/v1": "ce281f8e7bd6988f54c94f370d72ec3fc0e0e5a2fa7079b7651287b71785b92b"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Unboxing of 'row.amount' may produce 'NullPointerException'",
+            "markdown": "Unboxing of `row.amount` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/WinningOverReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 179,
+                  "startColumn": 56,
+                  "charOffset": 10656,
+                  "charLength": 10,
+                  "snippet": {
+                    "text": "row.amount"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 177,
+                  "startColumn": 1,
+                  "charOffset": 10501,
+                  "charLength": 403,
+                  "snippet": {
+                    "text": "        List<String> begin = starts.getOrDefault(row.by, List.of());\n        return begin.isEmpty()\n                ? haver(row.by).map(haver -> new Slots(row.amount, Optional.of(haver.by), haver.fromTheStart, haver.era, texts.read(row.asks), haver.onlyFor))\n                : Optional.of(new Slots(row.amount, Optional.empty(), true, Optional.empty(), Optional.empty(), factions.onlyFor(begin)));\n    }"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "af3cb2027e5a2187",
+            "equalIndicator/v1": "0c6792bbdde7e34ae428d9f41467b2f6ce49d60a6ae3205c548611dd586562e1"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Unboxing of 'row.amount' may produce 'NullPointerException'",
+            "markdown": "Unboxing of `row.amount` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/WinningOverReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 180,
+                  "startColumn": 41,
+                  "charOffset": 10800,
+                  "charLength": 10,
+                  "snippet": {
+                    "text": "row.amount"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 178,
+                  "startColumn": 1,
+                  "charOffset": 10570,
+                  "charLength": 335,
+                  "snippet": {
+                    "text": "        return begin.isEmpty()\n                ? haver(row.by).map(haver -> new Slots(row.amount, Optional.of(haver.by), haver.fromTheStart, haver.era, texts.read(row.asks), haver.onlyFor))\n                : Optional.of(new Slots(row.amount, Optional.empty(), true, Optional.empty(), Optional.empty(), factions.onlyFor(begin)));\n    }\n"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "7e387545dd27c40d",
+            "equalIndicator/v1": "a4955a338338b4b464c9b9b66c942a3b6184d6e02e943f54005d2d8be672236d"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Unboxing of 'target.parameters().getFirst().amount().value()' may produce 'NullPointerException'",
+            "markdown": "Unboxing of `target.parameters().getFirst().amount().value()` may produce `NullPointerException`"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/WinningReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 190,
+                  "startColumn": 21,
+                  "charOffset": 10871,
+                  "charLength": 47,
+                  "snippet": {
+                    "text": "target.parameters().getFirst().amount().value()"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 188,
+                  "startColumn": 1,
+                  "charOffset": 10666,
+                  "charLength": 430,
+                  "snippet": {
+                    "text": "    private Monument monument(TargetText target, Cities cities) {\n        Ref building = whatCounts.stream().filter(counts -> counts.kind() == Kind.DISTRICT).findFirst().orElseThrow();\n        int count = target.parameters().getFirst().amount().value();\n        List<Cost> costs = cities.buildings().stream().filter(one -> one.ref().equals(building)).findFirst().orElseThrow().costs();\n        List<Payment> price = costs.stream()"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "94784622f660539b",
+            "equalIndicator/v1": "35f63a1f39f3f1a82e1764854f2095170f508059364442e0f519b7de56f36094"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        },
+        {
+          "ruleId": "OptionalUsedAsFieldOrParameterType",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "'Optional<String>' used as type for field 'perLevel'",
+            "markdown": "`Optional<String>` used as type for field 'perLevel'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/YieldReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 59,
+                  "startColumn": 19,
+                  "charOffset": 2668,
+                  "charLength": 16,
+                  "snippet": {
+                    "text": "Optional<String>"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 57,
+                  "startColumn": 1,
+                  "charOffset": 2604,
+                  "charLength": 156,
+                  "snippet": {
+                    "text": "\n    private final Map<String, Token> tokens;\n    private final Optional<String> perLevel;\n\n    /** @param words the words that the game explains, by key */"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "24952c5d29e1122c",
+            "equalIndicator/v1": "35fb92997f5e333ddb530617d187a4a52d8b4bcb39fa79f5b536f954ab803296"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "tags": [
+              "JAVA"
+            ]
+          }
+        },
+        {
+          "ruleId": "DataFlowIssue",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Argument 'tokens.get(icon).word()' might be null",
+            "markdown": "Argument `tokens.get(icon).word()` might be null"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "gamefile/src/main/java/ewshop/gamefile/YieldReader.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 114,
+                  "startColumn": 76,
+                  "charOffset": 5503,
+                  "charLength": 23,
+                  "snippet": {
+                    "text": "tokens.get(icon).word()"
+                  },
+                  "sourceLanguage": "JAVA"
+                },
+                "contextRegion": {
+                  "startLine": 112,
+                  "startColumn": 1,
+                  "charOffset": 5232,
+                  "charLength": 304,
+                  "snippet": {
+                    "text": "    /** The name can be missing. With another word behind it, such as \"Fortification damaged on Unit\", the line is about something else. */\n    private boolean isYield(String icon, String name) {\n        return ICONS.containsKey(icon) && (name.isEmpty() || name.endsWith(tokens.get(icon).word()));\n    }\n"
+                  },
+                  "sourceLanguage": "JAVA"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "gamefile",
+                  "kind": "module"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v2": "23d8dc2e487f5d66",
+            "equalIndicator/v1": "43da572af2d6662b0ca513c0c643d03005fde3d0a6c351178084a7f2b32fd14b"
+          },
+          "properties": {
+            "ideaSeverity": "WARNING",
+            "qodanaSeverity": "High",
+            "problemType": "REGULAR",
+            "hasFixes": true,
+            "tags": [
+              "JAVA",
+              "CWE Top 25"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

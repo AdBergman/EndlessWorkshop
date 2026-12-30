@@ -86,7 +86,7 @@ final class CoralIncome {
         boolean isTheSame = byReceiver.size() == 2 && byReceiver.values().stream().distinct().count() == 1;
         String received = isTheSame ? byReceiver.values().iterator().next() + " for each of you"
                 : byReceiver.entrySet().stream().map(one -> one.getValue() + " for " + one.getKey()).collect(joining(" and "));
-        return new Amount(Optional.empty(), received + " per Coral that the non-Aspect empire exploits");
+        return new Amount(received + " per Coral that the non-Aspect empire exploits");
     }
 
     Optional<Amount> of(String treaty) {

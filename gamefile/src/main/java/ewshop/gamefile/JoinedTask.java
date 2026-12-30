@@ -6,6 +6,7 @@ import static java.util.function.Predicate.not;
 import ewshop.domain.quest.Task;
 import ewshop.domain.quest.Task.Rung;
 import ewshop.gamefile.Conditions.Condition;
+import ewshop.gamefile.Effect.Amount;
 import ewshop.gamefile.QuestFlow.Completion;
 import ewshop.gamefile.QuestFlow.Parameter;
 import ewshop.gamefile.QuestFlow.Version;
@@ -70,7 +71,7 @@ record JoinedTask(Task task, List<Integer> versions, List<Version> all) {
         return List.of(joined.as(joined.task.toBuilder().numbers(numbers).build()));
     }
 
-    /** The field of the one number in which two tasks differ. */
+    /** The field of the one number in which two tasks differ. Empty also when one of them has a rule there, or for how long it has to hold. */
     private static Optional<String> numberThatDiffers(JoinedTask one, JoinedTask other) {
         Optional<Completion> here = one.completion().filter(completion -> completion.sentence() != null);
         Optional<Completion> there = other.completion().filter(completion -> completion.sentence() != null);
@@ -87,7 +88,22 @@ record JoinedTask(Task task, List<Integer> versions, List<Version> all) {
         List<@Nullable String> fields = IntStream.range(0, left.size())
                 .filter(index -> !Objects.equals(left.get(index).amount(), right.get(index).amount()))
                 .mapToObj(index -> left.get(index).field()).distinct().toList();
-        return fields.size() == 1 ? Optional.ofNullable(fields.getFirst()) : Optional.empty();
+        String field = fields.size() == 1 ? fields.getFirst() : null;
+        if (field == null || !one.hasWholeNumbers(field) || !other.hasWholeNumbers(field)) {
+            return Optional.empty();
+        }
+        return Optional.of(field);
+    }
+
+    /** For the field, and for how long it has to hold where the sentence says that. */
+    private boolean hasWholeNumbers(String field) {
+        return areWhole(amounts(field)) && (!saysHowLong() || areWhole(amounts(TURNS)));
+    }
+
+    /** A rule such as "2 per City" has only words. */
+    private static boolean areWhole(List<Amount> amounts) {
+        return !amounts.isEmpty() && amounts.stream().map(Amount::value)
+                .allMatch(value -> value != null && value.stripTrailingZeros().scale() <= 0);
     }
 
     /** How long it has to hold differs from number to number, or stands only with the highest one. */
@@ -100,15 +116,26 @@ record JoinedTask(Task task, List<Integer> versions, List<Version> all) {
         return all.getFirst().completion().stream().findFirst();
     }
 
+    /** In "Buy 5 Titanium" the field stands twice: without an amount for what is bought, and with the number. */
+    private List<Amount> amounts(String field) {
+        return parameters(field).flatMap(parameter -> Stream.ofNullable(parameter.amount())).toList();
+    }
+
+    private Stream<Parameter> parameters(String field) {
+        return completion().orElseThrow().sentence().parameters().stream().filter(parameter -> field.equals(parameter.field()));
+    }
+
     /** The number of the field in the sentence. */
     private int number(String field) {
-        return completion().orElseThrow().sentence().parameters().stream().filter(parameter -> field.equals(parameter.field()))
-                .flatMap(parameter -> Stream.ofNullable(parameter.amount())).findFirst().orElseThrow().value().intValueExact();
+        return amounts(field).getFirst().value().intValueExact();
+    }
+
+    private boolean saysHowLong() {
+        return parameters(TURNS).findAny().isPresent();
     }
 
     private Optional<Integer> turns() {
-        boolean says = completion().orElseThrow().sentence().parameters().stream().anyMatch(parameter -> TURNS.equals(parameter.field()));
-        return says ? Optional.of(number(TURNS)).filter(turns -> turns > 0) : Optional.empty();
+        return saysHowLong() ? Optional.of(number(TURNS)).filter(turns -> turns > 0) : Optional.empty();
     }
 
     /** It asks for something that is done already, or for a game that has gone on for a while. */

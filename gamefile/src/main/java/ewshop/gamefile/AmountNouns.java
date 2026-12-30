@@ -63,7 +63,7 @@ final class AmountNouns {
         String amount = said.split(AS, 2)[0];
         boolean isASentence = !Character.isDigit(amount.charAt(0));
         if (isASentence) {
-            return new Amount(Optional.empty(), said);
+            return new Amount(said);
         }
         Set<String> nouns = nouns(ability, amount);
         if (nouns.isEmpty()) {
@@ -75,9 +75,9 @@ final class AmountNouns {
         Optional<String> noun = nouns.stream().filter(NOUNS::containsValue).findFirst();
         if (nouns.size() != 1 || noun.isEmpty()) {
             bad.report("The site cannot say of what the right amount of " + ability + " is: " + said);
-            return new Amount(Optional.empty(), said);
+            return new Amount(said);
         }
-        return new Amount(noun, amount);
+        return new Amount(noun, amount, false);
     }
 
     /** @param amount null for what is changed all the time */

@@ -45,7 +45,7 @@ record Own(Optional<String> kind, List<String> more, List<EffectLine> first, Lis
     }
 
     static EffectLine line(List<Piece> text) {
-        return new EffectLine(text, false, Optional.empty());
+        return new EffectLine(text, false);
     }
 
     private static Piece text(String words) {

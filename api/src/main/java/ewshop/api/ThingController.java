@@ -42,7 +42,7 @@ class ThingController {
                 .orElseThrow(ThingController::isNotThere);
     }
 
-    /** For somebody who makes mods. No page asks for it before he does, and none offers it where there is nothing: {@link EntryResponse#inFiles}. */
+    /** For somebody who makes mods. No page asks for it before he does, and none offers it where there is nothing: {@link EntryResponse#inFiles()}. */
     @GetMapping("/api/game/things/{key}/files")
     InTheFiles inTheFiles(@PathVariable String key) {
         return codex.inTheFiles(key).orElseThrow(ThingController::isNotThere);

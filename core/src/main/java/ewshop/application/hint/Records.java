@@ -8,7 +8,6 @@ import static ewshop.application.hint.Own.under;
 import static java.util.stream.Collectors.joining;
 
 import ewshop.domain.Building;
-import ewshop.domain.Cities.Booster;
 import ewshop.domain.EffectLine;
 import ewshop.domain.GameData;
 import ewshop.domain.Gift;
@@ -40,13 +39,14 @@ import java.util.stream.Stream;
 /** What the record of a thing adds to its hint. The entry of the Codex does not say it, because the thing has a page of its own. */
 final class Records {
     private final Things things;
-    private final Optional<Booster> booster;
+    private final String asABooster;
     private final List<Population> peoples;
     private final Map<String, Own> byKey = new HashMap<>();
 
     Records(GameData game) {
         things = game.things();
-        booster = Optional.ofNullable(game.cities().resourceRules().booster());
+        asABooster = "As a Booster" + Optional.ofNullable(game.cities().resourceRules().booster())
+                .map(booster -> ", for " + booster.turns() + " turns").orElse("");
         peoples = Stream.of(game.minorFactions().stream().map(MinorFaction::populations), game.majorFactions().stream().map(MajorFaction::populations),
                 Stream.of(game.codex().peopleOfNoFaction())).flatMap(populations -> populations).flatMap(List::stream).toList();
         add(game.units().units(), Unit::ref, Records::unit);
@@ -72,12 +72,14 @@ final class Records {
         return byKey.getOrDefault(thing.key(), Own.NOTHING);
     }
 
-    private static Optional<String> inEra(Optional<Integer> era) {
-        return era.map(number -> "Era " + number);
+    private static String inEra(int era) {
+        return "Era " + era;
     }
 
     private static Own unit(Unit unit) {
-        return Own.start().more(said(Optional.of(unit.unitClass().name()), unit.fromTheStart() ? Optional.of("from the start") : inEra(unit.era())))
+        return Own.start()
+                .more(said(Optional.of(unit.unitClass().name()),
+                        unit.fromTheStart() ? Optional.of("from the start") : unit.era().map(Records::inEra)))
                 .from(WhereFrom.sources("From", unit.sources())).build();
     }
 
@@ -87,7 +89,7 @@ final class Records {
         List<String> opens = technology.unlocks().stream().flatMap(unlock -> unlock.thing().map(Ref::name).or(unlock::name).stream()).distinct()
                 .filter(name -> !said.contains(name)).toList();
         List<String> gives = technology.gives().stream().map(Records::inWords).distinct().toList();
-        return Own.start().more(said(inEra(technology.era())))
+        return Own.start().more(said(technology.era().map(Records::inEra)))
                 .first(Stream.concat(sentence("Unlocks", aFew(opens)).stream(), sentence("Gives", aFew(gives)).stream()).toList())
                 .from(technology.era().isPresent() ? Optional.empty() : WhereFrom.sources("From", technology.sources())).build();
     }
@@ -99,7 +101,7 @@ final class Records {
 
     private Own building(Building building) {
         List<String> units = building.givesUnits().stream().map(army -> army.amount() + " × " + army.unit().name()).toList();
-        return Own.start().more(said(inEra(building.era()))).instead(sentence("Comes with", inOneSentence(units, "and")))
+        return Own.start().more(said(building.era().map(Records::inEra))).instead(sentence("Comes with", inOneSentence(units, "and")))
                 .from(enoughPeople(building.ref()).or(() -> WhereFrom.sources("Needs", building.sources()))).build();
     }
 
@@ -114,9 +116,8 @@ final class Records {
     }
 
     private Own resource(Resource resource) {
-        String forHowLong = booster.map(one -> ", for " + one.turns() + " turns").orElse("");
         return Own.start().kind(Optional.of(resource.group() == Resource.Group.LUXURY ? "Luxury resource" : "Strategic resource"))
-                .first(under("As a Booster" + forHowLong, resource.booster()))
+                .first(under(asABooster, resource.booster()))
                 .instead(sentence("Pays for", aFew(resource.usedBy().stream().map(Ref::name).distinct().toList())))
                 .from(resource.extractor().flatMap(extractor -> WhereFrom.things("From", Stream.of(extractor.ref())))).build();
     }
