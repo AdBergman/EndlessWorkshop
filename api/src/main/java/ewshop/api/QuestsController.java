@@ -2,14 +2,11 @@ package ewshop.api;
 
 import static java.util.stream.Collectors.toMap;
 
-import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import ewshop.application.codex.Codex;
-import ewshop.application.heading.Heading;
 import ewshop.application.heading.QuestHeadings;
 import ewshop.domain.GameData;
 import ewshop.domain.Ref;
 import ewshop.domain.quest.Answer;
-import ewshop.domain.quest.Quest;
 import ewshop.domain.quest.QuestRow;
 import ewshop.domain.quest.QuestStory;
 import java.util.List;
@@ -26,19 +23,17 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/game/quests")
 class QuestsController {
     private final QuestsAnswer index;
-    private final Map<String, QuestAnswer> quests;
+    private final Map<String, QuestResponse> quests;
     private final Map<String, QuestStory> stories;
 
     QuestsController(GameData game, Codex codex) {
         index = new QuestsAnswer(game.quests().stories().stream().map(StoryLine::of).toList(),
                 game.quests().outsideTheStories().stream().map(QuestRow::of).toList());
         var headings = new QuestHeadings(game.quests());
-        quests = game.quests().quests().stream().collect(toMap(quest -> quest.ref().key(), quest ->
-                new QuestAnswer(ThingWithFiles.of(quest, quest.ref(), codex), headings.of(quest))));
+        quests = game.quests().quests().stream().collect(toMap(quest -> quest.ref().key(),
+                quest -> QuestResponse.of(quest, headings.of(quest), codex)));
         stories = game.quests().stories().stream().collect(toMap(story -> story.faction().key(), story -> story));
     }
-
-    record QuestAnswer(@JsonUnwrapped ThingWithFiles<Quest> quest, Heading heading) {}
 
     /** @param others those that belong to no story */
     record QuestsAnswer(List<StoryLine> stories, List<QuestRow> others) {}
@@ -62,7 +57,7 @@ class QuestsController {
 
     /** All of one quest. It opens also when no player can reach it any more. */
     @GetMapping("/{key}")
-    QuestAnswer quest(@PathVariable String key) {
+    QuestResponse quest(@PathVariable String key) {
         return Optional.ofNullable(quests.get(key)).orElseThrow(() -> notFound("quest"));
     }
 
