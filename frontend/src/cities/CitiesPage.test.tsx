@@ -155,7 +155,7 @@ describe("the list of improvements", () => {
     expect(title()).toBe("All 2 improvements");
     expect(names()).toEqual(["Soup Kitchen", "Long Perch"]);
     expect(row("Soup Kitchen")).toEqual([
-      "Soup Kitchen",
+      "Soup Kitchen; Era 2 for the Owl Court",
       "−1 Supper eaten; +2 Songs; Reed Folk: +15% Soup in this City, +2 Copper on Reed Torch, +1 Night Honey on Empire," +
         " −15% Copper cost on Lamp Posts Districts instead of −1 Supper eaten, +2 Songs",
       "80 Labour",

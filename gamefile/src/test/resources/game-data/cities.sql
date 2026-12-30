@@ -14,7 +14,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('ImprovementDefinition/Improvement_Soup.json',   'factionGate', '{"factions": {"Faction_Lantern": true, "Faction_Reed": false, "Faction_Owl": true}}'),
     ('ImprovementDefinition/Improvement_Perch.json',  'factionGate', '{"factions": {"Faction_Lantern": true, "Faction_Reed": true, "Faction_Owl": true}}');
 
--- The Lamp Post comes earlier for one faction. A higher level is reached, not found.
+-- The Lamp Post and the Soup Kitchen come earlier for one faction. A higher level is reached, not found.
 INSERT INTO derived_fields (path, field, value) VALUES
     ('DistrictDefinition/District_Post.json', 'sources', '{"era": 1, "eras": {"Faction_Lantern": 2, "Faction_Owl": 1}, "hidden": [], "from": [
         {"kind": "technology", "key": "Tech_Rope", "era": 1, "factions": ["Faction_Owl"]},
@@ -23,7 +23,7 @@ INSERT INTO derived_fields (path, field, value) VALUES
     ('DistrictDefinition/District_Torch.json', 'sources', '{"era": null, "eras": {}, "hidden": [], "from": [
         {"kind": "quest", "key": "Quest_Dark", "factions": ["Faction_Reed"]}]}'),
     ('DistrictDefinition/District_HeroDen.json', 'sources', '{"era": null, "eras": {}, "from": [], "hidden": []}'),
-    ('ImprovementDefinition/Improvement_Soup.json', 'sources', '{"era": 1, "eras": {"Faction_Lantern": 1, "Faction_Owl": 1}, "hidden": [], "from": [
+    ('ImprovementDefinition/Improvement_Soup.json', 'sources', '{"era": 1, "eras": {"Faction_Lantern": 1, "Faction_Owl": 2}, "hidden": [], "from": [
         {"kind": "technology", "key": "Tech_Rope", "era": 1, "factions": ["Faction_Lantern", "Faction_Owl"]}]}'),
     ('ImprovementDefinition/Improvement_Perch.json', 'sources', '{"era": null, "eras": {}, "hidden": [], "from": [
         {"kind": "population", "key": "Population_Owls", "step": 2, "factions": ["Faction_Lantern", "Faction_Owl"]}]}');

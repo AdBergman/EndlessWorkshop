@@ -118,7 +118,7 @@ class CustomFactionReaderTest {
                 assertThat(left.words()).isEqualTo("Only if ...");
             });
         });
-        closesTheTreaty("Treaty_Loud_Bell", "Affinity_Owl");
+        closesTheTreaty("Treaty_JointMilitary", "Affinity_Owl");
         assertThat(affinity("Owl Court").closes()).hasSize(2).allMatch(lost -> lost.instead().isEmpty());
     }
 

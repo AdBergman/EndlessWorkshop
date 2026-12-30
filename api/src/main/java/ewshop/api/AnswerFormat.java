@@ -14,8 +14,6 @@ import ewshop.domain.Cost;
 import ewshop.domain.District.Neighbours;
 import ewshop.domain.District.Rule;
 import ewshop.domain.EffectLine;
-import ewshop.domain.Hero;
-import ewshop.domain.Item;
 import ewshop.domain.Piece;
 import ewshop.domain.Source;
 import ewshop.domain.Yield;
@@ -68,7 +66,7 @@ class AnswerFormat implements WebMvcConfigurer {
                 .addMixIn(Piece.class, OnlyWhenTrue.class)
                 .addMixIn(EffectLine.class, OnlyWhenTrue.class)
                 .addMixIn(EffectLine.Amount.class, OnlyWhenTrue.class)
-                .addMixIn(Hero.class, OnlyWhenTrue.class)
+                .addMixIn(HeroResponse.class, OnlyWhenTrue.class)
                 .addMixIn(Ability.class, OnlyWhenTrue.class)
                 .addMixIn(Active.class, OnlyWhenTrue.class)
                 .addMixIn(Cost.class, OnlyWhenTrue.class)
@@ -76,7 +74,7 @@ class AnswerFormat implements WebMvcConfigurer {
                 .addMixIn(Yield.class, OnlyWhenTrue.class)
                 .addMixIn(Rule.class, OnlyWhenTrue.class)
                 .addMixIn(Neighbours.class, OnlyWhenTrue.class)
-                .addMixIn(Item.class, OnlyWhenTrue.class)
+                .addMixIn(ItemResponse.class, OnlyWhenTrue.class)
                 .addMixIn(Source.class, OnlyWhenTrue.class)
                 .addMixIn(Quest.class, OnlyWhenTrue.class)
                 .addMixIn(QuestRow.class, OnlyWhenTrue.class)

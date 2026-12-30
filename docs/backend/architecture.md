@@ -41,7 +41,8 @@ What matters is that the export's names stay inside `gamefile`: when Atelier ren
 2. A controller asks the domain or the application and answers with a response record of `api`. An answer has one, and so has each
    thing with a page of its own: `UnitsResponse` holds `UnitResponse`, each with a static `of`. Small values that say the same everywhere,
    such as `Ref`, `Cost` or `Piece`, are shared with the domain. A response with two parts of one type is made with the builder.
-   Units are the first; the other answers still send the domain as it is, and `ArchitectureTest` lists what is done.
+   Units, heroes, equipment, technologies, treaties and cities have theirs; the other answers still send the domain as it is, and
+   `ArchitectureTest` lists what is done.
 3. SQL is a text block with named columns and parameters, in `gamefile` only. No query in a loop.
 4. A game rule is written once, in the domain, and tested without a database. Similar shapes may repeat.
 5. **"Not known" and "none" are two different things,** and neither is ever 0. See "The answers" below.

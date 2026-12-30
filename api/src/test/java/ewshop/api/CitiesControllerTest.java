@@ -96,7 +96,8 @@ class CitiesControllerTest {
         assertThat(names("District_Post", "$.building.era")).containsExactly(1);
         assertThat(names("District_Post", "$.building.eraByFaction[*].faction.name")).containsExactly("Lantern Guild", "Owl Court");
         assertThat(names("District_Post", "$.building.eraByFaction[*].era")).containsExactly(2, 1);
-        assertThat(improvement("Improvement_Soup", "$.eraByFaction[*]")).isEmpty();
+        assertThat(improvement("Improvement_Soup", "$.eraByFaction[*].era")).containsExactly(1, 2);
+        assertThat(improvement("Improvement_Reed_Soup", "$.eraByFaction[*]")).isEmpty();
     }
 
     @Test
