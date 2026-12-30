@@ -23,7 +23,7 @@ These are four Maven modules, and each arrow is a dependency in a `pom.xml`:
 | `gamefile` | `ewshop.gamefile` | Reads the export into the domain. The only place that knows its tables and fields | `domain` |
 | `api` | `ewshop.api` | Controllers, the shapes only a page needs, how JSON is written, errors | `domain`, `application` |
 | `app` | `ewshop.web` | Serves the React app: which html file an address gets, title and description for whoever gets a link to it, old links, sitemap | `domain`, `application` |
-| `app` | `ewshop.config` | The one reading of the game file, cache headers, log | all |
+| `app` | `ewshop.config` | The one reading of the game file, cache headers, log, the memory of the server as a metric | all |
 
 `Application`, the start, stands in `app` too, in `ewshop` itself. A controller that only passes on asks the domain directly.
 
