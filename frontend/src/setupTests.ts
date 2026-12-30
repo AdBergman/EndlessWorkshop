@@ -33,3 +33,10 @@ Object.defineProperty(globalThis, "localStorage", {
     configurable: true,
     value: createTestStorage(),
 });
+
+// A test has a wide window until it says otherwise. The window of jsdom is 1024 pixels, too small for what stands beside a page, and cannot be changed.
+Object.defineProperty(globalThis, "matchMedia", {
+    configurable: true,
+    writable: true,
+    value: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+});

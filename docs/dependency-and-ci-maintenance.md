@@ -13,6 +13,7 @@ EWShop is a hobby project with one maintainer. The aim is to stay current withou
   need not wait, but still needs the tests and a look at the change.
 - **A young package can come in through an old one**, so look at the versions in the lock file too.
   `npm install --before=<date> <package>@<version>` keeps the packages it brings to that date.
+- `frontend/.npmrc` makes npm refuse what is younger than 7 days. A security fix that cannot wait: `npm install --min-release-age-exclude=<package> <package>@<version>`.
 - Where several proposals overlap, start from today's `main` and apply only the packages meant. Never copy the whole lock file of an older one.
 - No paid tools, no pinning of Actions to a commit and no further scanners, unless the owner asks for them.
 - Do not hide an incompatibility with a stub or a skipped test. Do not ignore a dependency for good, and do not dismiss an alert: fix it.
