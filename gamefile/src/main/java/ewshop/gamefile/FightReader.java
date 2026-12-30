@@ -62,26 +62,33 @@ final class FightReader {
             )
             """;
 
-    /** Before a hit on a unit with a certain mark, the one that hits gets an effect. */
+    /**
+     * Before a hit on a unit with a certain mark, the one that hits gets an effect.
+     * Materialized, or SQLite unpacks the JSON again for every ability.
+     */
     private static final String BONUSES = """
+            , asked AS MATERIALIZED (
+                SELECT does.path, does.category, step.key AS step, condition.key AS condition, condition.value ->> '$.target.code' AS target
+                FROM derived_fields does JOIN json_each(does.value, '$.groups') step
+                JOIN json_each(step.value, '$.onlyIf.conditions') condition ON condition.value ->> '$.type' = 'BattleCondition_HasDescriptor'
+                    AND condition.value ->> '$.not' = 0
+                WHERE does.field = 'battleEffects' AND step.value ->> '$.event.names[0]' = 'PreAttack'
+                    AND step.value ->> '$.effects[0].kind' = 'addModifier'
+            )
             SELECT given.holder, mark.to_path AS mark, bonus.to_path AS effect FROM given
             JOIN derived_links part ON part.path = given.ability AND part.field = 'abilityEffects'
-            JOIN derived_fields does ON does.path = part.to_path AND does.field = 'battleEffects'
-            JOIN json_each(does.value, '$.groups') step
-            JOIN json_each(step.value, '$.onlyIf.conditions') asked ON asked.value ->> '$.type' = 'BattleCondition_HasDescriptor'
-                AND asked.value ->> '$.not' = 0
-            JOIN derived_links mark ON mark.path = does.path AND mark.field = 'battleEffects'
-                AND mark.place = '$.groups[' || step.key || '].onlyIf.conditions[' || asked.key || '].descriptor'
-            JOIN derived_links bonus ON bonus.path = does.path AND bonus.field = 'battleEffects'
-                AND bonus.place = '$.groups[' || step.key || '].effects[0].records[0].key'
-            WHERE step.value ->> '$.event.names[0]' = 'PreAttack' AND step.value ->> '$.effects[0].kind' = 'addModifier'
+            JOIN asked ON asked.path = part.to_path
+            JOIN derived_links mark ON mark.path = asked.path AND mark.field = 'battleEffects'
+                AND mark.place = '$.groups[' || asked.step || '].onlyIf.conditions[' || asked.condition || '].descriptor'
+            JOIN derived_links bonus ON bonus.path = asked.path AND bonus.field = 'battleEffects'
+                AND bonus.place = '$.groups[' || asked.step || '].effects[0].records[0].key'
             """;
     private static final String CLASS_BONUSES = WITH_CLASSES + BONUSES
-            + "AND does.category = 'BattleAbilityDefinition_Class' AND asked.value ->> '$.target.code' = 3";
+            + "WHERE asked.category = 'BattleAbilityDefinition_Class' AND asked.target = 3";
     /** The equipment says "the adversary" for the same unit. */
     private static final String ABILITY_BONUSES =
             "WITH given AS (SELECT DISTINCT path AS holder, path AS ability FROM derived_links WHERE field = 'abilityEffects')" + BONUSES
-                    + "AND asked.value ->> '$.target.code' IN (3, 4)";
+                    + "WHERE asked.target IN (3, 4)";
 
     private static final String MARKS = WITH_CLASSES + """
             SELECT DISTINCT given.holder, mark.to_path AS mark FROM given
