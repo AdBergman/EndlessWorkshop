@@ -2,14 +2,20 @@ package ewshop;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ewshop.domain.Ref;
+import ewshop.domain.Unit;
 import java.io.IOException;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /** Keeps the borders of docs/backend/architecture.md that the compiler does not: those inside a module, and what comes along with another. */
@@ -28,6 +34,9 @@ class ArchitectureTest {
             "app/web", Set.of("gamefile", "api", "config"),
             "app/config", Set.of(),
             "app/Application.java", Set.of());
+
+    /** The things of the domain that api sends as a record of its own. Each answer that gets one adds its thing. */
+    private static final Set<Class<?>> HAS_A_RESPONSE = Set.of(Unit.class);
 
     /** A new package has to be entered in the table, or nobody would check it. One in the wrong module would escape the compiler. */
     @Test
@@ -49,6 +58,32 @@ class ArchitectureTest {
             }
         }
         assertThat(broken).isEmpty();
+    }
+
+    /** A new part of a thing must not reach the browser only because the domain has it. */
+    @Test
+    void noAnswerHoldsAThingThatHasAResponseOfItsOwn() throws Exception {
+        var sent = new HashSet<Class<?>>();
+        for (Path file : javaFiles()) {
+            if (homeOf(file).equals("api/api") && file.toString().endsWith("Controller.java")) {
+                Class<?> controller = Class.forName("ewshop.api." + file.getFileName().toString().replace(".java", ""));
+                Stream.of(controller.getDeclaredMethods()).forEach(method -> addRecordsIn(method.getGenericReturnType(), sent));
+            }
+        }
+        assertThat(sent).as("small values are shared, so the search has looked inside the answers").contains(Ref.class);
+        assertThat(sent).doesNotContainAnyElementsOf(HAS_A_RESPONSE);
+    }
+
+    private static void addRecordsIn(Type type, Set<Class<?>> found) {
+        switch (type) {
+            case ParameterizedType generic -> {
+                addRecordsIn(generic.getRawType(), found);
+                Stream.of(generic.getActualTypeArguments()).forEach(argument -> addRecordsIn(argument, found));
+            }
+            case Class<?> one when one.isRecord() && found.add(one) ->
+                    Stream.of(one.getRecordComponents()).forEach(part -> addRecordsIn(part.getGenericType(), found));
+            default -> {}
+        }
     }
 
     /** The module and the package, such as core/domain. */

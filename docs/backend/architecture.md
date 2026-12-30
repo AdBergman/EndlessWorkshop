@@ -38,8 +38,10 @@ What matters is that the export's names stay inside `gamefile`: when Atelier ren
 ## Rules
 
 1. No interface with one implementation, no layer that only passes on, no mapper class that only copies. A record may have a static `of`.
-2. A controller asks the domain or the application and answers with a record. Today a separate answer record exists only where its shape
-   differs. Decided for after release 2.0: the answers get records of their own, and the domain is no longer sent as it is.
+2. A controller asks the domain or the application and answers with a response record of `api`. An answer has one, and so has each
+   thing with a page of its own: `UnitsResponse` holds `UnitResponse`, each with a static `of`. Small values that say the same everywhere,
+   such as `Ref`, `Cost` or `Piece`, are shared with the domain. A response with two parts of one type is made with the builder.
+   Units are the first; the other answers still send the domain as it is, and `ArchitectureTest` lists what is done.
 3. SQL is a text block with named columns and parameters, in `gamefile` only. No query in a loop.
 4. A game rule is written once, in the domain, and tested without a database. Similar shapes may repeat.
 5. **"Not known" and "none" are two different things,** and neither is ever 0. See "The answers" below.
@@ -51,7 +53,8 @@ What matters is that the export's names stay inside `gamefile`: when Atelier ren
    `leaveOutIfBad`. `/api/game/info` tells how much is left out, and a release looks at it. Only a missing file or table stops
    the start.
 8. Records, constructor injection, methods under 30 lines. Names before comments; a comment says why. No JPA. Of Lombok only
-   `@Builder`, on records with many parts, so that a reader names every part it fills, and `@With`.
+   `@Builder`, on records with many parts, so that a reader names every part it fills, `@With`, and `@NonNull` on the parts of a
+   response with a builder: one that is forgotten stops the start instead of being left out of the JSON.
 9. Do not catch what you cannot repair. One handler turns errors into `ProblemDetail`; an unexpected error is a 500
    without details.
 10. Replaced code is deleted in the same commit.
