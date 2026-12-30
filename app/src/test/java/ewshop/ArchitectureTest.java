@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ewshop.domain.Hero;
 import ewshop.domain.Item;
 import ewshop.domain.Ref;
+import ewshop.domain.Technology;
+import ewshop.domain.Treaty;
 import ewshop.domain.Unit;
 import java.io.IOException;
 import java.lang.reflect.ParameterizedType;
@@ -38,7 +40,7 @@ class ArchitectureTest {
             "app/Application.java", Set.of());
 
     /** The things of the domain that api sends as a record of its own. Each answer that gets one adds its thing. */
-    private static final Set<Class<?>> HAS_A_RESPONSE = Set.of(Hero.class, Item.class, Unit.class);
+    private static final Set<Class<?>> HAS_A_RESPONSE = Set.of(Hero.class, Item.class, Technology.class, Treaty.class, Unit.class);
 
     /** A new package has to be entered in the table, or nobody would check it. One in the wrong module would escape the compiler. */
     @Test

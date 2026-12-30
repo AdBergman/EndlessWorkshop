@@ -1,32 +1,22 @@
 package ewshop.api;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import ewshop.application.codex.Codex;
 import ewshop.application.old.OldTechnologies;
 import ewshop.domain.GameData;
-import ewshop.domain.Technologies;
-import ewshop.domain.Technology;
-import java.util.List;
 import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 class TechnologiesController {
-    private final TechnologiesAnswer technologies;
+    private final TechnologiesResponse technologies;
 
     TechnologiesController(GameData game, Codex codex) {
-        Technologies read = game.technologies();
-        technologies = new TechnologiesAnswer(ThingWithFiles.all(read.technologies(), Technology::ref, codex), read);
+        technologies = TechnologiesResponse.of(game.technologies(), codex);
     }
 
-    record TechnologiesAnswer(List<ThingWithFiles<Technology>> technologies,
-                              @JsonUnwrapped @JsonIgnoreProperties("technologies") Technologies others) {}
-
-    /** Everything the technologies page shows: the table and one opened technology. */
     @GetMapping("/api/game/technologies")
-    TechnologiesAnswer technologies() {
+    TechnologiesResponse technologies() {
         return technologies;
     }
 
