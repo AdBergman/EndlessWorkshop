@@ -32,8 +32,8 @@ class TreatyReaderTest {
             "treatyTerms, orElse, Declaration_Compliment",
             "treatyTerms, eitherWay, Declaration_Compliment",
             "treatyTerms, ends, Declaration_UnjustifiedWar",
-            "treatyTerms, type, Treaty_Loud_Bell",
-            "treatyPrice, type, Treaty_Loud_Bell",
+            "treatyTerms, type, Treaty_JointMilitary",
+            "treatyPrice, type, Treaty_JointMilitary",
             "forbiddenRelations, relations, Declaration_Compliment"})
     void aRenamedPartIsReported(String field, String part, String leftOut) {
         TestGameFile.change(file, "UPDATE derived_fields SET value = replace(value, ?, ?) WHERE field = ?",
@@ -75,7 +75,7 @@ class TreatyReaderTest {
 
         GameData game = GameFile.read(file);
 
-        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("Treaty_Loud_Bell"));
+        assertThat(game.leftOut()).anySatisfy(what -> assertThat(what).contains("Treaty_JointMilitary"));
         assertThat(game.treaties().all()).noneMatch(treaty -> treaty.ref().name().equals("Loud Bell"));
     }
 
