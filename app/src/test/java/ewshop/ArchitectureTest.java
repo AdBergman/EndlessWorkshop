@@ -4,7 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ewshop.application.codex.Entry;
 import ewshop.application.hint.Hint;
+import ewshop.domain.District;
+import ewshop.domain.Hero;
+import ewshop.domain.Item;
 import ewshop.domain.Ref;
+import ewshop.domain.Resource;
+import ewshop.domain.Technology;
+import ewshop.domain.Treaty;
 import ewshop.domain.Unit;
 import ewshop.domain.faction.MajorFaction;
 import ewshop.domain.faction.MinorFaction;
@@ -41,9 +47,12 @@ class ArchitectureTest {
             "app/config", Set.of(),
             "app/Application.java", Set.of());
 
-    /** The things of the core that api sends as a record of its own. Each answer that gets one adds its thing. */
-    private static final Set<Class<?>> HAS_A_RESPONSE = Set.of(Unit.class, Quest.class, Event.class, Entry.class, Hint.class,
-            MajorFaction.class, MinorFaction.class);
+    /**
+     * The things of the core that api sends as a record of its own. Each answer that gets one adds its thing. A Building is not among them:
+     * an improvement has a record of its own, but the row of a District holds its Building as it is.
+     */
+    private static final Set<Class<?>> HAS_A_RESPONSE = Set.of(District.class, Hero.class, Item.class, Resource.class, Technology.class, Treaty.class,
+            Unit.class, Quest.class, Event.class, MajorFaction.class, MinorFaction.class, Entry.class, Hint.class);
 
     /** A new package has to be entered in the table, or nobody would check it. One in the wrong module would escape the compiler. */
     @Test

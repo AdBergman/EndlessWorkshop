@@ -868,7 +868,24 @@ export const cities: CitiesAnswer = {
         "name": "Soup Kitchen"
       },
       "era": 1,
-      "eraByFaction": [ ],
+      "eraByFaction": [
+        {
+          "faction": {
+            "kind": "majorFaction",
+            "key": "Faction_Lantern",
+            "name": "Lantern Guild"
+          },
+          "era": 1
+        },
+        {
+          "faction": {
+            "kind": "majorFaction",
+            "key": "Faction_Owl",
+            "name": "Owl Court"
+          },
+          "era": 2
+        }
+      ],
       "onlyFor": [
         {
           "kind": "majorFaction",

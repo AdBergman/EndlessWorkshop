@@ -223,7 +223,7 @@ export const treaties: TreatiesAnswer = {
     {
       "ref": {
         "kind": "treaty",
-        "key": "Treaty_Loud_Bell",
+        "key": "Treaty_JointMilitary",
         "name": "Loud Bell"
       },
       "text": [
@@ -231,6 +231,7 @@ export const treaties: TreatiesAnswer = {
           "text": "Everybody stops to listen."
         }
       ],
+      "alsoCalled": "The game also calls it: Joint Military Treaty.",
       "signedByBoth": true,
       "turnsNotKnown": false,
       "truce": 4,

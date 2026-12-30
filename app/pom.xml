@@ -49,6 +49,11 @@
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-registry-otlp</artifactId>
         </dependency>
+        <!-- Without it Spring Boot leaves the export above switched off and says nothing. Not the starter: that sends traces and logs too -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-opentelemetry</artifactId>
+        </dependency>
         <!-- Springdoc OpenAPI (not managed by Boot BOM) -->
         <dependency>
             <groupId>org.springdoc</groupId>

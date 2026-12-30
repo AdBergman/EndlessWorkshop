@@ -1,5 +1,5 @@
--- Four treaties: one with many rules, one that ends it, one that anybody can have at any time, and one that ends a war. Two of them have the
--- keys of the game, because the site knows by these what a Compliment and a war without a reason do to public opinion.
+-- Four treaties: one with many rules, one that ends it, one that anybody can have at any time, and one that ends a war. Three of them have the
+-- keys of the game, because the site knows by these what a Compliment and a war without a reason do to public opinion, and what the game also calls one.
 CREATE TEMP TABLE treaty (path TEXT, title TEXT, description TEXT, record TEXT, price TEXT, terms TEXT, forbidden TEXT);
 INSERT INTO treaty VALUES
     ('TreatyDefinition/Treaty_Lamp_Loan.json', 'Lamp Loan', 'You lend a <a=GameDust>lamp</a>. You hope.',
@@ -29,7 +29,7 @@ INSERT INTO treaty VALUES
         '{"words": null, "eitherWay": false, "conditions": [], "orElse": [], "ends": [], "endsWords": null}',
         '{"relations": [], "words": null}'),
     -- Its rule forbids it in a truce, and its price has a word about one.
-    ('DiplomaticStateChangeTreatyDefinition/Treaty_Loud_Bell.json', 'Loud Bell', 'Everybody stops to listen.',
+    ('DiplomaticStateChangeTreatyDefinition/Treaty_JointMilitary.json', 'Loud Bell', 'Everybody stops to listen.',
         '{"IsBilateral": true, "IsTemporary": false, "IsInstant": false, "Duration": 0, "TargetDiplomaticState": 7}',
         '{"words": "It costs 40 Influence.", "canCancel": false, "cancel": null,
             "use": {"base": 40, "perOpinion": 0.5, "lowest": 0, "highest": 90, "most": 90, "changes": [
@@ -66,9 +66,9 @@ INSERT INTO derived_links (path, field, place, to_path) VALUES
     ('TreatyDefinition/Treaty_Lamp_Loan.json', 'treatyTerms', '$.orElse[0].givenBy[0].key', 'TechnologyDefinition/Tech_Mirror.json'),
     ('TreatyDefinition/Treaty_Lamp_Loan.json', 'treatyTerms', '$.orElse[0].givenBy[1].key', 'QuestDefinition/Side_Reed_1.json'),
     ('DiplomaticStateChangeTreatyDefinition/Declaration_UnjustifiedWar.json', 'treatyTerms', '$.ends[0]', 'TreatyDefinition/Treaty_Lamp_Loan.json'),
-    ('DiplomaticStateChangeTreatyDefinition/Treaty_Loud_Bell.json', 'treatyTerms', '$.conditions[0].records[0]',
+    ('DiplomaticStateChangeTreatyDefinition/Treaty_JointMilitary.json', 'treatyTerms', '$.conditions[0].records[0]',
         'PublicOpinionStateDefinitionCollection/Opinion_Frosty.json'),
-    ('DiplomaticStateChangeTreatyDefinition/Treaty_Loud_Bell.json', 'treatyPrice', '$.use.changes[1].records[0]', 'FactionTrait/Trait_Owl_Stare.json');
+    ('DiplomaticStateChangeTreatyDefinition/Treaty_JointMilitary.json', 'treatyPrice', '$.use.changes[1].records[0]', 'FactionTrait/Trait_Owl_Stare.json');
 
 -- What the Loud Bell brings for Coral. It passes through a number of the relation between the two empires, or goes to one of them at once.
 INSERT INTO records (path, json) VALUES
@@ -87,7 +87,7 @@ INSERT INTO records (path, json) VALUES
         {"Path": {"PropertyToFollow": []}, "PropertyEffects": [{"TargetProperty": "EchoModifier", "ToTargetOperation": 0, "RpnOperationStack": [],
             "ConstantStack": [{"RawValue": 500}], "PropertyLocalName": []}]}]}');
 INSERT INTO derived_fields (path, field, value) VALUES
-    ('DiplomaticStateChangeTreatyDefinition/Treaty_Loud_Bell.json', 'gives', '[
+    ('DiplomaticStateChangeTreatyDefinition/Treaty_JointMilitary.json', 'gives', '[
         {"list": "InitiatorSimulationEventEffects", "effects": [{"effect": "SimulationEventEffect_ApplyDescriptor", "shown": true}]},
         {"list": "OtherSimulationEventEffects", "effects": [{"effect": "SimulationEventEffect_ApplyDescriptor", "shown": true}]}]'),
     ('TreatyDescriptorDefinition/Effect_Echo.json', 'tooltipLines', '[
@@ -96,9 +96,9 @@ INSERT INTO derived_fields (path, field, value) VALUES
         {"price": "surrender", "currency": "Dust", "words": "Whoever gives up pays for the ropes.",
             "numbers": {"base": 60, "perPoint": 4, "tidefallsPlus": 1, "most": 900}}]');
 INSERT INTO derived_links (path, field, place, to_path) VALUES
-    ('DiplomaticStateChangeTreatyDefinition/Treaty_Loud_Bell.json', 'gives', '$[0].effects[0].records[0].key',
+    ('DiplomaticStateChangeTreatyDefinition/Treaty_JointMilitary.json', 'gives', '$[0].effects[0].records[0].key',
         'TreatyDescriptorDefinition/Effect_Echo.json'),
-    ('DiplomaticStateChangeTreatyDefinition/Treaty_Loud_Bell.json', 'gives', '$[1].effects[0].records[0].key',
+    ('DiplomaticStateChangeTreatyDefinition/Treaty_JointMilitary.json', 'gives', '$[1].effects[0].records[0].key',
         'TreatyDescriptorDefinition/Effect_Headache.json');
 INSERT INTO edges (from_path, json_pointer, to_path, to_key) VALUES
     ('PropertyMapperCollection/MoneyNet.json',     '/Localization', NULL, '%MoneyNet'),
