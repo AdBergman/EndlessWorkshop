@@ -407,5 +407,6 @@ export const minorFaction: MinorFactionAnswer = {
       "key": "Quest_Marsh_1",
       "name": "The Third Voice"
     }
-  ]
+  ],
+  "inFiles": "values"
 };

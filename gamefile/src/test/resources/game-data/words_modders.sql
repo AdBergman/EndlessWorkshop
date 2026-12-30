@@ -80,6 +80,8 @@ INSERT INTO records (path, json) VALUES ('Descriptor/Effect_Swing.json', '{"Effe
 UPDATE derived_fields SET value = json_patch(value, '{"state": "rule", "text": "25 + (75 × (Moon ^ 2)) - OwlCount",
     "inputs": [{"property": "EraLevel", "word": "Moon"}, {"property": "OwlCount", "atelierWord": "Owls"}]}')
     WHERE path = 'RpnDefinition/Rule_Copper.json' AND field = 'ruleForm';
--- The price of a unit is one too, so its row says that the files have more.
+-- The price of a unit is one too, and so is an amount of an event and of a minor faction. Their pages say that the files have more.
 INSERT INTO derived_links (path, field, place, to_path) VALUES
-    ('UnitDefinition_Reed/Unit_Heron.json', 'productionCost', '$.formula', 'RpnDefinition/Rule_Copper.json');
+    ('UnitDefinition_Reed/Unit_Heron.json',     'productionCost',    '$.formula', 'RpnDefinition/Rule_Copper.json'),
+    ('NarrativeEvent/Event_Storm.json',         'narrativeEvent',    '$.formula', 'RpnDefinition/Rule_Copper.json'),
+    ('MinorFactionDefinition/Minor_Marsh.json', 'minorFactionTerms', '$.formula', 'RpnDefinition/Rule_Copper.json');
