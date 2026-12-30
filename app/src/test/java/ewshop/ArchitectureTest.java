@@ -2,6 +2,8 @@ package ewshop;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ewshop.application.codex.Entry;
+import ewshop.application.hint.Hint;
 import ewshop.domain.District;
 import ewshop.domain.Hero;
 import ewshop.domain.Item;
@@ -10,6 +12,10 @@ import ewshop.domain.Resource;
 import ewshop.domain.Technology;
 import ewshop.domain.Treaty;
 import ewshop.domain.Unit;
+import ewshop.domain.faction.MajorFaction;
+import ewshop.domain.faction.MinorFaction;
+import ewshop.domain.quest.Event;
+import ewshop.domain.quest.Quest;
 import java.io.IOException;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
@@ -42,11 +48,11 @@ class ArchitectureTest {
             "app/Application.java", Set.of());
 
     /**
-     * The things of the domain that api sends as a record of its own. Each answer that gets one adds its thing. A Building is not among them:
+     * The things of the core that api sends as a record of its own. Each answer that gets one adds its thing. A Building is not among them:
      * an improvement has a record of its own, but the row of a District holds its Building as it is.
      */
     private static final Set<Class<?>> HAS_A_RESPONSE = Set.of(District.class, Hero.class, Item.class, Resource.class, Technology.class, Treaty.class,
-            Unit.class);
+            Unit.class, Quest.class, Event.class, MajorFaction.class, MinorFaction.class, Entry.class, Hint.class);
 
     /** A new package has to be entered in the table, or nobody would check it. One in the wrong module would escape the compiler. */
     @Test
@@ -92,6 +98,7 @@ class ArchitectureTest {
             }
             case Class<?> one when one.isRecord() && found.add(one) ->
                     Stream.of(one.getRecordComponents()).forEach(part -> addRecordsIn(part.getGenericType(), found));
+            case Class<?> one when one.isSealed() -> Stream.of(one.getPermittedSubclasses()).forEach(kind -> addRecordsIn(kind, found));
             default -> {}
         }
     }

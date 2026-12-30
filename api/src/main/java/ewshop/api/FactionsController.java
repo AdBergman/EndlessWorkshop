@@ -31,7 +31,7 @@ import org.springframework.web.server.ResponseStatusException;
 class FactionsController {
     private final FactionsAnswer index;
     private final Forms forms;
-    private final Map<String, ThingWithFiles<? extends Record>> byKey = new HashMap<>();
+    private final Map<String, FactionResponse> byKey = new HashMap<>();
 
     FactionsController(GameData game, Codex codex) {
         index = new FactionsAnswer(game.majorFactions().stream().map(MajorLine::of).toList(),
@@ -39,8 +39,8 @@ class FactionsController {
                 game.minorFactions().stream().map(MinorFaction::temper).distinct().toList(), game.winningOver(),
                 SameForAll.of(game.minorFactions()));
         forms = Forms.of(game.technologies(), game.cities(), game.things());
-        game.majorFactions().forEach(faction -> byKey.put(faction.ref().key(), ThingWithFiles.of(faction, faction.ref(), codex)));
-        game.minorFactions().forEach(faction -> byKey.put(faction.ref().key(), ThingWithFiles.of(faction, faction.ref(), codex)));
+        game.majorFactions().forEach(faction -> byKey.put(faction.ref().key(), MajorFactionResponse.of(faction, codex)));
+        game.minorFactions().forEach(faction -> byKey.put(faction.ref().key(), MinorFactionResponse.of(faction, codex)));
     }
 
     /** @param tempers how the minor factions meet strangers, in the order of those */
@@ -91,9 +91,9 @@ class FactionsController {
         return forms;
     }
 
-    /** Everything that is only this faction's, a {@link MajorFaction} or a {@link MinorFaction}. */
+    /** Everything that is only this faction's. */
     @GetMapping("/api/game/factions/{key}")
-    ThingWithFiles<? extends Record> faction(@PathVariable String key) {
+    FactionResponse faction(@PathVariable String key) {
         return Optional.ofNullable(byKey.get(key))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "The game data has no faction with this key."));
     }

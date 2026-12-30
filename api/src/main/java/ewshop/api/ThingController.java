@@ -1,10 +1,7 @@
 package ewshop.api;
 
-import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import ewshop.application.codex.Codex;
-import ewshop.application.codex.Entry;
 import ewshop.application.codex.InTheFiles;
-import ewshop.application.hint.Hint;
 import ewshop.application.hint.Hints;
 import ewshop.application.old.OldBuildings;
 import ewshop.domain.GameData;
@@ -28,29 +25,24 @@ class ThingController {
         this.oldBuildings = OldBuildings.of(game);
     }
 
-    /** @param page what opens in its place, for a higher level of a District and for the key of an old link */
-    record Preview(@JsonUnwrapped Hint hint, Optional<Ref> page) {}
-
-    /** @param page what opens in its place, for a higher level of a District and for the key of an old link */
-    record Looked(@JsonUnwrapped ThingWithFiles<Entry> entry, Optional<Ref> page) {}
-
     /** All that the Codex says about one thing. */
     @GetMapping("/api/game/things/{key}")
-    Looked entry(@PathVariable String key) {
+    EntryResponse entry(@PathVariable String key) {
         Optional<Ref> page = pageOf(key);
-        return codex.find(key).or(() -> page.flatMap(today -> codex.find(today.key()))).map(entry -> ThingWithFiles.of(entry, entry.ref(), codex))
-                .map(entry -> new Looked(entry, page))
+        return codex.find(key).or(() -> page.flatMap(today -> codex.find(today.key())))
+                .map(entry -> EntryResponse.of(entry, page, codex))
                 .orElseThrow(ThingController::isNotThere);
     }
 
     @GetMapping("/api/game/things/{key}/preview")
-    Preview preview(@PathVariable String key) {
+    HintResponse preview(@PathVariable String key) {
         Optional<Ref> page = pageOf(key);
-        return hints.find(key).or(() -> page.flatMap(today -> hints.find(today.key()))).map(hint -> new Preview(hint, page))
+        return hints.find(key).or(() -> page.flatMap(today -> hints.find(today.key())))
+                .map(hint -> HintResponse.of(hint, page))
                 .orElseThrow(ThingController::isNotThere);
     }
 
-    /** For somebody who makes mods. No page asks for it before he does, and none offers it where there is nothing: {@link ThingWithFiles}. */
+    /** For somebody who makes mods. No page asks for it before he does, and none offers it where there is nothing: {@link EntryResponse#inFiles}. */
     @GetMapping("/api/game/things/{key}/files")
     InTheFiles inTheFiles(@PathVariable String key) {
         return codex.inTheFiles(key).orElseThrow(ThingController::isNotThere);

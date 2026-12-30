@@ -25,7 +25,6 @@ import ewshop.domain.quest.Outcome;
 import ewshop.domain.quest.Outcomes;
 import ewshop.domain.quest.Page;
 import ewshop.domain.quest.Place;
-import ewshop.domain.quest.Quest;
 import ewshop.domain.quest.QuestRow;
 import ewshop.domain.quest.QuestStory.Step;
 import ewshop.domain.quest.Task;
@@ -76,7 +75,7 @@ class AnswerFormat implements WebMvcConfigurer {
                 .addMixIn(Neighbours.class, OnlyWhenTrue.class)
                 .addMixIn(ItemResponse.class, OnlyWhenTrue.class)
                 .addMixIn(Source.class, OnlyWhenTrue.class)
-                .addMixIn(Quest.class, OnlyWhenTrue.class)
+                .addMixIn(QuestResponse.class, OnlyWhenTrue.class)
                 .addMixIn(QuestRow.class, OnlyWhenTrue.class)
                 .addMixIn(Place.class, OnlyWhenTrue.class)
                 .addMixIn(Step.class, OnlyWhenTrue.class)
@@ -84,14 +83,14 @@ class AnswerFormat implements WebMvcConfigurer {
                 .addMixIn(Task.class, OnlyWhenTrue.class)
                 .addMixIn(Amount.class, OnlyWhenTrue.class)
                 .addMixIn(Amount.Table.class, OnlyWhenTrue.class)
-                .addMixIn(Event.class, OnlyWhenTrue.class)
+                .addMixIn(EventResponse.class, OnlyWhenTrue.class)
                 .addMixIn(Event.Choice.class, OnlyWhenTrue.class)
                 .addMixIn(Outcome.class, OnlyWhenTrue.class)
                 .addMixIn(Outcome.OnlyIf.class, OnlyWhenTrue.class)
                 .addMixIn(Page.InTheSameGame.class, OnlyWhenTrue.class)
                 .addMixIn(Outcomes.class, WithoutUnsaid.class)
                 .addMixIn(Search.Hit.class, OnlyWhenTrue.class)
-                .addMixIn(Entry.class, OnlyWhenTrue.class)
+                .addMixIn(EntryResponse.class, OnlyWhenTrue.class)
                 .addMixIn(Entry.Cause.class, OnlyWhenTrue.class)
                 .addMixIn(Entry.Brought.class, OnlyWhenTrue.class)
                 .addMixIn(Entry.Same.class, OnlyWhenTrue.class)

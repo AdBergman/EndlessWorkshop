@@ -202,6 +202,7 @@ export const event: EventAnswer = {
     ],
     [ ]
   ],
+  "inFiles": "values",
   "heading": {
     "title": "The Long Storm · Event | Endless Legend 2",
     "description": "Choices: Hide or Dance. The effects of each."
