@@ -3,7 +3,7 @@
 For the backend. Which package may use which, and the rules of the code, are in [architecture.md](architecture.md). No tool enforces this page.
 
 - **Say it plainly.** Plain Java before a framework's magic: no MapStruct, no JPA. Of Lombok only `@Builder` and `@With`,
-  on records.
+  on records, and `@NonNull` on what a builder must not forget.
 - **Data is a record**, and it does not change. A record that is made from another one has a static `of(...)`.
 - **A class is visible only where it is needed.** In `gamefile` only `GameFile` is public.
 - **Names say what a thing is in the game:** `Technology`, `Treaty`, `EffectLine`. No one-letter names, in a lambda neither.
