@@ -16,11 +16,6 @@ management:
     health:
       show-details: never
 
-  metrics:
-    distribution:
-      slo:
-        http.server.requests: 50ms, 200ms, 500ms, 1s, 2s # counts the answers that were at least this fast. Each is one more series for each address
-
   otlp:
     metrics:
       export:
