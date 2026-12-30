@@ -15,6 +15,7 @@ jobs:
       contents: read
       pull-requests: write
       checks: write
+      security-events: write
     concurrency:
       group: qodana-${{ github.ref }}
       cancel-in-progress: true
@@ -30,3 +31,12 @@ jobs:
         env:
           QODANA_TOKEN: ${{ secrets.QODANA_TOKEN_717769362 }}
           QODANA_ENDPOINT: 'https://qodana.cloud'
+      # The findings stand in the Security tab. Also when Qodana's gate fails, because then somebody wants to read them.
+      # In a pull request the token can be read-only (from a fork, for example), and that must not make the check red.
+      - name: Send the findings to GitHub code scanning
+        if: ${{ !cancelled() }}
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: ${{ runner.temp }}/qodana/results/qodana.sarif.json
+          category: qodana

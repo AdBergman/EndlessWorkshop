@@ -44,6 +44,8 @@ CI runs on every push that changes more than Markdown, on every branch:
 The Docker image is built when something changes on `main` or `live` that can break it. Before a change to the JDK, Spring Boot, a build plugin or a base
 image is merged, build it yourself: `docker build -t ewshop-ci:local .`. Qodana looks at `main` and at pull requests.
 
+Qodana's findings stand on GitHub under Security, Code scanning. They do not stop anything: the check is red only when Qodana itself cannot run.
+
 ## Versions
 
 - **Node 24 LTS.** `.nvmrc` has the exact version for this computer and for CI. The `Dockerfile` names the same one: change both together.
