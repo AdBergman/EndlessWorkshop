@@ -2,6 +2,8 @@ package ewshop;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import ewshop.application.codex.Entry;
+import ewshop.application.hint.Hint;
 import ewshop.domain.Ref;
 import ewshop.domain.Unit;
 import ewshop.domain.quest.Event;
@@ -37,8 +39,8 @@ class ArchitectureTest {
             "app/config", Set.of(),
             "app/Application.java", Set.of());
 
-    /** The things of the domain that api sends as a record of its own. Each answer that gets one adds its thing. */
-    private static final Set<Class<?>> HAS_A_RESPONSE = Set.of(Unit.class, Quest.class, Event.class);
+    /** The things of the core that api sends as a record of its own. Each answer that gets one adds its thing. */
+    private static final Set<Class<?>> HAS_A_RESPONSE = Set.of(Unit.class, Quest.class, Event.class, Entry.class, Hint.class);
 
     /** A new package has to be entered in the table, or nobody would check it. One in the wrong module would escape the compiler. */
     @Test

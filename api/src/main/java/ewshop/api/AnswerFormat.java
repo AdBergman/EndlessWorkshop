@@ -92,7 +92,7 @@ class AnswerFormat implements WebMvcConfigurer {
                 .addMixIn(Page.InTheSameGame.class, OnlyWhenTrue.class)
                 .addMixIn(Outcomes.class, WithoutUnsaid.class)
                 .addMixIn(Search.Hit.class, OnlyWhenTrue.class)
-                .addMixIn(Entry.class, OnlyWhenTrue.class)
+                .addMixIn(EntryResponse.class, OnlyWhenTrue.class)
                 .addMixIn(Entry.Cause.class, OnlyWhenTrue.class)
                 .addMixIn(Entry.Brought.class, OnlyWhenTrue.class)
                 .addMixIn(Entry.Same.class, OnlyWhenTrue.class)
