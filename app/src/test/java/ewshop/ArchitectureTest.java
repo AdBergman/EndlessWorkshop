@@ -6,6 +6,8 @@ import ewshop.application.codex.Entry;
 import ewshop.application.hint.Hint;
 import ewshop.domain.Ref;
 import ewshop.domain.Unit;
+import ewshop.domain.faction.MajorFaction;
+import ewshop.domain.faction.MinorFaction;
 import ewshop.domain.quest.Event;
 import ewshop.domain.quest.Quest;
 import java.io.IOException;
@@ -40,7 +42,8 @@ class ArchitectureTest {
             "app/Application.java", Set.of());
 
     /** The things of the core that api sends as a record of its own. Each answer that gets one adds its thing. */
-    private static final Set<Class<?>> HAS_A_RESPONSE = Set.of(Unit.class, Quest.class, Event.class, Entry.class, Hint.class);
+    private static final Set<Class<?>> HAS_A_RESPONSE = Set.of(Unit.class, Quest.class, Event.class, Entry.class, Hint.class,
+            MajorFaction.class, MinorFaction.class);
 
     /** A new package has to be entered in the table, or nobody would check it. One in the wrong module would escape the compiler. */
     @Test
@@ -86,6 +89,7 @@ class ArchitectureTest {
             }
             case Class<?> one when one.isRecord() && found.add(one) ->
                     Stream.of(one.getRecordComponents()).forEach(part -> addRecordsIn(part.getGenericType(), found));
+            case Class<?> one when one.isSealed() -> Stream.of(one.getPermittedSubclasses()).forEach(kind -> addRecordsIn(kind, found));
             default -> {}
         }
     }
